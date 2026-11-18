@@ -1,0 +1,13 @@
+return function(h)
+  for k=0,8 do h.start1(500+k*60,8) end
+  for k=0,6 do h.p1(1100+k*40,"A",8) end
+  h.p1(1900,"Right",8); h.p1(1950,"A",8)
+  h.at(400,function()
+    _G.bt=h.mem:install_write_tap(0x2ffff0,0x2fffff,"bank",function(off,data,mask)
+      print(string.format("f%d BANK %04x pc=%06x",h.frame(),data,h.cpu.state["CURPC"].value))
+    end)
+  end)
+  h.at(2590,function() print(string.format("DMflag %02x sel %02x",h.mem:read_u8(0x105f00),h.mem:read_u8(0x105f01))) end)
+  for i=0,15 do h.snap(1420+i*75,"/home/claude/snap/a2_"..i..".png") end
+  h.exit(2600)
+end

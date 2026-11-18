@@ -1,0 +1,19 @@
+# Aucune ROM ni donnée extraite des ROM dans le dépôt
+*.rom
+*.zip
+*.bin
+*.p1
+*.p2
+*.c[0-9]*
+*.v[0-9]*
+*.m1
+*.s1
+*.sfix
+*.sp1
+*.avi
+*.mp4
+*.png
+*.json
+roms/
+build/
+work/
