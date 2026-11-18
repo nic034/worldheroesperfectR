@@ -1,0 +1,37 @@
+# Architecture du portage — World Heroes Perfect R
+
+Règle du projet : **toujours le choix fidèle à WH2 ; dans le doute, porter et optimiser.** Tout écart est signalé.
+
+## 1. Pourquoi c'est possible
+WHP est construit sur le même moteur que WH2 :
+- routines identiques (création d'objet WH2 0x200942 = WHP 0x9B58, physique WH2 0x200A30 = WHP 0x9C46, tri 0x20081A = 0x99EA…),
+- même base RAM a6 = 0x108000, mêmes variables ($3408 joueurs en jeu, $3005 stage, $4100/$4104 bornes du terrain, file son $402-$406, compteur d'images $204),
+- même pilote son Z80 ADK (WH2 v8.5 de 1992, WHP v8.8.7 de 1995).
+
+## 2. Mémoire programme
+- P1 d'origine inchangée sauf : crochet 0x00FFC8 (MODE SELECT), crochet 0x01AE24 (R du titre), basculement du flag debug $30CD neutralisé en 0x048AEE.
+- Code ajouté dans la P1 : blocs d'affichage debug morts gardés par `tst.b $30CD(a6)` (0x4D564-0x4DA18, morceaux de 58-60 octets). Utilisés : 0x4D76C (stub MODE SELECT), 0x4D7B8 + 0x4D802 (R du titre).
+- P2 banquée (registre 0x2FFFF0). Banque 1 = zone haute de WH2 telle quelle + code bas WH2 relogé :
+  - 0x40000-0x4FFFF → +0x200000 (MODE SELECT 0x4220A → 0x24220A, roulette, textes),
+  - 0x8000-0x1FFFF → +0x248000 (son 0xAA26, textes 0xDFEE, routines d'objets du PLAYER SELECT WH2…),
+  - relogement par fermeture d'appels (`tools/analyse/ms_full.py`), descripteurs d'objets inline (0x200942, pointeur de routine à +8), tables de pointeurs (0x42546, 0x48236, 0x49E1C, 0x4BEFA) ; un opérande n'est relogé que s'il apparaît comme valeur dans l'instruction désassemblée (évite les faux positifs à cheval sur deux opérandes, ex. `move.w #1,$3C0004`).
+  - 0x230000 : trampolines tuiles ; 0x231000 : entrée/sortie de contexte + données d'état WH2.
+
+## 3. Changement de contexte (MODE SELECT)
+Entrée (`ms_enter`) :
+1. sauvegarde en 0x105000 des zones RAM touchées par l'écran WH2 (mesurées sous MAME, ~1,1 Ko),
+2. chargement de l'état WH2 relevé au saut vers 0x4220A : globales, couches de fond (0x108200), listes (0x109000), objets actifs (0x100000-0x1030FF, routines relogées),
+3. on garde l'état vivant de WHP : $3408 (joueurs), $3006 (langue), $422C (minuterie), et $4131 = choix précédent,
+4. palettes WH2 (banque 1) et VRAM sprites WH2 (fond déjà dessiné, restes WHP effacés).
+Sortie (`ms_exit`) : résultat → 0x105F00 / 0x105F01, RAM WHP rétablie sauf $3408 vivant, objets désactivés.
+Stub : si un joueur a rejoint pendant l'écran, retour au PLAYER SELECT (comme WH2 0x188C8).
+
+## 4. Graphismes
+- Tuiles WH2 à C-ROM +0x2000000 → bit 18 du numéro de tuile ; 61 sites d'écriture (`tools/build/tile_sites.txt`) passent par des trampolines `ori.w #$40` sur le mot d'attribut.
+- Trame du MODE SELECT : tuiles 0xA452+col+8*ligne repeintes (« PERFECT » issu du logo WHP).
+- R du titre : tuiles 0x18000-0x18005, sprites 378-379, palette 0x4F (index 13 = rouge pur affiché).
+
+## 5. Reste à faire
+1. Sons : fusion des tables de commandes du pilote ADK + échantillons WH2 en V-ROM (> 0x600000).
+2. 8 stages deathmatch : 41 points du moteur WH2 testent le drapeau $4131 (stages, HUD, déroulement) → à porter dans le combat WHP.
+3. IA deathmatch (54 points dans le code par personnage de WH2) → transposition aux persos WHP.

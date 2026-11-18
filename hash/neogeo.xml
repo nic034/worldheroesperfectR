@@ -1,0 +1,52 @@
+<?xml version="1.0"?>
+<!DOCTYPE softwarelist SYSTEM "softwarelist.dtd">
+<softwarelist name="neogeo" description="SNK Neo-Geo cartridges">
+	<software name="whpdm">
+		<description>World Heroes Perfect Deathmatch (hack)</description>
+		<year>1995</year>
+		<publisher>ADK / SNK</publisher>
+		<info name="serial" value="NGM-090 (MVS), NGH-090 (AES)"/>
+		<info name="release" value="19950525 (MVS), 19950630 (AES)"/>
+		<info name="alt_title" value="ワールドヒーローズ パーフェクト"/>
+		<sharedfeat name="release" value="MVS,AES" />
+		<sharedfeat name="compatibility" value="MVS,AES" />
+		<part name="cart" interface="neo_cart">
+			<dataarea name="maincpu" width="16" endianness="big" size="0x400000">
+				<rom loadflag="load16_word_swap" name="090-p1.p1" offset="0x100000" size="0x100000" />   <!-- mask rom TC5316200 -->
+				<rom size="0x100000" offset="0x000000" loadflag="continue" />
+				<rom loadflag="load16_word_swap" name="dm-p2.p2" offset="0x200000" size="0x200000" />
+			</dataarea>
+			<dataarea name="fixed" size="0x040000">
+				<rom offset="0x000000" size="0x020000" name="090-s1.s1" />   <!-- mask rom TC531000 -->
+			</dataarea>
+			<dataarea name="audiocpu" size="0x020000">
+				<rom offset="0x000000" size="0x020000" name="090-m1.m1" />   <!-- mask rom TC531001 -->
+			</dataarea>
+			<dataarea name="ymsnd:adpcma" size="0x600000">
+				<rom name="090-v1.v1" offset="0x000000" size="0x200000" />   <!-- mask rom TC5316200 -->
+				<rom name="064-v2.v2" offset="0x200000" size="0x200000" />   <!-- mask rom TC5316200 -->
+				<rom name="090-v3.v3" offset="0x400000" size="0x200000" />   <!-- mask rom TC5316200 -->
+			</dataarea>
+			<dataarea name="sprites" size="0x2c00000">
+				<rom loadflag="load16_byte" name="090-c1.c1" offset="0x000000" size="0x400000" />    <!-- mask rom TC5332205 -->
+				<rom loadflag="load16_byte" name="090-c2.c2" offset="0x000001" size="0x400000" />    <!-- mask rom TC5332205 -->
+				<rom loadflag="load16_byte" name="064-c3.c3" offset="0x800000" size="0x200000" />    <!-- mask rom TC5316200 -->
+				<rom loadflag="load16_byte" name="064-c4.c4" offset="0x800001" size="0x200000" />    <!-- mask rom TC5316200 -->
+				<!-- 0c00000-0ffffff empty -->
+				<rom loadflag="load16_byte" name="dm-c9.c9" offset="0xc00000" size="0x200000" />
+				<rom loadflag="load16_byte" name="dm-c10.c10" offset="0xc00001" size="0x200000" />
+				<rom loadflag="load16_byte" name="064-c5.c5" offset="0x1000000" size="0x200000" />   <!-- mask rom TC5316200 -->
+				<rom loadflag="load16_byte" name="064-c6.c6" offset="0x1000001" size="0x200000" />   <!-- mask rom TC5316200 -->
+				<!-- 1400000-17fffff empty -->
+				<rom loadflag="load16_byte" name="064-c7.c7" offset="0x1800000" size="0x200000" />   <!-- mask rom TC5316200 -->
+				<rom loadflag="load16_byte" name="064-c8.c8" offset="0x1800001" size="0x200000" />   <!-- mask rom TC5316200 -->
+				<rom loadflag="load16_byte" name="wh2-c1.c1" offset="0x2000000" size="0x200000" />
+				<rom loadflag="load16_byte" name="wh2-c2.c2" offset="0x2000001" size="0x200000" />
+				<rom loadflag="load16_byte" name="wh2-c3.c3" offset="0x2400000" size="0x200000" />
+				<rom loadflag="load16_byte" name="wh2-c4.c4" offset="0x2400001" size="0x200000" />
+				<rom loadflag="load16_byte" name="wh2-c5.c5" offset="0x2800000" size="0x200000" />
+				<rom loadflag="load16_byte" name="wh2-c6.c6" offset="0x2800001" size="0x200000" />
+			</dataarea>
+		</part>
+	</software>
+</softwarelist>
