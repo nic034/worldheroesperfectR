@@ -134,7 +134,15 @@ L'arbitre (WH2 0x4F8E6, 8 états 0x4FB94-0x4FE82) lit `$41DA`, `$4338`, `$4137`,
 - **Fin de round** : WH2 a trois machines à états complètes (normale 0xBFF4, **DM 0xC02E → 0xC258-0xC6xx**, démo 0xC072). WHP n'a que la normale (0x11C9C, même `$41DA`). La fin de round DM se porte donc en bloc (309 instructions, `tools/analyse/dmclos.py c02e c900 c02e c258 c4a0`), appelée à la place de celle de WHP pendant un combat DM. Appels externes : 0x20BA48 (objet), 0x2D02C, 0xAA26 (son), 0xC926, 0xC9D8, 0xCAC0, 0xD316 (à apparier ou porter).
 - **Méthode retenue pour tout le code DM** (fin de round, minuterie, barre de vie, arbitre, pièges) : un outil de portage générique — fermeture du code, recopie contiguë dans la banque, appels vers le moteur WH2 → routines WHP appariées, variables WH2 → variable WHP (table ci-dessus, vérifiée à la main pour chaque variable utilisée) ou, pour les variables propres au DM, RAM libre de WHP (0x105F10+, hors de la zone de sauvegarde du MODE SELECT), arrêt sur toute référence non résolue.
 
-## Règles du deathmatch WH2 lues dans le code (20/11 — à confirmer en trace)
+## Règles du deathmatch WH2 — CONFIRMÉES en jeu (20/11)
+Mesures WH2 (`tools/mame/wko.lua` joueur inactif, `wko3.lua` stick gauche/droite + bouton A pendant le compte ; image `docs/wh2_dm_compte.png`) :
+- Vies de départ 0x77 chacune ; **barre unique** : la somme reste 0xEE (au K.-O. : 0xFF / 0xEE).
+- K.-O. → `$4137` = 0xFF, chutes `$6026` + 1 ; ~175 images plus tard `$4137` = 0xFE : **l'arbitre compte de 1 à 10**, bulle « BANG! » avec manette et bouton.
+- **Se relever = secouer le stick + bouton** (marteler les boutons seuls ne suffit pas). Joueur relevé avec **0x3C** de vie après la 1re chute, **0x1E** après la 2e, pris sur la barre de l'adversaire.
+- **3e chute : impossible de se relever** → compte jusqu'à 10 (`$4137` = 0xFD) → fin du combat (`$41DA` 1→5, `$3004` = 3 : fin de partie en 1 joueur).
+- Joueur inactif dès la 1re chute → perd au compte de 10.
+
+### Lecture du code correspondante
 Machine à états DM (`$41DA`, minuteur `$41DC`, sous-état `$4146`, KO en cours `$4137`), WH2 0xC02E / 0xC258-0xC6CE :
 1. **Au tapis** : quand la vie d'un joueur (`$600C`) vaut 0xFF, son compteur de chutes `$6026` augmente, le joueur est noté dans `$4148`, `$4137` = KO en cours, 0x280 images d'attente.
 2. **Attente** que les deux joueurs soient stabilisés (au sol, dans les bornes `$4102`, états `$60DB` < 0x40, `$6058` = 0, `$6046` = 0) ou fin du délai.
