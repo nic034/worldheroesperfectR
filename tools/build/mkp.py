@@ -15,9 +15,15 @@ assert len(c5)<=58 and len(c6)<=60 and lo[0x4d7b2:0x4d7b6]==H('4a2e30cd') and lo
 patch(0x4d7b8,c5); patch(0x4d802,c6)
 patch(0x1ae24,H('4eb90004d7b8'),H('4eb90000e7aa'))
 patch(0xffc8,H('4eb90004d76c'),H('4eb90001d678'))
+c7=open('c7.bin','rb').read(); assert len(c7)<=60 and lo[0x4d5cc:0x4d5d0]==H('4a2e30cd')
+patch(0x4d5d2,c7)
+patch(0x1711e,H('4eb90004d5d2'),H('4eb900016b6a'))
 p1=swap(bytes(hi)+bytes(lo))
 bank1=open('bank1.bin','rb').read()
-p2=swap(bank1+b'\xff'*0x100000)
+import os
+bank2=open('bank2.bin','rb').read() if os.path.exists('bank2.bin') else bytes(hi)
+assert len(bank2)==0x100000
+p2=swap(bank1+bank2)
 src=zipfile.ZipFile('/home/claude/roms_dm/whp.zip')
 z=zipfile.ZipFile('/home/claude/roms_aes/whpdm.zip','w',zipfile.ZIP_DEFLATED)
 for n in src.namelist():

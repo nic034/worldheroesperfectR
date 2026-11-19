@@ -8,4 +8,5 @@ m68k-linux-gnu-as -m68000 -o enter.o enter.s && m68k-linux-gnu-ld -T enter.ld -o
 E=$(m68k-linux-gnu-nm enter.elf | awk '/ ms_enter/{print $1}'); X=$(m68k-linux-gnu-nm enter.elf | awk '/ ms_exit/{print $1}')
 m68k-linux-gnu-as -m68000 --defsym MS_ENTER=0x$E --defsym MS_EXIT=0x$X -o stub.o stub.s && m68k-linux-gnu-ld -T stub.ld -o stub.elf stub.o && m68k-linux-gnu-objcopy -O binary -j .c4 stub.elf c4.bin
 python3 -I build_ms.py | tail -1
+m68k-linux-gnu-as -m68000 -o stg.o stg.s && m68k-linux-gnu-ld -T stg.ld -o stg.elf stg.o && m68k-linux-gnu-objcopy -O binary -j .c7 stg.elf c7.bin
 python3 -I mkp.py

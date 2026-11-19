@@ -88,6 +88,18 @@ Total ≈ 55 Ko : trop pour les 34 Ko libérés dans une seule banque. **Solutio
 - Matériel : registre de banque 0x2FFFF0 sur 3 bits (MAME : 8 banques au plus), P2 = 5 Mo. **La carte PROG/flashcart visée doit gérer le banking standard au-delà de 2 Mo de P2** (à vérifier pour la carte réelle).
 - Espace « inutilisé » dans les ROM WHP : < 15 Ko en zone basse et ~29 Ko en zone haute, en petites suites de zéros situées dans des tables de données, sans preuve qu'elles soient libres → non utilisé.
 
+## Fait : bascule de banque du combat DM (19/11, 21h)
+- Crochet `src/asm/stg.s` (bloc debug mort 0x4D5D2) sur l'appel 0x1711E → 0x16B6A (initialisation de stage, appelée par 20 écrans). Si `0x105F00` = 1 **et** que l'appelant est le combat (adresse de retour 0x10028) → banque 2 ; dans tous les autres cas → banque 0.
+- Banque 2 provisoire = copie exacte de la zone haute WHP (`tools/build/mkp.py`, remplacée par `bank2.bin` dès qu'il existe).
+- Test (`tools/mame/b2.lua`) : partie DM → `BANK 0002` au chargement du stage du combat ; partie NORMAL → `BANK 0000`. Combats identiques image par image entre les deux parties (attendu tant que la banque 2 est une copie).
+
+## Constats pour le portage du premier décor
+- Le dessin des colonnes de décor est **le même code** dans les deux jeux (WH2 0x208966 = WHP 0xECCC), à un indicateur près : `$3030(a6)` global dans WH2, `$301C(a5)` par couche dans WHP. Format des données identique.
+- Décor Skinhead (WH2 0x1A) : structure de couche 0x2C81C8 → données contiguës 0x2EEE24-0x2EF1E1 (séquences, table de morceaux, colonnes).
+- Les deux emplacements de 0x640/0x780 octets par stage sont lus par WH2 0x209864 via une table de paires (WH2 0x1039C pour le stage 0x1A : 0x2DCAEC, 0x2CD4AC), seulement quand la caméra défile. Rôle exact à établir (couche de défilement plein écran, probablement le sol).
+- Tables WHP par stage lues à l'initialisation : 0x164D6 (couches), 0x168D6 (`$300C`), 0x16916 (`$3024`/`$3020`), 0x16936 (`$3017`), 0x16976 (musique, via 0xD190), 0x16F26, 0x17774 (palettes). Les entrées 0x15-0x1F existent avec des valeurs par défaut.
+- Musique : la musique de stage de WHP est choisie par stage (0x16976). La musique WH2 (type 0x40) n'est pas encore portée → à traiter pour les stages DM.
+
 ## Ordre de travail
 1. Délimiter les données de décor WHP dans la zone haute ; construire la banque 2 (copie + emplacement libéré) ; bascule banque 2 au début d'un combat DM, banque 0 à la fin ; test de non-régression sur tous les persos.
 2. Règles sans décor : minuterie 200, vies 0x77, barre « tir à la corde », bonus de temps, fin de round. Testable sur un stage WHP existant.
