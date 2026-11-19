@@ -151,6 +151,13 @@ Machine à états DM (`$41DA`, minuteur `$41DC`, sous-état `$4146`, KO en cours
 5. Temps écoulé (états 1-2, 0xC2D2/0xC33A) : comparaison des joueurs (0xC852), désignation du vainqueur (0xC9D8 pour chacun), `$306F`.
 Conséquence : la règle DM de WH2 est une **règle des 3 chutes avec compte à 10**, pas un simple KO. La porter suppose d'interagir avec les états des persos WHP (relevé, positions) : routines partagées appariées une à une (0x2D02C = WHP 0x45FD4, 0xAA26 = WHP 0x10D7C, 0xD316 = WHP 0x13102 ; 0xC926, 0xC9D8, 0xCAC0, 0x20BA48 : versions modifiées dans WHP, à apparier à la main — ex. WHP 0x129EE ≈ WH2 0xC9D8 sans le compteur de victoires).
 
+## Code WHP qui dépend du numéro de stage (relevé complet, 20/11)
+Recherche de toutes les références à `$3005(a6)` dans WHP. Pour nos ids DM 0x15-0x1C pendant un combat :
+- **Traités** : 0x17C0A objets de stage (`sw_obj`), 0x1D350 titre de stage (`B2_TITLE`), chargement du décor (tables 0x164D6/0x168D6/0x16916/0x16936/0x16976/0x17774, entrées 0x15-0x1C remplies ou par défaut).
+- **Sans effet** : 0x11198 (choix du stage WHP, exécuté avant notre crochet), 0x1725A (table 0x17268 : ids ≥ 0x0C → `rts`), tests d'ids précis (0x01, 0x05, 0x0A, 0x0B, 0x11, 0x17, 0x20) qui ne visent pas nos ids, sélecteur de stage debug 0x46ED2.
+- **À traiter** : 0x5C4A2 et 0x5C814 = événements de stage WHP (table indexée par `$3005 & 0x0F`) appelés par la fin de round WHP (0x11C96) → en DM ils lanceraient les événements des stages WHP 5-0xC ; à court-circuiter dans l'aiguillage de la fin de round DM. 0x10F12 = musique de stage (table 0x10F24 : 0xFF pour nos ids) → à remplacer par la musique WH2.
+- **Branchement de la fin de round DM** : WHP 0x11C8E (objet fin de round : `$3004` = 2, `jsr 0x5C4A2`, machine `$41DA` 0x11C9C) ↔ WH2 0xBFDC. Plan : aiguillage sur 0x11C96 → en DM, pas d'événement de stage WHP et machine DM portée (WH2 0xC02E) à la place de 0x11C9C.
+
 ## Ordre de travail
 1. Délimiter les données de décor WHP dans la zone haute ; construire la banque 2 (copie + emplacement libéré) ; bascule banque 2 au début d'un combat DM, banque 0 à la fin ; test de non-régression sur tous les persos.
 2. Règles sans décor : minuterie 200, vies 0x77, barre « tir à la corde », bonus de temps, fin de round. Testable sur un stage WHP existant.
