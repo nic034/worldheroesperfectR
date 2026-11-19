@@ -1,0 +1,58 @@
+# Construit M1 étendue (256 Ko) + V-ROM 4 (échantillons WH2 manquants) pour WHP R
+import struct,json,sys
+W='/home/claude/work/'
+m1=bytearray(open(W+'whp/090-m1.rom','rb').read()); assert len(m1)==0x20000
+d2=open(W+'wh2/057-m1.rom','rb').read()
+v2=open(W+'wh2/057-v1.rom','rb').read()+open(W+'wh2/057-v2.rom','rb').read()
+vp=open(W+'whp/090-v1.rom','rb').read()+open(W+'whp/090-v2.rom','rb').read()+open(W+'whp/090-v3.rom','rb').read()
+CMD2,SMP2=0x644a,0x4c4e
+# --- échantillons WH2 -> adresses dans l'espace V de WHP
+idx={}
+for i in range(0,len(vp),256): idx.setdefault(vp[i:i+256],[]).append(i)
+v4=bytearray(b'\x80'*0x200000)   # 0x80 = silence ADPCM-A
+pos=0; base=0x600000; newmap={}
+smp=bytearray()
+reused=added=0
+for i in range(256):
+    e=d2[SMP2+i*6:SMP2+i*6+6]
+    s,en=struct.unpack('<HH',e[:4])
+    if en<=s or (en+1)*256>len(v2):
+        smp+=e; continue
+    data=v2[s*256:(en+1)*256]
+    hits=[p for p in idx.get(data[:256],[]) if vp[p:p+len(data)]==data]
+    if hits: a=hits[0]; reused+=1
+    else:
+        key=(s,en)
+        if key not in newmap:
+            assert pos+len(data)<=len(v4); v4[pos:pos+len(data)]=data; newmap[key]=base+pos; pos+=len(data); added+=1
+        a=newmap[key]
+    smp+=struct.pack('<HH',a>>8,(a+len(data)-1)>>8)+e[4:6]
+assert len(smp)==1536
+# --- bloc étendu (fichier 0x20000 = banque 8 de la fenêtre 0x8000)
+ext=open('ext.bin','rb').read(); assert len(ext)<0x200
+blk=bytearray(0x4000)
+blk[0:len(ext)]=ext
+blk[0x200:0x600]=d2[CMD2:CMD2+1024]
+blk[0x600:0xc00]=smp
+blk[0xc00:0x1000]=d2[0x680a:0x680a+1024]   # table alternative WH2
+m1+=bytes(blk)+b'\xff'*(0x20000-len(blk))
+# --- patches zone fixe
+def patch(a,new,old):
+    assert m1[a:a+len(old)]==old,(hex(a),m1[a:a+len(old)].hex()); m1[a:a+len(new)]=new
+H=bytes.fromhex
+L=len(ext)
+patch(0x0019,H('cd6701')+H('3e08')+H('1800'),H('00'*7))
+patch(0x0021,H('db0b')+H('210080')+H('1800'),H('00'*7))
+patch(0x0029,H('1100fc')+H('1804'),H('00'*5))      # -> 0x0031
+patch(0x0031,H('01')+struct.pack('<H',L)+H('edb0')+H('1830'),H('00'*7))  # jr 0x0037+0x30 = 0x0069 ... corrigé ci-dessous
+patch(0x0069,H('3e02')+H('db0b')+H('c9'),H('00'*5))
+patch(0x0128,H('cd1900'),H('cd6701'))
+patch(0x046d,H('cd00fc'),H('6f2600'))
+patch(0x05ef,H('cd88fc'),H('2a042e'))
+# offsets de jr exacts
+def jr(at,target):
+    off=target-(at+2); assert -128<=off<128; m1[at+1]=off&0xff
+jr(0x001e,0x0021); jr(0x0026,0x0029); jr(0x002c,0x0031); jr(0x0036,0x0069)
+open('/home/claude/port/c/dm-m1.m1','wb').write(bytes(m1))
+open('/home/claude/port/c/dm-v4.v4','wb').write(bytes(v4))
+print('M1',hex(len(m1)),'V4 utilisé',hex(pos),'échantillons réutilisés',reused,'ajoutés',added)

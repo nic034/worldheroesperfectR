@@ -1,0 +1,11 @@
+set -e
+cd /home/claude/port
+# Son : pilote Z80 étendu (ext.asm) + table WH2 -> M1/V4
+( cd snd && z80asm -o ext.bin ext.asm && python3 -I build_snd.py )
+# 68000 : aiguillage de la file son WH2 vers la file WHP
+m68k-linux-gnu-as -m68000 -o snd68.o snd68.s && m68k-linux-gnu-ld -T snd68.ld -o snd68.elf snd68.o && m68k-linux-gnu-objcopy -O binary -j .s snd68.elf snd68.bin
+m68k-linux-gnu-as -m68000 -o enter.o enter.s && m68k-linux-gnu-ld -T enter.ld -o enter.elf enter.o && m68k-linux-gnu-objcopy -O binary -j .e enter.elf enter.bin
+E=$(m68k-linux-gnu-nm enter.elf | awk '/ ms_enter/{print $1}'); X=$(m68k-linux-gnu-nm enter.elf | awk '/ ms_exit/{print $1}')
+m68k-linux-gnu-as -m68000 --defsym MS_ENTER=0x$E --defsym MS_EXIT=0x$X -o stub.o stub.s && m68k-linux-gnu-ld -T stub.ld -o stub.elf stub.o && m68k-linux-gnu-objcopy -O binary -j .c4 stub.elf c4.bin
+python3 -I build_ms.py | tail -1
+python3 -I mkp.py
