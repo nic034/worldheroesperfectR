@@ -12,5 +12,5 @@ m68k-linux-gnu-as -m68000 --defsym DMPAL=0x2f7800 -o palhelp.o palhelp.s && m68k
 python3 -I dm/build_dm.py
 m68k-linux-gnu-as -m68000 $(cat dm/b2syms.txt) -o dmsw.o dmsw.s && m68k-linux-gnu-ld -T dmsw.ld -o dmsw.elf dmsw.o && m68k-linux-gnu-objcopy -O binary -j .sa dmsw.elf dmsw_a.bin && m68k-linux-gnu-objcopy -O binary -j .sb dmsw.elf dmsw_b.bin && m68k-linux-gnu-objcopy -O binary -j .sc dmsw.elf dmsw_c.bin && m68k-linux-gnu-nm dmsw.elf > dmsw.sym
 FR=$(awk '/ sw_ini$/{print $1}' dmsw.sym); FR=$(printf '0x%x' $((0x$FR+6)))
-m68k-linux-gnu-as -m68000 --defsym FIGHTRET=$FR -o stg.o stg.s && m68k-linux-gnu-ld -T stg.ld -o stg.elf stg.o && m68k-linux-gnu-objcopy -O binary -j .c7 stg.elf c7.bin
+m68k-linux-gnu-as -m68000 --defsym FIGHTRET=$FR $(cat dm/b2syms.txt) -o stg.o stg.s && m68k-linux-gnu-ld -T stg.ld -o stg.elf stg.o && m68k-linux-gnu-objcopy -O binary -j .c7 stg.elf c7.bin
 python3 -I mkp.py

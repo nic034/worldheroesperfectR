@@ -116,8 +116,18 @@ Vidéo de travail : combat DM sur le décor Skinhead de WH2 (foule, ring, sol «
 - Inventaire des palettes des 8 stages : 5 à 24 palettes chacun (≤ 64) → la renumérotation tient pour tous.
 - Provisoire : tout combat DM est forcé sur le stage 0x15 = Skinhead (`stg.s`).
 
-## Reste pour Skinhead
-- Arbitre et objets du stage (WH2 0x4F8E6…), animation de palette du bandeau (WH2 table 0xB870 → `$3040/$3044`), ombres encore bleutées par moments à vérifier, musique.
+## Fait : les 8 stages DM et le choix du stage (19/11, 22h30)
+- **4 banques DM (2 à 5), 2 stages par banque**, même disposition dans chacune (palettes 0x2F7800, code 0x2F8800, données 0x2F8E00) : P2 = 5 Mo (softlist mise à jour). Place libre restante par banque : 18-20 Ko.
+- Ids WHP : 0x15 = WH2 0x12, 0x16 = 0x13, 0x17 = 0x15, 0x18 = 0x16, 0x19 = 0x17, 0x1A = 0x19, 0x1B = 0x1A (Skinhead), 0x1C = 0x1C. Les 8 s'affichent (image de contrôle).
+- **Choix du stage** (`B2_STAGE`, appelé par le crochet de stage) : comme WH2 0xAD6A, stage = stage DM du personnage adverse. Table générée depuis WH2 (`stagetab.bin` : personnage WH2 i → structure de couche du stage 0x10+i). WHP garde l'ordre des 14 persos de WH2 (indices 0-13, vérifié sur les tables de noms) ; **Jack, Ryofu, Zeus, Neo-Dio, Gokuu (14-18) → stage aléatoire** (générateur de WHP 0x1375A, RAM seule). Personnage = `$6004` du joueur − 1 (0x106004 / 0x106104, même place que WH2).
+  - 1 joueur : adversaire ordinateur (fidèle à WH2).
+  - 2 joueurs : personnage du joueur 2. **Écart** : WH2 prend le joueur sans victoire consécutive (compteur `$6069`), compteur absent de WHP ; identique à WH2 pour le premier match, pas forcément pour les suivants.
+- **Objets de stage WHP** : la table WHP 0x17C0A ne garde que 4 bits du numéro de stage → nos ids retombaient sur les objets des stages WHP 5-0xC (plantage sur 2 stages). Aiguillage `sw_obj` (0x10028) : stage DM → `B2_OBJ` (vide pour l'instant ; c'est là que viendront arbitre et pièges).
+- **Titre de stage WHP** en début de round (objet 0x1D33E, table de 12 stages lue hors bornes) : en DM, même minutage mais objet hors écran (`B2_TITLE`) ; le titre DM de WH2 viendra avec l'avant-combat.
+- **Ombres** : palette 0xFF (ombres WHP) = noir, comme les ombres de WH2. (Correction : la palette WH2 0xC3 est celle de l'arbitre, pas des ombres.)
+
+## Bloquant suivant : correspondance des variables du combat WH2 → WHP
+L'arbitre (WH2 0x4F8E6, 8 états 0x4FB94-0x4FE82) lit `$41DA`, `$4338`, `$4137`, `$3031`, `$4148`… ; les règles DM aussi. WHP a réorganisé ces variables (ex. minuterie `$4109` au lieu de `$4108`, pas de `$6069`). Il faut une table de correspondance établie routine par routine avant de porter arbitre, pièges et règles. Les objets DM devront aussi être dessinés avec la table d'images de WH2 (0x295000) : le dessin des objets WHP (0xA0B0) lit 0x262800 ; marque prévue = routine de l'objet dans la banque DM (≥ 0x2F7800).
 
 ## Ordre de travail
 1. Délimiter les données de décor WHP dans la zone haute ; construire la banque 2 (copie + emplacement libéré) ; bascule banque 2 au début d'un combat DM, banque 0 à la fin ; test de non-régression sur tous les persos.

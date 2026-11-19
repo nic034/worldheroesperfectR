@@ -15,7 +15,7 @@ assert len(c5)<=58 and len(c6)<=60 and lo[0x4d7b2:0x4d7b6]==H('4a2e30cd') and lo
 patch(0x4d7b8,c5); patch(0x4d802,c6)
 patch(0x1ae24,H('4eb90004d7b8'),H('4eb90000e7aa'))
 patch(0xffc8,H('4eb90004d76c'),H('4eb90001d678'))
-c7=open('c7.bin','rb').read(); assert len(c7)<=60 and lo[0x4d5cc:0x4d5d0]==H('4a2e30cd')
+c7=open('c7.bin','rb').read(); assert len(c7)<=58 and lo[0x4d5cc:0x4d5d0]==H('4a2e30cd')
 patch(0x4d5d2,c7)
 patch(0x1711e,H('4eb90004d5d2'),H('4eb900016b6a'))
 # palettes DM : routines de redirection (blocs debug morts) + 8 sites
@@ -37,14 +37,16 @@ SW={l.split()[2]:int(l.split()[0],16) for l in open('dmsw.sym') if len(l.split()
 patch(0x169d6,J(SW['sw_v1']),H('4eb90000ec60')); patch(0x16a3e,J(SW['sw_v2']),H('4eb90000ebe8'))
 patch(0x16aa2,J(SW['sw_h1']),H('4eb90000f334')); patch(0x16b12,J(SW['sw_h2']),H('4eb90000ef9c'))
 patch(0x16cb0,J(SW['sw_pos']),H('4eb90000f3ec')); patch(0x10022,J(SW['sw_ini']),H('4eb90001711e'))
+patch(0x10028,J(SW['sw_obj']),H('4eb900017c0a'))
+patch(0x1d334,H('237c')+SW['sw_ttl'].to_bytes(4,'big')+H('0004'),H('237c0001d33e0004'))
 for a,new,old in json.load(open('dm_patches.json'))['patches']:
     patch(a,H(new),H(old) if old else None)
 p1=swap(bytes(hi)+bytes(lo))
 bank1=open('bank1.bin','rb').read()
 import os
-bank2=open('bank2.bin','rb').read() if os.path.exists('bank2.bin') else bytes(hi)
-assert len(bank2)==0x100000
-p2=swap(bank1+bank2)
+banks=b''.join(open(f'bank{n}.bin','rb').read() for n in range(2,6))
+assert len(banks)==0x400000
+p2=swap(bank1+banks)
 src=zipfile.ZipFile('/home/claude/roms_dm/whp.zip')
 z=zipfile.ZipFile('/home/claude/roms_aes/whpdm.zip','w',zipfile.ZIP_DEFLATED)
 for n in src.namelist():
