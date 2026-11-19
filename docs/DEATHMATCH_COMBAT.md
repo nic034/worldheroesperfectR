@@ -134,6 +134,15 @@ L'arbitre (WH2 0x4F8E6, 8 états 0x4FB94-0x4FE82) lit `$41DA`, `$4338`, `$4137`,
 - **Fin de round** : WH2 a trois machines à états complètes (normale 0xBFF4, **DM 0xC02E → 0xC258-0xC6xx**, démo 0xC072). WHP n'a que la normale (0x11C9C, même `$41DA`). La fin de round DM se porte donc en bloc (309 instructions, `tools/analyse/dmclos.py c02e c900 c02e c258 c4a0`), appelée à la place de celle de WHP pendant un combat DM. Appels externes : 0x20BA48 (objet), 0x2D02C, 0xAA26 (son), 0xC926, 0xC9D8, 0xCAC0, 0xD316 (à apparier ou porter).
 - **Méthode retenue pour tout le code DM** (fin de round, minuterie, barre de vie, arbitre, pièges) : un outil de portage générique — fermeture du code, recopie contiguë dans la banque, appels vers le moteur WH2 → routines WHP appariées, variables WH2 → variable WHP (table ci-dessus, vérifiée à la main pour chaque variable utilisée) ou, pour les variables propres au DM, RAM libre de WHP (0x105F10+, hors de la zone de sauvegarde du MODE SELECT), arrêt sur toute référence non résolue.
 
+## Règles du deathmatch WH2 lues dans le code (20/11 — à confirmer en trace)
+Machine à états DM (`$41DA`, minuteur `$41DC`, sous-état `$4146`, KO en cours `$4137`), WH2 0xC02E / 0xC258-0xC6CE :
+1. **Au tapis** : quand la vie d'un joueur (`$600C`) vaut 0xFF, son compteur de chutes `$6026` augmente, le joueur est noté dans `$4148`, `$4137` = KO en cours, 0x280 images d'attente.
+2. **Attente** que les deux joueurs soient stabilisés (au sol, dans les bornes `$4102`, états `$60DB` < 0x40, `$6058` = 0, `$6046` = 0) ou fin du délai.
+3. **Compte à 10** : 3 objets créés — 2 chiffres du compte (images WH2 0x5E48-0x5E7C selon `$41DC`, position 0x9000/0x9400) et un objet « relevé » pour le joueur au tapis **s'il a moins de 3 chutes** (`$6026` < 3) et n'est pas hors jeu (`$602F`) → il se relève (WH2 0xD316 = WHP 0x13102, paramètres 0xC67A).
+4. Compte terminé (`$4137` = 0xFD) → fin du combat (`$41DB` = 3, puis états 1 → 5 : attente, affichage du vainqueur 0xCAC0, `$4121`+1, état de jeu suivant `$3004` = `$41DB`, mise à jour de la liste des adversaires battus `$413E`).
+5. Temps écoulé (états 1-2, 0xC2D2/0xC33A) : comparaison des joueurs (0xC852), désignation du vainqueur (0xC9D8 pour chacun), `$306F`.
+Conséquence : la règle DM de WH2 est une **règle des 3 chutes avec compte à 10**, pas un simple KO. La porter suppose d'interagir avec les états des persos WHP (relevé, positions) : routines partagées appariées une à une (0x2D02C = WHP 0x45FD4, 0xAA26 = WHP 0x10D7C, 0xD316 = WHP 0x13102 ; 0xC926, 0xC9D8, 0xCAC0, 0x20BA48 : versions modifiées dans WHP, à apparier à la main — ex. WHP 0x129EE ≈ WH2 0xC9D8 sans le compteur de victoires).
+
 ## Ordre de travail
 1. Délimiter les données de décor WHP dans la zone haute ; construire la banque 2 (copie + emplacement libéré) ; bascule banque 2 au début d'un combat DM, banque 0 à la fin ; test de non-régression sur tous les persos.
 2. Règles sans décor : minuterie 200, vies 0x77, barre « tir à la corde », bonus de temps, fin de round. Testable sur un stage WHP existant.
