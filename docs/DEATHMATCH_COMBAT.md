@@ -50,8 +50,21 @@ Limite : un seul combat, un seul stage (0x1A). Les pièges qui n'ont pas été d
 2. **Les stages de WHP ont un autre format** : ids masqués sur 5 bits (0x00-0x1F ; ids libres à vérifier), descripteurs de 32 octets, 3 entrées par stage dans la table 0x17774 (rôle probable : couches ; descripteurs en 0x164D6), contre 6 bits / 16 octets dans WH2. Les 8 décors WH2 doivent être convertis, et il faut un moyen d'ajouter des ids sans casser les existants.
 3. **Pas de place dans la P1 fixe** : moins de 15 Ko libres, en petits morceaux (le plus grand fait 0x3FC). Pendant le combat, la fenêtre 0x200000 doit rester sur la banque 0 (code des persos WHP). Le code DM ira donc dans la **banque 2** (libre dans `dm-p2`), appelé par de courts tremplins en P1 fixe : passage en banque 2, appel, retour en banque 0, interruptions masquées pendant l'appel (l'IRQ VBlank reste mémorisée et part au retour). Condition à vérifier avant d'écrire le premier tremplin : le code DM ne doit appeler que des routines WHP de la zone fixe.
 
+## Constats complémentaires (19/11, soir)
+- **Ids de stage libres dans WHP** : les entrées 0x15-0x1F de la table des stages WHP (0x164D6, 32 octets) pointent toutes sur la couche du stage 0 avec une seule couche → inutilisées comme stages de combat. 0x1F sert de valeur temporaire dans de nombreux écrans ; **0x15-0x1C** (8 ids) peuvent recevoir les 8 décors DM. À confirmer : aucune lecture de ces ids ailleurs.
+- **Même format de couche de décor** dans les deux jeux (5 pointeurs + 1 mot, 24 octets : WHP 0x2F7800, WH2 0x2C8180-0x2C82B8). La conversion des décors WH2 est donc une copie avec relogement de pointeurs, pas une réécriture.
+- **Données P-ROM lues seulement en DM** (écoute des lectures 0x000000-0x2FFFFF par blocs de 256 octets, même combat) : environ 25 blocs (~6 Ko) dans la zone haute WH2 pour le stage 0x1A (décor 0x2DCB00-0x2DD1FF, 0x2CD600-0x2CD9FF, 0x2EEE00-0x2EF1FF ; images d'objets 0x282D00-0x2AC7FF). Les graphismes eux-mêmes sont en C-ROM (déjà présents à +0x2000000). Ordre de grandeur pour 8 stages + code : quelques dizaines de Ko.
+- **Interruptions WHP** (vecteurs 0x9018, 0x901E, 0x92E4) : 18 routines, aucun appel vers 0x200000-0x2FFFFF, aucun saut indirect (seulement la BIOS 0xC00438/0xC0044A).
+
+## Où loger le code et les données DM pendant le combat
+Le moteur WHP lit pendant tout le combat les données de la fenêtre 0x200000 (images des persos, décor). Deux solutions fidèles au matériel :
+1. **Banque 2 = copie de la zone haute WHP dans laquelle les données des décors WHP sont remplacées par les décors et le code DM.** En combat DM, aucun décor WHP n'est affiché : on sélectionne la banque 2 pour tout le combat, la banque 0 partout ailleurs. Code et données des persos sont identiques dans les deux banques. Prérequis : délimiter exactement les données de décor WHP (format de couche connu, à suivre jusqu'au bout) et vérifier qu'elles ne servent qu'au décor affiché.
+2. Tremplins vers la banque 2 depuis la P1 fixe (interruptions masquées pendant l'appel) : ne marche que pour du code qui ne lit aucune donnée de la banque 0 ; les images d'objets DM, lues par l'afficheur de sprites WHP, resteraient inaccessibles. Solution de repli.
+
+Choix retenu : **1**, sous réserve du prérequis.
+
 ## Ordre de travail
-1. Tremplin banque 2 + vérification de la condition ci-dessus (un objet vide créé à chaque round, test MAME).
+1. Délimiter les données de décor WHP dans la zone haute ; construire la banque 2 (copie + emplacement libéré) ; bascule banque 2 au début d'un combat DM, banque 0 à la fin ; test de non-régression sur tous les persos.
 2. Règles sans décor : minuterie 200, vies 0x77, barre « tir à la corde », bonus de temps, fin de round. Testable sur un stage WHP existant.
 3. Ids de stage DM + conversion du décor **Skinhead** (0x1A, celui de la capture) → premier stage complet avec pièges, en vidéo.
 4. Les 7 autres stages, une trace de couverture par stage.
