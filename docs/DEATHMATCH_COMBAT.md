@@ -165,6 +165,14 @@ Recherche de toutes les références à `$3005(a6)` dans WHP. Pour nos ids DM 0x
 - **Mesuré** (`tools/mame/tug.lua`) : en DM, vies 0x77/0x77 puis somme constante 0xEE coup après coup ; en NORMAL, WHP inchangé (0xC0 chacun, baisse indépendante).
 - Reste visible : barres affichées par WHP (deux barres graduées pour 0xC0) → affichage de la barre unique WH2 à porter ; minuterie 99 → 200.
 
+## Minuterie 200 et affichage DM — relevé et plan (20/11, 0h45)
+- **Variable** : WH2 DM utilise le mot `$4108` (BCD 0x0200), WH2 normal et WHP l'octet `$4109`. **`$4108` n'est utilisé nulle part dans WHP** → la minuterie DM s'y loge telle quelle.
+- **Départ** : WHP 0x10148 `move.b $3414,$4109` (6 octets → site TRAP, relais) ; DM : `$4108` = 0x0200 (WH2 0x9E8A).
+- **Décompte** : WHP 0x11764-0x11785 (octet BCD, puis affichage 0x117C2, puis test de fin de temps) → site TRAP ; DM : décompte BCD sur 16 bits (WH2 0xBAEA-0xBB02), test du mot entier.
+- **Affichage DM** (WH2 0xBBD8) : 3 petits chiffres sur la couche texte (FIX) en 0x7263, palette 6 : 0xDEAC (BCD → ASCII, autonome, recopiable) puis 0xE020 (= WHP 0x13EC0, apparié). Les gros chiffres en sprites de WHP (`$41F0`, 0x117C2, HUD 0x45DCC-0x45E42) ne doivent pas apparaître en DM.
+- **Points d'attention** : le code WHP qui lit l'octet `$4109` (IA 0x4A1DC…, bonus de temps 0x12B5E, fin de round 0x11D5C, événements 0x5C616…) verrait l'octet bas de 200 (0x00 au départ) : à revoir un par un (le bonus de temps DM WH2 utilise le mot : 0xCB10/0xCB58).
+- **Barres de vie** : dans WH2 ce sont des caractères de la couche texte (tampon `$41E0`, impression 0x2021C4) ; la barre unique DM est le chemin 0x2CAA4 (zone de couverture DM 0x2CAA4-0x2CB88, + 0x2D0BA/0x2D116/0x2D16E). Ses codes de caractères désignent des dessins de la **S-ROM de WH2** : il faudra recopier ces dessins dans des emplacements libres de la S-ROM de WHP (et vérifier les palettes de la couche texte).
+
 ## Ordre de travail
 1. Délimiter les données de décor WHP dans la zone haute ; construire la banque 2 (copie + emplacement libéré) ; bascule banque 2 au début d'un combat DM, banque 0 à la fin ; test de non-régression sur tous les persos.
 2. Règles sans décor : minuterie 200, vies 0x77, barre « tir à la corde », bonus de temps, fin de round. Testable sur un stage WHP existant.
