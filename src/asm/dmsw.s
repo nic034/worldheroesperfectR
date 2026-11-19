@@ -1,34 +1,43 @@
-| Aiguillages en ROM fixe (blocs debug morts). Stage DM = $3005 dans [0x15,0x1C].
-| Appel : jsr dm_sw ; dc.l cible_WHP, cible_banque_DM
-        .equ    STG,0x10b005
+| Répartiteur TRAP #15 (vecteur 0xBC) et petits relais, dans les blocs debug morts de WHP.
+| Site d'appel : trap #15 ; .long cible_WHP   (6 octets, remplace jsr cible.l)
+| Combat DM en cours (DMACT, posé par le crochet de stage avec la banque) et cible présente dans la
+| table de la banque DM (paires cible_WHP, routine_banque ; fin = 0,0) -> routine de la banque ; sinon cible WHP.
+        .equ    DMACT,0x105f02
+        .equ    TBL,0x2f8800
         .section .sa,"ax"
-dm_sw:  move.l  %a0,-(%sp)
-        movea.l 4(%sp),%a0
-        cmpi.b  #0x15,STG
-        bcs.s   1f
-        cmpi.b  #0x1d,STG
-        bcc.s   1f
-        addq.l  #4,%a0
-1:      move.l  (%a0),4(%sp)
-        movea.l (%sp)+,%a0
-        rts
-sw_ttl: jsr     dm_sw
-        .long   0x1d33e, B2_TITLE
+trap15: move.l  %a0,-(%sp)
+        move.l  %d0,-(%sp)
+        movea.l 10(%sp),%a0             | a0 = site + 2
+        move.l  (%a0)+,%d0              | d0 = cible WHP, a0 = retour (site + 6)
+        move.l  %a0,10(%sp)
+        tst.b   DMACT
+        beq.s   2f
+        lea     TBL,%a0
+1:      cmp.l   (%a0)+,%d0
+        beq.s   3f
+        tst.l   (%a0)+
+        bne.s   1b
+        bra.s   2f
+3:      move.l  (%a0),%d0
+2:      movea.l 4(%sp),%a0
+        move.w  8(%sp),4(%sp)           | cadre RTE : SR, cible, puis adresse de retour
+        move.l  %d0,6(%sp)
+        move.l  (%sp)+,%d0
+        rte
         .section .sb,"ax"
-sw_v1:  jsr     dm_sw
-        .long   0xec60, B2_V1
-sw_v2:  jsr     dm_sw
-        .long   0xebe8, B2_V2
-sw_h1:  jsr     dm_sw
-        .long   0xf334, B2_H1
-sw_h2:  jsr     dm_sw
-        .long   0xef9c, B2_H2
+| relais pour les sites qui n'étaient pas des jsr : instructions WHP d'origine
+th_ttl: trap    #15                     | état initial de l'objet titre de stage (0x1D334)
+        .long   0x1d33e
+        rts
+th_life: move.b #0xc0,0x600c(%a1)       | vies de départ (0x103B2)
+        move.b  #0xc0,0x600d(%a1)
+        rts
         .section .sc,"ax"
-sw_pos: jsr     dm_sw
-        .long   0xf3ec, B2_POS
-sw_obj: jsr     dm_sw
-        .long   0x17c0a, B2_OBJ
-sw_ini: jsr     0x1711e
-        jsr     dm_sw
-        .long   9f, B2_INIT
-9:      rts
+th_dmg: move.b  %d1,0x6a08(%a3)         | application des dégâts (0x4D9C2) ; retenue = victime K.-O.
+        sub.b   %d1,0x600c(%a0)
+        bcs.s   1f
+        cmpi.b  #0x61,0x600c(%a0)
+        bcc.s   2f
+        st.b    0x607d(%a0)
+2:      andi.b  #0xfe,%ccr
+1:      rts

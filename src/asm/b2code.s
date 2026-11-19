@@ -2,10 +2,15 @@
 | Même disposition dans toutes les banques DM (les aiguillages de la ROM fixe visent des adresses fixes).
         .equ    O,0x20950c
         .section .b2,"ax"
+| table du répartiteur TRAP #15 (adresse fixe 0x2F8800 dans toutes les banques DM) : cible WHP -> routine DM
+tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H1, 0xef9c,B2_H2, 0xf3ec,B2_POS
+        .long   0x17c0a,B2_OBJ, 0x1d33e,B2_TITLE, TH_LIFE,B2_LIFE, TH_DMG,B2_DMG
+        .long   0,0
+        .org    0x80
 pano:   .incbin "pano.bin"
         .equ    P_SETUP,pano+(0x209766-O)
         .equ    P_DRAW, pano+(0x20992a-O)
-        .global B2_V1,B2_V2,B2_H1,B2_H2,B2_POS,B2_INIT,B2_OBJ,B2_TITLE,B2_STAGE
+        .global B2_V1,B2_V2,B2_H1,B2_H2,B2_POS,B2_INIT,B2_OBJ,B2_TITLE,B2_STAGE,B2_LIFE,B2_DMG
         .equ    B2_V1, pano+(0x209546-O)
         .equ    B2_V2, pano+(0x209512-O)
         .equ    B2_H1, pano+(0x209580-O)
@@ -23,8 +28,48 @@ B2_INIT:
         moveq   #0x10,%d2
         jsr     P_DRAW
         rts
-| objets du stage DM (arbitre, pièges…) : à porter ; les objets de stage WHP ne sont pas créés
-B2_OBJ: rts
+| après le chargement du stage (0x10028, à la place des objets de stage WHP) : panorama, puis objets DM (à porter)
+B2_OBJ: bra     B2_INIT
+| vies de départ en DM (WH2 0x9FEE) : 0x77 chacun, compteur de chutes à 0
+B2_LIFE:
+        move.b  #0x77,0x600c(%a1)
+        move.b  #0x77,0x600d(%a1)
+        clr.b   0x6026(%a1)
+        rts
+| dégâts en DM : barre unique (WH2 0x359F2) — ce que perd la victime (a0), l'attaquant (a3) le gagne ; total 0xEE.
+| Dégâts WHP mis à l'échelle 0x77/0xC0 (vie DM WH2 = une vie normale ; vie normale WHP = 0xC0).
+| Retour : retenue = victime K.-O. (suite WHP 0x4D9DA), sinon suite WHP 0x4DA18.
+B2_DMG: move.b  %d1,0x6a08(%a3)
+        move.w  %d2,-(%sp)
+        moveq   #0,%d2
+        move.b  %d1,%d2
+        mulu.w  #0x77,%d2
+        addi.l  #0x5f,%d2
+        divu.w  #0xc0,%d2
+        tst.w   %d2
+        bne.s   0f
+        moveq   #1,%d2
+0:      cmpi.b  #0xff,0x600c(%a3)
+        bne.s   1f
+        move.b  #1,0x600c(%a3)
+        move.b  #0xed,0x600c(%a0)
+1:      add.b   %d2,0x600c(%a3)
+        bcs.s   8f
+        cmpi.b  #0xee,0x600c(%a3)
+        bcs.s   3f
+8:      move.b  #0xee,0x600c(%a3)
+        bra.s   9f
+3:      sub.b   %d2,0x600c(%a0)
+        bcs.s   9f
+        cmpi.b  #0x3c,0x600c(%a0)       | seuil « vie basse » WHP 0x61/0xC0 ramené à l'échelle DM
+        bcc.s   4f
+        st.b    0x607d(%a0)
+4:      move.w  (%sp)+,%d2
+        andi.b  #0xfe,%ccr
+        rts
+9:      move.w  (%sp)+,%d2
+        ori.b   #1,%ccr
+        rts
 | titre de stage WHP en début de round : pas de titre WHP en DM (WH2 a son propre avant-combat, à porter).
 | Même minutage que WHP (0x1D33E) pour ne pas changer le démarrage du round ; objet placé hors de l'écran.
 B2_TITLE:

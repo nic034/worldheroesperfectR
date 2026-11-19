@@ -34,11 +34,14 @@ assert lo[0x4d55e:0x4d562]==H('4a2e30cd') and lo[0x4d90a:0x4d90e]==H('4a2e30cd')
 assert len(sa)<=60 and len(sb)<=58 and len(sc)<=58
 patch(0x4d564,sa); patch(0x4d910,sb); patch(0x4d966,sc)
 SW={l.split()[2]:int(l.split()[0],16) for l in open('dmsw.sym') if len(l.split())==3}
-patch(0x169d6,J(SW['sw_v1']),H('4eb90000ec60')); patch(0x16a3e,J(SW['sw_v2']),H('4eb90000ebe8'))
-patch(0x16aa2,J(SW['sw_h1']),H('4eb90000f334')); patch(0x16b12,J(SW['sw_h2']),H('4eb90000ef9c'))
-patch(0x16cb0,J(SW['sw_pos']),H('4eb90000f3ec')); patch(0x10022,J(SW['sw_ini']),H('4eb90001711e'))
-patch(0x10028,J(SW['sw_obj']),H('4eb900017c0a'))
-patch(0x1d334,H('237c')+SW['sw_ttl'].to_bytes(4,'big')+H('0004'),H('237c0001d33e0004'))
+# répartiteur TRAP #15 : vecteur 0xBC (BIOS par défaut 0xC00402 -> trap15) ; sites : jsr X.l -> trap #15 ; .long X
+patch(0xbc,SW['trap15'].to_bytes(4,'big'),H('00c00402'))
+T=lambda x: H('4e4f')+x.to_bytes(4,'big')
+for site,x in ((0x169d6,0xec60),(0x16a3e,0xebe8),(0x16aa2,0xf334),(0x16b12,0xef9c),(0x16cb0,0xf3ec),(0x10028,0x17c0a)):
+    patch(site,T(x),H('4eb9')+x.to_bytes(4,'big'))
+patch(0x1d334,H('237c')+SW['th_ttl'].to_bytes(4,'big')+H('0004'),H('237c0001d33e0004'))
+patch(0x103b2,T(SW['th_life'])+H('4e71')*3,H('137c00c0600c137c00c0600d'))
+patch(0x4d9c2,T(SW['th_dmg'])+H('6510604c')+H('4e71')*7,H('17416a089328600c650e0c280061600c644450e8607d603e'))
 for a,new,old in json.load(open('dm_patches.json'))['patches']:
     patch(a,H(new),H(old) if old else None)
 p1=swap(bytes(hi)+bytes(lo))

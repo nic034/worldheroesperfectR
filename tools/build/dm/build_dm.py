@@ -5,7 +5,7 @@ import sys,json,struct,subprocess
 sys.path.insert(0,'/home/claude/scripts'); sys.path.insert(0,'/home/claude/port/dm')
 import rd, wh2stage as W
 R0,R1=0x2f7800,0x300000
-DMPAL,CODE,DATA=0x2f7800,0x2f8800,0x2f8e00
+DMPAL,CODE,DATA=0x2f7800,0x2f8800,0x2f9000
 # stage WH2 -> id WHP (ordre croissant), 2 par banque
 STAGES=[0x12,0x13,0x15,0x16,0x17,0x19,0x1a,0x1c]
 IDS={s:0x15+i for i,s in enumerate(STAGES)}
@@ -66,7 +66,8 @@ for b in range(4):
         p1(0x17774+ID*4, struct.pack('>I',PL))
         p1(0x16916+ID, bytes([1]))
         infos.append(dict(wh2=hex(S),id=hex(ID),bank=2+b,palettes=len(used),couche=n))
-    defs=f"--defsym ID0={IDS[STAGES[2*b]]} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={pairs[2]} --defsym PA1={pairs[3]}"
+    TH={l.split()[2]:int(l.split()[0],16) for l in open('/home/claude/port/dmsw.sym') if len(l.split())==3}
+    defs=f"--defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym ID0={IDS[STAGES[2*b]]} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={pairs[2]} --defsym PA1={pairs[3]}"
     subprocess.check_call(f"cd /home/claude/port/dm && m68k-linux-gnu-as -m68000 {defs} -o b2code.o b2code.s && m68k-linux-gnu-ld -e 0 --section-start=.b2={CODE:#x} -o b2code.elf b2code.o && m68k-linux-gnu-objcopy -O binary -j .b2 b2code.elf b2code.bin",shell=True)
     code=open('/home/claude/port/dm/b2code.bin','rb').read(); assert len(code)<=DATA-CODE; put(CODE,code)
     syms={}
