@@ -18,6 +18,27 @@ patch(0xffc8,H('4eb90004d76c'),H('4eb90001d678'))
 c7=open('c7.bin','rb').read(); assert len(c7)<=60 and lo[0x4d5cc:0x4d5d0]==H('4a2e30cd')
 patch(0x4d5d2,c7)
 patch(0x1711e,H('4eb90004d5d2'),H('4eb900016b6a'))
+# palettes DM : routines de redirection (blocs debug morts) + 8 sites
+import json
+assert lo[0x4d6d8:0x4d6dc]==H('4a2e30cd') and lo[0x4d872:0x4d876]==H('4a2e30cd')
+ph1=open('p1h.bin','rb').read(); ph2=open('p2h.bin','rb').read(); assert len(ph1)<=58 and len(ph2)<=60
+patch(0x4d6de,ph1); patch(0x4d878,ph2)
+J=lambda a: H('4eb9')+a.to_bytes(4,'big')
+patch(0x9308,J(0x4d6de),H('43f81000d2c1')); patch(0xb626,J(0x4d6de),H('43f81000d2c1'))
+patch(0xb8da,J(0x4d6f0),H('41f81000d0c0')); patch(0xb934,J(0x4d6f0),H('41f81000d0c0'))
+patch(0xd4fe,J(0x4d702),H('43f81000d2c0')); patch(0xd5a6,J(0x4d702),H('43f81000d2c0'))
+patch(0xd7ba,J(0x4d878)+H('eb49')+H('4e71')*4,H('41f8100043f900400000eb4941f00000'))
+patch(0x11206,J(0x4d890)+H('4e71'),H('45f8100045f21000'))
+sa=open('dmsw_a.bin','rb').read(); sb=open('dmsw_b.bin','rb').read(); sc=open('dmsw_c.bin','rb').read()
+assert lo[0x4d55e:0x4d562]==H('4a2e30cd') and lo[0x4d90a:0x4d90e]==H('4a2e30cd') and lo[0x4d95e:0x4d962]==H('4a2e30cd')
+assert len(sa)<=60 and len(sb)<=58 and len(sc)<=58
+patch(0x4d564,sa); patch(0x4d910,sb); patch(0x4d966,sc)
+SW={l.split()[2]:int(l.split()[0],16) for l in open('dmsw.sym') if len(l.split())==3}
+patch(0x169d6,J(SW['sw_v1']),H('4eb90000ec60')); patch(0x16a3e,J(SW['sw_v2']),H('4eb90000ebe8'))
+patch(0x16aa2,J(SW['sw_h1']),H('4eb90000f334')); patch(0x16b12,J(SW['sw_h2']),H('4eb90000ef9c'))
+patch(0x16cb0,J(SW['sw_pos']),H('4eb90000f3ec')); patch(0x10022,J(SW['sw_ini']),H('4eb90001711e'))
+for a,new,old in json.load(open('dm_patches.json'))['patches']:
+    patch(a,H(new),H(old) if old else None)
 p1=swap(bytes(hi)+bytes(lo))
 bank1=open('bank1.bin','rb').read()
 import os

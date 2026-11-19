@@ -107,6 +107,18 @@ Mesures : VRAM du combat (`tools/mame/w2v.lua`), lecteurs des tables (`w2pc.lua`
 - **Objets du décor** : sprites 100-109, palette 0xC3.
 - **Palettes** : WH2 charge pour un stage DM les palettes ROM 0x300-0x37F dans les palettes 0x80-0xFF. Le stage en utilise une partie (vus : 0x81-0x8E, 0x90, 0xA9, 0xB0, 0xB1, 0xB4, 0xBB, 0xC3, 0xF1). WHP ne réserve au décor que 0xC0-0xFF (et charge 0x60-0xBF depuis ses propres palettes générales). **Mesuré** (`tools/mame/wpal.lua`, 3 stages WHP, 50 s de combat avec coups spéciaux, attributs de sprites écrits en VRAM) : WHP utilise en combat des palettes 0x80-0xBF hors décor (0x92, 0x9C, 0x9E, 0xAB, sprites 119-249 = persos/effets). → Charger le bloc WH2 0x80-0xFF tel quel casserait des effets WHP. **Choix : renuméroter les palettes du décor DM vers 0xC0-0xFF** (zone que WHP réserve au décor) dans les données portées (colonnes, panorama, objets/pièges). Mêmes couleurs à l'écran. Condition : ≤ 64 palettes distinctes par stage DM (Skinhead : ~17 vues) → inventaire exhaustif par stage en lisant les données (pas seulement ce qui est affiché).
 
+## Fait : premier stage DM affiché dans WHP (Skinhead, 19/11 22h)
+Vidéo de travail : combat DM sur le décor Skinhead de WH2 (foule, ring, sol « 2 HEROES », bandeau), combat WHP inchangé en mode NORMAL.
+- **Banque DM** (`tools/build/dm/build_dm.py` → `bank2.bin`) : copie de la zone haute WHP ; 0x2F7800-0x2FFFFF reçoit palettes DM, liste de palettes, couche en colonnes, tables du panorama, code du panorama WH2. Place restante : ~27 Ko.
+- **Couche en colonnes** : format décodé (`tools/build/dm/wh2stage.py`, `tools/analyse/colparse.py`) — segments à en-tête 5 octets (type/longueur, palette, attribut bas, tuile) puis 0-3 octets par tuile selon le type ; 64 tuiles par flux ; découpage vérifié sur les 8 stages (les flux s'enchaînent exactement). Conversion : relogement des pointeurs, **palettes renumérotées** vers 0xC0+, **bit 0x40 de l'attribut** (tuiles WH2 à +0x2000000).
+- **Panorama** : code WH2 0x20950C-0x2099E1 recopié tel quel dans la banque (tests de `$300F` neutralisés) ; variables `$504/$520/$524` libres dans WHP (vérifié : seulement effacées au démarrage). Branché par 6 aiguillages en ROM fixe (`src/asm/dmsw.s`, blocs debug 0x4D564/0x4D910/0x4D966) : dessin initial (0x10022), défilement vertical (0x169D6, 0x16A3E), horizontal (0x16AA2, 0x16B12), position (0x16CB0). Aiguillage = `$3005` dans [0x15, 0x1C] → code de la banque, sinon code WHP.
+- **Palettes** : WHP lit ses palettes en ROM fixe 0x1000 + n×32 (n ≤ 0x3FF, tous pris). Index ≥ 0x400 redirigés vers la banque DM par 5 petites routines (`src/asm/palhelp.s`, blocs 0x4D6DE/0x4D878) branchées sur les 8 sites de lecture. Palette 0xFF (ombres WHP) = couleur de l'ombre WH2.
+- Inventaire des palettes des 8 stages : 5 à 24 palettes chacun (≤ 64) → la renumérotation tient pour tous.
+- Provisoire : tout combat DM est forcé sur le stage 0x15 = Skinhead (`stg.s`).
+
+## Reste pour Skinhead
+- Arbitre et objets du stage (WH2 0x4F8E6…), animation de palette du bandeau (WH2 table 0xB870 → `$3040/$3044`), ombres encore bleutées par moments à vérifier, musique.
+
 ## Ordre de travail
 1. Délimiter les données de décor WHP dans la zone haute ; construire la banque 2 (copie + emplacement libéré) ; bascule banque 2 au début d'un combat DM, banque 0 à la fin ; test de non-régression sur tous les persos.
 2. Règles sans décor : minuterie 200, vies 0x77, barre « tir à la corde », bonus de temps, fin de round. Testable sur un stage WHP existant.
