@@ -100,6 +100,13 @@ Total ≈ 55 Ko : trop pour les 34 Ko libérés dans une seule banque. **Solutio
 - Tables WHP par stage lues à l'initialisation : 0x164D6 (couches), 0x168D6 (`$300C`), 0x16916 (`$3024`/`$3020`), 0x16936 (`$3017`), 0x16976 (musique, via 0xD190), 0x16F26, 0x17774 (palettes). Les entrées 0x15-0x1F existent avec des valeurs par défaut.
 - Musique : la musique de stage de WHP est choisie par stage (0x16976). La musique WH2 (type 0x40) n'est pas encore portée → à traiter pour les stages DM.
 
+## Anatomie d'un stage DM de WH2 (Skinhead 0x1A, relevé 19/11 21h)
+Mesures : VRAM du combat (`tools/mame/w2v.lua`), lecteurs des tables (`w2pc.lua`).
+- **Couche 1 (colonnes)** : structure 0xFECC[stage] → 0x2C81C8, sprites 1-21, palettes 0x81-0x8E. Même format et même moteur que WHP → copiable.
+- **Couche 2 (« panorama »)** : structure commune 0x10FDE (`$238` = table de paires 0x102CC + stage×8 → 0x2DCAEC [0x780 octets] et 0x2CD4AC [0x640 octets]), sprites 50-81, base de sprite 0x32. Ce sont des bandes de sprites toutes faites (mots tuile + attribut, 32 sprites de 12 ou 5 tuiles), mises à jour par WH2 0x209766-0x2099E0 (installation, défilement 0x20992A → 0x209522/0x20955C/0x209596/0x209652). **Ce mode de couche n'existe pas dans WHP** (aucune routine équivalente, recherche normalisée) : WHP ne fait que des couches en colonnes (sa 2e couche est aussi en sprite 0x32). → Ce code WH2 (~1,2 Ko) doit être porté dans la banque DM et appelé à la place de la mise à jour de la 2e couche WHP pendant un combat DM.
+- **Objets du décor** : sprites 100-109, palette 0xC3.
+- **Palettes** : WH2 charge pour un stage DM les palettes ROM 0x300-0x37F dans les palettes 0x80-0xFF. Le stage en utilise une partie (vus : 0x81-0x8E, 0x90, 0xA9, 0xB0, 0xB1, 0xB4, 0xBB, 0xC3, 0xF1). WHP ne réserve au décor que 0xC0-0xFF (et charge 0x60-0xBF depuis ses propres palettes générales). **À trancher par mesure** : soit WHP n'utilise pas 0x80-0xBF en combat (alors chargement WH2 tel quel), soit renumérotation des palettes dans les données du décor (mêmes couleurs, autre numéro — fidèle à l'écran).
+
 ## Ordre de travail
 1. Délimiter les données de décor WHP dans la zone haute ; construire la banque 2 (copie + emplacement libéré) ; bascule banque 2 au début d'un combat DM, banque 0 à la fin ; test de non-régression sur tous les persos.
 2. Règles sans décor : minuterie 200, vies 0x77, barre « tir à la corde », bonus de temps, fin de round. Testable sur un stage WHP existant.
