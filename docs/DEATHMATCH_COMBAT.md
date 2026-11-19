@@ -40,7 +40,7 @@ Relevé fait sur WH2 (MAME 0.264, set MVS) : lecture des 95 tests du drapeau `$4
 ## Décisions de Nicolas (19/11)
 - Fidélité maximale à WH2 pour tout le mode deathmatch.
 - Personnage WHP sans stage DM dans WH2 → **stage DM tiré au hasard** parmi les 8.
-- **IA : celle de WHP est conservée** (les 56 points d'IA DM de WH2 ne sont pas portés). Écart assumé : l'ordinateur ne connaît pas les pièges.
+- **IA : celle de WHP reste la base, avec le comportement DM de WH2 face aux pièges et aux murs** (les 56 points d'IA DM de WH2, transposés aux profils d'IA de WHP).
 
 ## Les 56 tests de l'IA (zone haute WH2 0x2108AE-0x226E32)
 8 blocs identiques de 7 tests (un par profil d'IA) : l'ordinateur évite les murs (`$2(a5)` comparé à 0x8000), ne déclenche pas certaines attaques, etc. À transposer aux profils d'IA de WHP.
@@ -75,5 +75,6 @@ Choix retenu : **1**, sous réserve du prérequis.
 4. Les 7 autres stages, une trace de couverture par stage.
 5. Avant-combat (titre DEATH MATCH, bandeau), écran VS.
 6. Attribution des stages : table WH2 pour les persos communs, tirage au hasard pour les autres.
+7. IA : greffe des 56 points DM de WH2 (évitement des pièges/murs) dans les profils d'IA de WHP.
 
 Estimation honnête : les étapes 1-2 représentent une session, puis environ une session par stage. Le nombre de stages restants (8) fait de cette phase la plus longue du projet.
