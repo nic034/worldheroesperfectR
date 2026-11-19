@@ -75,6 +75,6 @@ Choix retenu : **1**, sous réserve du prérequis.
 4. Les 7 autres stages, une trace de couverture par stage.
 5. Avant-combat (titre DEATH MATCH, bandeau), écran VS.
 6. Attribution des stages : table WH2 pour les persos communs, tirage au hasard pour les autres.
-7. IA : greffe de la logique DM générique de WH2 (évitement des pièges/murs) dans l'IA WHP de **chaque** perso, y compris ceux absents de WH2 (décision de Nicolas : adapter). Variables d'état de l'IA (`$6045`…) à retrouver dans l'IA WHP.
+7. IA : greffe de la logique DM générique de WH2 (évitement des pièges/murs) dans l'IA WHP de **chaque** perso, y compris ceux absents de WH2 (décision de Nicolas : adapter). **Uniquement en DEATH MATCH** (test de 0x105F00, comme WH2 teste $4131) : IA NORMAL de WHP inchangée. Variables d'état de l'IA (`$6045`…) à retrouver dans l'IA WHP.
 
 Estimation honnête : les étapes 1-2 représentent une session, puis environ une session par stage. Le nombre de stages restants (8) fait de cette phase la plus longue du projet.
