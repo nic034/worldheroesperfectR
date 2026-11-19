@@ -11,7 +11,7 @@ Hack de **World Heroes Perfect** (Neo Geo, ADK 1995) : ajout du **mode Deathmatc
 | Écran titre « World Heroes Perfect R » (R rouge sous le TM) | ✅ fait, testé MAME (AES + UniBIOS 4.0) |
 | Écran MODE SELECT de WH2 (NORMAL GAME / DEATH MATCH) | ✅ fonctionnel : 1 joueur, 2 joueurs, désaccord → tirage au sort, temps écoulé, joueur qui rejoint pendant l'écran |
 | Trame de fond « WORLD HEROES PERFECT » sur le MODE SELECT | ✅ fait |
-| Sons de WH2 (pilote Z80 ADK v8.5 → v8.8.7) | ⏳ à faire (actuellement les numéros de sons WH2 jouent des sons WHP) |
+| Sons de WH2 du MODE SELECT (voix « DEATH MATCH », effets) | ✅ portés : commandes WH2 jouées depuis les tables WH2 (pilote Z80 étendu), 136 échantillons WH2 ajoutés en V4. Écarts : musique WH2 non portée, effets SSG au volume WHP |
 | 8 stages deathmatch (pièges, décors, bandeau) | ⏳ à faire |
 | IA deathmatch de l'ordinateur (1 joueur) | ⏳ à faire |
 | Prototype v1 « murs piégés » (hors WH2, historique) | archivé dans `src/prototype/` |
@@ -33,7 +33,8 @@ Détails : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 - **P** : P1 + P2 banquée.
 - **C** : > 32 Mo de sprites adressables (tuiles WH2 à +0x2000000) ; tuiles du R dans la moitié haute libre de c3/c4.
-- **M1 / V** : seront modifiées pour les sons WH2.
+- **M1** : 256 Ko (au lieu de 128 Ko) — extension du pilote + tables WH2 dans la banque 8.
+- **V** : +2 Mo (`dm-v4`, à 0x600000) pour les échantillons WH2 absents de WHP.
 
 ## Construire (environnement actuel)
 
@@ -41,7 +42,7 @@ Prérequis : `mame` (0.264 testé), `binutils-m68k-linux-gnu`, Python 3 + `capst
 
 1. `tools/analyse/mkset.py` : remet les sets ROM aux noms MAME (attention : dans les dumps utilisés, les moitiés de 2 Mo de 090-c1/c2 sont inversées par rapport à MAME).
 2. Captures MAME de WH2 (`tools/mame/w6.lua` : RAM + palettes à l'entrée du MODE SELECT, `w11.lua` : VRAM).
-3. `tools/build/gen_env.py` puis `tools/build/rebuild.sh` (assemble `src/asm/*.s`, construit la banque 1, produit P1/P2 et le set `whpdm`).
+3. `tools/build/gen_env.py` puis `tools/build/rebuild.sh` (assemble `src/z80/ext.asm` → M1/V4 via `build_snd.py`, assemble `src/asm/*.s`, construit la banque 1, produit P1/P2 et le set `whpdm`). Prérequis supplémentaire : `z80asm`.
 4. Art : `tools/art/pattern_perfect.py`, `tools/art/r_titre.py`.
 5. Lancer : `mame aes -bios unibios40 -cart whpdm -hashpath hash -rompath <roms>`.
 

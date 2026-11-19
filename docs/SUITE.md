@@ -1,20 +1,14 @@
-# Suite du portage — état au 19/11/2026 00:35 et marche à suivre
+# Suite du portage — état au 19/11/2026 19:10 et marche à suivre
 
 ## Fait et testé (MAME 0.264, AES + UniBIOS 4.0)
 - Titre « World Heroes Perfect R ».
 - MODE SELECT de WH2 : 1J, 2J, désaccord → tirage au sort, temps écoulé (minuterie de WHP, réarmée à 0x2C0 par WH2), joueur qui rejoint pendant l'écran (retour au PLAYER SELECT comme WH2 0x188C8 ; `$3408` vivant conservé en sortie).
 - Résultat du mode : `0x105F00` (0/1), `0x105F01` (choix par joueur).
 
-## 1. Sons (prochaine étape)
-Constats :
-- Même pilote Z80 ADK : WH2 v8.5 (NMI 0x0C53), WHP v8.8.7 (NMI 0x0D70, file de commandes 0x0DF0).
-- Les deux M1 (128 Ko) sont **pleines** : la fusion impose une M1 agrandie (fenêtres banquées du Z80, ports 0x08-0x0B ; 8 bits × 16 Ko), donc une M1 plus grosse sur la cartouche et dans la softlist (`audiocpu`).
-- Les V-ROM WHP font 6 Mo ; les échantillons WH2 (4 Mo) iront à partir de 0x600000.
-- Le MODE SELECT envoie 0xE2, 0xE3, 0xEC, 0xEE (via WH2 0xAA26). `tools/mame/snd1.lua` envoie des commandes brutes au Z80 et enregistre (`-wavwrite`) ; il faut le faire pendant un passage **silencieux** pour comparer WH2/WHP (le premier essai était pollué par la musique d'attract).
-Marche à suivre :
-1. Désassembler la boucle principale du pilote WHP à partir de 0x0DF0 (z80dasm), trouver la table de commandes (pointeurs de séquences) et le format des entrées ADPCM-A (adresses début/fin en V-ROM).
-2. Même chose côté WH2, extraire les séquences + échantillons de chaque commande utilisée par le deathmatch.
-3. Ajouter ces commandes à des numéros libres du pilote WHP (données dans la zone M1 étendue), échantillons à +0x600000 ; table de correspondance numéro WH2 → numéro WHP appliquée dans la copie relogée de WH2 0xAA26.
+## 1. Sons — fait (19/11/2026)
+- Commandes son WH2 du MODE SELECT (0xE2, 0xE3, 0xEC, 0xEE) jouées depuis les tables WH2 : préfixe 0x04 côté 68000 (`src/asm/snd68.s`), extension du pilote Z80 (`src/z80/ext.asm`), M1 256 Ko, `dm-v4` (136 échantillons WH2). Détails : `docs/ARCHITECTURE.md` §5.
+- Tests : `tools/mame/s2.lua`/`s3.lua` (trace ADPCM-A, l'écoute des ports doit couvrir 0x0000-0xFFFF, port = adresse & 0xFF), `s4.lua` (non-régression des sons du combat WHP).
+- Restes optionnels : données SSG de WH2 (volume), musique WH2 (type 0x40, actuellement ignorée). Pour les stages, chaque nouveau son WH2 passe par le même mécanisme : il suffit que le code WH2 relogé l'envoie par 0x200A52.
 
 ## 2. Règles du deathmatch dans le combat
 - 41 tests du drapeau `$4131` dans le moteur WH2 (zone 0x8000-0x47FFF) : à lister avec `tools/analyse/ms_full.py` / `d68.py` et classer (choix du stage, HUD, minuterie de round `$4108 = 0x200` en 0x009E84, fin de round…).
@@ -29,5 +23,5 @@ Marche à suivre :
 - 54 tests de `$4131` dans le code par personnage de WH2 (0x210000-0x227FFF, routine commune 0x212FA6) → transposition aux tables d'IA des persos WHP.
 
 ## Limites connues
-- Pendant le MODE SELECT, les numéros de sons WH2 jouent des sons WHP.
+- Musique WH2 non portée ; effets SSG au volume WHP.
 - Scripts avec chemins absolus de l'environnement de travail.

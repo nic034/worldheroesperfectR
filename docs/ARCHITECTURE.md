@@ -31,7 +31,21 @@ Stub : si un joueur a rejoint pendant l'écran, retour au PLAYER SELECT (comme W
 - Trame du MODE SELECT : tuiles 0xA452+col+8*ligne repeintes (« PERFECT » issu du logo WHP).
 - R du titre : tuiles 0x18000-0x18005, sprites 378-379, palette 0x4F (index 13 = rouge pur affiché).
 
-## 5. Reste à faire
-1. Sons : fusion des tables de commandes du pilote ADK + échantillons WH2 en V-ROM (> 0x600000).
-2. 8 stages deathmatch : 41 points du moteur WH2 testent le drapeau $4131 (stages, HUD, déroulement) → à porter dans le combat WHP.
-3. IA deathmatch (54 points dans le code par personnage de WH2) → transposition aux persos WHP.
+## 5. Sons WH2
+
+**Côté 68000** (`src/asm/snd68.s`, 0x230100) : la copie relogée de WH2 écrivait dans sa propre file son (`$2B0`), que WHP ne vide jamais. L'appel WH2 0x200A52 est détourné vers `t_snd`, qui pousse dans la file WHP (0x9C66). Toute commande WH2 0x04-0xEE est précédée du préfixe **0x04** (« commande WH2 suit »).
+
+**Côté Z80** (`src/z80/ext.asm`, copié en RAM 0xFC00 au démarrage par un chargeur logé dans les trous des RST) :
+- crochet 1 (0x046D) : préfixe 0x04 → drapeau ; à la commande suivante, banque 8 ouverte sur la fenêtre 0x8000 (port 0x0B), lecture de l'entrée WH2 (table principale 0x8200 ou table alternative 0x8C00), copie de l'entrée et de l'échantillon converti, banque 2 rendue, puis branchement dans le pilote WHP (0x048C) ;
+- crochet 2 (0x05EF) : si l'échantillon vient de WH2, pointeur sur la copie au lieu de `(0x2E04)`.
+- type 0x40 (musique WH2) : ignoré.
+
+**Données** (`tools/build/build_snd.py`) : M1 256 Ko, banque 8 = extension + table de commandes WH2 (0x644A) + table d'échantillons convertie + table alternative (0x680A). Échantillons : 112 déjà présents dans les V-ROM WHP (réutilisés), 136 ajoutés dans `dm-v4` (0x600000+).
+
+**Vérifié** (trace MAME) : `68k→Z80 04 E2` → `ADPCM-A canal 5 départ 0x6BE400` (voix « DEATH MATCH » de WH2) ; sons du combat WHP inchangés (écritures YM2610, niveau audio non nul).
+
+**Écarts connus** : effets SSG 0xEC/0xEE joués avec les données SSG de WHP (même mélodie, WH2 plus fort) ; musique de sélection WH2 non portée (celle du PLAYER SELECT WHP continue).
+
+## 6. Reste à faire
+1. 8 stages deathmatch : 41 points du moteur WH2 testent le drapeau $4131 (stages, HUD, déroulement) → à porter dans le combat WHP.
+2. IA deathmatch (54 points dans le code par personnage de WH2) → transposition aux persos WHP.

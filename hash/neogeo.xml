@@ -19,13 +19,14 @@
 			<dataarea name="fixed" size="0x040000">
 				<rom offset="0x000000" size="0x020000" name="090-s1.s1" />   <!-- mask rom TC531000 -->
 			</dataarea>
-			<dataarea name="audiocpu" size="0x020000">
-				<rom offset="0x000000" size="0x020000" name="090-m1.m1" />   <!-- mask rom TC531001 -->
+			<dataarea name="audiocpu" size="0x040000">
+				<rom offset="0x000000" size="0x040000" name="dm-m1.m1" />   <!-- mask rom TC531001 -->
 			</dataarea>
-			<dataarea name="ymsnd:adpcma" size="0x600000">
+			<dataarea name="ymsnd:adpcma" size="0x800000">
 				<rom name="090-v1.v1" offset="0x000000" size="0x200000" />   <!-- mask rom TC5316200 -->
 				<rom name="064-v2.v2" offset="0x200000" size="0x200000" />   <!-- mask rom TC5316200 -->
-				<rom name="090-v3.v3" offset="0x400000" size="0x200000" />   <!-- mask rom TC5316200 -->
+				<rom name="090-v3.v3" offset="0x400000" size="0x200000" />
+				<rom name="dm-v4.v4" offset="0x600000" size="0x200000" />   <!-- mask rom TC5316200 -->
 			</dataarea>
 			<dataarea name="sprites" size="0x2c00000">
 				<rom loadflag="load16_byte" name="090-c1.c1" offset="0x000000" size="0x400000" />    <!-- mask rom TC5332205 -->
