@@ -43,7 +43,7 @@ Relevé fait sur WH2 (MAME 0.264, set MVS) : lecture des 95 tests du drapeau `$4
 - **IA : celle de WHP reste la base, avec le comportement DM de WH2 face aux pièges et aux murs** (les 56 points d'IA DM de WH2, transposés aux profils d'IA de WHP).
 
 ## Les 56 tests de l'IA (zone haute WH2 0x2108AE-0x226E32)
-8 blocs identiques de 7 tests (un par profil d'IA) : l'ordinateur évite les murs (`$2(a5)` comparé à 0x8000), ne déclenche pas certaines attaques, etc. À transposer aux profils d'IA de WHP.
+8 blocs **quasi identiques** (même code, mêmes 7 tests aux mêmes positions à quelques octets près, vérifié) : la logique DM de l'IA est générique, copiée dans chaque module d'IA : l'ordinateur évite les murs (`$2(a5)` comparé à 0x8000), ne déclenche pas certaines attaques, etc. À transposer aux profils d'IA de WHP.
 
 ## Couverture : code exécuté seulement en DM
 1033 adresses en 76 zones. Principales : 0x01A19A-0x01A500 (avant-combat), 0x04F8E6-0x04FEA6 (objets DM), 0x01064C-0x010732 et 0x010DB2 (chargement du stage), 0x0364BE-0x036528, 0x02CAA4-0x02CB88 (jauges), et dans le moteur haut 0x208AF2-0x20B39C (couches de décor, palettes). Liste complète : `tools/analyse/pcs_dm_diff.txt` (régénérable par `tools/mame/wtr.lua` + `tools/analyse/pcset.py`).
@@ -75,6 +75,6 @@ Choix retenu : **1**, sous réserve du prérequis.
 4. Les 7 autres stages, une trace de couverture par stage.
 5. Avant-combat (titre DEATH MATCH, bandeau), écran VS.
 6. Attribution des stages : table WH2 pour les persos communs, tirage au hasard pour les autres.
-7. IA : greffe des 56 points DM de WH2 (évitement des pièges/murs) dans les profils d'IA de WHP.
+7. IA : greffe de la logique DM générique de WH2 (évitement des pièges/murs) dans l'IA WHP de **chaque** perso, y compris ceux absents de WH2 (décision de Nicolas : adapter). Variables d'état de l'IA (`$6045`…) à retrouver dans l'IA WHP.
 
 Estimation honnête : les étapes 1-2 représentent une session, puis environ une session par stage. Le nombre de stages restants (8) fait de cette phase la plus longue du projet.
