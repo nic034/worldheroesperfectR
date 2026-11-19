@@ -74,6 +74,20 @@ Méthode : jeux de test où la table des stages est forcée (WHP 0x110BE, 4×16 
 - **WH2, 8 stages DM** : ~154 blocs propres à un seul stage (≤ 38 Ko, majorant : granularité de 256 octets et bruit dû aux actions différentes des persos d'un combat à l'autre) + ~22 blocs communs au DM, + le code DM (zone basse WH2, ~20 Ko lus, avec bruit).
 - **Bilan provisoire : le besoin (≈ 40-50 Ko) dépasse les 34 Ko libérés.** Il faut soit des tailles exactes (en suivant les structures de décor, au lieu des blocs de 256 octets), soit libérer d'autres données WHP inutiles en combat DM (rôle probable : animations de fond propres aux stages WHP, repérées en 0x2C1700, 0x275500… mais pas encore prouvées).
 
+## Mesure à l'octet et choix du banking (19/11, 20h30)
+Mesure par octet (`tools/mame/w2b.lua`, joueur qui traverse tout le décor, référence = combat NORMAL `w2bn.lua`) :
+- Données propres à chaque stage DM (zone haute WH2) : **3,5 à 4,5 Ko par stage** (31 Ko lus pour les 8), en 3 morceaux par stage : emplacement de 0x640 octets (zone 0x2CC1EC-0x2D3EEC), emplacement de 0x780 octets (zone 0x2DB46C-0x2E60EC), données de couche (0x2ED800-0x2F0E00) + quelques images d'objets (0x284000-0x2B3000). En comptant les emplacements entiers : ≤ 4,5 Ko par stage.
+- Commun aux 8 stages DM : ~1,4 Ko lus (images 0x2A3452-0x2AC705) + 1,5 Ko partagé entre quelques stages.
+- **Palettes DM : zone basse WH2 0x7000-0x7FFF** (index 0x300, 0x80 palettes, 7 stages) et 0x6000-0x6FFF (index 0x280, stage 0x16). Le chargeur de WHP lit les palettes en ROM fixe 0x1000 + index×32 (zone 0x1000-0x8FFF, pleine) : en DM, les palettes seront lues dans la banque du combat (crochet sur le chargeur).
+- Code DM (zone basse WH2) : ~10-15 Ko à estimer exactement.
+
+Total ≈ 55 Ko : trop pour les 34 Ko libérés dans une seule banque. **Solution retenue : plusieurs banques DM.**
+- Banque 0 : WHP d'origine. Banque 1 : MODE SELECT (WH2).
+- **Banques 2 à 5 : chacune = copie de la zone haute WHP où 0x2F7800-0x2FFFFF reçoit le code DM + 2 stages DM** (≈ 4 + 2×4,5 + 3 + 12 ≈ 28 Ko ≤ 34 Ko).
+- Un combat DM sélectionne la banque de son stage au chargement du stage, la banque 0 est rétablie à la fin du combat.
+- Matériel : registre de banque 0x2FFFF0 sur 3 bits (MAME : 8 banques au plus), P2 = 5 Mo. **La carte PROG/flashcart visée doit gérer le banking standard au-delà de 2 Mo de P2** (à vérifier pour la carte réelle).
+- Espace « inutilisé » dans les ROM WHP : < 15 Ko en zone basse et ~29 Ko en zone haute, en petites suites de zéros situées dans des tables de données, sans preuve qu'elles soient libres → non utilisé.
+
 ## Ordre de travail
 1. Délimiter les données de décor WHP dans la zone haute ; construire la banque 2 (copie + emplacement libéré) ; bascule banque 2 au début d'un combat DM, banque 0 à la fin ; test de non-régression sur tous les persos.
 2. Règles sans décor : minuterie 200, vies 0x77, barre « tir à la corde », bonus de temps, fin de round. Testable sur un stage WHP existant.
