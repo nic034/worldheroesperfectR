@@ -68,6 +68,12 @@ Le moteur WHP lit pendant tout le combat les données de la fenêtre 0x200000 (i
 
 Choix retenu : **1**, sous réserve du prérequis.
 
+## Mesure de la place (19/11, 20h)
+Méthode : jeux de test où la table des stages est forcée (WHP 0x110BE, 4×16 octets : le stage WHP dépend du rang du combat et d'un tirage 0-3, pas de l'adversaire ; WH2 0xAD72 `addi.b #$10,d4` → `move.b #stage,d4`), écoute des lectures de la zone 0x200000-0x2FFFFF pendant ~850 images de combat, par blocs de 256 octets (`tools/mame/wpst.lua`, `w2st.lua`). Les 8 stages DM de WH2 tournent tous ainsi (capture vérifiée).
+- **WHP** : les données de décor occupent un seul bloc continu, **0x2F7800-0x2FFFFF (34 Ko)**, découpé stage par stage dans l'ordre ; aucun de ses blocs n'est lu par tous les stages (seulement les blocs de frontière entre deux stages voisins). → Libérable dans la banque 2 pendant un combat DM.
+- **WH2, 8 stages DM** : ~154 blocs propres à un seul stage (≤ 38 Ko, majorant : granularité de 256 octets et bruit dû aux actions différentes des persos d'un combat à l'autre) + ~22 blocs communs au DM, + le code DM (zone basse WH2, ~20 Ko lus, avec bruit).
+- **Bilan provisoire : le besoin (≈ 40-50 Ko) dépasse les 34 Ko libérés.** Il faut soit des tailles exactes (en suivant les structures de décor, au lieu des blocs de 256 octets), soit libérer d'autres données WHP inutiles en combat DM (rôle probable : animations de fond propres aux stages WHP, repérées en 0x2C1700, 0x275500… mais pas encore prouvées).
+
 ## Ordre de travail
 1. Délimiter les données de décor WHP dans la zone haute ; construire la banque 2 (copie + emplacement libéré) ; bascule banque 2 au début d'un combat DM, banque 0 à la fin ; test de non-régression sur tous les persos.
 2. Règles sans décor : minuterie 200, vies 0x77, barre « tir à la corde », bonus de temps, fin de round. Testable sur un stage WHP existant.
