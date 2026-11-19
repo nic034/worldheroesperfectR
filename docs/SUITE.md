@@ -11,6 +11,7 @@
 - Restes optionnels : données SSG de WH2 (volume), musique WH2 (type 0x40, actuellement ignorée). Pour les stages, chaque nouveau son WH2 passe par le même mécanisme : il suffit que le code WH2 relogé l'envoie par 0x200A52.
 
 ## 2. Règles du deathmatch dans le combat
+**Relevé complet fait : voir `docs/DEATHMATCH_COMBAT.md`** (rôle des 39 tests du moteur, couverture DM/NORMAL, différences WHP, ordre de travail).
 - 41 tests du drapeau `$4131` dans le moteur WH2 (zone 0x8000-0x47FFF) : à lister avec `tools/analyse/ms_full.py` / `d68.py` et classer (choix du stage, HUD, minuterie de round `$4108 = 0x200` en 0x009E84, fin de round…).
 - Dans WHP, le drapeau est `0x105F00` (et non `$4131`, qui a un autre usage potentiel dans WHP) : chaque comportement porté le lira là.
 
