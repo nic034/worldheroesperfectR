@@ -5,7 +5,7 @@ import sys,json,struct,subprocess
 sys.path.insert(0,'/home/claude/scripts'); sys.path.insert(0,'/home/claude/port/dm')
 import rd, wh2stage as W
 R0,R1=0x2f7800,0x300000
-DMPAL,CODE,DATA=0x2f7800,0x2f8800,0x2f9800
+DMPAL,CODE,REFA,DATA=0x2f7800,0x2f8800,0x2fa000,0x2fa800   # REFA : code WH2 relogé (arbitre)
 # stage WH2 -> id WHP (ordre croissant), 2 par banque
 STAGES=[0x12,0x13,0x15,0x16,0x17,0x19,0x1a,0x1c]
 IDS={s:0x15+i for i,s in enumerate(STAGES)}
@@ -36,15 +36,55 @@ for c,t in zip(TOPC,FREE4): tab[c-0x60]=t&0xff; s1p.append((t,0x300+c))
 for c,t in zip(BOTC,FREEA): tab[64+c-0x60]=t&0xff; s1p.append((t,0x300+c))
 open('/home/claude/port/dm/bartab.bin','wb').write(bytes(tab))
 json.dump(s1p,open('/home/claude/port/dm/s1patch.json','w'))
+open('/home/claude/port/dm/sndtab.bin','wb').write(rd.B('wh2',0xaa6c,256))   # WH2 0xAA6C : correspondance des sons
+import wh2port
+# arbitre WH2 0x4F8E6-0x4FEBC (+ WH2 0x2B078, suivi horizontal) : relogé à REFA, identique dans toutes les banques
+RA6={0x4137:0x105f06-0x108000, 0x41dc:0x105f0a-0x108000, 0x4146:0x105f07-0x108000, 0x4148:0x105f08-0x108000,
+     0x4338:0x105f0c-0x108000, 0x3031:0x3016}
+REFEND=0x4febc; X7E=REFA+(REFEND-0x4f8e6)
+REFEXT={0x20b9e0:0xf85c, 0x200a30:0x9c46, 0x2b078:X7E, 0xaa26:CODE+0xe0, 0xd96e:0x1375a}
+refbin=wh2port.port(0x4f8e6,REFEND,REFA,
+    [(0x4f8e6,0x4f978),(0x4f994,0x4fa3e),(0x4fb68,0x4fb74),(0x4fb94,0x4fcaa),(0x4fcb2,0x4fe4c),(0x4fe54,REFEND)],
+    [0x4fa3e+4*i for i in range(10)]+[0x4fb74+4*i for i in range(8)],REFEXT,RA6,
+    IMM={0x4f994:(b'\x00\x12',b'\x00\xff')},          # compagnon (images de type 0, non gérées par WHP) : désactivé pour l'instant
+    extra=rd.B('wh2',0x2b078,0x2b09e-0x2b078))
+refbin=bytearray(refbin)
+for a in (0x4fd24,0x4fd52):     # cmpi.b #$10,$60DB(a2) (joueur dans l'état « compté » de WH2) -> cmpi.b #$FE,CNT
+    o=a-0x4f8e6; assert refbin[o:o+6]==bytes.fromhex('0c2a001060db'),refbin[o:o+6].hex()
+    refbin[o:o+6]=bytes.fromhex('0c2e00fe')+struct.pack('>h',0x105f06-0x108000)
+assert len(refbin)<=DATA-REFA
 open('/home/claude/port/dm/bcd2asc.bin','wb').write(rd.B('wh2',0xdeac,0xdee4-0xdeac))
 syms0=None
+# Images d'objets DM de WH2 (arbitre, chiffres du compte, lettres, bulle BANG!) : même numéro d'image que dans WH2,
+# ces numéros pointent vers l'image vide 0x272800 dans WHP. Copiées dans chaque banque DM.
+OBJPAL={0x77:(48,0xf0),0x07:(49,0xf1),0x5c:(50,0xf2),0x08:(51,0xf3)}   # palette WH2 -> (case DMPAL, palette WHP en combat DM)
+OBJIDS=list(range(0x4ab0,0x4b20,4))+list(range(0x5e48,0x5edc,4))+list(range(0x57f4,0x5800,4))
+_fr=sorted(set(v for v in (rd.L('wh2',0x295000+i*4) for i in range(0x4000)) if 0x200000<=v<0x300000))
+def frame_blob(i):
+    import bisect
+    p=rd.L('wh2',0x295000+i); n=_fr[bisect.bisect_right(_fr,p)]-p
+    d=bytearray(rd.B('wh2',p,n)); t=d[6]; assert t in (2,3),(hex(i),t)
+    if d[8]==0 and d[9]==0: return p,struct.unpack('>I',d[12:16])[0]-p,bytes(d)   # image vide (clignotement)
+    assert d[8] in OBJPAL,(hex(i),hex(d[8])); d[8]=OBJPAL[d[8]][1]
+    assert not d[9]&0x40; d[9]|=0x40
+    mp=struct.unpack('>I',d[12:16])[0]; assert p<mp<p+n,(hex(i),hex(mp))
+    if t==2:      # entrées 0x80 : changement d'attributs (eor octet bas + palette relative)
+        w,h=d[4],d[5]; o=mp-p
+        for _ in range(w+1):
+            r=h+1
+            while r>0:
+                b=d[o]
+                if b<0x80: o+=2; r-=1
+                elif b&0x40: r-=d[o+1]+1; o+=2          # suite de cases vides
+                else: assert d[o+1]==0,(hex(i),'palette relative'); o+=4; r-=1
+    return p,mp-p,bytes(d)
 for b in range(4):
     bank=bytearray(whphi); bank[R0-0x200000:]=b'\xff'*(R1-R0)
     cur=[DATA]
     def alloc(n,al=2):
         cur[0]=(cur[0]+al-1)&~(al-1); a=cur[0]; cur[0]+=n; assert cur[0]<=R1,'banque pleine'; return a
     def put(a,data): bank[a-0x200000:a-0x200000+len(data)]=data
-    put(DMPAL,b'\0'*0x1000)
+    put(DMPAL,b'\0'*0x1000); put(REFA,bytes(refbin))
     pairs=[]
     for k in range(2):
         S=STAGES[2*b+k]; ID=IDS[S]
@@ -81,10 +121,15 @@ for b in range(4):
         p1(0x17774+ID*4, struct.pack('>I',PL))
         p1(0x16916+ID, bytes([1]))
         infos.append(dict(wh2=hex(S),id=hex(ID),bank=2+b,palettes=len(used),couche=n))
+    for i in OBJIDS:
+        p,mo,blob=frame_blob(i); a=alloc(len(blob)); blob=bytearray(blob); blob[12:16]=struct.pack('>I',a+mo); put(a,bytes(blob))
+        put(0x262800+i, struct.pack('>I',a))
+    for k in range(2):
+        for wp,(slot,dst) in OBJPAL.items(): put(DMPAL+k*0x800+32*slot, rd.B('wh2',0x1000+wp*32,32))
     TH={l.split()[2]:int(l.split()[0],16) for l in open('/home/claude/port/dmsw.sym') if len(l.split())==3}
-    defs=f"--defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym TH_BARS={TH['th_bars']} --defsym ID0={IDS[STAGES[2*b]]} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={pairs[2]} --defsym PA1={pairs[3]}"
+    defs=f"--defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym TH_BARS={TH['th_bars']} --defsym ID0={IDS[STAGES[2*b]]} --defsym REFE={REFA} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={pairs[2]} --defsym PA1={pairs[3]}"
     subprocess.check_call(f"cd /home/claude/port/dm && m68k-linux-gnu-as -m68000 {defs} -o b2code.o b2code.s && m68k-linux-gnu-ld -e 0 --section-start=.b2={CODE:#x} -o b2code.elf b2code.o && m68k-linux-gnu-objcopy -O binary -j .b2 b2code.elf b2code.bin",shell=True)
-    code=open('/home/claude/port/dm/b2code.bin','rb').read(); assert len(code)<=DATA-CODE; put(CODE,code)
+    code=open('/home/claude/port/dm/b2code.bin','rb').read(); assert len(code)<=REFA-CODE; put(CODE,code)
     syms={}
     for l in subprocess.check_output('m68k-linux-gnu-nm /home/claude/port/dm/b2code.elf',shell=True).decode().split('\n'):
         p=l.split()

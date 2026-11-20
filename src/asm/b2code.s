@@ -6,7 +6,11 @@
 tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H1, 0xef9c,B2_H2, 0xf3ec,B2_POS
         .long   0x17c0a,B2_OBJ, 0x1d33e,B2_TITLE, TH_LIFE,B2_LIFE, TH_DMG,B2_DMG
         .long   TH_TICK,B2_TICK, TH_TINIT,B2_TINIT, 0xd1c2,B2_AFTPAL, TH_BARS,B2_BARS
+        .long   0x5c4a2,B2_RE
         .long   0,0
+        .org    0xe0
+| points d'entrée à adresse fixe (utilisés par le code WH2 relogé de l'arbitre)
+        bra.w   snd_wh2                 | 0x2F88E0 : son WH2 (= WH2 0xAA26)
         .org    0x100
 pano:   .incbin "pano.bin"
         .equ    P_SETUP,pano+(0x209766-O)
@@ -30,7 +34,10 @@ B2_INIT:
         jsr     P_DRAW
         rts
 | après le chargement du stage (0x10028, à la place des objets de stage WHP) : panorama, puis objets DM (à porter)
-B2_OBJ: bra     B2_INIT
+B2_OBJ: clr.l   CNT                     | CNT, C46, C48, (libre)
+        clr.l   CTIM                    | CTIM, INTRO
+        bsr     B2_INIT
+        jmp     REFE                    | arbitre (WH2 0xBCE0 -> 0x4F8E6)
 | vies de départ en DM (WH2 0x9FEE) : 0x77 chacun, compteur de chutes à 0
 B2_LIFE:
         move.b  #0x77,0x600c(%a1)
@@ -142,8 +149,19 @@ fixpal: moveq   #0,%d1
         moveq   #1,%d2
         jsr     0xb5f2
         move.w  (%sp)+,%d1
+        move.w  %d1,-(%sp)
         moveq   #1,%d0
         moveq   #1,%d2
+        jsr     0xb606
+        move.w  (%sp)+,%d1              | palettes des objets DM de WH2 (arbitre 0x77, chiffres 7, BANG 0x5C, lettres 8)
+        subi.w  #61-48,%d1              | emplacements 48-51 -> palettes 0xF0-0xF3
+        move.w  %d1,-(%sp)
+        move.w  #0xf0,%d0
+        moveq   #4,%d2
+        jsr     0xb5f2
+        move.w  (%sp)+,%d1
+        move.w  #0xf0,%d0
+        moveq   #4,%d2
         jmp     0xb606
 B2_TICK:                                | WH2 0xBAEA : décompte BCD sur 16 bits
         lea     DMTIME+2,%a0
@@ -248,3 +266,253 @@ stagetab: .incbin "stagetab.bin"
 pstruct: .long  0,0,0,0,pairs
         .word   0x0032,0
 pairs:  .long   PB0,PA0,PB1,PA1
+
+| ===================== Règle du K.-O. du Deathmatch (WH2) =====================
+| WH2 0xC02E (fin de round DM), 0xC268 (chute), 0xC4A0 (compte), 0x2559A (se relever), 0xC570-0xC686 (chiffres, BANG!)
+        .equ    CNT,0x105f06            | WH2 $4137 : 0 / FF chute (attente) / FE compte / FD compte fini
+        .equ    C46,0x105f07            | WH2 $4146
+        .equ    C48,0x105f08            | WH2 $4148 : bit du joueur à terre
+        .equ    CTIM,0x105f0a           | WH2 $41DC (mot ; octet fort = chiffre du compte écrit par l'arbitre)
+        .equ    INTRO,0x105f0c          | WH2 $4338 (présentation DM, pas encore portée)
+        .equ    GETUP,0x105f0e          | état WHP de relevé (essai)
+| appelé à la place de jsr 0x5C4A2 (0x11C96, objet de fin de round WHP) : en DM, pas d'événements de stage WHP
+B2_RE:  lea     -0x8000(%a6),%a0        | joueur à terre (vie 0xFF) : vie affichée à 0 (barre unique comme WH2 pendant le compte)
+        bsr.s   kod
+        lea     -0x7f00(%a6),%a0
+        bsr.s   kod
+        tst.b   CNT
+        bne.w   cnt_run
+        tst.b   0x41da(%a6)
+        beq.s   0f
+        move.b  #0x40,0x4121(%a6)       | séquence de fin WHP : un seul round en DM (WH2) -> branche « dernier round » de 0x11E68
+        rts
+0:
+        lea     -0x8000(%a6),%a0        | WH2 0xC268 : un joueur vient de tomber (vie 0xFF)
+        moveq   #0,%d0
+        cmpi.b  #0xff,0x600c(%a0)
+        beq.s   1f
+        lea     -0x7f00(%a6),%a0
+        moveq   #1,%d0
+        cmpi.b  #0xff,0x600c(%a0)
+        bne.s   9f
+1:      clr.b   C46
+        clr.b   C48
+        bset    %d0,C48
+        addq.b  #1,0x6026(%a0)          | chutes
+        st      CNT
+        st      0x4120(%a6)
+        clr.b   0x6027(%a0)
+        move.w  #0x280,CTIM
+        movem.l %d0-%d7/%a0-%a5,-(%sp)
+        jsr     0x45fd4                 | WH2 0x2D02C
+        movem.l (%sp)+,%d0-%d7/%a0-%a5
+skip:   addq.l  #4,%sp                  | machine de fin de round WHP sautée (pas de K.-O. WHP)
+9:      rts
+kod:    cmpi.b  #0xff,0x600c(%a0)
+        bne.s   1f
+        clr.b   0x600d(%a0)
+1:      rts
+| WH2 0xC4A0
+cnt_run:
+        cmpi.b  #0xfd,CNT
+        beq.w   cnt_end
+        cmpi.b  #0xfe,CNT
+        beq.w   getup
+        subq.w  #1,CTIM                 | attente : les deux joueurs au sol (WH2 0xC4B4) ou délai écoulé
+        bmi.s   2f
+        tst.b   0x4140(%a6)
+        bne.w   skip
+        lea     -0x8000(%a6),%a0        | WH2 attend que les deux joueurs soient au repos (états WH2 < 0x40) ;
+        btst    #0,C48                  | WHP : on attend que le joueur à terre soit dans l'état « K.-O. au sol » (0x140)
+        bne.s   1f
+        lea     -0x7f00(%a6),%a0
+1:      moveq   #0,%d0
+        move.b  0x6004(%a0),%d0
+        subq.w  #1,%d0
+        mulu.w  #0x180,%d0
+        addi.w  #0x140,%d0
+        cmp.w   0x60da(%a0),%d0
+        bne.w   skip
+2:      move.b  #1,C46                  | WH2 0xC50E : début du compte
+        move.b  #0xfe,CNT
+        movem.l %d0-%d7/%a0-%a5,-(%sp)
+        jsr     0xf8c6                  | = WH2 0x20BA48
+        bne.s   3f
+        move.b  #8,0x28(%a1)
+        move.b  #1,0xa(%a1)
+        move.l  #ob_dig,4(%a1)
+        jsr     0xf8c6
+        bne.s   3f
+        move.b  #8,0x28(%a1)
+        move.b  #1,0xa(%a1)
+        move.l  #ob_zero,4(%a1)
+        jsr     0xf8c6
+        bne.s   3f
+        move.b  #1,0xa(%a1)
+        move.l  #ob_bangw,4(%a1)
+3:      movem.l (%sp)+,%d0-%d7/%a0-%a5
+        bra.w   skip
+| compte de 10 atteint : fin du combat -> séquence de K.-O. de WHP, match décidé en un seul round (WH2 : un seul round en DM)
+cnt_end:
+        clr.b   CNT
+        clr.b   0x4120(%a6)
+        rts
+| WH2 0x2559A : le joueur à terre se relève (pas à la 3e chute)
+getup:  lea     -0x8000(%a6),%a0
+        lea     -0x7f00(%a6),%a1
+        btst    #0,C48
+        bne.s   1f
+        exg     %a0,%a1
+1:      cmpi.b  #3,0x6026(%a0)
+        bcc.w   skip
+        cmpi.b  #9,CTIM
+        bhi.w   skip
+        moveq   #0,%d1
+        move.b  0x6005(%a0),%d1
+        andi.w  #1,%d1
+        btst    %d1,0x3408(%a6)
+        bne.s   4f
+        cmpi.b  #5,CTIM                 | ordinateur (WH2 0x255BA) : tirage une fois toutes les 64 images, compte 5 à 9
+        bcs.w   skip
+        move.b  0x207(%a6),%d0
+        andi.w  #0x3f,%d0
+        bne.w   skip
+        moveq   #1,%d0                  | WH2 : niveau = adversaires déjà battus ($413C) ; équivalent WHP non trouvé -> 1
+        lea     0xc04200,%a2
+        moveq   #0,%d1
+        move.b  0x30d7(%a6),%d1
+        move.b  (%a2,%d1.w),%d1
+        move.b  (%a2,%d1.w),%d1
+        andi.w  #0xf,%d1
+        cmp.b   %d1,%d0
+        bcc.s   up
+        bra.w   skip
+4:      move.b  0x3401(%a6),%d0         | joueur humain (WH2 0x25608) : chaque nouvelle action compte
+        tst.b   %d1
+        beq.s   5f
+        move.b  0x3405(%a6),%d0
+5:      tst.b   %d0
+        beq.s   6f
+        addq.b  #1,0x6027(%a0)
+        bcc.s   6f
+        st      0x6027(%a0)
+6:      move.b  0x6027(%a0),%d0
+        moveq   #0,%d1
+        move.b  0x6026(%a0),%d1
+        andi.w  #3,%d1
+        cmp.b   gutab(%pc,%d1.w),%d0
+        bcs.w   skip
+up:     moveq   #0,%d0                  | WH2 0x2564E
+        move.b  0x6026(%a0),%d0
+        andi.w  #3,%d0
+        add.w   %d0,%d0
+        move.b  lftab(%pc,%d0.w),0x600c(%a0)
+        move.b  lftab+1(%pc,%d0.w),0x600c(%a1)
+        st      0x3409(%a6)
+        clr.b   0x6027(%a0)
+        clr.b   CNT
+        clr.b   0x4120(%a6)
+        movem.l %d0-%d7/%a0-%a5,-(%sp)
+        movea.l %a0,%a5
+        moveq   #0,%d0
+        move.b  0x6004(%a5),%d0
+        subq.w  #1,%d0
+        mulu.w  #0x180,%d0
+        moveq   #0,%d1
+        move.b  GETUP,%d1
+        bne.s   7f
+        move.w  #0xa5,%d1
+7:      add.w   %d1,%d0
+        moveq   #0,%d1
+        jsr     0x15404
+        movem.l (%sp)+,%d0-%d7/%a0-%a5
+        bra.w   skip
+gutab:  .byte   0x00,0x64,0x8c,0xb4     | WH2 0x256B6 : actions nécessaires selon la chute
+lftab:  .byte   0x00,0x00,0x3c,0xb2,0x1e,0xd0,0x0f,0xdf    | WH2 0x256BA : vies (à terre, debout) après relevé
+| objets du compte (WH2 0xC570, 0xC5E2, 0xC614, 0xC662)
+ob_dig: cmpi.b  #0xfe,CNT
+        bne.w   ob_free
+        moveq   #0,%d0
+        move.b  CTIM,%d0
+        cmpi.b  #10,%d0
+        bcs.s   1f
+        moveq   #10,%d0
+1:      add.w   %d0,%d0
+        move.w  digtab(%pc,%d0.w),8(%a5)
+        add.w   %d0,%d0
+        move.l  digpos(%pc,%d0.w),(%a5)
+        rts
+digtab: .word   0x5e48,0x5e4c,0x5e50,0x5e54,0x5e58,0x5e5c,0x5e60,0x5e64,0x5e68,0x5e6c,0x5e4c
+digpos: .long   0x90009000,0x90009000,0x90009000,0x90009000,0x90009000,0x90009000,0x90009000,0x90009000,0x90009000,0x90009000,0x8c009000
+ob_zero:
+        cmpi.b  #0xfe,CNT
+        bne.s   ob_free
+        moveq   #0,%d0
+        move.b  CTIM,%d0
+        subi.b  #10,%d0
+        bmi.s   1f
+        move.w  #0x5e48,8(%a5)
+        move.l  #0x90009400,(%a5)
+        rts
+1:      clr.l   (%a5)
+        rts
+ob_free:
+        clr.b   0x28(%a5)
+        rts
+ob_bangw:                               | « BANG! » au-dessus du joueur humain à terre qui peut encore se relever
+        lea     -0x8000(%a6),%a0
+        cmpi.b  #0xff,0x600c(%a0)
+        beq.s   1f
+        lea     -0x7f00(%a6),%a0
+        cmpi.b  #0xff,0x600c(%a0)
+        bne.s   ob_free
+1:      moveq   #0,%d1                  | WH2 : $602F (adversaire ordinateur) -> WHP : joueur absent de $3408
+        move.b  0x6005(%a0),%d1
+        andi.w  #1,%d1
+        btst    %d1,0x3408(%a6)
+        beq.s   ob_free
+        cmpi.b  #3,0x6026(%a0)
+        bcc.s   ob_free
+        move.l  %a0,0x7c(%a5)
+        move.l  #ob_bang,4(%a5)
+        move.b  #1,0x28(%a5)
+        move.l  #0x40006400,(%a5)
+        tst.b   0x6005(%a0)
+        beq.s   ob_bang
+        move.l  #0x4000b900,(%a5)
+ob_bang:
+        lea     bangscr(%pc),%a0
+        jsr     0x13102
+        tst.b   CNT
+        bne.s   1f
+        clr.b   0x28(%a5)
+1:      rts
+bangscr: .word  0x57f4,0x0002,0x0000,0x0001,0x0002,0x0001,0x8000
+| son WH2 (WH2 0xAA26) : table de correspondance WH2 puis préfixe 0x04 (banque WH2 du pilote Z80 étendu)
+snd_wh2:
+        andi.w  #0xff,%d0
+        cmpi.b  #0xef,%d0
+        beq.s   2f
+        cmpi.b  #0xf0,%d0
+        bcc.s   2f
+        cmpi.b  #1,0x10fdaf
+        bne.s   2f
+        tst.b   0x10fd82
+        beq.s   2f
+        tst.b   0x10fd8b
+        bne.s   9f
+        tst.b   0xd00046
+        bne.s   9f
+2:      move.b  sndtab(%pc,%d0.w),%d0
+        cmpi.b  #4,%d0
+        bcs.s   3f
+        cmpi.b  #0xef,%d0
+        bcc.s   3f
+        move.w  %d0,-(%sp)
+        moveq   #4,%d0
+        jsr     0x9c66
+        move.w  (%sp)+,%d0
+3:      jmp     0x9c66
+9:      rts
+sndtab: .incbin "sndtab.bin"
+        .even

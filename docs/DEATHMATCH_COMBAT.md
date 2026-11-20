@@ -188,6 +188,26 @@ Recherche de toutes les références à `$3005(a6)` dans WHP. Pour nos ids DM 0x
 - **Palette** : palette de texte 1 (libre en combat, mesuré) = palette 1 de WH2 (emplacement DM 61), posée avec la palette 13 (`fixpal`).
 - Résultat : barre rouge (joueur 1) / bleue (joueur 2) dont la frontière suit les coups, comme WH2 (vidéo `whpdm_barre_minuterie_dm.mp4`).
 
+## Fait : objets DM de WH2 affichables par WHP (20/11, 13h)
+- **Images** : les numéros d'image des objets DM de WH2 pointent, dans WHP, vers l'image vide 0x272800 (WHP a retiré le DM en gardant la numérotation). Les images WH2 sont recopiées **sous le même numéro** dans la table d'images 0x262800 de chaque banque DM : arbitre 0x4AB0-0x4B1C, chiffres du compte et lettres 0x5E48-0x5ED8, « BANG! » 0x57F4-0x57FC (≈ 2,1 Ko par banque). Types 2 et 3 seulement (WHP n'a gardé que ceux-là) ; octet bas des attributs |= 0x40 (dessins WH2 à +0x40000 en C-ROM) ; entrées « changement d'attributs » des cartes de type 2 vérifiées sans palette relative.
+- **Palettes** : WH2 0x77 (arbitre), 7 (chiffres), 0x5C (BANG), 8 (lettres) → emplacements DM 48-51 → palettes 0xF0-0xF3 en combat DM (0xD6-0xFC mesurées vides en combat DM), posées par `fixpal`.
+- **Non porté** : objet compagnon de l'arbitre (WH2 0x4F936, stage WH2 0x12 = WHP 0x15) : images de type 0 que le moteur de WHP ne sait plus dessiner. Désactivé pour l'instant (à convertir en type 2).
+
+## Fait : règle du K.-O. du Deathmatch (20/11, 13h40)
+- **Branchement** : WHP 0x11C96 `jsr 0x5C4A2` (événements de stage WHP, objet de fin de round) → `trap #15` ; en DM → `B2_RE` (pas d'événements de stage WHP en DM). Mode NORMAL : inchangé (vérifié : K.-O., bonus, round 2).
+- **Variables** (zone libre 0x105F06-0x105F0E) : `CNT` = WH2 $4137, `C46` = $4146, `C48` = $4148, `CTIM` = $41DC (mot), `INTRO` = $4338 (présentation DM pas encore portée : 0).
+- **Chute** (WH2 0xC268) : vie 0xFF → chutes +1, `CNT`=0xFF, `$4120`=0xFF (joueurs figés, même sens dans WHP), `CTIM`=0x280, appel WHP 0x45FD4 (= WH2 0x2D02C) ; la machine de fin de round WHP est sautée tant que le compte est actif.
+- **Attente puis compte** (WH2 0xC4A0) : WH2 attend que les deux joueurs soient au repos (états WH2 < 0x40). **Adapté** : WHP a renuméroté les états (0x180 par perso) ; on attend que le joueur à terre soit dans l'état WHP « K.-O. au sol » 0x140, ou la fin du délai 0x280. Puis `CNT`=0xFE et 3 objets : chiffre (WH2 0xC570), « 0 » du 10 (0xC5E2), BANG! (0xC614/0xC662, au-dessus du joueur humain qui peut encore se relever). Premier chiffre = octet fort du délai restant, comme WH2.
+- **Arbitre** : code WH2 0x4F8E6-0x4FEBC (+ 0x2B078) **recopié et relogé** à 0x2FA000 (`wh2port.py` : longs internes décalés, appels externes WH2 → WHP : 0x20B9E0→0xF85C, 0x200A30→0x9C46, 0xAA26→son WH2, 0xD96E→0x1375A ; variables a6 WH2 → zone DM). Seule modification : le test « joueur dans l'état compté de WH2 » (`$60DB` = 0x10, état absent de WHP) devient `CNT` = 0xFE. C'est l'arbitre qui compte (40 images par chiffre, voix WH2 0xE0+n via la banque son WH2).
+- **Relevé** (WH2 0x2559A) : joueur humain : chaque nouvelle action (`$3401`/`$3405`) +1 dans `$6027` ; seuils WH2 0x256B6 : 100 à la 1re chute, 140 à la 2e ; pas de relevé à la 3e chute ni après 9. Vies après relevé (WH2 0x256BA) : 0x3C/0xB2 puis 0x1E/0xD0. **Vérifié** : relevé au compte de 5 avec 0x3C/0xB2, identique à la mesure WH2. Ordinateur : tirage WH2 (table BIOS 0xC04200, une fois toutes les 64 images, compte 5 à 9).
+- **Écarts connus** :
+  1. Animation : WHP a refait les personnages ; les états WH2 « allongé pendant le compte » (0x10) et « se relève » (0x11) n'existent pas. On garde l'état WHP « K.-O. au sol » (0x140) pendant le compte et on utilise la chute WHP 0xA5 pour le relevé (`GETUP` 0x105F0E, réglable).
+  2. Niveau de l'ordinateur pour le relevé : WH2 utilise le masque des adversaires battus ($413C) ; équivalent WHP non trouvé → niveau 1 (l'ordinateur se relève rarement).
+  3. Fin du combat : après le 10, on rend la main à la séquence de K.-O. de WHP (« YOU WIN », bonus) ; match décidé en un round (`$4121` = 0x40 → branche « dernier round » de WHP 0x11E68). Les états de fin de WH2 (arbitre qui lève le bras, `C46` = 2/3) ne sont pas portés.
+  4. Écran noir ~20 images au coup final : effet K.-O. de WHP, conservé (à comparer avec WH2).
+  5. Pendant le compte, la vie affichée du joueur à terre est mise à 0 (sinon le compteur WHP passe sous 0 et la barre clignote) : barre entièrement de la couleur du joueur debout, comme sur la capture WH2.
+- Vidéo : `whpdm_ko_compte_arbitre.mp4`.
+
 ## Ordre de travail
 1. Délimiter les données de décor WHP dans la zone haute ; construire la banque 2 (copie + emplacement libéré) ; bascule banque 2 au début d'un combat DM, banque 0 à la fin ; test de non-régression sur tous les persos.
 2. Règles sans décor : minuterie 200, vies 0x77, barre « tir à la corde », bonus de temps, fin de round. Testable sur un stage WHP existant.
