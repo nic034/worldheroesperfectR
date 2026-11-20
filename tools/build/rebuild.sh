@@ -9,7 +9,7 @@ E=$(m68k-linux-gnu-nm enter.elf | awk '/ ms_enter/{print $1}'); X=$(m68k-linux-g
 m68k-linux-gnu-as -m68000 --defsym MS_ENTER=0x$E --defsym MS_EXIT=0x$X -o stub.o stub.s && m68k-linux-gnu-ld -T stub.ld -o stub.elf stub.o && m68k-linux-gnu-objcopy -O binary -j .c4 stub.elf c4.bin
 python3 -I build_ms.py | tail -1
 m68k-linux-gnu-as -m68000 --defsym DMPAL=0x2f7800 -o palhelp.o palhelp.s && m68k-linux-gnu-ld -T palhelp.ld -o palhelp.elf palhelp.o && m68k-linux-gnu-objcopy -O binary -j .p1 palhelp.elf p1h.bin && m68k-linux-gnu-objcopy -O binary -j .p2 palhelp.elf p2h.bin
-m68k-linux-gnu-as -m68000 -o dmsw.o dmsw.s && m68k-linux-gnu-ld -T dmsw.ld -o dmsw.elf dmsw.o && for s in a b c; do m68k-linux-gnu-objcopy -O binary -j .s$s dmsw.elf dmsw_$s.bin; done && m68k-linux-gnu-nm dmsw.elf > dmsw.sym
+m68k-linux-gnu-as -m68000 -o dmsw.o dmsw.s && m68k-linux-gnu-ld -T dmsw.ld -o dmsw.elf dmsw.o && for s in a b c d; do m68k-linux-gnu-objcopy -O binary -j .s$s dmsw.elf dmsw_$s.bin; done && m68k-linux-gnu-nm dmsw.elf > dmsw.sym
 python3 -I dm/build_dm.py
 FR=0x10028
 m68k-linux-gnu-as -m68000 --defsym FIGHTRET=$FR $(cat dm/b2syms.txt) -o stg.o stg.s && m68k-linux-gnu-ld -T stg.ld -o stg.elf stg.o && m68k-linux-gnu-objcopy -O binary -j .c7 stg.elf c7.bin

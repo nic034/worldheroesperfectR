@@ -3,10 +3,10 @@
         .equ    O,0x20950c
         .section .b2,"ax"
 | table du répartiteur TRAP #15 (adresse fixe 0x2F8800 dans toutes les banques DM) : cible WHP -> routine DM
-tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H1, 0xef9c,B2_H2, 0xf3ec,B2_POS
+tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H1, 0xef9c,B2_H2, 0xf3ec,B2_POSR
         .long   0x17c0a,B2_OBJ, 0x1d33e,B2_TITLE, TH_LIFE,B2_LIFE, TH_DMG,B2_DMG
         .long   TH_TICK,B2_TICK, TH_TINIT,B2_TINIT, 0xd1c2,B2_AFTPAL, TH_BARS,B2_BARS
-        .long   0x5c4a2,B2_RE, 0x4d2c4,LIFEA
+        .long   0x5c4a2,B2_RE, 0x4d2c4,LIFEA, 0x9caa,B2_VBL
         .long   0,0
         .org    0xe0
 | points d'entrée à adresse fixe (utilisés par le code WH2 relogé de l'arbitre)
@@ -15,7 +15,7 @@ tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H1, 0xef9c,B2_H2, 0xf3ec,B
 pano:   .incbin "pano.bin"
         .equ    P_SETUP,pano+(0x209766-O)
         .equ    P_DRAW, pano+(0x20992a-O)
-        .global B2_V1,B2_V2,B2_H1,B2_H2,B2_POS,B2_INIT,B2_OBJ,B2_TITLE,B2_STAGE,B2_LIFE,B2_DMG,B2_TICK,B2_TINIT,B2_AFTPAL,B2_BARS
+        .global B2_POSR,B2_VBL,B2_V1,B2_V2,B2_H1,B2_H2,B2_POS,B2_INIT,B2_OBJ,B2_TITLE,B2_STAGE,B2_LIFE,B2_DMG,B2_TICK,B2_TINIT,B2_AFTPAL,B2_BARS
         .equ    B2_V1, pano+(0x209546-O)
         .equ    B2_V2, pano+(0x209512-O)
         .equ    B2_H1, pano+(0x209580-O)
@@ -32,7 +32,25 @@ B2_INIT:
         moveq   #0,%d1
         moveq   #0x10,%d2
         jsr     P_DRAW
+        jsr     RASI                    | WH2 0x20924E : défilement ligne à ligne du sol (timer, code RAM 0x10E900/0x10EA00)
+        jsr     RASB
+        jsr     RASC
+        st      RASOK
         rts
+| VBL (WHP 0x9266 jsr 0x9CAA) : partie VBL du défilement ligne à ligne de WH2 (WH2 0x2000BC jsr 0x10E900)
+B2_VBL: tst.b   RASOK
+        beq.s   1f
+        jsr     0x10e900
+1:      jmp     0x9caa
+| position de la caméra (WHP 0xF3EC) : puis table du sol recalculée (WH2 0x2093F2 après chaque défilement) et recopiée (0x2094B2)
+B2_POSR:
+        jsr     B2_POS
+        tst.b   RASOK
+        beq.s   1f
+        jsr     RASB
+        jsr     RASC
+1:      rts
+        .equ    RASOK,0x105f0d
 | après le chargement du stage (0x10028, à la place des objets de stage WHP) : panorama, puis objets DM (à porter)
 B2_OBJ: clr.l   CNT                     | CNT, C46, C48, (libre)
         clr.l   CTIM                    | CTIM, INTRO
@@ -241,6 +259,7 @@ B2_TITLE:
 | personnage sans stage DM dans WH2 (Jack, Ryofu, Zeus, Neo-Dio, Gokuu) -> stage aléatoire (décision de Nicolas).
 | retour d0.w = banque DM du stage
 B2_STAGE:
+        clr.b   RASOK
         lea     0x106104,%a0            | joueur 2 (personnage + 1 en $6004)
         cmpi.b  #2,0x10b408             | seul le joueur 2 en jeu -> adversaire = joueur 1
         bne.s   1f

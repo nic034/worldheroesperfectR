@@ -37,6 +37,10 @@ SW={l.split()[2]:int(l.split()[0],16) for l in open('dmsw.sym') if len(l.split()
 # répartiteur TRAP #15 : vecteur 0xBC (BIOS par défaut 0xC00402 -> trap15) ; sites : jsr X.l -> trap #15 ; .long X
 patch(0xbc,SW['trap15'].to_bytes(4,'big'),H('00c00402'))
 T=lambda x: H('4e4f')+x.to_bytes(4,'big')
+sd=open('dmsw_d.bin','rb').read(); assert len(sd)<=32 and lo[0x4d9f2:0x4d9f8]==H('4a2e30cd6720')
+patch(0x4d9f8,sd)                                   # bloc debug mort (saut 0x4D9F6 vers 0x4DA18 conservé)
+patch(0x901e,H('4ef9')+SW['tirq'].to_bytes(4,'big'),H('4ef9000092d8'))   # interruption timer
+patch(0x9266,T(0x9caa),H('4eb900009caa'))           # VBL : partie VBL du défilement du sol WH2 en DM
 for site,x in ((0x100a4,0xd1c2),(0x169d6,0xec60),(0x16a3e,0xebe8),(0x16aa2,0xf334),(0x16b12,0xef9c),(0x16cb0,0xf3ec),(0x10028,0x17c0a),(0x11c96,0x5c4a2),(0x10586,0x4d2c4)):
     patch(site,T(x),H('4eb9')+x.to_bytes(4,'big'))
 patch(0x1d334,H('237c')+SW['th_ttl'].to_bytes(4,'big')+H('0004'),H('237c0001d33e0004'))

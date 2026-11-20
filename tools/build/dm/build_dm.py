@@ -5,7 +5,7 @@ import sys,json,struct,subprocess
 sys.path.insert(0,'/home/claude/scripts'); sys.path.insert(0,'/home/claude/port/dm')
 import rd, wh2stage as W
 R0,R1=0x2f7800,0x300000
-DMPAL,CODE,REFA,DATA=0x2f7800,0x2f8800,0x2fa000,0x2fa800   # REFA : code WH2 relogé (arbitre)
+DMPAL,CODE,REFA,DATA=0x2f7800,0x2f8800,0x2fa000,0x2fb000   # REFA : code WH2 relogé (arbitre)
 # stage WH2 -> id WHP (ordre croissant), 2 par banque
 STAGES=[0x12,0x13,0x15,0x16,0x17,0x19,0x1a,0x1c]
 IDS={s:0x15+i for i,s in enumerate(STAGES)}
@@ -55,8 +55,25 @@ for a in (0x4fd24,0x4fd52):     # cmpi.b #$10,$60DB(a2) (joueur dans l'état « 
 # vie affichée en DM (WH2 0x36468 -> branche DM 0x364BE) : suit la vraie vie dans les deux sens, 0xFF -> 0, plafond 0xEE
 LIFEA=REFA+len(refbin)
 lifebin=wh2port.port(0x36468,0x3652a,LIFEA,[(0x36468,0x3652a)],[],{},{},OUTB={0x35de6:LIFEA+(0x3652a-0x36468)},extra=bytes.fromhex('4e75'))
+lifebin=bytearray(lifebin); o=0x36480-0x36468
+assert lifebin[o-4:o+2]==bytes.fromhex('4a2e41316600')[0:4]+bytes([0x66,lifebin[o+1]]) or lifebin[o]==0x66,lifebin[o-4:o+2].hex()
+lifebin[o]=0x60                                  # tst.b $4131 (drapeau DM WH2, absent de WHP) : branche DM toujours prise
+lifebin=bytes(lifebin)
 refbin+=lifebin
-assert len(refbin)<=DATA-REFA
+# défilement ligne à ligne du sol (WH2 0x20924E-0x20950C + tables d'ondulation 0x2099E2-0x209A84)
+RASA=REFA+len(refbin); RASA+=RASA&1
+WAVE=RASA+(0x20950c-0x20924e)
+RID={a:a for a in (0x10e900,0x10ea00,0x10ea0a,0x3c0000,0x3c0002,0x3c0006,0x3c0008,0x3c000a,0x3c000c,0x108000,0x10e900)}
+RID.update({0x2062bc:0x9c64, 0x2099e2:WAVE, 0x209a44:WAVE+(0x209a44-0x2099e2)})
+rasbin=bytearray(wh2port.port(0x20924e,0x20950c,RASA,
+    [(0x20924e,0x2093aa),(0x2093ae,0x2093e8),(0x2093ee,0x20950c)],[],RID,{},
+    OUTB={0x2099e0:WAVE-2},extra=rd.B('wh2',0x2099e2,0x209a84-0x2099e2)))
+rasbin[WAVE-2-RASA:WAVE-RASA]=bytes.fromhex('4e75') if False else rasbin[WAVE-2-RASA:WAVE-RASA]
+for o in range(0,0x20950c-0x20924e-6,2):        # tests de $300F (sens différent dans WHP) neutralisés, comme pour le panorama
+    if rasbin[o:o+4]==bytes.fromhex('4a2e300f') and rasbin[o+4:o+6]==bytes.fromhex('6600'): rasbin[o+4:o+8]=bytes.fromhex('4e714e71')
+if len(refbin)&1: refbin+=b'\x00'
+refbin+=bytes(rasbin)
+assert len(refbin)<=DATA-REFA,hex(len(refbin))
 open('/home/claude/port/dm/bcd2asc.bin','wb').write(rd.B('wh2',0xdeac,0xdee4-0xdeac))
 syms0=None
 # Images d'objets DM de WH2 (arbitre, chiffres du compte, lettres, bulle BANG!) : même numéro d'image que dans WH2,
@@ -131,7 +148,7 @@ for b in range(4):
     for k in range(2):
         for wp,(slot,dst) in OBJPAL.items(): put(DMPAL+k*0x800+32*slot, rd.B('wh2',0x1000+wp*32,32))
     TH={l.split()[2]:int(l.split()[0],16) for l in open('/home/claude/port/dmsw.sym') if len(l.split())==3}
-    defs=f"--defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym TH_BARS={TH['th_bars']} --defsym ID0={IDS[STAGES[2*b]]} --defsym REFE={REFA} --defsym LIFEA={LIFEA} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={pairs[2]} --defsym PA1={pairs[3]}"
+    defs=f"--defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym TH_BARS={TH['th_bars']} --defsym ID0={IDS[STAGES[2*b]]} --defsym REFE={REFA} --defsym LIFEA={LIFEA} --defsym RASI={RASA} --defsym RASB={RASA+0x2093f2-0x20924e} --defsym RASC={RASA+0x2094b2-0x20924e} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={pairs[2]} --defsym PA1={pairs[3]}"
     subprocess.check_call(f"cd /home/claude/port/dm && m68k-linux-gnu-as -m68000 {defs} -o b2code.o b2code.s && m68k-linux-gnu-ld -e 0 --section-start=.b2={CODE:#x} -o b2code.elf b2code.o && m68k-linux-gnu-objcopy -O binary -j .b2 b2code.elf b2code.bin",shell=True)
     code=open('/home/claude/port/dm/b2code.bin','rb').read(); assert len(code)<=REFA-CODE; put(CODE,code)
     syms={}

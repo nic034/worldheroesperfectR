@@ -226,6 +226,13 @@ Recherche de toutes les références à `$3005(a6)` dans WHP. Pour nos ids DM 0x
 - **Images des pièges** : 0x2100-0x2190, 0x21BC, 0x2300-0x2330, 0x2408-0x2460, 0x2BBC-0x2BDC, 0x2C40-0x2C5C, 0x2F48, 0x2F4C, 0x2FF0. Attention : 0x2408-0x2438 sont des images **utilisées** par WHP → ces scripts devront être déplacés vers une zone de numéros vides (ex. 0xE57C-0xF000), base du script décalée.
 - **À adapter pour WHP** : table des boîtes et données d'attaque WHP (équivalents de 0x260000, 0x3084A, 0x35BA4, 0x35826), états de réaction WHP (renumérotés), images des murs (même méthode que l'arbitre : mêmes numéros si vides dans WHP).
 
+## Fait : perspective du sol des stages DM (défilement ligne à ligne de WH2) (20/11, 15h)
+- **Code** : WH2 0x20924E-0x20950C (initialisation, programmation du timer, modèles de code RAM, calcul de la table, recopie) + tables d'ondulation 0x2099E2-0x209A84, relogés dans la banque (`wh2port.py`) ; appel externe WH2 0x2062BC (attente d'image) supprimé ; tests de `$300F` neutralisés comme pour le panorama.
+- **Branchements** : init + premier calcul dans `B2_INIT` (`RASOK` 0x105F0D posé ; remis à 0 par `B2_STAGE`) ; table recalculée et recopiée après la position de caméra (`B2_POSR` autour de WH2 0x2097B8, site WHP 0x16CB0) ; VBL : WHP 0x9266 `jsr 0x9CAA` → TRAP #15 → `B2_VBL` (`jsr 0x10E900` comme WH2 0x2000BC) ; interruption timer : vecteur WHP 0x901E → `tirq` (bloc debug mort 0x4D9F8, 24 octets) : en DM `jmp 0x10EA00`, sinon acquittement WHP inchangé.
+- **RAM** : 0x10E900-0x10EA40 et `$540-$7FF(a6)` vérifiés inutilisés par WHP en combat (normal et DM). `$2C2` : bits du timer posés par le code WH2 (0x0890 en DM).
+- **Résultat** : joints du sol obliques comme dans WH2 (comparaison WH2 0x13 / WHP R 0x16) ; mode NORMAL inchangé (K.-O., bonus, round 2 vérifiés).
+- **Correction** : vie affichée (WH2 0x36468) : le test du drapeau DM WH2 `$4131` (absent de WHP) envoyait vers la branche NORMALE (baisse seulement) → branche DM forcée ; la vie affichée remonte bien après un relevé.
+
 ## Ordre de travail
 1. Délimiter les données de décor WHP dans la zone haute ; construire la banque 2 (copie + emplacement libéré) ; bascule banque 2 au début d'un combat DM, banque 0 à la fin ; test de non-régression sur tous les persos.
 2. Règles sans décor : minuterie 200, vies 0x77, barre « tir à la corde », bonus de temps, fin de round. Testable sur un stage WHP existant.
