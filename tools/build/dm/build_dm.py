@@ -52,6 +52,10 @@ refbin=bytearray(refbin)
 for a in (0x4fd24,0x4fd52):     # cmpi.b #$10,$60DB(a2) (joueur dans l'état « compté » de WH2) -> cmpi.b #$FE,CNT
     o=a-0x4f8e6; assert refbin[o:o+6]==bytes.fromhex('0c2a001060db'),refbin[o:o+6].hex()
     refbin[o:o+6]=bytes.fromhex('0c2e00fe')+struct.pack('>h',0x105f06-0x108000)
+# vie affichée en DM (WH2 0x36468 -> branche DM 0x364BE) : suit la vraie vie dans les deux sens, 0xFF -> 0, plafond 0xEE
+LIFEA=REFA+len(refbin)
+lifebin=wh2port.port(0x36468,0x3652a,LIFEA,[(0x36468,0x3652a)],[],{},{},OUTB={0x35de6:LIFEA+(0x3652a-0x36468)},extra=bytes.fromhex('4e75'))
+refbin+=lifebin
 assert len(refbin)<=DATA-REFA
 open('/home/claude/port/dm/bcd2asc.bin','wb').write(rd.B('wh2',0xdeac,0xdee4-0xdeac))
 syms0=None
@@ -127,7 +131,7 @@ for b in range(4):
     for k in range(2):
         for wp,(slot,dst) in OBJPAL.items(): put(DMPAL+k*0x800+32*slot, rd.B('wh2',0x1000+wp*32,32))
     TH={l.split()[2]:int(l.split()[0],16) for l in open('/home/claude/port/dmsw.sym') if len(l.split())==3}
-    defs=f"--defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym TH_BARS={TH['th_bars']} --defsym ID0={IDS[STAGES[2*b]]} --defsym REFE={REFA} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={pairs[2]} --defsym PA1={pairs[3]}"
+    defs=f"--defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym TH_BARS={TH['th_bars']} --defsym ID0={IDS[STAGES[2*b]]} --defsym REFE={REFA} --defsym LIFEA={LIFEA} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={pairs[2]} --defsym PA1={pairs[3]}"
     subprocess.check_call(f"cd /home/claude/port/dm && m68k-linux-gnu-as -m68000 {defs} -o b2code.o b2code.s && m68k-linux-gnu-ld -e 0 --section-start=.b2={CODE:#x} -o b2code.elf b2code.o && m68k-linux-gnu-objcopy -O binary -j .b2 b2code.elf b2code.bin",shell=True)
     code=open('/home/claude/port/dm/b2code.bin','rb').read(); assert len(code)<=REFA-CODE; put(CODE,code)
     syms={}

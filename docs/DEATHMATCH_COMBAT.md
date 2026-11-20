@@ -205,7 +205,7 @@ Recherche de toutes les références à `$3005(a6)` dans WHP. Pour nos ids DM 0x
   2. Niveau de l'ordinateur pour le relevé : WH2 utilise le masque des adversaires battus ($413C) ; équivalent WHP non trouvé → niveau 1 (l'ordinateur se relève rarement).
   3. Fin du combat : après le 10, on rend la main à la séquence de K.-O. de WHP (« YOU WIN », bonus) ; match décidé en un round (`$4121` = 0x40 → branche « dernier round » de WHP 0x11E68). Les états de fin de WH2 (arbitre qui lève le bras, `C46` = 2/3) ne sont pas portés.
   4. Écran noir ~20 images au coup final : effet K.-O. de WHP, conservé (à comparer avec WH2).
-  5. Pendant le compte, la vie affichée du joueur à terre est mise à 0 (sinon le compteur WHP passe sous 0 et la barre clignote) : barre entièrement de la couleur du joueur debout, comme sur la capture WH2.
+  5. ~~Vie affichée forcée à 0~~ remplacé (20/11, 14h) par le vrai code WH2 : la vie affichée en DM est mise à jour par WH2 0x36468/0x364BE (relogé, appelé depuis WHP 0x10586 par TRAP #15) : ±1 toutes les 2 images vers la vraie vie, 0xFF → 0, plafond 0xEE. Le compteur WHP (−2, sans test de passage sous 0) faisait clignoter la barre pendant le compte.
 - Vidéo : `whpdm_ko_compte_arbitre.mp4`.
 
 ## Ordre de travail

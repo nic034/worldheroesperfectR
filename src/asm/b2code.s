@@ -6,7 +6,7 @@
 tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H1, 0xef9c,B2_H2, 0xf3ec,B2_POS
         .long   0x17c0a,B2_OBJ, 0x1d33e,B2_TITLE, TH_LIFE,B2_LIFE, TH_DMG,B2_DMG
         .long   TH_TICK,B2_TICK, TH_TINIT,B2_TINIT, 0xd1c2,B2_AFTPAL, TH_BARS,B2_BARS
-        .long   0x5c4a2,B2_RE
+        .long   0x5c4a2,B2_RE, 0x4d2c4,LIFEA
         .long   0,0
         .org    0xe0
 | points d'entrée à adresse fixe (utilisés par le code WH2 relogé de l'arbitre)
@@ -276,11 +276,7 @@ pairs:  .long   PB0,PA0,PB1,PA1
         .equ    INTRO,0x105f0c          | WH2 $4338 (présentation DM, pas encore portée)
         .equ    GETUP,0x105f0e          | état WHP de relevé (essai)
 | appelé à la place de jsr 0x5C4A2 (0x11C96, objet de fin de round WHP) : en DM, pas d'événements de stage WHP
-B2_RE:  lea     -0x8000(%a6),%a0        | joueur à terre (vie 0xFF) : vie affichée à 0 (barre unique comme WH2 pendant le compte)
-        bsr.s   kod
-        lea     -0x7f00(%a6),%a0
-        bsr.s   kod
-        tst.b   CNT
+B2_RE:  tst.b   CNT
         bne.w   cnt_run
         tst.b   0x41da(%a6)
         beq.s   0f
@@ -308,10 +304,6 @@ B2_RE:  lea     -0x8000(%a6),%a0        | joueur à terre (vie 0xFF) : vie affic
         movem.l (%sp)+,%d0-%d7/%a0-%a5
 skip:   addq.l  #4,%sp                  | machine de fin de round WHP sautée (pas de K.-O. WHP)
 9:      rts
-kod:    cmpi.b  #0xff,0x600c(%a0)
-        bne.s   1f
-        clr.b   0x600d(%a0)
-1:      rts
 | WH2 0xC4A0
 cnt_run:
         cmpi.b  #0xfd,CNT
