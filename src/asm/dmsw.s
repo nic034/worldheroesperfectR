@@ -52,3 +52,5 @@ th_dmg: move.b  %d1,0x6a08(%a3)         | application des dégâts (0x4D9C2) ; r
 1:      rts
 th_tinit: move.b 0x3414(%a6),0x4109(%a6) | minuterie de départ (0x10148)
         rts
+th_bars: jsr    0x454c8                 | barres de vie WHP puis suite de l'affichage (0x45472)
+        jmp     0x45668

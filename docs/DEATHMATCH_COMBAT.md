@@ -180,6 +180,14 @@ Recherche de toutes les références à `$3005(a6)` dans WHP. Pour nos ids DM 0x
 - Mesuré (`tools/mame/tim.lua`) : DM 200 → 199 → 190… ; NORMAL inchangé (99, gros chiffres).
 - Zone de code des banques DM portée à 4 Ko (0x2F8800-0x2F97FF) ; place libre restante 15-18 Ko par banque.
 
+## Fait : barre de vie unique à l'écran (20/11, 7h15)
+- **Branchement** : WHP 0x45472 (`bsr 0x454C8` barres des 2 joueurs + `bsr 0x45668`) → relais `th_bars` ; en DM `B2_BARS` dessine la barre WH2 puis continue l'affichage WHP (0x45668). Mode NORMAL : barres WHP inchangées (vérifié).
+- **Construction** : WH2 0x2CAAA-0x2CB41 recopié tel quel (lit la vie affichée du joueur 1 `-$1FF3(a6)` = `$600D` ; 30 caractères ; tables internes relatives au PC), tampon `0x105F10`.
+- **Impression** : WH2 0x2021C4 = WHP 0xD388 (même aiguillage `$2C2`), mais avec un compte WHP avance d'une ligne → impression caractère par caractère, colonne suivante +0x20 (comme les barres WHP 0x4562E). Lignes 0x70A5 / 0x70A6 (−2 si `$340F`), comme WH2.
+- **Dessins** : les 50 dessins de la barre WH2 (S-ROM WH2 0x362-0x36A, 0x372-0x37A, 0x380-0x39F) sont recopiés dans la S-ROM de WHP sur des emplacements **vides et jamais écrits** (relevé `tools/mame/fixtiles.lua` : 11 min de démo + combats DM/normal ; 165 emplacements vides jamais écrits) : ligne du haut 0x406…0x4EB, ligne du bas 0xA0F…0xAD3 ; traduction des codes à l'impression (`bartab.bin`). Contrôle à la construction : chaque emplacement remplacé est bien vide.
+- **Palette** : palette de texte 1 (libre en combat, mesuré) = palette 1 de WH2 (emplacement DM 61), posée avec la palette 13 (`fixpal`).
+- Résultat : barre rouge (joueur 1) / bleue (joueur 2) dont la frontière suit les coups, comme WH2 (vidéo `whpdm_barre_minuterie_dm.mp4`).
+
 ## Ordre de travail
 1. Délimiter les données de décor WHP dans la zone haute ; construire la banque 2 (copie + emplacement libéré) ; bascule banque 2 au début d'un combat DM, banque 0 à la fin ; test de non-régression sur tous les persos.
 2. Règles sans décor : minuterie 200, vies 0x77, barre « tir à la corde », bonus de temps, fin de round. Testable sur un stage WHP existant.

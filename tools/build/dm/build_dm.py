@@ -24,6 +24,18 @@ for o in range(0,len(pano)-6,2):
     if pano[o:o+4]==bytes.fromhex('4a2e300f') and pano[o+4:o+6]==bytes.fromhex('6600'):
         pano[o+4:o+8]=bytes.fromhex('4e714e71')
 open('/home/claude/port/dm/pano.bin','wb').write(pano)
+# barre unique : constructeur WH2 0x2CAAA-0x2CB41 (après lea $10D000,a0), branches internes vers 0x2CB42 = fin du bloc
+open('/home/claude/port/dm/barbuild.bin','wb').write(rd.B('wh2',0x2caaa,0x2cb42-0x2caaa))
+# dessins WH2 de la barre -> emplacements vides jamais écrits de la S-ROM WHP (relevé tools/mame/fixtiles.lua)
+TOPC=list(range(0x62,0x6b))+list(range(0x80,0x90)); BOTC=[c+0x10 for c in TOPC]
+FREE4=[0x406,0x408,0x40b,0x40c,0x41b,0x41c,0x439,0x43d,0x43e,0x43f,0x4a3,0x4a5,0x4aa,0x4ab,0x4ba,0x4bb,0x4c0,0x4c2,0x4c6,0x4c9,0x4d0,0x4d5,0x4d9,0x4dd,0x4eb]
+FREEA=[0xa0f,0xa1f,0xa3f,0xa4f,0xa6c,0xa6d,0xa6e,0xa6f,0xa7a,0xa7b,0xa8f,0xa9f,0xaaa,0xaab,0xaac,0xaad,0xaae,0xaaf,0xabf,0xaca,0xacb,0xad0,0xad1,0xad2,0xad3]
+tab=bytearray(128)
+s1p=[]
+for c,t in zip(TOPC,FREE4): tab[c-0x60]=t&0xff; s1p.append((t,0x300+c))
+for c,t in zip(BOTC,FREEA): tab[64+c-0x60]=t&0xff; s1p.append((t,0x300+c))
+open('/home/claude/port/dm/bartab.bin','wb').write(bytes(tab))
+json.dump(s1p,open('/home/claude/port/dm/s1patch.json','w'))
 open('/home/claude/port/dm/bcd2asc.bin','wb').write(rd.B('wh2',0xdeac,0xdee4-0xdeac))
 syms0=None
 for b in range(4):
@@ -42,6 +54,7 @@ for b in range(4):
         remap={old:0xc0+i for i,old in enumerate(used)}; remap[0]=0
         pbase=DMPAL+k*0x800
         for i,old in enumerate(used): put(pbase+32*i, rd.B('wh2',0x1000+src[old]*32,32))
+        put(pbase+32*61, rd.B('wh2',0x1000+1*32,32))  # palette 1 de WH2 (barre unique) -> palette 1 en combat DM
         put(pbase+32*62, rd.B('wh2',0x1000+6*32,32))  # palette 6 de WH2 (texte : minuterie DM) -> palette 13 en combat DM
         put(pbase+32*63, b'\0\0'+b'\x80\0'*15)     # 0xFF : ombres des persos WHP -> noir (ombres noires de WH2 ; WHP fait de même sur son stage 9)
         PL=alloc(18); put(PL, struct.pack('>9H',0,0,0x60, 0x60,0x60,0x60, 0xc0,0x400+0x40*k,0x40))
@@ -69,7 +82,7 @@ for b in range(4):
         p1(0x16916+ID, bytes([1]))
         infos.append(dict(wh2=hex(S),id=hex(ID),bank=2+b,palettes=len(used),couche=n))
     TH={l.split()[2]:int(l.split()[0],16) for l in open('/home/claude/port/dmsw.sym') if len(l.split())==3}
-    defs=f"--defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym ID0={IDS[STAGES[2*b]]} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={pairs[2]} --defsym PA1={pairs[3]}"
+    defs=f"--defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym TH_BARS={TH['th_bars']} --defsym ID0={IDS[STAGES[2*b]]} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={pairs[2]} --defsym PA1={pairs[3]}"
     subprocess.check_call(f"cd /home/claude/port/dm && m68k-linux-gnu-as -m68000 {defs} -o b2code.o b2code.s && m68k-linux-gnu-ld -e 0 --section-start=.b2={CODE:#x} -o b2code.elf b2code.o && m68k-linux-gnu-objcopy -O binary -j .b2 b2code.elf b2code.bin",shell=True)
     code=open('/home/claude/port/dm/b2code.bin','rb').read(); assert len(code)<=DATA-CODE; put(CODE,code)
     syms={}

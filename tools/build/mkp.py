@@ -41,6 +41,7 @@ for site,x in ((0x100a4,0xd1c2),(0x169d6,0xec60),(0x16a3e,0xebe8),(0x16aa2,0xf33
     patch(site,T(x),H('4eb9')+x.to_bytes(4,'big'))
 patch(0x1d334,H('237c')+SW['th_ttl'].to_bytes(4,'big')+H('0004'),H('237c0001d33e0004'))
 patch(0x103b2,T(SW['th_life'])+H('4e71')*3,H('137c00c0600c137c00c0600d'))
+patch(0x45472,T(SW['th_bars'])+H('4e71'),H('61000054610001f0'))
 patch(0x10148,T(SW['th_tinit']),H('1d6e34144109'))
 patch(0x11764,T(SW['th_tick'])+H('6600ff46')+H('4e71')*12,H('7001122e4109023c00ef83001d4141091d6e30c530094eba00464a2e41096600ff2e'))
 patch(0x4d9c2,T(SW['th_dmg'])+H('6510604c')+H('4e71')*7,H('17416a089328600c650e0c280061600c644450e8607d603e'))
@@ -55,7 +56,13 @@ p2=swap(bank1+banks)
 src=zipfile.ZipFile('/home/claude/roms_dm/whp.zip')
 z=zipfile.ZipFile('/home/claude/roms_aes/whpdm.zip','w',zipfile.ZIP_DEFLATED)
 for n in src.namelist():
-    if n!='090-p1.p1': z.writestr(n,src.read(n))
+    if n=='090-s1.s1':
+        s1=bytearray(src.read(n)); w2s1=open('/home/claude/work/wh2/057-s1.rom','rb').read()
+        for t,c in json.load(open('dm/s1patch.json')):
+            assert s1[t*32:t*32+32]==bytes(32)          # emplacement vide de la S-ROM WHP
+            s1[t*32:t*32+32]=w2s1[c*32:c*32+32]
+        z.writestr(n,bytes(s1))
+    elif n!='090-p1.p1': z.writestr(n,src.read(n))
 for i in range(1,7): z.writestr(f'wh2-c{i}.c{i}',open(f'/home/claude/port/c/wh2-c{i}.c{i}','rb').read())
 z.writestr('dm-c9.c9',open('/home/claude/port/c/dm-c9.c9','rb').read()); z.writestr('dm-c10.c10',open('/home/claude/port/c/dm-c10.c10','rb').read())
 z.writestr('dm-m1.m1',open('/home/claude/port/c/dm-m1.m1','rb').read()); z.writestr('dm-v4.v4',open('/home/claude/port/c/dm-v4.v4','rb').read())

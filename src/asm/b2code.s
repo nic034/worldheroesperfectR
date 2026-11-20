@@ -5,13 +5,13 @@
 | table du répartiteur TRAP #15 (adresse fixe 0x2F8800 dans toutes les banques DM) : cible WHP -> routine DM
 tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H1, 0xef9c,B2_H2, 0xf3ec,B2_POS
         .long   0x17c0a,B2_OBJ, 0x1d33e,B2_TITLE, TH_LIFE,B2_LIFE, TH_DMG,B2_DMG
-        .long   TH_TICK,B2_TICK, TH_TINIT,B2_TINIT, 0xd1c2,B2_AFTPAL
+        .long   TH_TICK,B2_TICK, TH_TINIT,B2_TINIT, 0xd1c2,B2_AFTPAL, TH_BARS,B2_BARS
         .long   0,0
         .org    0x100
 pano:   .incbin "pano.bin"
         .equ    P_SETUP,pano+(0x209766-O)
         .equ    P_DRAW, pano+(0x20992a-O)
-        .global B2_V1,B2_V2,B2_H1,B2_H2,B2_POS,B2_INIT,B2_OBJ,B2_TITLE,B2_STAGE,B2_LIFE,B2_DMG,B2_TICK,B2_TINIT,B2_AFTPAL
+        .global B2_V1,B2_V2,B2_H1,B2_H2,B2_POS,B2_INIT,B2_OBJ,B2_TITLE,B2_STAGE,B2_LIFE,B2_DMG,B2_TICK,B2_TINIT,B2_AFTPAL,B2_BARS
         .equ    B2_V1, pano+(0x209546-O)
         .equ    B2_V2, pano+(0x209512-O)
         .equ    B2_H1, pano+(0x209580-O)
@@ -58,6 +58,67 @@ B2_AFTPAL:
         bsr.w   fixpal
         movem.l (%sp)+,%d0-%d7/%a0-%a2
         rts
+| barre de vie unique (WH2 0x2CAA4) : construction recopiée telle quelle (lit la vie affichée du joueur 1,
+| -$1FF3(a6)), puis impression sur 2 lignes avec traduction des codes de caractères WH2 vers les
+| emplacements de la S-ROM de WHP qui reçoivent les dessins de WH2 (haut : 0x4xx, bas : 0xAxx), palette 1.
+        .equ    BARBUF,0x105f10
+        .equ    BARTOP,0x105f30
+        .equ    BARBOT,0x105f50
+B2_BARS:
+        movem.l %d0-%d7/%a0-%a5,-(%sp)
+        lea     BARBUF,%a0
+        .incbin "barbuild.bin"          | WH2 0x2CAAA-0x2CB41 (fin des branches = étiquette suivante)
+barprint:
+        lea     BARBUF,%a0
+        lea     BARTOP,%a1
+        lea     bartab(%pc),%a2
+        sf      %d5
+        bsr.s   bartr
+        move.w  #0x70a5,%d0
+        tst.b   0x340f(%a6)
+        beq.s   1f
+        subq.w  #2,%d0
+1:      lea     BARTOP,%a0
+        move.w  #0x1400,%d1
+        bsr.s   barrow
+        lea     BARBUF,%a0
+        lea     BARBOT,%a1
+        lea     bartab+64(%pc),%a2
+        st      %d5
+        bsr.s   bartr
+        move.w  #0x70a6,%d0
+        tst.b   0x340f(%a6)
+        beq.s   2f
+        subq.w  #2,%d0
+2:      lea     BARBOT,%a0
+        move.w  #0x1a00,%d1
+        bsr.s   barrow
+        movem.l (%sp)+,%d0-%d7/%a0-%a5
+        jmp     0x45668
+| impression d'une ligne de 30 caractères (a0) en d0, attribut d1 : un caractère à la fois, colonne suivante
+| = +0x20 (comme les barres de WHP 0x4562E ; WHP 0xD388 avance d'une ligne quand on lui donne un compte)
+barrow: moveq   #29,%d7
+5:      movem.l %d0-%d1/%d7/%a0,-(%sp)
+        moveq   #0,%d2
+        jsr     0xd388
+        movem.l (%sp)+,%d0-%d1/%d7/%a0
+        addq.l  #1,%a0
+        addi.w  #0x20,%d0
+        dbra    %d7,5b
+        rts
+| traduction de 30 codes (a0) -> (a1) par la table a2 (index code - 0x60) ; d5 <> 0 : ligne du bas, code + 0x10 (WH2 0x2CB66)
+bartr:  moveq   #29,%d3
+3:      moveq   #0,%d0
+        move.b  (%a0)+,%d0
+        tst.b   %d5
+        beq.s   4f
+        addi.b  #0x10,%d0
+4:      subi.w  #0x60,%d0
+        move.b  (%a2,%d0.w),(%a1)+
+        dbra    %d3,3b
+        clr.b   (%a1)
+        rts
+bartab: .incbin "bartab.bin"            | 64 octets haut + 64 octets bas
 | palette de texte 13 (libre en combat WHP, mesuré) = palette 6 de WH2 (chiffres de la minuterie DM),
 | rangée dans l'emplacement DM 62 du stage ; inscrite dans la table des palettes WHP (0xB5F2) puis copiée (0xB606)
 fixpal: moveq   #0,%d1
@@ -70,7 +131,18 @@ fixpal: moveq   #0,%d1
         moveq   #1,%d2
         jsr     0xb5f2
         move.w  (%sp)+,%d1
+        move.w  %d1,-(%sp)
         moveq   #0xd,%d0
+        moveq   #1,%d2
+        jsr     0xb606
+        move.w  (%sp)+,%d1              | palette de texte 1 = palette 1 de WH2 (barre unique), emplacement 61
+        subq.w  #1,%d1
+        move.w  %d1,-(%sp)
+        moveq   #1,%d0
+        moveq   #1,%d2
+        jsr     0xb5f2
+        move.w  (%sp)+,%d1
+        moveq   #1,%d0
         moveq   #1,%d2
         jmp     0xb606
 B2_TICK:                                | WH2 0xBAEA : décompte BCD sur 16 bits
