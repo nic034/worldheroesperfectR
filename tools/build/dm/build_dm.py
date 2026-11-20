@@ -147,6 +147,10 @@ for b in range(4):
         put(0x262800+i, struct.pack('>I',a))
     for k in range(2):
         for wp,(slot,dst) in OBJPAL.items(): put(DMPAL+k*0x800+32*slot, rd.B('wh2',0x1000+wp*32,32))
+    # attaques système WHP (index 19) : sous-n° 0x10-0x13 = pièges WH2 (réaction WH2 0x340A6, dégâts 0x0A WH2 -> 0x10 WHP)
+    rt=rd.L('whp',rd.L('whp',0x2000a0)+19*4); dt=rd.L('whp',rd.L('whp',0x2000bc)+19*4)
+    for sub in range(0x10,0x14):
+        put(rt+2*sub, rd.B('wh2',0x340a6+2*sub,2)); put(dt+2*sub, struct.pack('>H',0x10))
     TH={l.split()[2]:int(l.split()[0],16) for l in open('/home/claude/port/dmsw.sym') if len(l.split())==3}
     defs=f"--defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym TH_BARS={TH['th_bars']} --defsym ID0={IDS[STAGES[2*b]]} --defsym REFE={REFA} --defsym LIFEA={LIFEA} --defsym RASI={RASA} --defsym RASB={RASA+0x2093f2-0x20924e} --defsym RASC={RASA+0x2094b2-0x20924e} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={pairs[2]} --defsym PA1={pairs[3]}"
     subprocess.check_call(f"cd /home/claude/port/dm && m68k-linux-gnu-as -m68000 {defs} -o b2code.o b2code.s && m68k-linux-gnu-ld -e 0 --section-start=.b2={CODE:#x} -o b2code.elf b2code.o && m68k-linux-gnu-objcopy -O binary -j .b2 b2code.elf b2code.bin",shell=True)

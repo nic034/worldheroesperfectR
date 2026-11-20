@@ -51,6 +51,7 @@ B2_POSR:
         jsr     RASC
 1:      rts
         .equ    RASOK,0x105f0d
+        .equ    TRAPDMG,0x105f09
 | après le chargement du stage (0x10028, à la place des objets de stage WHP) : panorama, puis objets DM (à porter)
 B2_OBJ: clr.l   CNT                     | CNT, C46, C48, (libre)
         clr.l   CTIM                    | CTIM, INTRO
@@ -217,7 +218,11 @@ bcd2asc: .incbin "bcd2asc.bin"          | WH2 0xDEAC-0xDEE3 recopié tel quel (a
 B2_DMG: move.b  %d1,0x6a08(%a3)
         move.w  %d2,-(%sp)
         moveq   #0,%d2
-        move.b  %d1,%d2
+        move.b  TRAPDMG,%d2             | coup de piège : dégâts WH2 exacts (pas d'échelle ni de multiplicateurs WHP)
+        beq.s   5f
+        clr.b   TRAPDMG
+        bra.s   0f
+5:      move.b  %d1,%d2
         mulu.w  #0x77,%d2
         addi.l  #0x5f,%d2
         divu.w  #0xc0,%d2
@@ -295,7 +300,13 @@ pairs:  .long   PB0,PA0,PB1,PA1
         .equ    INTRO,0x105f0c          | WH2 $4338 (présentation DM, pas encore portée)
         .equ    GETUP,0x105f0e          | état WHP de relevé (essai)
 | appelé à la place de jsr 0x5C4A2 (0x11C96, objet de fin de round WHP) : en DM, pas d'événements de stage WHP
-B2_RE:  tst.b   CNT
+B2_RE:  tst.b   0x105f0f                | (essai) coup de piège demandé
+        beq.s   0f
+        clr.b   0x105f0f
+        lea     -0x7f00(%a6),%a0
+        move.w  #0x413,%d0
+        bsr.w   trap_hit
+0:      tst.b   CNT
         bne.w   cnt_run
         tst.b   0x41da(%a6)
         beq.s   0f
@@ -323,6 +334,30 @@ B2_RE:  tst.b   CNT
         movem.l (%sp)+,%d0-%d7/%a0-%a5
 skip:   addq.l  #4,%sp                  | machine de fin de round WHP sautée (pas de K.-O. WHP)
 9:      rts
+| ===================== Coup de piège (WH2 0x2C692) =====================
+| a0 = joueur touché, d0 = n° d'attaque WH2 (0x410-0x413). WHP : n° système 0x980 + sous-n° (tables de la banque remplies
+| avec les valeurs WH2 : réaction $6044/$6045, dégâts), dégâts appliqués par WHP 0x4D534 (adversaire crédité, tir à la corde).
+trap_hit:
+        movem.l %d0-%d7/%a0-%a6,-(%sp)
+        andi.w  #0x3f,%d0
+        move.w  %d0,%d2
+        addi.w  #0x980,%d0
+        bset    #6,0x60d6(%a0)
+        move.w  %d0,0x6050(%a0)
+        add.w   %d2,%d2
+        movea.l 0x2000a0,%a1
+        movea.l 19*4(%a1),%a1
+        move.b  (%a1,%d2.w),0x6044(%a0)
+        move.b  1(%a1,%d2.w),0x6045(%a0)
+        move.b  #3,0x6046(%a0)
+        clr.b   0x60e0(%a0)
+        move.b  #0xff,0x60c0(%a0)
+        clr.b   0x6028(%a0)
+        move.b  #0x0a,TRAPDMG           | WH2 0x34912 : 0x0A pour les 4 attaques de piège
+        jsr     0x4d534
+        clr.b   TRAPDMG
+        movem.l (%sp)+,%d0-%d7/%a0-%a6
+        rts
 | WH2 0xC4A0
 cnt_run:
         cmpi.b  #0xfd,CNT
