@@ -271,6 +271,10 @@ Recherche de toutes les références à `$3005(a6)` dans WHP. Pour nos ids DM 0x
 - **Écart restant (temps écoulé)** : dans WH2, les deux joueurs regagnent leur coin et l'arbitre lève le drapeau du côté du vainqueur (`$4146` = 2 puis 3, état 4 de l'arbitre) ; ce déplacement est fait par le code des personnages de WH2, absent de WHP → non porté.
 - **Non-régression** : mode NORMAL (texte et bonus WHP), compte DM, pièges, intro DM inchangés.
 
+## Fait : étincelle d'impact des pièges, niveau de l'ordinateur pour se relever (20/11, 22h)
+- **Étincelle** (WH2 0x2C724, appelée par les pièges des stages WH2 0x13 et 0x17) : objet de la réserve des effets (WH2 0x20B92E = WHP 0xF7A8, même rôle : 66 / 151 appels), script d'images 0x59C4-0x59D0 (étoile jaune, éclat blanc, éclaboussure rouge), placé d'après la hauteur de l'image du joueur touché. Images libres dans WHP, palette WH2 0x35 chargée en 0xF4 (emplacement 52 ; seules écritures relevées en combat : l'effacement des palettes et notre chargement). Point d'entrée fixe 0x2F88F0. Vérifié à côté de WH2 (stage des pointes) : identique. 0x2C794 (effet sur certaines images de persos WH2) reste neutralisé : propre aux personnages de WH2.
+- **Niveau de l'ordinateur pour se relever** : WH2 prend le nombre d'adversaires battus (`$413C`, bits des combats faits ; niveau = max(1, nombre)) ; équivalent WHP trouvé par comparaison de la RAM entre deux combats gagnés : `$6216` (+1 en 0x11F84 à chaque victoire, comparé à 10/11/12 pour les boss). Le relevé de l'ordinateur utilise maintenant max(1, `$6216`).
+
 ## Ordre de travail
 1. Délimiter les données de décor WHP dans la zone haute ; construire la banque 2 (copie + emplacement libéré) ; bascule banque 2 au début d'un combat DM, banque 0 à la fin ; test de non-régression sur tous les persos.
 2. Règles sans décor : minuterie 200, vies 0x77, barre « tir à la corde », bonus de temps, fin de round. Testable sur un stage WHP existant.

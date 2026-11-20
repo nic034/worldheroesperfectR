@@ -16,6 +16,7 @@ tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H2, 0xef9c,B2_H1, 0xf3ec,B
         rts                             | 0x2F88E8 : routines WH2 non portées (étincelle 0x2C724, 0x2C794)
         nop
         bra.w   trbox                   | 0x2F88EC : test de contact (= WH2 0x20410C)
+        bra.w   spark                   | 0x2F88F0 : étincelle d'impact (= WH2 0x2C724)
         .org    0x100
 pano:   .incbin "pano.bin"
         .equ    P_SETUP,pano+(0x209766-O)
@@ -134,6 +135,37 @@ bon_obj: tst.w  0x7e(%a5)
         st      0x3056(%a6)
         clr.b   0x28(%a5)
         rts
+| étincelle d'impact d'un piège (WH2 0x2C724) : a0 = joueur touché. Objet de la réserve des effets (WH2 0x20B92E = WHP 0xF7A8),
+| script d'images 0x59C4-0x59D0 (délai 4), placé au-dessus du joueur d'après la hauteur de son image (octet 5 de l'en-tête).
+spark:  movem.l %a0/%a5,-(%sp)
+        jsr     0xf7a8
+        movem.l (%sp)+,%a0/%a5
+        bne.s   9f
+        move.l  #sp_obj,4(%a1)
+        move.b  #0x7c,0x28(%a1)
+        move.l  #sp_scr,0x78(%a1)
+        movem.w 0(%a0),%d0-%d1
+        addi.w  #0x400,%d1
+        tst.b   0x21(%a0)
+        bpl.s   1f
+        subi.w  #0x800,%d1
+1:      lea     0x262800,%a2
+        move.w  8(%a0),%d2
+        movea.l (%a2,%d2.w),%a2
+        move.b  5(%a2),%d2
+        addq.b  #1,%d2
+        andi.w  #0xff,%d2
+        lsl.w   #8,%d2
+        lsl.w   #2,%d2
+        add.w   %d2,%d0
+        movem.w %d0-%d1,0(%a1)
+9:      rts
+sp_scr: .word   0x59c4,0x0004,0x0000,0x0001,0x0002,0x0003,0xffff
+sp_obj: movea.l 0x78(%a5),%a0           | WH2 0x357BE
+        jsr     0x13102
+        bpl.s   1f
+        clr.b   0x28(%a5)
+1:      rts
 B2_VBL: tst.b   RASOK
         beq.s   1f
         jsr     B2_POS                  | WH2 0x2097B8 à chaque image : X/Y de départ de la couche (les lignes du sol la modifient)
@@ -287,14 +319,14 @@ fixpal: moveq   #0,%d1
         moveq   #1,%d2
         jsr     0xb606
         move.w  (%sp)+,%d1              | palettes des objets DM de WH2 (arbitre 0x77, chiffres 7, BANG 0x5C, lettres 8)
-        subi.w  #61-48,%d1              | emplacements 48-51 -> palettes 0xF0-0xF3
+        subi.w  #61-48,%d1              | emplacements 48-52 -> palettes 0xF0-0xF4 (0x35 : étincelle)
         move.w  %d1,-(%sp)
         move.w  #0xf0,%d0
-        moveq   #4,%d2
+        moveq   #5,%d2
         jsr     0xb5f2
         move.w  (%sp)+,%d1
         move.w  #0xf0,%d0
-        moveq   #4,%d2
+        moveq   #5,%d2
         jmp     0xb606
 B2_TICK:                                | WH2 0xBAEA : décompte BCD sur 16 bits
         lea     DMTIME+2,%a0
@@ -543,7 +575,11 @@ getup:  lea     -0x8000(%a6),%a0
         move.b  0x207(%a6),%d0
         andi.w  #0x3f,%d0
         bne.w   skip
-        moveq   #1,%d0                  | WH2 : niveau = adversaires déjà battus ($413C) ; équivalent WHP non trouvé -> 1
+        moveq   #0,%d0                  | WH2 : niveau = adversaires déjà battus ($413C, au moins 1) ;
+        move.b  0x6216(%a6),%d0         | WHP : $6216 = adversaires battus en 1 joueur (+1 en 0x11F84)
+        bne.s   8f
+        moveq   #1,%d0
+8:
         lea     0xc04200,%a2
         moveq   #0,%d1
         move.b  0x30d7(%a6),%d1
