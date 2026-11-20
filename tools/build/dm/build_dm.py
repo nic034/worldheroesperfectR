@@ -49,7 +49,7 @@ REFEXT={0x20b9e0:0xf85c, 0x200a30:0x9c46, 0x2b078:X7E, 0xaa26:CODE+0xe0, 0xd96e:
 refbin=wh2port.port(0x4f8e6,REFEND,REFA,
     [(0x4f8e6,0x4f978),(0x4f994,0x4fa3e),(0x4fb68,0x4fb74),(0x4fb94,0x4fcaa),(0x4fcb2,0x4fe4c),(0x4fe54,REFEND)],
     [0x4fa3e+4*i for i in range(10)]+[0x4fb74+4*i for i in range(8)],REFEXT,RA6,
-    IMM={0x4f994:(b'\x00\x12',b'\x00\xff')},          # compagnon (images de type 0, non gérées par WHP) : désactivé pour l'instant
+    IMM={0x4f994:(b'\x00\x12',bytes([0,IDS[0x12]])),0x4f99c:(b'\x00\x1d',b'\x00\xff')},   # compagnon de l'arbitre : stage WH2 0x12 (id WHP), 0x1D absent
     extra=rd.B('wh2',0x2b078,0x2b09e-0x2b078))
 refbin=bytearray(refbin)
 for a in (0x4fd24,0x4fd52):     # cmpi.b #$10,$60DB(a2) (joueur dans l'état « compté » de WH2) -> cmpi.b #$FE,CNT
@@ -129,6 +129,8 @@ for b in range(len(GROUPS)):
                 for i in tids: tpals|=trapport.pals0(rd.L('wh2',0x295000+i))
                 bankids.update(i+delta for i in tids)
                 trap=(tb,tc,tids,ts3,delta,tscr,tsites)
+        COMP=sorted(set(rd.W('wh2',0x4f978+2*i) for i in range(14))) if S==0x12 else []   # compagnon de l'arbitre (WH2 0x4F936, images 0x2900-0x2934, type 0)
+        for i in COMP: tpals|=trapport.pals0(rd.L('wh2',0x295000+i))
         used=sorted((set(rd.B('wh2',a)[0] for a in L['pals'])|set(rd.B('wh2',a)[0] for a in P['pals'])|tpals)-{0})
         assert len(used)<=63
         remap={old:0xc0+i for i,old in enumerate(used)}; remap[0]=0
@@ -160,6 +162,10 @@ for b in range(len(GROUPS)):
         p1(0x164d6+ID*0x20, struct.pack('>IIII',ST,*fe)+b'\0'*16)
         p1(0x17774+ID*4, struct.pack('>I',PL))
         p1(0x16916+ID, bytes([1]))
+        for i in COMP:                                     # images du compagnon (type 0 -> type 2, palettes du stage)
+            assert rd.L('whp',0x262800+i)==0x272800,hex(i)
+            p=rd.L('wh2',0x295000+i); w_,h_,cells,_=trapport.decode0(p); hd,mp=trapport.encode2(p,w_,h_,cells,remap)
+            a=alloc(16+len(mp)); put(a,hd+struct.pack('>I',a+16)+mp); put(0x262800+i,struct.pack('>I',a))
         if trap:
             tb,tc,tids,ts3,delta,tscr,tsites=trap
             for i in tids:                                 # images des pièges (type 0 converties en type 2), n° WH2 + delta

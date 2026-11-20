@@ -693,6 +693,23 @@ bangscr: .word  0x57f4,0x0002,0x0000,0x0001,0x0002,0x0001,0x8000
 | son WH2 (WH2 0xAA26) : table de correspondance WH2 puis préfixe 0x04 (banque WH2 du pilote Z80 étendu)
 snd_wh2:
         andi.w  #0xff,%d0
+        move.l  %d1,-(%sp)              | WH2 : la file son ignore une demande identique à la précédente dans la même image ;
+        move.w  0x108206,%d1            | ici chaque son WH2 passe en deux octets (préfixe 0x04) : on retient les deux derniers
+        cmp.w   0x105f74,%d1            | sons de l'image (ex. FIGHT! : 6 lettres demandent 0xFC + 0xDB à la même image)
+        beq.s   0f
+        move.w  %d1,0x105f74
+        move.w  #0xffff,0x105f76
+0:      cmp.b   0x105f76,%d0
+        beq.s   1f
+        cmp.b   0x105f77,%d0
+        beq.s   1f
+        move.b  0x105f77,0x105f76
+        move.b  %d0,0x105f77
+        move.l  (%sp)+,%d1
+        bra.s   5f
+1:      move.l  (%sp)+,%d1
+        rts
+5:
         cmpi.b  #0xef,%d0
         beq.s   2f
         cmpi.b  #0xf0,%d0
