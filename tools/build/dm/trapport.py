@@ -8,15 +8,16 @@ R0,R1=0x2a000,0x2c800
 NOBR=('bset','bclr','btst','bchg')
 # routines WH2 remplacées (pas de recopie) : cible -> nom de symbole de la banque
 REPL={0x2c692:'trap_hit',0x2c71c:'trap_hit',0x2c724:'trap_rts',0x2c794:'trap_rts'}
-scripts=set(); scripts3=set()
+scripts=set(); scripts3=set(); idsites=[]   # idsites : instructions avec n° d'image immédiat (mot à +2)
 def closure(entries):
-    code={};ext=set();data=set();todo=list(entries);ids=set();scripts.clear();scripts3.clear()
+    code={};ext=set();data=set();todo=list(entries);ids=set();scripts.clear();scripts3.clear();idsites.clear()
     while todo:
         a=todo.pop()
         while R0<=a<R1 and a not in code and a not in REPL:
             i=one(get,a); code[a]=i.size; m=i.mnemonic; op=i.op_str
             mm=re.match(r'#\$([0-9a-f]{3,4}), \$8\(a[0-6]\)',op)
-            if mm and m.startswith(('move.w','cmpi.w')): ids.add(int(mm.group(1),16))
+            if mm and m.startswith(('move.w','cmpi.w')):
+                ids.add(int(mm.group(1),16)); assert rd.W('wh2',a+2)==int(mm.group(1),16); idsites.append(a)
             for t in re.findall(r'#\$([0-9a-f]{5,6})\b',op):
                 t=int(t,16)
                 if R0<=t<R1 and re.search(r'\$4\(a[0-6]\)',op): todo.append(t)

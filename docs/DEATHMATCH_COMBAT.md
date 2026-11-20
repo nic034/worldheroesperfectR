@@ -256,6 +256,13 @@ Recherche de toutes les références à `$3005(a6)` dans WHP. Pour nos ids DM 0x
 - **Non-régression** : mode NORMAL (K.-O., bonus) et compte DM 1→5 + BANG! + relevé inchangés.
 - **Restant** : pièges du stage 0x19 WH2 (WHP 0x1A, images 0x2408-0x2418 occupées dans WHP → renumérotation), étincelle d'impact (0x2C724), compagnon de l'arbitre (type 0), fin de combat WH2 (bras levé de l'arbitre), introduction DM, musique, IA DM.
 
+## Fait : pièges du stage WH2 0x19 (éclair) et intro « DEATH MATCH » de WH2 (20/11, 20h)
+- **Pièges du stage WH2 0x19 / WHP 0x1A** (éclair qui sort du sol, sons 0xAA/0xA3) : les images WH2 0x2408-0x2418 sont occupées dans WHP → tout le jeu d'images du piège est décalé (premier décalage libre trouvé : +0x34, soit 0x243C-0x24CC) ; bases des scripts 0xD316 et immédiats `cmpi.w/move.w #image,$8(aX)` corrigés, boîtes et table d'images construites aux nouveaux numéros. Coup vérifié en jeu (réaction WHP du perso touché). Les « pièges » des stages WH2 0x12 et 0x1A sont des objets fixes de premier plan (piliers, poteau) : portés, pas de coup. Le stage 0x1C n'a pas de gestionnaire (WH2 0x2A194).
+- **Intro du combat DM** : WHP affiche « ROUND n » (0x1D3B6) puis « FIGHT » (0x1D4EA) depuis 0x1D1BC ; en DM ces deux appels passent par un relais P1 (`h_rf`, place libre de `palhelp`, TRAP #15) vers `B2_INTRO`, qui lance le code WH2 de l'intro DM relogé dans la banque (WH2 0x1A19A contrôleur + 0x1A8CC-0x1AB7C lettres, fermeture de 1,6 Ko ; appels WH2 → WHP : 0xD426→0x13218 mouvement, 0xDCB6/0xDCCC→0x13AB0/0x13AC6 fondu, 0x20BA48→0xF8C6, 0xAA26→son WH2). Lettres D-E-A-T-H M-A-T-C-H qui arrivent de tous côtés avec la voix, puis éclatent pendant que « FIGHT! » apparaît en fondu ; la fin de FIGHT! libère le combat (`$4120`) comme dans WH2.
+- **Palette de FIGHT!** : `$20` d'un objet = palette imposée dans les deux jeux ; WH2 met 8 (sa palette 8) → remplacé par 0xF3 (palette 8 de WH2 chargée en DM).
+- **Calage** : les entrées des persos WHP sont conservées (hors DM) ; le contrôleur WHP (0x1D1C6) dure 0xE0 images, l'intro WH2 0x78 → départ retardé de 0x60 images : le combat démarre 11 images avant la fin du contrôleur WHP. `$6072` des deux persos posé comme le faisait 0x1D3E0.
+- **Non-régression** : mode NORMAL (ROUND 1 / FIGHT de WHP, K.-O., bonus) inchangé ; compte DM et pièges inchangés.
+
 ## Ordre de travail
 1. Délimiter les données de décor WHP dans la zone haute ; construire la banque 2 (copie + emplacement libéré) ; bascule banque 2 au début d'un combat DM, banque 0 à la fin ; test de non-régression sur tous les persos.
 2. Règles sans décor : minuterie 200, vies 0x77, barre « tir à la corde », bonus de temps, fin de round. Testable sur un stage WHP existant.

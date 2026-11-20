@@ -7,7 +7,7 @@ tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H2, 0xef9c,B2_H1, 0xf3ec,B
         .long   0x17c0a,B2_OBJ, 0x1d33e,B2_TITLE, TH_LIFE,B2_LIFE, TH_DMG,B2_DMG
         .long   TH_TICK,B2_TICK, TH_TINIT,B2_TINIT, 0xd1c2,B2_AFTPAL, TH_BARS,B2_BARS
         .long   0x5c4a2,B2_RE, 0x4d2c4,LIFEA, 0x9caa,B2_VBL
-        .long   0xf4ca,B2_LAYI
+        .long   0xf4ca,B2_LAYI, HRF,B2_INTRO
         .long   0,0
         .org    0xe0
 | points d'entrée à adresse fixe (utilisés par le code WH2 relogé de l'arbitre)
@@ -28,6 +28,7 @@ pano:   .incbin "pano.bin"
         .equ    B2_POS,pano+(0x2097b8-O)
         .even
 B2_INIT:
+        clr.b   0x105f70                | IFLAG (intro DM)
         move.w  #0x8432,0x108504
         lea     pstruct(%pc),%a0
         jsr     P_SETUP
@@ -69,6 +70,26 @@ B2_LAYI:
 9:      movem.l (%sp)+,%d6-%d7/%a4
         jmp     0xf4ca
 vartab: .byte   1,4,5,4,1,4,1,4
+| intro du combat DM (site WHP 0x1D1BC : « ROUND n » 0x1D3B6 + « FIGHT » 0x1D4EA) -> lettres DEATH MATCH puis FIGHT! de WH2
+| (WH2 0x19F34/0x19F56 -> 0x1A19A). Le contrôleur WHP (0x1D1C6, 0xE0 images) reste ; les lettres WH2 durent 0x78 images et
+| libèrent le combat ($4120) : départ retardé pour finir juste avant le contrôleur WHP (entrées des persos WHP conservées).
+        .equ    IFLAG,0x105f70          | WH2 $422F
+        .equ    INTRO,0x105f0c          | WH2 $4338
+B2_INTRO:
+        st.b    0x106072                | comme WHP 0x1D3E0 (demande par perso, lue en 0x4648C)
+        st.b    0x106172
+        tst.b   IFLAG
+        bne.s   9f
+        jsr     0xf8c6
+        bne.s   9f
+        move.l  #I_DLY,4(%a1)
+        move.w  #0x60,0x7e(%a1)
+        st.b    IFLAG
+        clr.b   INTRO                   | WH2 0x19F56
+9:      rts
+I_DLY:  subq.w  #1,0x7e(%a5)
+        bcc.s   9b
+        jmp     INTROW                  | WH2 0x1A19A relogé (a5 = cet objet, comme le contrôleur WH2)
 B2_VBL: tst.b   RASOK
         beq.s   1f
         jsr     B2_POS                  | WH2 0x2097B8 à chaque image : X/Y de départ de la couche (les lignes du sol la modifient)

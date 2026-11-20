@@ -34,3 +34,6 @@ h_a2d1: lea     0x1000.w,%a2
         bpl.s   1f
         adda.l  #K,%a2
 1:      rts
+| « ROUND n » puis « FIGHT » de WHP (site 0x1D1BC, TRAP #15) : en DM, remplacé par l'intro DEATH MATCH de WH2 (B2_INTRO)
+h_rf:   jsr     0x1d3b6.l
+        jmp     0x1d4ea.l
