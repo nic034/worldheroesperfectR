@@ -241,7 +241,7 @@ for b in range(len(GROUPS)):
     put(bdst,bblob); BONW=bm(0xcac0)
     TH={l.split()[2]:int(l.split()[0],16) for l in open('/home/claude/port/dmsw.sym') if len(l.split())==3}
     PH={l.split()[2]:int(l.split()[0],16) for l in open('/home/claude/port/palhelp.sym') if len(l.split())==3}
-    defs=f"--defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym TH_BARS={TH['th_bars']} --defsym ID0={IDS[GROUPS[b][0]]} --defsym REFE={REFA} --defsym TRAP0={traps[0]} --defsym TRAP1={(traps+[0])[1]} --defsym LIFEA={LIFEA} --defsym RASI={RASA} --defsym RASB={RASA+0x2093f2-0x20924e} --defsym RASC={RASA+0x2094b2-0x20924e} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={(pairs+pairs)[2]} --defsym PA1={(pairs+pairs)[3]} --defsym INTROW={INTROW} --defsym RESTXT={RESTXT} --defsym RESWIN={RESWIN} --defsym BONW={BONW} --defsym THBON={TH['th_bon']} --defsym HRF={PH['h_rf']}"
+    defs=f"--defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym TH_BARS={TH['th_bars']} --defsym ID0={IDS[GROUPS[b][0]]} --defsym REFE={REFA} --defsym TRAP0={traps[0]} --defsym TRAP1={(traps+[0])[1]} --defsym LIFEA={LIFEA} --defsym RASI={RASA} --defsym RASB={RASA+0x2093f2-0x20924e} --defsym RASC={RASA+0x2094b2-0x20924e} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={(pairs+pairs)[2]} --defsym PA1={(pairs+pairs)[3]} --defsym INTROW={INTROW} --defsym RESTXT={RESTXT} --defsym RESWIN={RESWIN} --defsym BONW={BONW} --defsym THBON={TH['th_bon']} --defsym THCIN={TH['th_cin']} --defsym HRF={PH['h_rf']}"
     subprocess.check_call(f"cd /home/claude/port/dm && m68k-linux-gnu-as -m68000 {defs} -o b2code.o b2code.s && m68k-linux-gnu-ld -e 0 --section-start=.b2={CODE:#x} -o b2code.elf b2code.o && m68k-linux-gnu-objcopy -O binary -j .b2 b2code.elf b2code.bin",shell=True)
     code=open('/home/claude/port/dm/b2code.bin','rb').read(); assert len(code)<=REFA-CODE; put(CODE,code)
     syms={}
@@ -249,6 +249,10 @@ for b in range(len(GROUPS)):
         p=l.split()
         if len(p)==3 and p[2].startswith('B2_'): syms[p[2]]=int(p[0],16)
     assert syms0 is None or syms==syms0; syms0=syms
+    assert bank[0x201ca8-0x200000:0x201cb0-0x200000]==bytes.fromhex('1b406406b02d6407')   # IA WHP : entrée de l'étape de motif
+    put(0x201ca8,bytes.fromhex('4ef9')+struct.pack('>I',syms['B2_AIF']))                   # -> filtre de déplacement DM de WH2 (banques DM seulement)
+    assert bank[0:6]==bytes.fromhex('4ef900200292')                                        # vecteur IA WHP (appelé par 0x2D042 pour chaque joueur)
+    put(0x200000,bytes.fromhex('4ef9')+struct.pack('>I',syms['B2_PIN']))                   # -> IA puis déplacements imposés de WH2 (0x1FCA8)
     infos[-1]['libre_banque']=R1-cur[0]
     open(f'/home/claude/port/bank{2+b}.bin','wb').write(bank)
 open('/home/claude/port/dm/b2syms.txt','w').write(' '.join(f'--defsym {k}={v}' for k,v in syms0.items()))

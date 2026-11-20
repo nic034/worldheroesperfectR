@@ -7,7 +7,7 @@ tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H2, 0xef9c,B2_H1, 0xf3ec,B
         .long   0x17c0a,B2_OBJ, 0x1d33e,B2_TITLE, TH_LIFE,B2_LIFE, TH_DMG,B2_DMG
         .long   TH_TICK,B2_TICK, TH_TINIT,B2_TINIT, 0xd1c2,B2_AFTPAL, TH_BARS,B2_BARS
         .long   0x5c4a2,B2_RE, 0x4d2c4,LIFEA, 0x9caa,B2_VBL
-        .long   0xf4ca,B2_LAYI, HRF,B2_INTRO, 0x120e0,B2_RES, THBON,B2_BON
+        .long   0xf4ca,B2_LAYI, HRF,B2_INTRO, 0x120e0,B2_RES, THBON,B2_BON, THCIN,B2_CIN
         .long   0,0
         .org    0xe0
 | points d'entrée à adresse fixe (utilisés par le code WH2 relogé de l'arbitre)
@@ -94,11 +94,21 @@ I_DLY:  subq.w  #1,0x7e(%a5)
 | fin de combat (WHP état 2, 0x11DE2 : jsr 0x120E0 ; bpl -> TRAP #15) : en DM, vainqueur calculé par WHP (copie de 0x12104
 | sans son texte), texte de résultat de WH2 (0xC926 relogé ; sa fin pose $3055 comme le texte WHP), puis la suite WHP
 | (poses de victoire 0x129E6, état 3). Retour avec N = 0 : l'appelant sort.
-B2_RES: jsr     0x120e0
+B2_RES: move.b  0x105f07,%d0            | WH2 0xC33A : C46 = 2 -> attendre les coins ; >= 3 -> délai puis poses
+        subq.b  #2,%d0
+        beq.w   5f
+        bpl.w   6f
+        jsr     0x120e0                 | = WH2 0xC852
         bpl.s   9f
-        jsr     RESWIN
+        cmpi.b  #0xff,0x10600c
+        beq.s   1f
+        cmpi.b  #0xff,0x10610c
+        beq.s   1f
+        move.b  #2,0x105f07             | temps écoulé sans K.-O. : chacun marche vers son coin (B2_PIN)
+        bra.s   8f
+1:      jsr     RESWIN
         jsr     RESTXT
-        lea     -0x8000(%a6),%a5
+2:      lea     -0x8000(%a6),%a5
         moveq   #0,%d0
         jsr     0x129e6
         lea     -0x7f00(%a6),%a5
@@ -109,8 +119,25 @@ B2_RES: jsr     0x120e0
         move.b  #3,0x41da(%a6)
         move.b  #0x5e,0x414b(%a6)       | WH2 (état 3) : on attend la fin du texte (~95 images) avant le bonus
         jsr     0x45fd4
-        andi    #0,%ccr
+8:      andi    #0,%ccr
 9:      rts
+5:      move.w  0x100002,%d0            | joueur 1 dans son coin (x <= $4104 + 0x800) ?
+        move.w  0x4104(%a6),%d1
+        addi.w  #0x800,%d1
+        cmp.w   %d1,%d0
+        bhi.s   8b
+        move.w  0x100102,%d0            | joueur 2 dans son coin (x >= $4106 - 0x800) ?
+        move.w  0x4106(%a6),%d1
+        addi.w  #0xf800,%d1
+        cmp.w   %d1,%d0
+        bcs.s   8b
+        jsr     RESWIN                  | vainqueur et texte (WH2 0xC876), drapeau de l'arbitre (C46 = 3)
+        jsr     RESTXT
+        move.b  #3,0x105f07
+        move.w  #0x40,0x105f78
+6:      subq.w  #1,0x105f78
+        bcc.s   8b
+        bra.w   2b
 | bonus (WHP état 4, 0x11E3A : clr $3056 ; jsr 0x12ADA -> TRAP #15 th_bon) : en DM, bonus de WH2 (0xCAC0 relogé, appelé à
 | chaque image comme l'état 4 de WH2 ; NO BONUS si l'ordinateur gagne, sinon LIFE/TIME/TOTAL ajoutés au score), puis
 | les 0x80 images de l'état 5 de WH2 ; $3056 posé à la fin (attendu par l'état 5 de WHP).
@@ -166,6 +193,123 @@ sp_obj: movea.l 0x78(%a5),%a0           | WH2 0x357BE
         bpl.s   1f
         clr.b   0x28(%a5)
 1:      rts
+| IA en DM (WH2 : dans la routine d'errance de chaque perso, 0x210D96/0x210DB8/0x210E44/0x210E66 et suivantes) :
+| marche à droite seulement si x < 0x8000, à gauche si x >= 0x6000 ; saut à droite si x < 0x7000, à gauche si x >= 0x7000.
+| WHP n'a pas cette routine : son IA joue des motifs (WHP 0x201C36). Équivalent retenu : les motifs faits uniquement de
+| déplacements (aucun coup, aucun bouton : marcher / sauter en avant ou en arrière), filtrés sur l'entrée absolue (après
+| retournement selon le sens du perso). Bloqué -> aucune entrée pour cette étape. Branché par la copie de la zone haute WHP
+| des banques DM (0x201CA8 : move.b d0,$6406(a5) ; cmp.b $6407(a5),d0 -> jmp B2_AIF), donc seulement en DM.
+B2_AIF: movem.l %d1-%d2/%a1,-(%sp)
+        move.b  %d0,%d1
+        andi.b  #0xf0,%d1
+        bne.s   9f
+        tst.b   %d0
+        beq.s   9f
+        moveq   #0,%d1                  | début du motif : a0 - 3 - 4 x étape
+        move.b  0x6402(%a5),%d1
+        lsl.w   #2,%d1
+        movea.l %a0,%a1
+        suba.w  %d1,%a1
+        subq.l  #3,%a1
+        moveq   #15,%d2
+1:      move.w  (%a1),%d1
+        bmi.s   2f
+        bne.s   9f                      | coup spécial dans le motif
+        move.b  2(%a1),%d1
+        andi.b  #0xf0,%d1
+        bne.s   9f                      | bouton dans le motif
+        addq.l  #4,%a1
+        dbra    %d2,1b
+2:      move.w  2(%a5),%d1              | x du perso
+        cmpi.b  #8,%d0
+        bne.s   3f
+        cmpi.w  #0x8000,%d1
+        bcc.s   8f
+        bra.s   9f
+3:      cmpi.b  #4,%d0
+        bne.s   4f
+        cmpi.w  #0x6000,%d1
+        bcs.s   8f
+        bra.s   9f
+4:      cmpi.b  #9,%d0
+        bne.s   5f
+        cmpi.w  #0x7000,%d1
+        bcc.s   8f
+        bra.s   9f
+5:      cmpi.b  #5,%d0
+        bne.s   9f
+        cmpi.w  #0x7000,%d1
+        bcs.s   8f
+        bra.s   9f
+8:      moveq   #0,%d0
+9:      movem.l (%sp)+,%d1-%d2/%a1
+        move.b  %d0,0x6406(%a5)
+        cmp.b   0x6407(%a5),%d0
+        jmp     0x201cb0
+| déplacements imposés de WH2 (0x1FCA8, appelé après l'IA dans la mise à jour de chaque joueur ; WHP l'a retiré) :
+| pendant le compte (C46 = 1), le joueur debout saute vers le coin opposé au joueur à terre, puis C46 = 0 ;
+| au temps écoulé (C46 = 2), chacun marche vers son coin. Les entrées sont déjà effacées ($4120). Branché par le vecteur
+| 0x200000 de la copie de la zone haute WHP des banques DM (jmp 0x200292 -> jmp B2_PIN).
+B2_PIN: jsr     0x200292
+        move.b  0x105f07,%d0
+        beq.s   9f
+        cmpi.b  #0xff,0x600c(%a5)
+        beq.s   9f
+        subq.b  #2,%d0
+        bmi.s   5f
+        bne.s   9f
+        move.w  0(%a5),%d0              | C46 = 2 : au sol, marcher vers son coin
+        cmp.w   0x4102(%a6),%d0
+        bhi.s   9f
+        tst.b   0x6005(%a5)
+        bne.s   1f
+        move.w  0x4104(%a6),%d0
+        addi.w  #0x480,%d0
+        cmp.w   2(%a5),%d0
+        bhi.s   9f
+        move.b  #4,0x6000(%a5)
+        rts
+1:      move.w  0x4106(%a6),%d0
+        addi.w  #0xfb80,%d0
+        cmp.w   2(%a5),%d0
+        bcs.s   9f
+        move.b  #8,0x6000(%a5)
+9:      rts
+5:      move.w  0(%a5),%d0              | C46 = 1 : au sol, sauter vers le coin opposé au joueur à terre
+        cmp.w   0x4102(%a6),%d0
+        bhi.s   9b
+        lea     -0x8000(%a6),%a0
+        tst.b   0x6005(%a5)
+        bne.s   6f
+        lea     -0x7f00(%a6),%a0
+6:      move.w  0x4104(%a6),%d0
+        add.w   0x4106(%a6),%d0
+        roxr.w  #1,%d0
+        move.b  #9,0x6000(%a5)
+        cmp.w   2(%a0),%d0
+        bcc.s   7f
+        move.b  #5,0x6000(%a5)
+        move.w  0x4104(%a6),%d0
+        addi.w  #0x480,%d0
+        cmp.w   2(%a5),%d0
+        bhi.s   8f
+        rts
+7:      move.w  0x4106(%a6),%d0
+        addi.w  #0xfb80,%d0
+        cmp.w   2(%a5),%d0
+        bcs.s   8f
+        rts
+8:      clr.b   0x105f07                | arrivé au coin (WH2 : puis état 0x12 ; WHP : le perso reste debout)
+        clr.b   0x6000(%a5)
+        rts
+| entrée de l'ordinateur pendant $4120 (WHP 0x3A822 la met à 0) : WH2 impose des déplacements (0x1FCA8) pendant le compte
+| (C46 = 1) et au temps écoulé (C46 = 2), y compris pour l'ordinateur : Z = 1 (entrée gardée) dans ces deux cas.
+B2_CIN: cmpi.b  #1,0x105f07
+        beq.s   9f
+        cmpi.b  #2,0x105f07
+        beq.s   9f
+        tst.b   0x4120(%a6)
+9:      rts
 B2_VBL: tst.b   RASOK
         beq.s   1f
         jsr     B2_POS                  | WH2 0x2097B8 à chaque image : X/Y de départ de la couche (les lignes du sol la modifient)

@@ -63,3 +63,5 @@ tirq:   tst.b   0x105f02
         jmp     0x10ea80                | code WH2 recopié en RAM (0x10EA00 dans WH2 ; déplacé : $6A06 est une variable WHP)
 1:      move.w  #2,0x3c000c
         rte
+th_cin: tst.b   0x4120(%a6)             | entrée de l'ordinateur coupée pendant $4120 (site 0x3A822, TRAP #15) ;
+        rts                             | en DM : laissée passer pendant les déplacements imposés de WH2 (C46 = 1 ou 2)

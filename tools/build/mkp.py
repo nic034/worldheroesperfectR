@@ -48,6 +48,7 @@ patch(0x11de2,T(0x120e0)+H('6aea'),H('4eba02fc6a00fea4'))      # fin de round WH
 patch(0x1d1bc,T(PH['h_rf'])+H('4e71'),H('610001f861000328'))   # bsr 0x1D3B6 ; bsr 0x1D4EA -> trap #15 h_rf ; nop
 patch(0x1d334,H('237c')+SW['th_ttl'].to_bytes(4,'big')+H('0004'),H('237c0001d33e0004'))
 patch(0x103b2,T(SW['th_life'])+H('4e71')*3,H('137c00c0600c137c00c0600d'))
+patch(0x3a822,T(SW['th_cin'])+H('6622'),H('4a2e412066000024'))   # tst $4120 ; bne.w -> trap #15 th_cin ; bne.s 0x3A84C
 patch(0x11e3a,T(SW['th_bon'])+H('4e71'),H('422e30564eba0c9a'))   # état 4 : clr $3056 ; jsr 0x12ADA(pc) -> trap #15 th_bon ; nop
 patch(0x45472,T(SW['th_bars'])+H('4e71'),H('61000054610001f0'))
 patch(0x10148,T(SW['th_tinit']),H('1d6e34144109'))
