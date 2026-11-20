@@ -44,9 +44,11 @@ patch(0x9266,T(0x9caa),H('4eb900009caa'))           # VBL : partie VBL du défil
 for site,x in ((0x100a4,0xd1c2),(0x169d6,0xec60),(0x16a3e,0xebe8),(0x16aa2,0xf334),(0x16b12,0xef9c),(0x16cb0,0xf3ec),(0x10028,0x17c0a),(0x11c96,0x5c4a2),(0x10586,0x4d2c4),(0x171d8,0xf4ca)):
     patch(site,T(x),H('4eb9')+x.to_bytes(4,'big'))
 PH={l.split()[2]:int(l.split()[0],16) for l in open('palhelp.sym') if len(l.split())==3}
+patch(0x11de2,T(0x120e0)+H('6aea'),H('4eba02fc6a00fea4'))      # fin de round WHP état 2 : jsr 0x120E0(pc) ; bpl.w -> trap #15 ; bpl.s rts
 patch(0x1d1bc,T(PH['h_rf'])+H('4e71'),H('610001f861000328'))   # bsr 0x1D3B6 ; bsr 0x1D4EA -> trap #15 h_rf ; nop
 patch(0x1d334,H('237c')+SW['th_ttl'].to_bytes(4,'big')+H('0004'),H('237c0001d33e0004'))
 patch(0x103b2,T(SW['th_life'])+H('4e71')*3,H('137c00c0600c137c00c0600d'))
+patch(0x11e3a,T(SW['th_bon'])+H('4e71'),H('422e30564eba0c9a'))   # état 4 : clr $3056 ; jsr 0x12ADA(pc) -> trap #15 th_bon ; nop
 patch(0x45472,T(SW['th_bars'])+H('4e71'),H('61000054610001f0'))
 patch(0x10148,T(SW['th_tinit']),H('1d6e34144109'))
 patch(0x11764,T(SW['th_tick'])+H('6600ff46')+H('4e71')*12,H('7001122e4109023c00ef83001d4141091d6e30c530094eba00464a2e41096600ff2e'))

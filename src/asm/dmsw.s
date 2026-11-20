@@ -54,10 +54,12 @@ th_tinit: move.b 0x3414(%a6),0x4109(%a6) | minuterie de départ (0x10148)
         rts
 th_bars: jsr    0x454c8                 | barres de vie WHP puis suite de l'affichage (0x45472)
         jmp     0x45668
+th_bon: clr.b   0x3056(%a6)             | bonus de fin de round (site 0x11E3A, TRAP #15) ; en DM : bonus de WH2
+        jmp     0x12ada
 | interruption timer (vecteur 0x68 -> 0x901E) : en combat DM, routine ligne à ligne de WH2 copiée en RAM (0x10EA00)
         .section .sd,"ax"
 tirq:   tst.b   0x105f02
         beq.s   1f
-        jmp     0x10ea00
+        jmp     0x10ea80                | code WH2 recopié en RAM (0x10EA00 dans WH2 ; déplacé : $6A06 est une variable WHP)
 1:      move.w  #2,0x3c000c
         rte

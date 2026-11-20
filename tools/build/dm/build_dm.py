@@ -67,6 +67,7 @@ refbin+=lifebin
 RASA=REFA+len(refbin); RASA+=RASA&1
 WAVE=RASA+(0x20950c-0x20924e)
 RID={a:a for a in (0x10e900,0x10ea00,0x10ea0a,0x3c0000,0x3c0002,0x3c0006,0x3c0008,0x3c000a,0x3c000c,0x108000,0x10e900)}
+RID.update({0x10ea00:0x10ea80,0x10ea0a:0x10ea8a})   # code d'interruption en RAM : 0x10EA06 = variable WHP ($6A06, effacée au temps écoulé)
 RID.update({0x2062bc:0x9c64, 0x2099e2:WAVE, 0x209a44:WAVE+(0x209a44-0x2099e2)})
 rasbin=bytearray(wh2port.port(0x20924e,0x20950c,RASA,
     [(0x20924e,0x2093aa),(0x2093ae,0x2093e8),(0x2093ee,0x20950c)],[],RID,{},
@@ -213,9 +214,28 @@ for b in range(len(GROUPS)):
         {0x4338:0x105f0c-0x108000,0x422f:0x105f70-0x108000},IB,
         IMM={a:(bytes.fromhex('0008'),bytes.fromhex('00f3')) for a in (0x1a99e,0x1a9e0,0x1aa22,0x1aa64,0x1aaa6,0x1aae8)})   # FIGHT! : palette $20 = 8 (WH2) -> 0xF3 (palette 8 de WH2 en DM)
     put(idst,iblob); INTROW=im(0x1a19a)
+    # fin de combat DM : texte de résultat de WH2 (0xC926 : YOU LOSE / 1P WIN / 2P WIN / PERFECT / DRAW GAME, lettres 0x1AB7C-0x1B4D8)
+    RB=[(0xc926,0xc9d8),(0x19f24,0x19f26),(0x19f2e,0x19f34),(0x1ab7c,0x1b4d8),(0x1b8a8,0x1b8bc)]
+    rdst=alloc(sum(e-s for s,e in RB)+2*len(RB))
+    rblob,rm=wh2port.port_multi(RB,rdst,{0xdcb6:0x13ab0,0xdccc:0x13ac6,0x20b9e0:0xf85c,0x20ba48:0xf8c6,0x1cbd6:CODE+0xe8},
+        {0x4162:0x3055,0x4123:0x105f71-0x108000,-0x1fd1:-0x1ff5,-0x1ed1:-0x1ef5},RB)
+    rblob=bytearray(rblob)
+    for k in range(4):                                  # table de saut 0xC940 (vainqueur $4130)
+        o=rm(0xc940+4*k)-rdst; rblob[o:o+4]=struct.pack('>I',rm(rd.L('wh2',0xc940+4*k)))
+    o=rm(0x1b10e)-rdst; rblob[o:o+4]=bytes.fromhex('70ff4e75')   # recherche d'objet à tuer si plus de place (cadres WH2) : neutralisée
+    put(rdst,bytes(rblob)); RESTXT=rm(0xc926)
+    rwin=alloc(0x12232-0x12104+2); put(rwin,rd.B('whp',0x12104,0x12232-0x12104)+b'\x4e\x75'); RESWIN=rwin   # WHP 0x12104 sans le texte WHP
+    # bonus de fin de combat de WH2 (0xCAC0 : NO BONUS / LIFE / TIME / TOTAL, ajout au score) ; chaînes 0xCD5C-0xCD81
+    BB=[(0xcac0,0xcd84),(0xdeac,0xdee4)]
+    bdst=alloc(sum(e-s for s,e in BB)+4)
+    bblob,bm=wh2port.port_multi(BB,bdst,{0xaa26:CODE+0xe0,0xdfee:0x13e20,0xe020:0x13ec0,0x200384:0x953a,0x2003ae:0x955e},
+        {0x4131:0x105f02-0x108000,0x4123:0x105f71-0x108000,0x41dc:0x105f72-0x108000,0x41dd:0x105f73-0x108000,0x4108:0x105f04-0x108000,
+         -0x1ff0:-0x1800,-0x1ef0:-0x1700},[(0xcac0,0xcd5c),(0xdeac,0xdee4)],STUB={0xbfba:CODE+0xe8})
+    assert bblob[bm(0xcd68)-bdst:bm(0xcd68)-bdst+8]==b'NO BONUS'
+    put(bdst,bblob); BONW=bm(0xcac0)
     TH={l.split()[2]:int(l.split()[0],16) for l in open('/home/claude/port/dmsw.sym') if len(l.split())==3}
     PH={l.split()[2]:int(l.split()[0],16) for l in open('/home/claude/port/palhelp.sym') if len(l.split())==3}
-    defs=f"--defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym TH_BARS={TH['th_bars']} --defsym ID0={IDS[GROUPS[b][0]]} --defsym REFE={REFA} --defsym TRAP0={traps[0]} --defsym TRAP1={(traps+[0])[1]} --defsym LIFEA={LIFEA} --defsym RASI={RASA} --defsym RASB={RASA+0x2093f2-0x20924e} --defsym RASC={RASA+0x2094b2-0x20924e} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={(pairs+pairs)[2]} --defsym PA1={(pairs+pairs)[3]} --defsym INTROW={INTROW} --defsym HRF={PH['h_rf']}"
+    defs=f"--defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym TH_BARS={TH['th_bars']} --defsym ID0={IDS[GROUPS[b][0]]} --defsym REFE={REFA} --defsym TRAP0={traps[0]} --defsym TRAP1={(traps+[0])[1]} --defsym LIFEA={LIFEA} --defsym RASI={RASA} --defsym RASB={RASA+0x2093f2-0x20924e} --defsym RASC={RASA+0x2094b2-0x20924e} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={(pairs+pairs)[2]} --defsym PA1={(pairs+pairs)[3]} --defsym INTROW={INTROW} --defsym RESTXT={RESTXT} --defsym RESWIN={RESWIN} --defsym BONW={BONW} --defsym THBON={TH['th_bon']} --defsym HRF={PH['h_rf']}"
     subprocess.check_call(f"cd /home/claude/port/dm && m68k-linux-gnu-as -m68000 {defs} -o b2code.o b2code.s && m68k-linux-gnu-ld -e 0 --section-start=.b2={CODE:#x} -o b2code.elf b2code.o && m68k-linux-gnu-objcopy -O binary -j .b2 b2code.elf b2code.bin",shell=True)
     code=open('/home/claude/port/dm/b2code.bin','rb').read(); assert len(code)<=REFA-CODE; put(CODE,code)
     syms={}

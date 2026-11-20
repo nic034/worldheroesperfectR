@@ -1,0 +1,20 @@
+-- fin de combat DM gagnée par le joueur 1 : P2 (ordinateur) à 3e chute, vie faible ; images après la fin du compte
+return function(h)
+  for f=400,2400,50 do h.at(f,function() h.mem:write_u8(0x105f7e,0xa5); h.mem:write_u8(0x105f7f,0x1c) end) end
+  for k=0,8 do h.start1(500+k*60,8) end
+  for k=0,6 do h.p1(1100+k*40,"A",8) end
+  h.p1(1900,"Right",8); h.p1(1950,"A",8)
+  h.p1(2650,"Right",200)
+  for f=2660,3100,6 do h.p1(f,"C",3) end
+  h.at(2700,function() h.mem:write_u8(0x10610c,2); h.mem:write_u8(0x106126,2) end)
+  local t0=nil; local n=0; local last=""
+  for f=2600,9000 do h.at(f,function() local m=h.mem
+    local c=m:read_u8(0x105f06)
+    local s=string.format("cnt %02x 41da %02x 4130 %02x 4131 %02x 3055 %02x 3004 %02x vie %02x/%02x",c,m:read_u8(0x10c1da),m:read_u8(0x10c130),m:read_u8(0x10c131),m:read_u8(0x10b055),m:read_u8(0x10b004),m:read_u8(0x10600c),m:read_u8(0x10610c))
+    if s~=last then print("f"..f.." "..s); last=s end
+    if t0==nil and c==0xfd then t0=f end
+    if t0 and (f-t0)%15==0 and n<40 then h.m.screens[":screen"]:snapshot("/home/claude/snap/win_"..n..".png"); n=n+1 end
+    if n>=40 then h.m:exit() end
+  end) end
+  h.exit(9000)
+end

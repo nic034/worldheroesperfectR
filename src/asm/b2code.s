@@ -7,7 +7,7 @@ tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H2, 0xef9c,B2_H1, 0xf3ec,B
         .long   0x17c0a,B2_OBJ, 0x1d33e,B2_TITLE, TH_LIFE,B2_LIFE, TH_DMG,B2_DMG
         .long   TH_TICK,B2_TICK, TH_TINIT,B2_TINIT, 0xd1c2,B2_AFTPAL, TH_BARS,B2_BARS
         .long   0x5c4a2,B2_RE, 0x4d2c4,LIFEA, 0x9caa,B2_VBL
-        .long   0xf4ca,B2_LAYI, HRF,B2_INTRO
+        .long   0xf4ca,B2_LAYI, HRF,B2_INTRO, 0x120e0,B2_RES, THBON,B2_BON
         .long   0,0
         .org    0xe0
 | points d'entrée à adresse fixe (utilisés par le code WH2 relogé de l'arbitre)
@@ -90,6 +90,50 @@ B2_INTRO:
 I_DLY:  subq.w  #1,0x7e(%a5)
         bcc.s   9b
         jmp     INTROW                  | WH2 0x1A19A relogé (a5 = cet objet, comme le contrôleur WH2)
+| fin de combat (WHP état 2, 0x11DE2 : jsr 0x120E0 ; bpl -> TRAP #15) : en DM, vainqueur calculé par WHP (copie de 0x12104
+| sans son texte), texte de résultat de WH2 (0xC926 relogé ; sa fin pose $3055 comme le texte WHP), puis la suite WHP
+| (poses de victoire 0x129E6, état 3). Retour avec N = 0 : l'appelant sort.
+B2_RES: jsr     0x120e0
+        bpl.s   9f
+        jsr     RESWIN
+        jsr     RESTXT
+        lea     -0x8000(%a6),%a5
+        moveq   #0,%d0
+        jsr     0x129e6
+        lea     -0x7f00(%a6),%a5
+        moveq   #1,%d0
+        jsr     0x129e6
+        st      0x306f(%a6)
+        st      0x3057(%a6)
+        move.b  #3,0x41da(%a6)
+        move.b  #0x5e,0x414b(%a6)       | WH2 (état 3) : on attend la fin du texte (~95 images) avant le bonus
+        jsr     0x45fd4
+        andi    #0,%ccr
+9:      rts
+| bonus (WHP état 4, 0x11E3A : clr $3056 ; jsr 0x12ADA -> TRAP #15 th_bon) : en DM, bonus de WH2 (0xCAC0 relogé, appelé à
+| chaque image comme l'état 4 de WH2 ; NO BONUS si l'ordinateur gagne, sinon LIFE/TIME/TOTAL ajoutés au score), puis
+| les 0x80 images de l'état 5 de WH2 ; $3056 posé à la fin (attendu par l'état 5 de WHP).
+B2_BON: clr.b   0x3056(%a6)
+        clr.w   0x105f72                | WH2 $41DC/$41DD (privés)
+        jsr     0xf8c6
+        bne.s   8f
+        move.l  #bon_obj,4(%a1)
+        clr.w   0x7e(%a1)
+        rts
+8:      st      0x3056(%a6)
+        rts
+bon_obj: tst.w  0x7e(%a5)
+        bne.s   2f
+        jsr     BONW
+        bne.s   9f
+        move.w  #0x80,0x7e(%a5)
+        st      0x3409(%a6)
+9:      rts
+2:      subq.w  #1,0x7e(%a5)
+        bne.s   9b
+        st      0x3056(%a6)
+        clr.b   0x28(%a5)
+        rts
 B2_VBL: tst.b   RASOK
         beq.s   1f
         jsr     B2_POS                  | WH2 0x2097B8 à chaque image : X/Y de départ de la couche (les lignes du sol la modifient)
