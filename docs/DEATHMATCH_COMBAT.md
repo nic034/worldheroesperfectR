@@ -208,6 +208,13 @@ Recherche de toutes les références à `$3005(a6)` dans WHP. Pour nos ids DM 0x
   5. ~~Vie affichée forcée à 0~~ remplacé (20/11, 14h) par le vrai code WH2 : la vie affichée en DM est mise à jour par WH2 0x36468/0x364BE (relogé, appelé depuis WHP 0x10586 par TRAP #15) : ±1 toutes les 2 images vers la vraie vie, 0xFF → 0, plafond 0xEE. Le compteur WHP (−2, sans test de passage sous 0) faisait clignoter la barre pendant le compte.
 - Vidéo : `whpdm_ko_compte_arbitre.mp4`.
 
+## Relevé : pièges des stages DM de WH2 (20/11, 14h15) — à porter
+- **Création** : WH2 0x2A080 (appelé au début du combat, 0x9F04) saute par la table 0x2A094 indexée par `$3005 & 0x3F`. Stages DM : 0x12→0x2ACEC, 0x13→0x2AB90, 0x15→0x2AAFC, 0x16→0x2ADF6, 0x17→0x2AF2C, 0x19→0x2A7AA, 0x1A→0x2AD6E, 0x1C→0x2A194 (rien : pas de piège).
+- **Objets** : chaque gestionnaire crée des objets aux deux murs (coordonnée monde `$42` = 0xFFFFE380 à gauche, 0x13C00 à droite ; 0x2A7AA en crée 6), allocation WH2 0x20B9E0 (= WHP 0xF85C). Images : 0x2BBC/0x2BCC (0x12), 0x2BC4/0x2BC8 (0x13), 0x2BDC (0x15), 0x2F48/0x2F4C (0x16), 0x2FF0 (0x17), 0x21BC (0x1A), animations par script 0xD316 (= WHP 0x13102) pour 0x19/0x13. Suivi du défilement : 0x2AFDA / 0x2B09E / 0x2B0FE ; visibilité : 0x2B12A (0x20B4A2).
+- **Contact** : 0x2C102 et variantes (0x2BE5E, 0x2BE92, 0x2BF22, 0x2C1C8, 0x2C24E, 0x2C334, 0x2C3FE, zone 0x2BE3C-0x2C7A0) : si joueurs non figés (`$4120`), boîte de l'image du piège lue dans la table 0x260000 [n° d'image], test de recouvrement 0x20410C avec chaque joueur ; si touché et `$6058`/`$603E` à 0 : `$603E` = 0xFF, n° d'attaque (ex. 0x412) → 0x2C692.
+- **Dégâts** : 0x2C692 : `$6050` = n° d'attaque, bit 6 de `$60D6`, 0x2C6BE (table 0x3084A + 0x35BA4 → `$6044/$6045`), `$6046` = 3, `$60C0` = 0xFF, puis 0x35826 (application des dégâts, **l'adversaire est crédité** : tir à la corde). Réaction : état posé par 0x2C6FA (`$66` + 0x23C56). Sons 0xAA / 0xA3 (0x2AAB6) sur certaines images (0x240C, 0x244C).
+- **À adapter pour WHP** : table des boîtes et données d'attaque WHP (équivalents de 0x260000, 0x3084A, 0x35BA4, 0x35826), états de réaction WHP (renumérotés), images des murs (même méthode que l'arbitre : mêmes numéros si vides dans WHP).
+
 ## Ordre de travail
 1. Délimiter les données de décor WHP dans la zone haute ; construire la banque 2 (copie + emplacement libéré) ; bascule banque 2 au début d'un combat DM, banque 0 à la fin ; test de non-régression sur tous les persos.
 2. Règles sans décor : minuterie 200, vies 0x77, barre « tir à la corde », bonus de temps, fin de round. Testable sur un stage WHP existant.
