@@ -239,6 +239,13 @@ Recherche de toutes les références à `$3005(a6)` dans WHP. Pour nos ids DM 0x
 - **Résultat** : joints du sol obliques comme dans WH2 (comparaison WH2 0x13 / WHP R 0x16) ; mode NORMAL inchangé (K.-O., bonus, round 2 vérifiés).
 - **Correction** : vie affichée (WH2 0x36468) : le test du drapeau DM WH2 `$4131` (absent de WHP) envoyait vers la branche NORMALE (baisse seulement) → branche DM forcée ; la vie affichée remonte bien après un relevé.
 
+## Fait : premier piège porté — la scie du stage usine (WH2 0x13 / WHP 0x16) (20/11, 14h45)
+- **6 banques DM** (2 à 7, P2 = 7 Mo, softlist `maincpu` 0x900000 / `dm-p2` 0x700000) : [0x12,0x1C] [0x13] [0x15] [0x16] [0x17,0x1A] [0x19] (WH2). Banque du stage par table (`banktab`, `B2_STAGE`) au lieu de (id−0x15)/2.
+- **Code du piège** : fermeture du gestionnaire WH2 (`trapport.stage`) recopiée et relogée par `wh2port.port_multi` dans la banque du stage (≈1,2 Ko pour la scie : 0x2AB90…, 0x2AFDA, 0x2B09E, 0x2B12A, 0x2C1C8-0x2C334, + WH2 0x20B242 placement sur le sol). Appels WH2 → WHP : 0xD316→0x13102, 0xAA26→son WH2, 0x20410C→`trbox` (WHP 0xAC80 + test WH2 du bord), 0x20B4A2→0xF69C, 0x20B9E0→0xF85C, table d'images 0x295000→0x262800, boîtes 0x260000→table de la banque ; 0x2C692/0x2C71C→`trap_hit` ; non portés (rts) : étincelle 0x2C724, 0x2C794 (cas d'un perso transformé). Gestionnaire appelé par `B2_OBJ` (comme WH2 0x2A080 au début du combat).
+- **Images** : type 0 de WH2 converties en type 2 (`trapport.decode0/encode2`), sous leur numéro WH2 (vide dans WHP), palettes ajoutées à celles du stage (0xB2 scie, 0xFE murs).
+- **Vérifié** : la scie parcourt le sol, touche le joueur 1 puis le joueur 2 (vie −0x0A, adversaire +0x0A), réaction WHP du perso touché ; mode NORMAL et règle du K.-O. inchangés. Vidéo `whpdm_piege_scie.mp4`.
+- **Restant** : stage 0x19 (images 0x2408-0x2418 occupées dans WHP → renumérotation), étincelle d'impact, comparaison fine des positions avec WH2, autres stages (0x12, 0x15, 0x16, 0x17, 0x1A) à valider un par un.
+
 ## Ordre de travail
 1. Délimiter les données de décor WHP dans la zone haute ; construire la banque 2 (copie + emplacement libéré) ; bascule banque 2 au début d'un combat DM, banque 0 à la fin ; test de non-régression sur tous les persos.
 2. Règles sans décor : minuterie 200, vies 0x77, barre « tir à la corde », bonus de temps, fin de round. Testable sur un stage WHP existant.

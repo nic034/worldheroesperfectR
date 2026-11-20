@@ -11,6 +11,10 @@ tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H1, 0xef9c,B2_H2, 0xf3ec,B
         .org    0xe0
 | points d'entrée à adresse fixe (utilisés par le code WH2 relogé de l'arbitre)
         bra.w   snd_wh2                 | 0x2F88E0 : son WH2 (= WH2 0xAA26)
+        bra.w   trap_hit                | 0x2F88E4 : coup de piège (= WH2 0x2C692 / 0x2C71C)
+        rts                             | 0x2F88E8 : routines WH2 non portées (étincelle 0x2C724, 0x2C794)
+        nop
+        bra.w   trbox                   | 0x2F88EC : test de contact (= WH2 0x20410C)
         .org    0x100
 pano:   .incbin "pano.bin"
         .equ    P_SETUP,pano+(0x209766-O)
@@ -56,7 +60,23 @@ B2_POSR:
 B2_OBJ: clr.l   CNT                     | CNT, C46, C48, (libre)
         clr.l   CTIM                    | CTIM, INTRO
         bsr     B2_INIT
-        jmp     REFE                    | arbitre (WH2 0xBCE0 -> 0x4F8E6)
+        move.l  trapv(%pc),%d0          | pièges du stage (WH2 0x2A080), gestionnaire relogé dans la banque
+        cmpi.b  #ID0,0x10b005
+        beq.s   1f
+        move.l  trapv+4(%pc),%d0
+1:      tst.l   %d0
+        beq.s   2f
+        movea.l %d0,%a0
+        jsr     (%a0)
+2:      jmp     REFE                    | arbitre (WH2 0xBCE0 -> 0x4F8E6)
+trapv:  .long   TRAP0,TRAP1
+| test de contact d'un piège (WH2 0x20410C) = WHP 0xAC80 (même routine, boîtes de corps WHP 0x242800) avec le test WH2 du bord
+trbox:  clr.l   -0xdc0(%a6)
+        cmpi.w  #0xfc00,2(%a5)
+        bcs.s   1f
+        moveq   #0,%d6
+        rts
+1:      jmp     0xac84
 | vies de départ en DM (WH2 0x9FEE) : 0x77 chacun, compteur de chutes à 0
 B2_LIFE:
         move.b  #0x77,0x600c(%a1)
@@ -277,10 +297,11 @@ B2_STAGE:
         move.b  stagetab(%pc,%d0.w),%d0
 2:      move.b  %d0,0x10b005
         subi.b  #0x15,%d0
-        lsr.b   #1,%d0
-        addq.b  #2,%d0
         ext.w   %d0
+        move.b  banktab(%pc,%d0.w),%d0  | banque DM du stage (2 à 7)
         rts
+banktab: .incbin "banktab.bin"
+        .even
 3:      jsr     0x1375a
         andi.w  #7,%d0
         addi.b  #0x15,%d0

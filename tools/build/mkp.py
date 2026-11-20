@@ -54,8 +54,8 @@ for a,new,old in json.load(open('dm_patches.json'))['patches']:
 p1=swap(bytes(hi)+bytes(lo))
 bank1=open('bank1.bin','rb').read()
 import os
-banks=b''.join(open(f'bank{n}.bin','rb').read() for n in range(2,6))
-assert len(banks)==0x400000
+banks=b''.join(open(f'bank{n}.bin','rb').read() for n in range(2,8))
+assert len(banks)==0x600000
 p2=swap(bank1+banks)
 src=zipfile.ZipFile('/home/claude/roms_dm/whp.zip')
 z=zipfile.ZipFile('/home/claude/roms_aes/whpdm.zip','w',zipfile.ZIP_DEFLATED)

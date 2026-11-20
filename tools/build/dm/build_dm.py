@@ -8,11 +8,14 @@ R0,R1=0x2f7800,0x300000
 DMPAL,CODE,REFA,DATA=0x2f7800,0x2f8800,0x2fa000,0x2fb000   # REFA : code WH2 relogé (arbitre)
 # stage WH2 -> id WHP (ordre croissant), 2 par banque
 STAGES=[0x12,0x13,0x15,0x16,0x17,0x19,0x1a,0x1c]
+GROUPS=[[0x12,0x1c],[0x13],[0x15],[0x16],[0x17,0x1a],[0x19]]     # 6 banques DM (2 à 7) : place pour les pièges
+BANKOF={s:2+g for g,gr in enumerate(GROUPS) for s in gr}
 IDS={s:0x15+i for i,s in enumerate(STAGES)}
 # table WH2 personnage (0..13) -> id WHP du stage DM (même structure de couche que le stage WH2 0x10+i)
 lay={rd.L('wh2',0xfecc+s*16):IDS[s] for s in STAGES}
 stagetab=bytes(lay[rd.L('wh2',0xfecc+(0x10+i)*16)] for i in range(14))
 open('/home/claude/port/dm/stagetab.bin','wb').write(stagetab)
+open('/home/claude/port/dm/banktab.bin','wb').write(bytes(BANKOF[s] for s in STAGES))
 print('table personnage->stage',stagetab.hex())
 whphi=open('/home/claude/work/whp_hi.bin','rb').read()
 patches=[]; infos=[]
@@ -37,7 +40,7 @@ for c,t in zip(BOTC,FREEA): tab[64+c-0x60]=t&0xff; s1p.append((t,0x300+c))
 open('/home/claude/port/dm/bartab.bin','wb').write(bytes(tab))
 json.dump(s1p,open('/home/claude/port/dm/s1patch.json','w'))
 open('/home/claude/port/dm/sndtab.bin','wb').write(rd.B('wh2',0xaa6c,256))   # WH2 0xAA6C : correspondance des sons
-import wh2port
+import wh2port, trapport
 # arbitre WH2 0x4F8E6-0x4FEBC (+ WH2 0x2B078, suivi horizontal) : relogé à REFA, identique dans toutes les banques
 RA6={0x4137:0x105f06-0x108000, 0x41dc:0x105f0a-0x108000, 0x4146:0x105f07-0x108000, 0x4148:0x105f08-0x108000,
      0x4338:0x105f0c-0x108000, 0x3031:0x3016}
@@ -99,18 +102,26 @@ def frame_blob(i):
                 elif b&0x40: r-=d[o+1]+1; o+=2          # suite de cases vides
                 else: assert d[o+1]==0,(hex(i),'palette relative'); o+=4; r-=1
     return p,mp-p,bytes(d)
-for b in range(4):
+for b in range(len(GROUPS)):
     bank=bytearray(whphi); bank[R0-0x200000:]=b'\xff'*(R1-R0)
     cur=[DATA]
     def alloc(n,al=2):
         cur[0]=(cur[0]+al-1)&~(al-1); a=cur[0]; cur[0]+=n; assert cur[0]<=R1,'banque pleine'; return a
     def put(a,data): bank[a-0x200000:a-0x200000+len(data)]=data
     put(DMPAL,b'\0'*0x1000); put(REFA,bytes(refbin))
-    pairs=[]
-    for k in range(2):
-        S=STAGES[2*b+k]; ID=IDS[S]
+    pairs=[]; traps=[]
+    for k in range(len(GROUPS[b])):
+        S=GROUPS[b][k]; ID=IDS[S]
         L=W.layer(S); P=W.pano(S); src=W.palsrc(S)
-        used=sorted((set(rd.B('wh2',a)[0] for a in L['pals'])|set(rd.B('wh2',a)[0] for a in P['pals']))-{0})
+        TH_=rd.L('wh2',0x2a094+4*S); trap=None; tpals=set()
+        if TH_!=0x2a194:                                   # pièges du stage (WH2 0x2A080 / table 0x2A094)
+            tb,tc,tids,text=trapport.stage(TH_)
+            conf=[hex(i) for i in tids if rd.L('whp',0x262800+i)!=0x272800 or rd.B('wh2',rd.L('wh2',0x295000+i)+6)[0]!=0]
+            if conf: print('pièges du stage',hex(S),'non portés (images occupées dans WHP ou type non géré) :',conf[:6])
+            else:
+                for i in tids: tpals|=trapport.pals0(rd.L('wh2',0x295000+i))
+                trap=(tb,tc,tids)
+        used=sorted((set(rd.B('wh2',a)[0] for a in L['pals'])|set(rd.B('wh2',a)[0] for a in P['pals'])|tpals)-{0})
         assert len(used)<=63
         remap={old:0xc0+i for i,old in enumerate(used)}; remap[0]=0
         pbase=DMPAL+k*0x800
@@ -141,6 +152,27 @@ for b in range(4):
         p1(0x164d6+ID*0x20, struct.pack('>IIII',ST,*fe)+b'\0'*16)
         p1(0x17774+ID*4, struct.pack('>I',PL))
         p1(0x16916+ID, bytes([1]))
+        if trap:
+            tb,tc,tids=trap
+            for i in tids:                                 # images des pièges (type 0 converties en type 2)
+                p=rd.L('wh2',0x295000+i)
+                assert rd.B('wh2',p+6)[0]==0,('type non géré',hex(i))
+                w_,h_,cells,_=trapport.decode0(p); hd,mp=trapport.encode2(p,w_,h_,cells,remap)
+                a=alloc(16+len(mp)); put(a,hd+struct.pack('>I',a+16)+mp); put(0x262800+i,struct.pack('>I',a))
+            mn,mx=min(tids),max(tids); zb=alloc(8); put(zb,b'\0'*8)
+            tbox=alloc(mx-mn+4)                            # boîtes WH2 0x260000[image] des images de pièges
+            for i in range(mn,mx+4,4):
+                bp=rd.L('wh2',0x260000+i); e=zb
+                if i in tids and 0x200000<=bp<0x300000: e=alloc(8); put(e,rd.B('wh2',bp,8))
+                put(tbox+i-mn,struct.pack('>I',e))
+            size=sum(e-s for s,e in tb)+2*len(tb); tdst=alloc(size)
+            TEXT={0xaa26:CODE+0xe0,0xd316:0x13102,0xd3c8:0x131b4,0x200a30:0x9c46,0x20410c:CODE+0xec,0x20b4a2:0xf69c,
+                  0x20b3ca:0xf5c4,0x20b9e0:0xf85c,0x295000:0x262800,0x260000:(tbox-mn)&0xffffffff,0x2c724:CODE+0xe8,0x2c692:CODE+0xe4,0x2c71c:CODE+0xe4,0x2c794:CODE+0xe8,0x2a05e:CODE+0xe8,0x2be3c:CODE+0xe8,
+                  0x20b242:None}
+            blob,mm=wh2port.port_multi(tb,tdst,{k_:v for k_,v in TEXT.items() if v is not None} | {0x20b242:None} if False else {k_:v for k_,v in TEXT.items() if v is not None},
+                {0x300f:0x105f03-0x108000},tc,STUB={0x2c692:CODE+0xe4,0x2c71c:CODE+0xe4,0x2c794:CODE+0xe8,0x2a05e:CODE+0xe8,0x2be3c:CODE+0xe8})
+            assert len(blob)<=size; put(tdst,blob); traps.append(mm(TH_))
+        else: traps.append(0)
         infos.append(dict(wh2=hex(S),id=hex(ID),bank=2+b,palettes=len(used),couche=n))
     for i in OBJIDS:
         p,mo,blob=frame_blob(i); a=alloc(len(blob)); blob=bytearray(blob); blob[12:16]=struct.pack('>I',a+mo); put(a,bytes(blob))
@@ -152,7 +184,7 @@ for b in range(4):
     for sub in range(0x10,0x14):
         put(rt+2*sub, rd.B('wh2',0x340a6+2*sub,2)); put(dt+2*sub, struct.pack('>H',0x10))
     TH={l.split()[2]:int(l.split()[0],16) for l in open('/home/claude/port/dmsw.sym') if len(l.split())==3}
-    defs=f"--defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym TH_BARS={TH['th_bars']} --defsym ID0={IDS[STAGES[2*b]]} --defsym REFE={REFA} --defsym LIFEA={LIFEA} --defsym RASI={RASA} --defsym RASB={RASA+0x2093f2-0x20924e} --defsym RASC={RASA+0x2094b2-0x20924e} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={pairs[2]} --defsym PA1={pairs[3]}"
+    defs=f"--defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym TH_BARS={TH['th_bars']} --defsym ID0={IDS[GROUPS[b][0]]} --defsym REFE={REFA} --defsym TRAP0={traps[0]} --defsym TRAP1={(traps+[0])[1]} --defsym LIFEA={LIFEA} --defsym RASI={RASA} --defsym RASB={RASA+0x2093f2-0x20924e} --defsym RASC={RASA+0x2094b2-0x20924e} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={(pairs+pairs)[2]} --defsym PA1={(pairs+pairs)[3]}"
     subprocess.check_call(f"cd /home/claude/port/dm && m68k-linux-gnu-as -m68000 {defs} -o b2code.o b2code.s && m68k-linux-gnu-ld -e 0 --section-start=.b2={CODE:#x} -o b2code.elf b2code.o && m68k-linux-gnu-objcopy -O binary -j .b2 b2code.elf b2code.bin",shell=True)
     code=open('/home/claude/port/dm/b2code.bin','rb').read(); assert len(code)<=REFA-CODE; put(CODE,code)
     syms={}
