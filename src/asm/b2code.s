@@ -5,12 +5,13 @@
 | table du répartiteur TRAP #15 (adresse fixe 0x2F8800 dans toutes les banques DM) : cible WHP -> routine DM
 tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H1, 0xef9c,B2_H2, 0xf3ec,B2_POS
         .long   0x17c0a,B2_OBJ, 0x1d33e,B2_TITLE, TH_LIFE,B2_LIFE, TH_DMG,B2_DMG
+        .long   TH_TICK,B2_TICK, TH_TINIT,B2_TINIT, 0xd1c2,B2_AFTPAL
         .long   0,0
-        .org    0x80
+        .org    0x100
 pano:   .incbin "pano.bin"
         .equ    P_SETUP,pano+(0x209766-O)
         .equ    P_DRAW, pano+(0x20992a-O)
-        .global B2_V1,B2_V2,B2_H1,B2_H2,B2_POS,B2_INIT,B2_OBJ,B2_TITLE,B2_STAGE,B2_LIFE,B2_DMG
+        .global B2_V1,B2_V2,B2_H1,B2_H2,B2_POS,B2_INIT,B2_OBJ,B2_TITLE,B2_STAGE,B2_LIFE,B2_DMG,B2_TICK,B2_TINIT,B2_AFTPAL
         .equ    B2_V1, pano+(0x209546-O)
         .equ    B2_V2, pano+(0x209512-O)
         .equ    B2_H1, pano+(0x209580-O)
@@ -39,6 +40,72 @@ B2_LIFE:
 | dégâts en DM : barre unique (WH2 0x359F2) — ce que perd la victime (a0), l'attaquant (a3) le gagne ; total 0xEE.
 | Dégâts WHP mis à l'échelle 0x77/0xC0 (vie DM WH2 = une vie normale ; vie normale WHP = 0xC0).
 | Retour : retenue = victime K.-O. (suite WHP 0x4D9DA), sinon suite WHP 0x4DA18.
+| minuterie DM (WH2 : mot BCD 0x0200, 3 chiffres). Mot DM en DMTIME ; l'octet WHP $4109 suit
+| min(temps, 99) pour le code WHP qui le lit (IA, test « moins de 14 s »…).
+        .equ    DMTIME,0x105f04
+B2_TINIT:
+        move.w  #0x0200,DMTIME
+        move.b  #0x99,0x4109(%a6)
+        movem.l %d0-%d7/%a0-%a2,-(%sp)
+        bsr.w   fixpal
+        bsr.w   disp3
+        movem.l (%sp)+,%d0-%d7/%a0-%a2
+        rts
+| après la pose des palettes du stage (site 0x100A4 : jsr 0xD1C2, juste après 0x1008E/0x1009E)
+B2_AFTPAL:
+        jsr     0xd1c2
+        movem.l %d0-%d7/%a0-%a2,-(%sp)
+        bsr.w   fixpal
+        movem.l (%sp)+,%d0-%d7/%a0-%a2
+        rts
+| palette de texte 13 (libre en combat WHP, mesuré) = palette 6 de WH2 (chiffres de la minuterie DM),
+| rangée dans l'emplacement DM 62 du stage ; inscrite dans la table des palettes WHP (0xB5F2) puis copiée (0xB606)
+fixpal: moveq   #0,%d1
+        move.b  0x10b005,%d1
+        subi.w  #ID0,%d1
+        lsl.w   #6,%d1
+        addi.w  #0x43e,%d1
+        move.w  %d1,-(%sp)
+        moveq   #0xd,%d0
+        moveq   #1,%d2
+        jsr     0xb5f2
+        move.w  (%sp)+,%d1
+        moveq   #0xd,%d0
+        moveq   #1,%d2
+        jmp     0xb606
+B2_TICK:                                | WH2 0xBAEA : décompte BCD sur 16 bits
+        lea     DMTIME+2,%a0
+        move.w  #1,-(%sp)
+        lea     2(%sp),%a1
+        andi.b  #0xef,%ccr
+        sbcd    -(%a1),-(%a0)
+        sbcd    -(%a1),-(%a0)
+        addq.l  #2,%sp
+        move.b  DMTIME+1,%d0
+        tst.b   DMTIME
+        beq.s   1f
+        move.b  #0x99,%d0
+1:      move.b  %d0,0x4109(%a6)
+        move.b  0x30c5(%a6),0x3009(%a6)
+        bsr.w   disp3
+        tst.w   DMTIME
+        rts
+disp3:                                  | WH2 0xBBD8 : 3 petits chiffres, couche texte 0x7263, palette 6
+        move.w  #0x7263,%d0
+        tst.b   0x340f(%a6)
+        beq.s   1f
+        subq.w  #2,%d0
+1:      move.w  %d0,-(%sp)
+        lea     DMTIME,%a0
+        lea     0x41e0(%a6),%a1
+        moveq   #4,%d1
+        bsr.s   bcd2asc
+        move.w  (%sp)+,%d0
+        lea     0x41e1(%a6),%a0
+        move.w  #0xd000,%d1               | WH2 : palette 6 ; ici palette 13 chargée avec la palette 6 de WH2
+        jmp     0x13ec0                 | WH2 0xE020 = WHP 0x13EC0 (apparié à l'identique)
+bcd2asc: .incbin "bcd2asc.bin"          | WH2 0xDEAC-0xDEE3 recopié tel quel (autonome)
+        .even
 B2_DMG: move.b  %d1,0x6a08(%a3)
         move.w  %d2,-(%sp)
         moveq   #0,%d2

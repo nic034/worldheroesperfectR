@@ -173,6 +173,13 @@ Recherche de toutes les références à `$3005(a6)` dans WHP. Pour nos ids DM 0x
 - **Points d'attention** : le code WHP qui lit l'octet `$4109` (IA 0x4A1DC…, bonus de temps 0x12B5E, fin de round 0x11D5C, événements 0x5C616…) verrait l'octet bas de 200 (0x00 au départ) : à revoir un par un (le bonus de temps DM WH2 utilise le mot : 0xCB10/0xCB58).
 - **Barres de vie** : dans WH2 ce sont des caractères de la couche texte (tampon `$41E0`, impression 0x2021C4) ; la barre unique DM est le chemin 0x2CAA4 (zone de couverture DM 0x2CAA4-0x2CB88, + 0x2D0BA/0x2D116/0x2D16E). Ses codes de caractères désignent des dessins de la **S-ROM de WH2** : il faudra recopier ces dessins dans des emplacements libres de la S-ROM de WHP (et vérifier les palettes de la couche texte).
 
+## Fait : minuterie DM à 200 (20/11, 7h)
+- **Mot DM séparé** `DMTIME` (0x105F04, BCD) : départ 0x0200 (relais `th_tinit`, site 0x10148), décompte BCD 16 bits chaque seconde (relais `th_tick`, site 0x11764-0x11785 remplacé par `trap #15` + `bne.w 0x116B2`). L'octet WHP `$4109` suit min(temps, 99) : le code WHP qui le lit (IA 0x4A1DC/0x4A356/0x4A3F4, test « < 14 » 0x200C9E, fin de temps) voit une minuterie cohérente. Fin de temps : suite WHP inchangée (0x11786).
+- **Affichage** : 3 petits chiffres sur la couche texte en 0x7263 comme WH2 (0xDEAC recopié, impression WHP 0x13EC0 = WH2 0xE020) ; les gros chiffres en sprites de WHP ne sont plus dessinés en DM.
+- **Couleur** : chiffres identiques dans les deux S-ROM (0x30-0x39) ; seule la palette diffère. Palette de texte **13** libre en combat (mesuré : combats DM/normal et 11 min de démo WHP, palettes 0-15 utilisées = 0, 4, 6, 7, 8, 9, 10, 11, 15) → chargée avec la palette 6 de WH2 (emplacement DM 62) après la pose des palettes du stage (site 0x100A4, `B2_AFTPAL` : table WHP 0xB5F2 + copie 0xB606, donc conservée par les fondus). Résultat : chiffres jaune-orange à contour bleu, comme WH2.
+- Mesuré (`tools/mame/tim.lua`) : DM 200 → 199 → 190… ; NORMAL inchangé (99, gros chiffres).
+- Zone de code des banques DM portée à 4 Ko (0x2F8800-0x2F97FF) ; place libre restante 15-18 Ko par banque.
+
 ## Ordre de travail
 1. Délimiter les données de décor WHP dans la zone haute ; construire la banque 2 (copie + emplacement libéré) ; bascule banque 2 au début d'un combat DM, banque 0 à la fin ; test de non-régression sur tous les persos.
 2. Règles sans décor : minuterie 200, vies 0x77, barre « tir à la corde », bonus de temps, fin de round. Testable sur un stage WHP existant.

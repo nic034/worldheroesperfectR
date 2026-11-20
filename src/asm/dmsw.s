@@ -32,6 +32,15 @@ th_ttl: trap    #15                     | état initial de l'objet titre de stag
 th_life: move.b #0xc0,0x600c(%a1)       | vies de départ (0x103B2)
         move.b  #0xc0,0x600d(%a1)
         rts
+th_tick: moveq  #1,%d0                  | décompte de la minuterie (0x11764) ; Z = temps écoulé
+        move.b  0x4109(%a6),%d1
+        andi.b  #0xef,%ccr
+        sbcd    %d0,%d1
+        move.b  %d1,0x4109(%a6)
+        move.b  0x30c5(%a6),0x3009(%a6)
+        jsr     0x117c2
+        tst.b   0x4109(%a6)
+        rts
         .section .sc,"ax"
 th_dmg: move.b  %d1,0x6a08(%a3)         | application des dégâts (0x4D9C2) ; retenue = victime K.-O.
         sub.b   %d1,0x600c(%a0)
@@ -41,3 +50,5 @@ th_dmg: move.b  %d1,0x6a08(%a3)         | application des dégâts (0x4D9C2) ; r
         st.b    0x607d(%a0)
 2:      andi.b  #0xfe,%ccr
 1:      rts
+th_tinit: move.b 0x3414(%a6),0x4109(%a6) | minuterie de départ (0x10148)
+        rts

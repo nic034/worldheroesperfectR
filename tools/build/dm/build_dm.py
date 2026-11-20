@@ -5,7 +5,7 @@ import sys,json,struct,subprocess
 sys.path.insert(0,'/home/claude/scripts'); sys.path.insert(0,'/home/claude/port/dm')
 import rd, wh2stage as W
 R0,R1=0x2f7800,0x300000
-DMPAL,CODE,DATA=0x2f7800,0x2f8800,0x2f9000
+DMPAL,CODE,DATA=0x2f7800,0x2f8800,0x2f9800
 # stage WH2 -> id WHP (ordre croissant), 2 par banque
 STAGES=[0x12,0x13,0x15,0x16,0x17,0x19,0x1a,0x1c]
 IDS={s:0x15+i for i,s in enumerate(STAGES)}
@@ -24,6 +24,7 @@ for o in range(0,len(pano)-6,2):
     if pano[o:o+4]==bytes.fromhex('4a2e300f') and pano[o+4:o+6]==bytes.fromhex('6600'):
         pano[o+4:o+8]=bytes.fromhex('4e714e71')
 open('/home/claude/port/dm/pano.bin','wb').write(pano)
+open('/home/claude/port/dm/bcd2asc.bin','wb').write(rd.B('wh2',0xdeac,0xdee4-0xdeac))
 syms0=None
 for b in range(4):
     bank=bytearray(whphi); bank[R0-0x200000:]=b'\xff'*(R1-R0)
@@ -41,6 +42,7 @@ for b in range(4):
         remap={old:0xc0+i for i,old in enumerate(used)}; remap[0]=0
         pbase=DMPAL+k*0x800
         for i,old in enumerate(used): put(pbase+32*i, rd.B('wh2',0x1000+src[old]*32,32))
+        put(pbase+32*62, rd.B('wh2',0x1000+6*32,32))  # palette 6 de WH2 (texte : minuterie DM) -> palette 13 en combat DM
         put(pbase+32*63, b'\0\0'+b'\x80\0'*15)     # 0xFF : ombres des persos WHP -> noir (ombres noires de WH2 ; WHP fait de même sur son stage 9)
         PL=alloc(18); put(PL, struct.pack('>9H',0,0,0x60, 0x60,0x60,0x60, 0xc0,0x400+0x40*k,0x40))
         n=L['end']-L['start']; base=alloc(n); d=bytearray(rd.B('wh2',L['start'],n)); delta=base-L['start']
@@ -67,7 +69,7 @@ for b in range(4):
         p1(0x16916+ID, bytes([1]))
         infos.append(dict(wh2=hex(S),id=hex(ID),bank=2+b,palettes=len(used),couche=n))
     TH={l.split()[2]:int(l.split()[0],16) for l in open('/home/claude/port/dmsw.sym') if len(l.split())==3}
-    defs=f"--defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym ID0={IDS[STAGES[2*b]]} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={pairs[2]} --defsym PA1={pairs[3]}"
+    defs=f"--defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym ID0={IDS[STAGES[2*b]]} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={pairs[2]} --defsym PA1={pairs[3]}"
     subprocess.check_call(f"cd /home/claude/port/dm && m68k-linux-gnu-as -m68000 {defs} -o b2code.o b2code.s && m68k-linux-gnu-ld -e 0 --section-start=.b2={CODE:#x} -o b2code.elf b2code.o && m68k-linux-gnu-objcopy -O binary -j .b2 b2code.elf b2code.bin",shell=True)
     code=open('/home/claude/port/dm/b2code.bin','rb').read(); assert len(code)<=DATA-CODE; put(CODE,code)
     syms={}
