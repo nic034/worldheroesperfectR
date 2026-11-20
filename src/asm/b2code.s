@@ -3,10 +3,11 @@
         .equ    O,0x20950c
         .section .b2,"ax"
 | table du répartiteur TRAP #15 (adresse fixe 0x2F8800 dans toutes les banques DM) : cible WHP -> routine DM
-tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H1, 0xef9c,B2_H2, 0xf3ec,B2_POSR
+tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H2, 0xef9c,B2_H1, 0xf3ec,B2_POSR
         .long   0x17c0a,B2_OBJ, 0x1d33e,B2_TITLE, TH_LIFE,B2_LIFE, TH_DMG,B2_DMG
         .long   TH_TICK,B2_TICK, TH_TINIT,B2_TINIT, 0xd1c2,B2_AFTPAL, TH_BARS,B2_BARS
         .long   0x5c4a2,B2_RE, 0x4d2c4,LIFEA, 0x9caa,B2_VBL
+        .long   0xf4ca,B2_LAYI
         .long   0,0
         .org    0xe0
 | points d'entrée à adresse fixe (utilisés par le code WH2 relogé de l'arbitre)
@@ -30,9 +31,11 @@ B2_INIT:
         move.w  #0x8432,0x108504
         lea     pstruct(%pc),%a0
         jsr     P_SETUP
-        moveq   #0,%d0
-        move.b  0x10b005,%d0
-        subi.w  #ID0,%d0                | 0 ou 1 : premier ou second stage de la banque
+        moveq   #0,%d0                  | 0 ou 1 : premier ou second stage de la banque
+        cmpi.b  #ID0,0x10b005
+        beq.s   0f
+        moveq   #1,%d0
+0:
         moveq   #0,%d1
         moveq   #0x10,%d2
         jsr     P_DRAW
@@ -42,8 +45,33 @@ B2_INIT:
         st      RASOK
         rts
 | VBL (WHP 0x9266 jsr 0x9CAA) : partie VBL du défilement ligne à ligne de WH2 (WH2 0x2000BC jsr 0x10E900)
+| initialisation de la couche (WHP 0x171D8 jsr 0xF4CA = WH2 0x209164) : variante de ciel tirée au hasard
+| comme WH2 0x10FF6 (stages WH2 0x1C : {1,4,5,4} ; WH2 0x16 : {1,4,1,4} ; table BIOS 0xC04200, $206/$207)
+B2_LAYI:
+        movem.l %d6-%d7/%a4,-(%sp)
+        moveq   #0,%d6
+        cmpi.b  #0x1c,0x10b005          | WH2 0x1C -> WHP 0x1C
+        beq.s   1f
+        moveq   #4,%d6
+        cmpi.b  #0x18,0x10b005          | WH2 0x16 -> WHP 0x18
+        bne.s   9f
+1:      lea     0xc04200,%a4
+        add.b   0x108207,%d7
+        andi.w  #0xff,%d7
+        move.b  (%a4,%d7.w),%d7
+        add.b   0x108206,%d7
+        move.b  (%a4,%d7.w),%d7
+        andi.w  #3,%d7
+        lea     vartab(%pc),%a4
+        adda.l  %d6,%a4
+        move.b  (%a4,%d7.w),%d0
+        andi.w  #0xf,%d0
+9:      movem.l (%sp)+,%d6-%d7/%a4
+        jmp     0xf4ca
+vartab: .byte   1,4,5,4,1,4,1,4
 B2_VBL: tst.b   RASOK
         beq.s   1f
+        jsr     B2_POS                  | WH2 0x2097B8 à chaque image : X/Y de départ de la couche (les lignes du sol la modifient)
         jsr     0x10e900
 1:      jmp     0x9caa
 | position de la caméra (WHP 0xF3EC) : puis table du sol recalculée (WH2 0x2093F2 après chaque défilement) et recopiée (0x2094B2)
@@ -168,9 +196,10 @@ bartab: .incbin "bartab.bin"            | 64 octets haut + 64 octets bas
 | palette de texte 13 (libre en combat WHP, mesuré) = palette 6 de WH2 (chiffres de la minuterie DM),
 | rangée dans l'emplacement DM 62 du stage ; inscrite dans la table des palettes WHP (0xB5F2) puis copiée (0xB606)
 fixpal: moveq   #0,%d1
-        move.b  0x10b005,%d1
-        subi.w  #ID0,%d1
-        lsl.w   #6,%d1
+        cmpi.b  #ID0,0x10b005
+        beq.s   0f
+        moveq   #1,%d1
+0:      lsl.w   #6,%d1
         addi.w  #0x43e,%d1
         move.w  %d1,-(%sp)
         moveq   #0xd,%d0
@@ -285,7 +314,12 @@ B2_TITLE:
 | retour d0.w = banque DM du stage
 B2_STAGE:
         clr.b   RASOK
-        lea     0x106104,%a0            | joueur 2 (personnage + 1 en $6004)
+        moveq   #0,%d0                  | (essai) stage DM imposé : 0x105F7E = 0xA5, 0x105F7F = n° de stage WHP
+        cmpi.b  #0xa5,0x105f7e
+        bne.s   0f
+        move.b  0x105f7f,%d0
+        bra.s   2f
+0:      lea     0x106104,%a0            | joueur 2 (personnage + 1 en $6004)
         cmpi.b  #2,0x10b408             | seul le joueur 2 en jeu -> adversaire = joueur 1
         bne.s   1f
         lea     0x106004,%a0

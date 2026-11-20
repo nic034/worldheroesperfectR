@@ -246,6 +246,16 @@ Recherche de toutes les références à `$3005(a6)` dans WHP. Pour nos ids DM 0x
 - **Vérifié** : la scie parcourt le sol, touche le joueur 1 puis le joueur 2 (vie −0x0A, adversaire +0x0A), réaction WHP du perso touché ; mode NORMAL et règle du K.-O. inchangés. Vidéo `whpdm_piege_scie.mp4`.
 - **Restant** : stage 0x19 (images 0x2408-0x2418 occupées dans WHP → renumérotation), étincelle d'impact, comparaison fine des positions avec WH2, autres stages (0x12, 0x15, 0x16, 0x17, 0x1A) à valider un par un.
 
+## Fait : pièges de tous les stages DM sauf 0x19, caméra, variantes de ciel (20/11, 19h)
+- **Pièges vérifiés en jeu** (coups qui touchent) sur WHP 0x16, 0x17, 0x18, 0x19 (WH2 0x13, 0x15, 0x16, 0x17). Scripts d'images WH2 0xD3C8 → WHP 0x131B4 : marqueur de boucle WH2 0x8xxx → 0xFxxx (format WHP), image vide WH2 0x20 → image vide WHP 0xE57C (sinon erreur d'adresse sur le stage 0x18).
+- **Caméra** : murs du côté opposé → aiguillages inversés : WHP 0xF334 → WH2 0x20963C, WHP 0xEF9C → WH2 0x209580.
+- **Couche décalée en haut / zones noires** : WH2 appelle 0x2097B8 (X/Y de départ de la couche, modifiés par les lignes du sol) à chaque image → `B2_POS` appelé dans `B2_VBL`.
+- **Second stage d'une banque** (0x1B, 0x1C cassés) : l'index panorama/palettes était `$3005 − ID0`, faux quand les ids de la banque ne se suivent pas → comparaison à `ID0` (0 ou 1).
+- **Variantes de décor tirées au hasard** (WH2 0x10FF6, absent du portage jusqu'ici) : avant l'initialisation de la couche (WH2 0x209164 = WHP 0xF4CA, site WHP 0x171D8 → TRAP #15 → `B2_LAYI`), WH2 tire la variante dans {1,4,5,4} pour le stage 0x1C (Metal Mesh : nuit/lune, coucher de soleil, jour) et {1,4,1,4} pour le stage 0x16 (camp : nuit, jour), avec la table BIOS 0xC04200 et le compteur d'images `$206` (même variable dans WHP). Recopie exacte. Le « ciel bleu + lune » pris pour un défaut de palette sur 0x1C était la variante 1 : palettes et tuiles étaient justes.
+- **Test** : forçage du stage par 0x105F7E = 0xA5 / 0x105F7F = id WHP (`tools/mame/stg.lua`, `var.lua`, comparaison `cmpst.sh <stage WH2> <stage WHP>`).
+- **Non-régression** : mode NORMAL (K.-O., bonus) et compte DM 1→5 + BANG! + relevé inchangés.
+- **Restant** : pièges du stage 0x19 WH2 (WHP 0x1A, images 0x2408-0x2418 occupées dans WHP → renumérotation), étincelle d'impact (0x2C724), compagnon de l'arbitre (type 0), fin de combat WH2 (bras levé de l'arbitre), introduction DM, musique, IA DM.
+
 ## Ordre de travail
 1. Délimiter les données de décor WHP dans la zone haute ; construire la banque 2 (copie + emplacement libéré) ; bascule banque 2 au début d'un combat DM, banque 0 à la fin ; test de non-régression sur tous les persos.
 2. Règles sans décor : minuterie 200, vies 0x77, barre « tir à la corde », bonus de temps, fin de round. Testable sur un stage WHP existant.

@@ -115,12 +115,12 @@ for b in range(len(GROUPS)):
         L=W.layer(S); P=W.pano(S); src=W.palsrc(S)
         TH_=rd.L('wh2',0x2a094+4*S); trap=None; tpals=set()
         if TH_!=0x2a194:                                   # pièges du stage (WH2 0x2A080 / table 0x2A094)
-            tb,tc,tids,text=trapport.stage(TH_)
+            tb,tc,tids,text,ts3=trapport.stage(TH_)
             conf=[hex(i) for i in tids if rd.L('whp',0x262800+i)!=0x272800 or rd.B('wh2',rd.L('wh2',0x295000+i)+6)[0]!=0]
             if conf: print('pièges du stage',hex(S),'non portés (images occupées dans WHP ou type non géré) :',conf[:6])
             else:
                 for i in tids: tpals|=trapport.pals0(rd.L('wh2',0x295000+i))
-                trap=(tb,tc,tids)
+                trap=(tb,tc,tids,ts3)
         used=sorted((set(rd.B('wh2',a)[0] for a in L['pals'])|set(rd.B('wh2',a)[0] for a in P['pals'])|tpals)-{0})
         assert len(used)<=63
         remap={old:0xc0+i for i,old in enumerate(used)}; remap[0]=0
@@ -153,7 +153,7 @@ for b in range(len(GROUPS)):
         p1(0x17774+ID*4, struct.pack('>I',PL))
         p1(0x16916+ID, bytes([1]))
         if trap:
-            tb,tc,tids=trap
+            tb,tc,tids,ts3=trap
             for i in tids:                                 # images des pièges (type 0 converties en type 2)
                 p=rd.L('wh2',0x295000+i)
                 assert rd.B('wh2',p+6)[0]==0,('type non géré',hex(i))
@@ -171,7 +171,17 @@ for b in range(len(GROUPS)):
                   0x20b242:None}
             blob,mm=wh2port.port_multi(tb,tdst,{k_:v for k_,v in TEXT.items() if v is not None} | {0x20b242:None} if False else {k_:v for k_,v in TEXT.items() if v is not None},
                 {0x300f:0x105f03-0x108000},tc,STUB={0x2c692:CODE+0xe4,0x2c71c:CODE+0xe4,0x2c794:CODE+0xe8,0x2a05e:CODE+0xe8,0x2be3c:CODE+0xe8})
-            assert len(blob)<=size; put(tdst,blob); traps.append(mm(TH_))
+            blob=bytearray(blob)
+            for d in ts3:                              # scripts 0xD3C8 -> format WHP 0x131B4
+                o=mm(d)-tdst
+                for k in range(1,64):
+                    w=struct.unpack('>H',blob[o+2*k:o+2*k+2])[0]
+                    if w==0xffff: break
+                    if (w&0xf000)==0x8000: blob[o+2*k:o+2*k+2]=struct.pack('>H',0xf000|(w&0xfff)); break
+                    if trapport.blank(w): blob[o+2*k:o+2*k+2]=struct.pack('>H',0xe57c)   # image vide de WH2 -> image vide WHP
+                    else: assert w in tids,hex(w)
+            assert rd.L('whp',0x262800+0xe57c)==0x272800
+            assert len(blob)<=size; put(tdst,bytes(blob)); traps.append(mm(TH_))
         else: traps.append(0)
         infos.append(dict(wh2=hex(S),id=hex(ID),bank=2+b,palettes=len(used),couche=n))
     for i in OBJIDS:

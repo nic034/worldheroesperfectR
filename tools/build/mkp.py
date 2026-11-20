@@ -41,7 +41,7 @@ sd=open('dmsw_d.bin','rb').read(); assert len(sd)<=32 and lo[0x4d9f2:0x4d9f8]==H
 patch(0x4d9f8,sd)                                   # bloc debug mort (saut 0x4D9F6 vers 0x4DA18 conservé)
 patch(0x901e,H('4ef9')+SW['tirq'].to_bytes(4,'big'),H('4ef9000092d8'))   # interruption timer
 patch(0x9266,T(0x9caa),H('4eb900009caa'))           # VBL : partie VBL du défilement du sol WH2 en DM
-for site,x in ((0x100a4,0xd1c2),(0x169d6,0xec60),(0x16a3e,0xebe8),(0x16aa2,0xf334),(0x16b12,0xef9c),(0x16cb0,0xf3ec),(0x10028,0x17c0a),(0x11c96,0x5c4a2),(0x10586,0x4d2c4)):
+for site,x in ((0x100a4,0xd1c2),(0x169d6,0xec60),(0x16a3e,0xebe8),(0x16aa2,0xf334),(0x16b12,0xef9c),(0x16cb0,0xf3ec),(0x10028,0x17c0a),(0x11c96,0x5c4a2),(0x10586,0x4d2c4),(0x171d8,0xf4ca)):
     patch(site,T(x),H('4eb9')+x.to_bytes(4,'big'))
 patch(0x1d334,H('237c')+SW['th_ttl'].to_bytes(4,'big')+H('0004'),H('237c0001d33e0004'))
 patch(0x103b2,T(SW['th_life'])+H('4e71')*3,H('137c00c0600c137c00c0600d'))

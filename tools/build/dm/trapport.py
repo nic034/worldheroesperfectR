@@ -8,9 +8,9 @@ R0,R1=0x2a000,0x2c800
 NOBR=('bset','bclr','btst','bchg')
 # routines WH2 remplacées (pas de recopie) : cible -> nom de symbole de la banque
 REPL={0x2c692:'trap_hit',0x2c71c:'trap_hit',0x2c724:'trap_rts',0x2c794:'trap_rts'}
-scripts=set()
+scripts=set(); scripts3=set()
 def closure(entries):
-    code={};ext=set();data=set();todo=list(entries);ids=set();scripts.clear()
+    code={};ext=set();data=set();todo=list(entries);ids=set();scripts.clear();scripts3.clear()
     while todo:
         a=todo.pop()
         while R0<=a<R1 and a not in code and a not in REPL:
@@ -23,7 +23,8 @@ def closure(entries):
             if 'pc' in op and m.startswith(('lea','move','pea')) and not m.startswith('movea.l') :
                 t=int(re.search(r'\$([0-9a-f]+)\(pc',op).group(1),16)
                 nx=one(get,a+i.size)
-                if m.startswith('lea') and nx and nx.mnemonic=='jsr' and re.search(r'\$(d316|d3c8)',nx.op_str): scripts.add(t)
+                if m.startswith('lea') and nx and nx.mnemonic=='jsr' and re.search(r'\$d316',nx.op_str): scripts.add(t)
+                if m.startswith('lea') and nx and nx.mnemonic in ('jsr','jmp') and re.search(r'\$d3c8',nx.op_str): scripts3.add(t)
                 data.add(t)
             if m.startswith(('jsr','jmp','bsr','db')) or (m.startswith('b') and not m.startswith(NOBR)):
                 mt=re.search(r'\$([0-9a-f]+)(\.l|\(pc\))?$',op)
@@ -60,6 +61,12 @@ def stage(entry):
         if ok: blocks.append((d,d+n)); ids|=set(fr)
         else:                                   # table de données (pas un script d'animation)
             nxt=min([x for x in starts if x>d]+[d+0x100]); blocks.append((d,min(nxt,d+0x100)))
+    s3=sorted(scripts3)
+    for d in s3:                              # scripts de WH2 0xD3C8 : n° d'image absolus, saut 0x8xxx (WHP 0x131B4 : 0xFxxx)
+        for k in range(1,64):
+            w=rd.W('wh2',d+2*k)
+            if w==0xffff or (w&0xf000)==0x8000: break
+            if not blank(w): ids.add(w)
     blocks.append((0x20b242,0x20b3a6)); blocks+= [(0x2a05e,0x2a060),(0x2be3c,0x2be3e)]   # rts locaux (branchements courts)
     blocks=sorted(set(blocks)); mg=[]
     for s_,e_ in blocks:                     # fusion des blocs qui se chevauchent
@@ -67,11 +74,7 @@ def stage(entry):
         else: mg.append((s_,e_))
     blocks=mg
     code=[tuple(r) for r in runs if tuple(r) not in ((0x2a05e,0x2a060),(0x2be3c,0x2be3e))]+[(0x20b242,0x20b3a6),(0x2a05e,0x2a060),(0x2be3c,0x2be3e)]
-    return blocks,code,sorted(ids),ext
-if __name__=='__main__':
-    b,c,ids,ext=stage(int(sys.argv[1],16))
-    print('blocs',[(hex(x),hex(y)) for x,y in b]); print('taille',sum(y-x for x,y in b))
-    print('images',[hex(x) for x in ids]); print('ext',[hex(x) for x in ext])
+    return blocks,code,sorted(ids),ext,s3
 
 def decode0(p):
     """image WH2 de type 0 -> (w,h,cellules[(col,row)] = None ou (tuile20, attrbas4, palette_wh2))"""
@@ -118,3 +121,13 @@ def encode2(p,w,h,cells,palmap):
     return hdr,bytes(m)
 def pals0(p):
     w,h,cells,_=decode0(p); return set(v[2] for v in cells.values() if v)
+
+def blank(i):
+    p=rd.L('wh2',0x295000+i)
+    if rd.B('wh2',p+6)[0]!=0: return False
+    w,h,c,_=decode0(p); return all(v is None for v in c.values())
+
+if __name__=='__main__':
+    b,c,ids,ext,s3=stage(int(sys.argv[1],16))
+    print('blocs',[(hex(x),hex(y)) for x,y in b]); print('taille',sum(y-x for x,y in b))
+    print('images',[hex(x) for x in ids]); print('ext',[hex(x) for x in ext])
