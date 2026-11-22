@@ -1,4 +1,5 @@
 return function(h)
+  local work = os.getenv("WHPR_WORK_DIR") or "work"
   h.hold(700,":AUDIO_COIN","Coin 1",30)
   h.hold(780,":AUDIO_COIN","Coin 1",30)
   h.start1(860,10); h.start1(1000,10)
@@ -12,7 +13,14 @@ return function(h)
     end)
     _G.e=M:install_write_tap(0x10e204,0x10e205,"e",function(off,data,mask)
       if not done and h.cpu.state["CURPC"].value==0x4220a then done=true
-        local f=io.open("/home/claude/work/wh2_ms_vram.txt","w") for a,d in pairs(v) do f:write(string.format("%04x %04x\n",a,d)) end f:close()
+        local f=assert(io.open(work .. "/wh2_ms_vram.txt","w"))
+        local addresses={}
+        for address in pairs(v) do addresses[#addresses+1]=address end
+        table.sort(addresses)
+        for _,address in ipairs(addresses) do
+          f:write(string.format("%04x %04x\n",address,v[address]))
+        end
+        f:close()
         print("VSNAP",h.frame())
       end
     end)

@@ -1,12 +1,16 @@
 import zipfile,sys,os
-W='/home/claude/work'
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[2]
+W = os.environ.get('WHPR_WORK_DIR', str(root / 'work'))
 def zset(path,entries):
     with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED) as z:
         for name,data in entries: z.writestr(name,data)
 def rd(p,n=None):
     d=open(p,'rb').read(); return d if n is None else d[:n]
-out=sys.argv[1] if len(sys.argv)>1 else '/home/claude/roms_test'
+out=sys.argv[1] if len(sys.argv)>1 else W
 p1=sys.argv[2] if len(sys.argv)>2 else f'{W}/whp/090-p1.rom'
+os.makedirs(out, exist_ok=True)
 # bios
 zset(f'{out}/neogeo.zip',[('sp-s2.sp1',rd(f'{W}/neogeo/neo-geo.rom')),('000-lo.lo',rd(f'{W}/neogeo/ng-lo.rom')),
  ('sfix.sfix',rd(f'{W}/neogeo/sfix.sfix')),('sm1.sm1',rd(f'{W}/neogeo/ng-sm1.rom')),('uni-bios_4_0.rom',rd(f'{W}/neogeo/uni-bios.rom'))])
@@ -16,7 +20,7 @@ c1=c1[H:]+c1[:H]; c2=c2[H:]+c2[:H]
 e=[('090-p1.p1',rd(p1)),('090-s1.s1',rd(w+'090-s1.rom')),('090-m1.m1',rd(w+'090-m1.rom')),
    ('090-v1.v1',rd(w+'090-v1.rom')),('064-v2.v2',rd(w+'090-v2.rom')),('090-v3.v3',rd(w+'090-v3.rom')),
    ('090-c1.c1',c1),('090-c2.c2',c2)]
-for i,n in zip(range(3,7),range(3,7)): e.append((f'064-c{i}.c{i}',rd(w+f'090-c{i}.rom',0x200000)))
+for i in range(3,7): e.append((f'064-c{i}.c{i}',rd(w+f'090-c{i}.rom',0x200000)))
 e.append(('064-c7.c7',rd(w+'090-c7.rom'))); e.append(('064-c8.c8',rd(w+'090-c8.rom')))
 zset(f'{out}/whp.zip',e)
 w=f'{W}/wh2/'

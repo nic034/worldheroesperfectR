@@ -4,8 +4,7 @@
 - déplacements d16(a6) : table A6 (variable WH2 -> nouveau déplacement)
 - branchements pc-relatifs vers l'extérieur : table OUTB (cible WH2 -> étiquette locale, ex. rts)
 - immédiats particuliers : table IMM {adresse instruction: (ancien, nouveau)}"""
-import sys,struct,re
-sys.path.insert(0,'/home/claude/scripts')
+import struct,re
 import rd
 from capstone import *
 md=Cs(CS_ARCH_M68K,CS_MODE_M68K_000|CS_MODE_BIG_ENDIAN)

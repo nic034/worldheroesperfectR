@@ -1,10 +1,11 @@
 import re,sys,json
 from capstone import *
+from rd import images
 md=Cs(CS_ARCH_M68K,CS_MODE_M68K_000|CS_MODE_BIG_ENDIAN)
 def load(tag):
-    lo=open(f'/home/claude/work/{tag}_lo.bin','rb').read(); hi=open(f'/home/claude/work/{tag}_hi.bin','rb').read()
+    lo, hi = images(tag)
     def get(a,n):
-        if a<0x100000: return lo[a:a+n]
+        if 0<=a<0x100000: return lo[a:a+n]
         if 0x200000<=a<0x300000: return hi[a-0x200000:a-0x200000+n]
         return b''
     return get

@@ -1,10 +1,16 @@
 # Construit M1 étendue (256 Ko) + V-ROM 4 (échantillons WH2 manquants) pour WHP R
-import struct,json,sys
-W='/home/claude/work/'
-m1=bytearray(open(W+'whp/090-m1.rom','rb').read()); assert len(m1)==0x20000
-d2=open(W+'wh2/057-m1.rom','rb').read()
-v2=open(W+'wh2/057-v1.rom','rb').read()+open(W+'wh2/057-v2.rom','rb').read()
-vp=open(W+'whp/090-v1.rom','rb').read()+open(W+'whp/090-v2.rom','rb').read()+open(W+'whp/090-v3.rom','rb').read()
+import os
+import struct
+from pathlib import Path
+from zipfile import ZipFile
+
+work = Path(os.environ['WHPR_WORK_DIR'])
+d2=(work / 'wh2/057-m1.rom').read_bytes()
+v2=(work / 'wh2/057-v1.rom').read_bytes() + (work / 'wh2/057-v2.rom').read_bytes()
+with ZipFile(work / 'whp.zip') as source:
+    m1 = bytearray(source.read('090-m1.m1'))
+    assert len(m1) == 0x20000
+    vp = b''.join(source.read(name) for name in ('090-v1.v1', '064-v2.v2', '090-v3.v3'))
 CMD2,SMP2=0x644a,0x4c4e
 # --- échantillons WH2 -> adresses dans l'espace V de WHP
 idx={}
@@ -53,6 +59,6 @@ patch(0x05ef,H('cd88fc'),H('2a042e'))
 def jr(at,target):
     off=target-(at+2); assert -128<=off<128; m1[at+1]=off&0xff
 jr(0x001e,0x0021); jr(0x0026,0x0029); jr(0x002c,0x0031); jr(0x0036,0x0069)
-open('/home/claude/port/c/dm-m1.m1','wb').write(bytes(m1))
-open('/home/claude/port/c/dm-v4.v4','wb').write(bytes(v4))
+open('c/dm-m1.m1','wb').write(bytes(m1))
+open('c/dm-v4.v4','wb').write(bytes(v4))
 print('M1',hex(len(m1)),'V4 utilisé',hex(pos),'échantillons réutilisés',reused,'ajoutés',added)

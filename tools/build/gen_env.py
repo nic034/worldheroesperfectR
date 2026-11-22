@@ -1,5 +1,9 @@
+import os
 import struct
-ram=bytearray(open('/home/claude/work/wh2_ms_ram.bin','rb').read())
+from pathlib import Path
+
+work = Path(os.environ['WHPR_WORK_DIR'])
+ram=bytearray((work / 'wh2_ms_ram.bin').read_bytes())
 MAP=[(0x40000,0x50000,0x200000),(0x8000,0x20000,0x248000)]
 def reloc(v):
     for a,b,d in MAP:
@@ -10,7 +14,7 @@ for s in range(0,0x3100,0x80):
     if ram[s+0x28]:
         v=struct.unpack('>I',ram[s+4:s+8])[0]
         if reloc(v): routines.add(v); ram[s+4:s+8]=struct.pack('>I',reloc(v))
-open('/home/claude/port/env_routines.txt','w').write(' '.join(hex(r) for r in sorted(routines)))
+open('env_routines.txt','w').write(' '.join(hex(r) for r in sorted(routines)))
 # ranges saved (WHP) + loaded (WH2)
 SAVE=[(0x108200,0x100),(0x108ee0,2),(0x109000,0x100),(0x10b000,0x10),(0x10b030,0x10),(0x10b0d0,0x10),(0x10b400,0x10),
       (0x10c000,0x10),(0x10c130,0x20),(0x10c220,0x10),(0x10c500,0x80),(0x10c800,0x20),(0x10e200,0x10),(0x10602e,2),(0x10e900,4)]
@@ -19,10 +23,10 @@ out=['        .section .env,"ax"','env_ranges:']
 for a,n in SAVE: out.append(f'        .long 0x{a:x}\n        .word {n//2-1}')
 out.append('        .long 0')
 out.append('env_slots:')
-out.append('        .incbin "/home/claude/port/env_slots.bin"')
+out.append('        .incbin "env_slots.bin"')
 out.append('env_data:')
-out.append('        .incbin "/home/claude/port/env_data.bin"')
-open('/home/claude/port/env_slots.bin','wb').write(bytes(ram[0:0x3100]))
-open('/home/claude/port/env_data.bin','wb').write(b''.join(bytes(ram[a-0x100000:a-0x100000+n]) for a,n in SAVE))
-open('/home/claude/port/env_tables.s','w').write('\n'.join(out)+'\n')
+out.append('        .incbin "env_data.bin"')
+open('env_slots.bin','wb').write(bytes(ram[0:0x3100]))
+open('env_data.bin','wb').write(b''.join(bytes(ram[a-0x100000:a-0x100000+n]) for a,n in SAVE))
+open('env_tables.s','w').write('\n'.join(out)+'\n')
 print('routines',sorted(hex(r) for r in routines))

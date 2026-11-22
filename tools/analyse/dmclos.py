@@ -1,4 +1,4 @@
-import sys,re; sys.path.insert(0,'/home/claude/scripts')
+import sys,re
 from closure import load,walk,one
 import rd
 from collections import defaultdict

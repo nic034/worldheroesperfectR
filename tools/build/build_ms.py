@@ -1,11 +1,9 @@
 # Build experiment: WH2 MODE SELECT running inside WHP via banked P2
-import sys,re,struct,zipfile,zlib
-sys.path.insert(0,'/home/claude/scripts')
+import re,struct
+from pathlib import Path
+from rd import images
 from ms_full import full
-W='/home/claude/work/'
-def swap(d):
-    b=bytearray(d); b[0::2],b[1::2]=d[1::2],d[0::2]; return bytes(b)
-wh2lo=open(W+'wh2_lo.bin','rb').read(); wh2hi=open(W+'wh2_hi.bin','rb').read()
+wh2lo, wh2hi = images('wh2')
 MAP=[(0x40000,0x50000,0x200000),(0x8000,0x20000,0x248000)]
 def reloc(v):
     for a,b,d in MAP:
@@ -22,9 +20,8 @@ def patch_long(off,old,new):
     assert bank1[off:off+4]==struct.pack('>I',old),(hex(off),bank1[off:off+4].hex(),hex(old))
     bank1[off:off+4]=struct.pack('>I',new)
 # 1) relocate absolute operands in all closure instructions
-ENV=[int(x,16) for x in open('/home/claude/port/env_routines.txt').read().split()]
+ENV=[int(x,16) for x in open('env_routines.txt').read().split()]
 funcs,_=full(entries=tuple([0x4220a,0x42556,0x4255e,0x425a2,0x425e6]+ENV))
-import closure
 n=0
 allins={}
 for f,ins in funcs.items():
@@ -62,17 +59,19 @@ o=b1addr(0x4231e); assert bank1[o:o+2]==bytes.fromhex('4ef9'); bank1[o:o+6]=byte
 print('relocations',n)
 # 5) trampolines tuiles (+0x40000 tuiles = C-ROM +0x2000000)
 import subprocess
-T=open('/home/claude/port/tiles.bin','rb').read()
-sym={l.split()[2]:int(l.split()[0],16) for l in subprocess.check_output(['m68k-linux-gnu-nm','/home/claude/port/tiles.elf']).decode().split('\n') if l.strip()}
+T=open('tiles.bin','rb').read(); assert len(T)<=0x100
+sym={l.split()[2]:int(l.split()[0],16) for l in subprocess.check_output(['m68k-linux-gnu-nm','tiles.elf']).decode().split('\n') if l.strip()}
 bank1[0x30000:0x30000+len(T)]=T
 def site(a,old,tramp,pad):
     old=bytes.fromhex(old); o=a-0x200000; assert bank1[o:o+len(old)]==old,(hex(a),bank1[o:o+len(old)].hex())
     new=bytes.fromhex('4eb9')+struct.pack('>I',sym[tramp])+bytes.fromhex('4e71')*pad
     assert len(new)==len(old); bank1[o:o+len(new)]=new
-for l in open('/home/claude/port/tile_sites.txt'):
+for l in Path(__file__).with_name('tile_sites.txt').read_text().splitlines():
     a,n,nm,p=l.split(); n=int(n); site(int(a,16),p,nm,(n-6)//2)
-S=open('/home/claude/port/snd68.bin','rb').read(); bank1[0x30100:0x30100+len(S)]=S
+S=open('snd68.bin','rb').read(); assert len(S)<=0xf00
+bank1[0x30100:0x30100+len(S)]=S
 o=0xa52; assert bank1[o:o+6]==bytes.fromhex('b02e02b66610'),bank1[o:o+6].hex(); bank1[o:o+6]=bytes.fromhex('4ef900230100')
-E=open('/home/claude/port/enter.bin','rb').read(); bank1[0x31000:0x31000+len(E)]=E
-open('/home/claude/port/bank1.bin','wb').write(bank1)
-open('/home/claude/port/reloc.log','w').write('\n'.join(map(str,log)))
+E=open('enter.bin','rb').read(); assert len(E)<=len(bank1)-0x31000
+bank1[0x31000:0x31000+len(E)]=E
+open('bank1.bin','wb').write(bank1)
+open('reloc.log','w').write('\n'.join(map(str,log)))

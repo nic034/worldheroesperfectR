@@ -1,4 +1,5 @@
 return function(h)
+  local work = os.getenv("WHPR_WORK_DIR") or "work"
   h.hold(700,":AUDIO_COIN","Coin 1",30)
   h.hold(780,":AUDIO_COIN","Coin 1",30)
   h.start1(860,10); h.start1(1000,10)
@@ -11,11 +12,11 @@ return function(h)
     _G.e=h.mem:install_write_tap(0x10e204,0x10e205,"e",function(off,data,mask)
       if not done and h.cpu.state["CURPC"].value==0x4220a then
         done=true
-        local f=io.open("/home/claude/work/wh2_ms_pal.bin","wb")
+        local f=assert(io.open(work .. "/wh2_ms_pal.bin","wb"))
         local t={} for a=0x400000,0x401ffe,2 do local v=h.mem:read_u16(a); t[#t+1]=string.char(v>>8,v&0xff) end
         f:write(table.concat(t)); f:close()
         print("SNAP frame",h.frame(),"palbank",bank)
-        local g=io.open("/home/claude/work/wh2_ms_ram.bin","wb")
+        local g=assert(io.open(work .. "/wh2_ms_ram.bin","wb"))
         local u={} for a=0x100000,0x10ffff,2 do local v=h.mem:read_u16(a); u[#u+1]=string.char(v>>8,v&0xff) end
         g:write(table.concat(u)); g:close()
       end

@@ -46,6 +46,6 @@ Stub : si un joueur a rejoint pendant l'écran, retour au PLAYER SELECT (comme W
 
 **Écarts connus** : effets SSG 0xEC/0xEE joués avec les données SSG de WHP (même mélodie, WH2 plus fort) ; musique de sélection WH2 non portée (celle du PLAYER SELECT WHP continue).
 
-## 6. Reste à faire
-1. 8 stages deathmatch : 41 points du moteur WH2 testent le drapeau $4131 (stages, HUD, déroulement) → à porter dans le combat WHP.
-2. IA deathmatch (54 points dans le code par personnage de WH2) → transposition aux persos WHP.
+## 6. Combat Deathmatch
+
+Les banques 2 à 7 accueillent les huit stages et le code de combat Deathmatch. Le mode utilise la barre de vie unique, la minuterie à 200 et le compte de l'arbitre. Le relevé en combat, les pièges, la fin de round et l'IA sont détaillés dans [DEATHMATCH_COMBAT.md](DEATHMATCH_COMBAT.md). Les écarts encore à traiter figurent dans [SUITE.md](SUITE.md).
