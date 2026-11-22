@@ -6,7 +6,7 @@ Le titre, le MODE SELECT et ses sons sont intégrés. Le combat dispose des huit
 
 Le [README](../README.md#construire-sous-linux-ou-wsl) liste les entrées de construction. Il faut encore valider le ZIP de bout en bout dans MAME avec les dumps et captures de référence. La reprise des captures du logo reste à documenter ou automatiser.
 
-Pour la reprise en émulation, couvrir les huit stages et le mode NORMAL. Le banc `tools/mame/test_modes.py` vérifie les transitions du sélecteur et les résultats en RAM. Sa validation sur le set de référence reste à effectuer sous MAME. En combat, comparer à WH2 le compte et le relevé, le temps écoulé et les pièges par stage. Relever le comportement de l'IA sur plusieurs personnages, y compris ceux propres à WHP.
+Le banc `tools/mame/test_modes.py` vérifie les transitions du sélecteur et les résultats en RAM. Avec `--stages`, il couvre le chargement, la banque, l’initialisation du défilement et le premier décompte pour les huit stages Deathmatch. Sa validation sur le set de référence reste à effectuer sous MAME. En combat, comparer à WH2 le rendu, le compte et le relevé, le temps écoulé et les collisions des pièges par stage. Relever le comportement de l'IA sur plusieurs personnages, y compris ceux propres à WHP.
 
 ## Écarts gameplay relevés
 

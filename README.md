@@ -83,3 +83,11 @@ python3 tools/mame/test_modes.py
 Le banc lance cinq sessions AES indépendantes avec `whpdm` et UniBIOS 4.0. Il vérifie le mode NORMAL, le mode DEATH MATCH, la validation à deux joueurs, l'expiration de la minuterie et le retour au choix des personnages quand le joueur 2 rejoint. Le scénario deux joueurs accepte les deux résultats de la roulette. Le banc vérifie le résultat en RAM, tandis que le déroulement visuel de la roulette reste à contrôler à l'écran.
 
 Le répertoire `build/mame-tests/` contient un journal par scénario. La commande retourne un code non nul en cas d'assertion en échec, d'arrêt de MAME, de délai dépassé ou de résultat Lua absent. Les options `--rompath 'dossier1;dossier2'`, `--case join` et `--mame /chemin/vers/mame` permettent de cibler un essai. Les scripts historiques restent utilisables avec `tools/mame/drive.lua`, dont `t26.lua` pour le R du titre.
+
+Pour vérifier les huit stages Deathmatch :
+
+```sh
+python3 tools/mame/test_modes.py --stages
+```
+
+Chaque essai force l'identifiant WHP par le point d'essai déjà utilisé par `stg.lua`. Le banc confirme le stage choisi, les deux écritures du registre de banque, le numéro de banque recopié dans `DMACT`, l'initialisation du défilement ligne à ligne et le passage de la minuterie de 200 à 199. `--case stage_1c` cible un seul stage. La comparaison visuelle des décors et les collisions des pièges demandent leurs propres essais.

@@ -1,4 +1,4 @@
-"""Lance les tests du MODE SELECT dans des sessions MAME AES isolées."""
+"""Teste le MODE SELECT et les stages Deathmatch en sessions MAME AES isolées."""
 
 import argparse
 import os
@@ -18,10 +18,22 @@ SCENARIOS = {
     "join": "vt2.lua",
 }
 
+# Contrat des six banques DM (docs/DEATHMATCH_COMBAT.md), indépendant du générateur.
+STAGE_BANKS = {
+    "stage_15": 2, "stage_16": 3, "stage_17": 4, "stage_18": 5,
+    "stage_19": 6, "stage_1a": 7, "stage_1b": 6, "stage_1c": 2,
+}
+
 
 def run_scenario(name, executable, rompath, output, timeout):
-    env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_mode.lua"),
-               WHPR_MODE_CASE=name, WHPR_SCENARIO=str(MAME_SCRIPTS / SCENARIOS[name]), DM="0")
+    if name in STAGE_BANKS:
+        env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_stage.lua"),
+                   WHPR_STAGE_CASE=name, WHPR_STAGE_BANK=str(STAGE_BANKS[name]),
+                   WHPR_SCENARIO=str(MAME_SCRIPTS / "stg.lua"),
+                   GAME="whp", S=name.removeprefix("stage_"), T="2600", TAG=name)
+    else:
+        env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_mode.lua"),
+                   WHPR_MODE_CASE=name, WHPR_SCENARIO=str(MAME_SCRIPTS / SCENARIOS[name]), DM="0")
     command = [
         executable, "aes", "-bios", "unibios40", "-cart", "whpdm",
         "-hashpath", str(ROOT / "hash"), "-rompath", rompath,
@@ -59,7 +71,8 @@ def main():
                         help="répertoires MAME séparés par des points-virgules")
     parser.add_argument("--output", type=Path, default=ROOT / "build" / "mame-tests")
     parser.add_argument("--timeout", type=float, default=120, help="délai réel par scénario (secondes)")
-    parser.add_argument("--case", choices=SCENARIOS, action="append", dest="cases")
+    parser.add_argument("--case", choices=(*SCENARIOS, *STAGE_BANKS), action="append", dest="cases")
+    parser.add_argument("--stages", action="store_true", help="tester les huit stages Deathmatch")
     args = parser.parse_args()
 
     executable = shutil.which(args.mame)
@@ -72,7 +85,10 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     rompath = ";".join(map(str, paths))
     failed = False
-    for name in dict.fromkeys(args.cases or SCENARIOS):
+    selected = args.cases or []
+    if args.stages:
+        selected.extend(STAGE_BANKS)
+    for name in dict.fromkeys(selected or SCENARIOS):
         error = run_scenario(name, str(Path(executable).resolve()), rompath, args.output, args.timeout)
         status = f"ÉCHEC ({error})" if error else "OK"
         print(f"{name} : {status} [{args.output / (name + '.log')}]", flush=True)
