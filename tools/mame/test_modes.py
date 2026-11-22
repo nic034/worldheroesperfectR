@@ -1,4 +1,4 @@
-"""Teste le MODE SELECT et les stages Deathmatch en sessions MAME AES isolées."""
+"""Teste le MODE SELECT, les stages et les pièges Deathmatch sous MAME AES."""
 
 import argparse
 import os
@@ -24,13 +24,18 @@ STAGE_BANKS = {
     "stage_19": 6, "stage_1a": 7, "stage_1b": 6, "stage_1c": 2,
 }
 
+# 0x15 et 0x1b ont des objets de décor. 0x1c n'a pas de gestionnaire de pièges.
+TRAP_CASES = {f"trap_{stage:02x}": f"stage_{stage:02x}" for stage in range(0x16, 0x1b)}
+
 
 def run_scenario(name, executable, rompath, output, timeout):
-    if name in STAGE_BANKS:
+    stage_case = TRAP_CASES.get(name, name)
+    if stage_case in STAGE_BANKS:
         env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_stage.lua"),
-                   WHPR_STAGE_CASE=name, WHPR_STAGE_BANK=str(STAGE_BANKS[name]),
+                   WHPR_STAGE_CASE=name, WHPR_STAGE_BANK=str(STAGE_BANKS[stage_case]),
                    WHPR_SCENARIO=str(MAME_SCRIPTS / "stg.lua"),
-                   GAME="whp", S=name.removeprefix("stage_"), T="2600", TAG=name)
+                   GAME="whp", S=stage_case.removeprefix("stage_"), T="2600", TAG=name)
+        env["WHPR_TRAPS_SCRIPT"] = str(MAME_SCRIPTS / "verify_traps.lua") if name in TRAP_CASES else ""
     else:
         env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_mode.lua"),
                    WHPR_MODE_CASE=name, WHPR_SCENARIO=str(MAME_SCRIPTS / SCENARIOS[name]), DM="0")
@@ -71,8 +76,9 @@ def main():
                         help="répertoires MAME séparés par des points-virgules")
     parser.add_argument("--output", type=Path, default=ROOT / "build" / "mame-tests")
     parser.add_argument("--timeout", type=float, default=120, help="délai réel par scénario (secondes)")
-    parser.add_argument("--case", choices=(*SCENARIOS, *STAGE_BANKS), action="append", dest="cases")
+    parser.add_argument("--case", choices=(*SCENARIOS, *STAGE_BANKS, *TRAP_CASES), action="append", dest="cases")
     parser.add_argument("--stages", action="store_true", help="tester les huit stages Deathmatch")
+    parser.add_argument("--traps", action="store_true", help="tester les collisions des cinq stages à pièges offensifs")
     args = parser.parse_args()
 
     executable = shutil.which(args.mame)
@@ -88,6 +94,8 @@ def main():
     selected = args.cases or []
     if args.stages:
         selected.extend(STAGE_BANKS)
+    if args.traps:
+        selected.extend(TRAP_CASES)
     for name in dict.fromkeys(selected or SCENARIOS):
         error = run_scenario(name, str(Path(executable).resolve()), rompath, args.output, args.timeout)
         status = f"ÉCHEC ({error})" if error else "OK"

@@ -90,4 +90,12 @@ Pour vérifier les huit stages Deathmatch :
 python3 tools/mame/test_modes.py --stages
 ```
 
-Chaque essai force l'identifiant WHP par le point d'essai déjà utilisé par `stg.lua`. Le banc confirme le stage choisi, les deux écritures du registre de banque, le numéro de banque recopié dans `DMACT`, l'initialisation du défilement ligne à ligne et le passage de la minuterie de 200 à 199. `--case stage_1c` cible un seul stage. La comparaison visuelle des décors et les collisions des pièges demandent leurs propres essais.
+Chaque essai force l'identifiant WHP par le point d'essai déjà utilisé par `stg.lua`. Le banc confirme le stage choisi, les deux écritures du registre de banque, le numéro de banque recopié dans `DMACT`, l'initialisation du défilement ligne à ligne et le passage de la minuterie de 200 à 199. `--case stage_1c` cible un seul stage.
+
+Pour les collisions, la suite dédiée couvre les cinq stages dont les pièges infligent des dégâts :
+
+```sh
+python3 tools/mame/test_modes.py --traps
+```
+
+Le scénario dirige le joueur vers les bords et observe les contacts sans déclencher le coup via le point d'essai RAM. Chaque journal indique le joueur touché, l'attaque `0x990–0x993` et les valeurs de vie avant et après. Le banc contrôle le code de réaction et exige au moins un transfert de 10 points hors K.-O. sur chacune des cinq arènes. `--case trap_16` cible la scie de l'usine. La comparaison visuelle des décors et des animations reste un essai distinct.

@@ -53,6 +53,14 @@ return function(h)
     end)
   end)
 
+  local trap_script = os.getenv("WHPR_TRAPS_SCRIPT")
+  local check_traps
+  if trap_script and trap_script ~= "" then
+    check_traps = dofile(trap_script)(h, function()
+      return running and fight.id == stage and fight.mode == 1
+    end)
+  end
+
   local exit = h.exit
   h.exit = function(frame)
     h.at(frame, function()
@@ -74,6 +82,7 @@ return function(h)
         expect(fight.raster, "initialisation du défilement ligne à ligne absente")
         expect(fight.initialized and fight.ticked, "minuterie 200 vers 199 non observée")
       end
+      if check_traps then check_traps(expect) end
       for _, detail in ipairs(errors) do print("ECHEC " .. detail) end
       print("WHPR_RESULT " .. name .. " " .. (#errors == 0 and "PASS" or "FAIL"))
     end)
