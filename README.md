@@ -47,20 +47,19 @@ Le répertoire de travail contient les entrées locales suivantes.
 |---|---|
 | `whp.zip` | Set WHP normalisé aux noms MAME, dont `090-p1.p1`, `090-m1.m1` et `064-v2.v2` |
 | `wh2/057-p1.rom`, `057-m1.rom`, `057-s1.rom`, `057-v1.rom`, `057-v2.rom` | Dumps WH2, tous dans `wh2/` |
-| `wh2_ms_ram.bin`, `wh2_ms_pal.bin` | Captures RAM et palettes à l'entrée du MODE SELECT, via `tools/mame/w6.lua` |
-| `env_vram.bin` | Capture VRAM préparée pour l'entrée de contexte. Format big-endian : adresse, nombre de mots moins un, données, puis adresse finale `0xffff` |
+| `wh2_ms_ram.bin`, `wh2_ms_pal.bin`, `wh2_ms_vram.bin` | Captures RAM, palettes et VRAM prises ensemble à l'entrée du MODE SELECT par `tools/mame/w6.lua` |
 | `c/wh2-c1.c1` à `c/wh2-c6.c6`, `c/dm-c9.c9`, `c/dm-c10.c10` | Entrées C déjà préparées. Les scripts `tools/art/pattern_perfect.py` et `tools/art/r_titre.py` prennent les captures du logo et le dossier de sortie en arguments |
 
 Si nécessaire, `tools/analyse/mkset.py` prépare les ZIP MAME à partir de l'arborescence historique des dumps. Il lit `WHPR_WORK_DIR` (par défaut `work/`) et accepte le dossier de sortie en premier argument. Il est prévu pour les dumps historiques dont les moitiés de 2 Mio de `090-c1.rom` et `090-c2.rom` sont inversées par rapport à MAME. Si les fichiers sont déjà au format MAME, fournir directement le ZIP normalisé.
 
-Pour reprendre la capture RAM et palettes depuis la racine du dépôt, placer `wh2.zip` et `neogeo.zip` dans `work/` et lancer :
+Pour reprendre les captures depuis la racine du dépôt, placer `wh2.zip` et `neogeo.zip` dans `work/` et lancer :
 
 ```sh
 WHPR_WORK_DIR="$PWD/work" DRIVE_SCRIPT="$PWD/tools/mame/w6.lua" \
   mame neogeo wh2 -rompath "$PWD/work" -autoboot_script "$PWD/tools/mame/drive.lua"
 ```
 
-Avec `tools/mame/w11.lua` dans `DRIVE_SCRIPT`, MAME produit `work/wh2_ms_vram.txt`, une trace texte des écritures VRAM. La préparation de `env_vram.bin` à partir de cette trace reste manuelle.
+Le message `SNAP frame` confirme les trois captures. La compilation convertit `wh2_ms_vram.bin` en blocs de VRAM pour le chargeur 68000. Un fichier historique `work/env_vram.bin` est accepté et prend la priorité si présent. `tools/mame/w11.lua` reste disponible pour relever les écritures VRAM en texte.
 
 ```sh
 bash tools/build/rebuild.sh --check

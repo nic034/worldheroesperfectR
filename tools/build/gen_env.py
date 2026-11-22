@@ -2,6 +2,8 @@ import os
 import struct
 from pathlib import Path
 
+from vram import load_replay
+
 work = Path(os.environ['WHPR_WORK_DIR'])
 ram=bytearray((work / 'wh2_ms_ram.bin').read_bytes())
 MAP=[(0x40000,0x50000,0x200000),(0x8000,0x20000,0x248000)]
@@ -29,4 +31,5 @@ out.append('        .incbin "env_data.bin"')
 open('env_slots.bin','wb').write(bytes(ram[0:0x3100]))
 open('env_data.bin','wb').write(b''.join(bytes(ram[a-0x100000:a-0x100000+n]) for a,n in SAVE))
 open('env_tables.s','w').write('\n'.join(out)+'\n')
+Path('env_vram.bin').write_bytes(load_replay(work))
 print('routines',sorted(hex(r) for r in routines))

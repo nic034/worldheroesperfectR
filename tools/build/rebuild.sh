@@ -59,6 +59,12 @@ assemble snd68
 section snd68 .s snd68.bin
 assemble enter -I "$WHPR_WORK_DIR"
 section enter .e enter.bin
+# 0x231000-0x23FFFF réservés au contexte, puis commence le code relogé.
+context_size=$(wc -c < enter.bin)
+if (( context_size > 0xf000 )); then
+    printf 'Contexte MODE SELECT trop grand pour la banque 1 (0xf000 octets disponibles).\n' >&2
+    exit 1
+fi
 m68k-linux-gnu-nm enter.elf > enter.sym
 ms_enter=$(awk '$3 == "ms_enter" {print "0x" $1; found = 1} END {if (!found) exit 1}' enter.sym)
 ms_exit=$(awk '$3 == "ms_exit" {print "0x" $1; found = 1} END {if (!found) exit 1}' enter.sym)

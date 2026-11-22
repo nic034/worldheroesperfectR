@@ -11,6 +11,8 @@ from collections import Counter
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
+from vram import load_replay
+
 
 def rom_sizes(softlist):
     sizes = {}
@@ -46,12 +48,12 @@ def archive_errors(path, expected):
         yield f"{path} : {exc}"
 
 
-def vram_error(path):
+def vram_error(work):
     # enter.s lit des blocs : adresse, nombre de mots moins un, mots, puis 0xffff.
     try:
-        capture = path.read_bytes()
-    except OSError as exc:
-        return f"{path} : {exc}"
+        capture = load_replay(work)
+    except (OSError, ValueError) as exc:
+        return str(exc)
 
     offset = 0
     while offset + 2 <= len(capture):
@@ -67,7 +69,7 @@ def vram_error(path):
         if address + count > 0x10000:
             break
         offset += 2 + 2 * count
-    return f"{path} : blocs VRAM invalides ou terminateur 0xffff manquant"
+    return f"{work / 'env_vram.bin'} : blocs VRAM invalides ou terminateur 0xffff manquant"
 
 
 def input_errors(work, sizes):
@@ -98,7 +100,7 @@ def input_errors(work, sizes):
             yield f"{path} : taille incorrecte (attendu {size:#x} octets)"
     yield from archive_errors(work / "whp.zip", original)
 
-    error = vram_error(work / "env_vram.bin")
+    error = vram_error(work)
     if error:
         yield error
 

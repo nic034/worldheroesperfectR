@@ -23,6 +23,12 @@ Entrée (`ms_enter`) :
 2. chargement de l'état WH2 relevé au saut vers 0x4220A : globales, couches de fond (0x108200), listes (0x109000), objets actifs (0x100000-0x1030FF, routines relogées),
 3. on garde l'état vivant de WHP : $3408 (joueurs), $3006 (langue), $422C (minuterie), et $4131 = choix précédent,
 4. palettes WH2 (banque 1) et VRAM sprites WH2 (fond déjà dessiné, restes WHP effacés).
+
+`tools/mame/w6.lua` relève la RAM, les palettes et les mots VRAM au même point. La VRAM est lue via l'état de sauvegarde `m_videoram` du LSPC, sans écrire dans les registres vidéo. La compilation rejoue les 64 mots SCB1 de chaque sprite de hauteur non nulle, y compris les colonnes chaînées. Elle pose le bit 6 de chaque attribut comme le font les trampolines de tuiles. Elle charge SCB2 et SCB4, puis SCB3 pour les 381 sprites afin d'écraser aussi les positions inactives. La couche FIX et les listes de sprites par ligne restent hors de la reconstruction.
+
+Chaque bloc est codé en mots big-endian avec l'adresse VRAM, le nombre de mots moins un et les valeurs. Le mot `0xffff` termine la liste. Le contexte doit tenir dans 0x231000–0x23FFFF pour préserver le code relogé à partir de 0x240000.
+
+Références consultées le 22/11/2026. [NeoGeo Development Wiki – Sprites](https://wiki.neogeodev.org/index.php/Sprites) et [pilote de sprites de MAME 0.264](https://github.com/mamedev/mame/blob/mame0264/src/mame/neogeo/neogeo_spr.cpp).
 Sortie (`ms_exit`) : résultat → 0x105F00 / 0x105F01, RAM WHP rétablie sauf $3408 vivant, objets désactivés.
 Stub : si un joueur a rejoint pendant l'écran, retour au PLAYER SELECT (comme WH2 0x188C8).
 

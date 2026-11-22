@@ -4,7 +4,7 @@ Le titre, le MODE SELECT et ses sons sont intégrés. Le combat dispose des huit
 
 ## Validation depuis un checkout propre
 
-Le [README](../README.md#construire-sous-linux-ou-wsl) liste les entrées de construction. Il faut encore valider le ZIP de bout en bout dans MAME avec les dumps et captures de référence. La conversion de la trace VRAM en `env_vram.bin` et la reprise des captures du logo restent à documenter ou automatiser.
+Le [README](../README.md#construire-sous-linux-ou-wsl) liste les entrées de construction. Il faut encore valider le ZIP de bout en bout dans MAME avec les dumps et captures de référence. La reprise des captures du logo reste à documenter ou automatiser.
 
 Pour la reprise en émulation, couvrir les huit stages et le mode NORMAL. Les scénarios du sélecteur figurent dans le README. En combat, comparer à WH2 le compte et le relevé, le temps écoulé et les pièges par stage. Relever le comportement de l'IA sur plusieurs personnages, y compris ceux propres à WHP.
 
