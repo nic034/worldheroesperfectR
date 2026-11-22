@@ -68,7 +68,7 @@ bash tools/build/rebuild.sh
 
 On peut passer deux chemins, par exemple `bash tools/build/rebuild.sh "/mes fichiers/whpr" "/mes fichiers/roms"`. Par défaut, le résultat est `build/whpdm.zip`. Le script vérifie les entrées, assemble le code et contrôle les noms, les tailles et les CRC du ZIP avant de le publier. Un échec laisse le ZIP précédent disponible.
 
-Avec `neogeo.zip` dans `work/` et le BIOS UniBIOS 4.0 :
+Pour lancer le mod sur AES, placer dans `work/` le set `aes.zip` contenant `uni-bios_4_0.rom` et `000-lo.lo`. `mkset.py` le prépare à partir des deux dumps locaux si le ZIP est absent.
 
 ```sh
 mame aes -bios unibios40 -cart whpdm -hashpath hash -rompath 'build;work'
@@ -76,4 +76,10 @@ mame aes -bios unibios40 -cart whpdm -hashpath hash -rompath 'build;work'
 
 ## Tests de non-régression (MAME, pilotés en Lua)
 
-`tools/mame/drive.lua` + scénarios : `a2.lua` (1 joueur, choix DEATH MATCH), `a13.lua` (2 joueurs en désaccord → tirage au sort), `vt1.lua` (temps écoulé), `vt2.lua` (joueur 2 qui rejoint pendant l'écran → retour au PLAYER SELECT, comme WH2), `t26.lua` (R du titre).
+```sh
+python3 tools/mame/test_modes.py
+```
+
+Le banc lance cinq sessions AES indépendantes avec `whpdm` et UniBIOS 4.0. Il vérifie le mode NORMAL, le mode DEATH MATCH, la validation à deux joueurs, l'expiration de la minuterie et le retour au choix des personnages quand le joueur 2 rejoint. Le scénario deux joueurs accepte les deux résultats de la roulette. Le banc vérifie le résultat en RAM, tandis que le déroulement visuel de la roulette reste à contrôler à l'écran.
+
+Le répertoire `build/mame-tests/` contient un journal par scénario. La commande retourne un code non nul en cas d'assertion en échec, d'arrêt de MAME, de délai dépassé ou de résultat Lua absent. Les options `--rompath 'dossier1;dossier2'`, `--case join` et `--mame /chemin/vers/mame` permettent de cibler un essai. Les scripts historiques restent utilisables avec `tools/mame/drive.lua`, dont `t26.lua` pour le R du titre.

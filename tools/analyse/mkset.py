@@ -11,9 +11,19 @@ def rd(p,n=None):
 out=sys.argv[1] if len(sys.argv)>1 else W
 p1=sys.argv[2] if len(sys.argv)>2 else f'{W}/whp/090-p1.rom'
 os.makedirs(out, exist_ok=True)
-# bios
-zset(f'{out}/neogeo.zip',[('sp-s2.sp1',rd(f'{W}/neogeo/neo-geo.rom')),('000-lo.lo',rd(f'{W}/neogeo/ng-lo.rom')),
- ('sfix.sfix',rd(f'{W}/neogeo/sfix.sfix')),('sm1.sm1',rd(f'{W}/neogeo/ng-sm1.rom')),('uni-bios_4_0.rom',rd(f'{W}/neogeo/uni-bios.rom'))])
+# Les pilotes MVS et AES de MAME ont chacun leur propre set BIOS.
+common_bios = [
+    ('000-lo.lo', rd(f'{W}/neogeo/ng-lo.rom')),
+    ('uni-bios_4_0.rom', rd(f'{W}/neogeo/uni-bios.rom')),
+]
+zset(f'{out}/neogeo.zip', common_bios + [
+    ('sp-s2.sp1', rd(f'{W}/neogeo/neo-geo.rom')),
+    ('sfix.sfix', rd(f'{W}/neogeo/sfix.sfix')),
+    ('sm1.sm1', rd(f'{W}/neogeo/ng-sm1.rom')),
+])
+aes_bios = Path(out) / 'aes.zip'
+if not aes_bios.exists():
+    zset(aes_bios, common_bios)
 w=f'{W}/whp/'
 c1=rd(w+'090-c1.rom'); c2=rd(w+'090-c2.rom'); H=0x200000
 c1=c1[H:]+c1[:H]; c2=c2[H:]+c2[:H]
