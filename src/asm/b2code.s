@@ -339,13 +339,26 @@ B2_OBJ: clr.l   CNT                     | CNT, C46, C48, (libre)
         jsr     (%a0)
 2:      jmp     REFE                    | arbitre (WH2 0xBCE0 -> 0x4F8E6)
 trapv:  .long   TRAP0,TRAP1
-| test de contact d'un piège (WH2 0x20410C) = WHP 0xAC80 (même routine, boîtes de corps WHP 0x242800) avec le test WH2 du bord
+| Contact piège : garder les boîtes de joueur WHP et les limites Y de WH2.
 trbox:  clr.l   -0xdc0(%a6)
         cmpi.w  #0xfc00,2(%a5)
         bcs.s   1f
         moveq   #0,%d6
         rts
-1:      jmp     0xac84
+1:      movem.l %d1-%d4,-(%sp)          | boîte du piège, modifiée par le moteur
+2:      jsr     0xac84
+        beq.s   5f
+        cmpi.w  #0xf800,2(%a0)         | WH2 0x204350 : limite Y de la cible
+        bcs.s   4f
+        subq.w  #1,%d0                 | d0 = nombre de candidats restants moins un
+        bcs.s   3f
+        lea     0x80(%a0),%a0
+        movem.l (%sp),%d1-%d4
+        bra.s   2b
+3:      moveq   #0,%d6
+4:      tst.w   %d6                    | rétablir Z avant le retour
+5:      lea     16(%sp),%sp
+        rts
 | vies de départ en DM (WH2 0x9FEE) : 0x77 chacun, compteur de chutes à 0
 B2_LIFE:
         move.b  #0x77,0x600c(%a1)

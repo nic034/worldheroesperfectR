@@ -26,6 +26,8 @@ return function(h, in_fight)
 
     local victim = players[player]
     local opponent = players[3 - player]
+    local y = mem:read_u16(victim - 0x6000 + 2)
+    if y >= 0xf800 then problem(string.format("cible hors limite Y : %04x", y)) end
     local attack = mem:read_u16(victim + 0x50)
     local reaction = mem:read_u16(victim + 0x44)
     local kind = mem:read_u8(victim + 0x46)
