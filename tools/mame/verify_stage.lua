@@ -5,7 +5,7 @@ return function(h)
   local expected_bank = assert(tonumber(os.getenv("WHPR_STAGE_BANK")))
   local play = dofile(assert(os.getenv("WHPR_SCENARIO")))
   local mem = h.mem
-  local bank_tap, active_tap, timer_tap, raster_tap
+  local bank_tap, active_tap, timer_tap, raster_tap, glide_tap
   local bank_writes = {}
   local fight
   local running = false
@@ -26,7 +26,8 @@ return function(h)
       local bank = data >> 8
       if not fight and bank ~= 0 then
         fight = {frame = h.frame(), banks = bank_writes, active = bank,
-                 id = mem:read_u8(0x10b005), mode = mem:read_u8(0x105f00)}
+                 id = mem:read_u8(0x10b005), mode = mem:read_u8(0x105f00),
+                 glide_reset = mem:read_u16(0x105f7a) == 0 and mem:read_u16(0x105f7c) == 0}
         running = true
       elseif fight then
         -- La suite du test concerne uniquement le premier chargement.
@@ -51,6 +52,11 @@ return function(h)
         fight.bank_in_ram = mem:read_u8(0x105f02)
       end
     end)
+    glide_tap = mem:install_write_tap(0x105f7a, 0x105f7d, "whpr_stage_glide", function(offset, data, mask)
+      if running and mask == 0xffff and data ~= 0 then
+        fight.glide = true
+      end
+    end)
   end)
 
   local trap_script = os.getenv("WHPR_TRAPS_SCRIPT")
@@ -68,7 +74,7 @@ return function(h)
       local function expect(value, detail)
         if not value then errors[#errors + 1] = detail end
       end
-      expect(bank_tap and active_tap and timer_tap and raster_tap, "observateurs absents")
+      expect(bank_tap and active_tap and timer_tap and raster_tap and glide_tap, "observateurs absents")
       expect(fight, "combat Deathmatch jamais chargé")
       if fight then
         print(string.format("STAGE f%d id=%02x DMACT=%02x banques=%s mode=%d raster=%s timer=%s tick=%s",
@@ -81,6 +87,8 @@ return function(h)
                "DMACT différent de la banque attendue")
         expect(fight.raster, "initialisation du défilement ligne à ligne absente")
         expect(fight.initialized and fight.ticked, "minuterie 200 vers 199 non observée")
+        expect(fight.glide_reset, "vitesse de glisse conservée du combat précédent")
+        expect((fight.glide == true) == (stage == 0x15), "glisse absente du stage 0x15 ou active sur un autre stage")
       end
       if check_traps then check_traps(expect) end
       for _, detail in ipairs(errors) do print("ECHEC " .. detail) end

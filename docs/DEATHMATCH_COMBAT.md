@@ -255,6 +255,10 @@ Les projections 0xA8 et 0xB8 et le recul de la scie 0xAE utilisent les scripts n
 
 Les traces 68000 couvrent 70 mises à jour par scénario. Sur 304 cas près des deux murs, 16 reculs vers le mauvais côté ont été corrigés. Le premier déplacement garde le même instant et la même amplitude qu'avant la correction. Les 304 passages par le chemin NORMAL du répartiteur et 88 cas de pièges hors correction ont conservé les mêmes traces. Les mesures portent sur la routine de réaction et le déplacement du joueur, avec une position initiale imposée.
 
+**Glisse du décor aquatique**. WH2 0x2C5C0 s'applique aux stages 0x12 et 0x1D, qui partagent le même décor. Ils correspondent au stage WHP R 0x15. Le relais de déplacement ajoute une vitesse horizontale par joueur, remise à zéro au chargement. Au sol, la marche accélère de `|vitesse demandée| >> 7` par image. Quand le script demande une vitesse nulle, la glisse freine de `|vitesse courante| >> 5` jusqu'à l'arrêt. Les autres mouvements initialisent la vitesse de glisse à partir de la vitesse WHP bornée à ±0x400. La vitesse du joueur en l'air, en prise ou pendant l'arrêt du combat suit son chemin WHP.
+
+Les routines ont donné les mêmes positions et vitesses horizontales dans **9 984 cas** sur 68000 à entrées de mouvement identiques, pour les deux joueurs, au sol, en l'air et pendant le gel du combat. Deux séquences marche/frein ont comparé 576 mises à jour supplémentaires. Le banc vérifie aussi la remise à zéro au chargement et pendant les prises. Le scénario MAME du stage 0x15 contrôle le démarrage de la glisse. Les contacts entre joueurs qui ajustent la vitesse de glisse dans WH2 0x3620A restent à comparer en match.
+
 ## Fait : perspective du sol des stages DM (défilement ligne à ligne de WH2) (20/11, 15h)
 - **Code** : WH2 0x20924E-0x20950C (initialisation, programmation du timer, modèles de code RAM, calcul de la table, recopie) + tables d'ondulation 0x2099E2-0x209A84, relogés dans la banque (`wh2port.py`) ; appel externe WH2 0x2062BC (attente d'image) supprimé ; tests de `$300F` neutralisés comme pour le panorama.
 - **Branchements** : init + premier calcul dans `B2_INIT` (`RASOK` 0x105F0D posé ; remis à 0 par `B2_STAGE`) ; table recalculée et recopiée après la position de caméra (`B2_POSR` autour de WH2 0x2097B8, site WHP 0x16CB0) ; VBL : WHP 0x9266 `jsr 0x9CAA` → TRAP #15 → `B2_VBL` (`jsr 0x10E900` comme WH2 0x2000BC) ; interruption timer : vecteur WHP 0x901E → `tirq` (bloc debug mort 0x4D9F8, 24 octets) : en DM `jmp 0x10EA00`, sinon acquittement WHP inchangé.
@@ -310,13 +314,10 @@ Les traces 68000 couvrent 70 mises à jour par scénario. Sur 304 cas près des 
 - **Temps écoulé** (WH2 0xC33A) : `B2_RES` : temps écoulé sans K.-O. → C46 = 2, chacun marche vers son coin ; quand P1 x <= `$4104`+0x800 et P2 x >= `$4106`-0x800 : vainqueur et texte, C46 = 3 (l'arbitre lève le **drapeau** du côté du vainqueur), 0x40 images, poses. WHP coupe l'entrée de l'ordinateur pendant `$4120` (WHP 0x3A822) : relais P1 `th_cin` (TRAP #15) → `B2_CIN` laisse passer l'entrée quand C46 = 1 ou 2. Vérifié : l'ordinateur rejoint son coin, drapeau, 1P WIN, ROUND BONUS.
 - **Non-régression** : mode NORMAL, compte DM et relevé, intro.
 
-## Ordre de travail
-1. Délimiter les données de décor WHP dans la zone haute ; construire la banque 2 (copie + emplacement libéré) ; bascule banque 2 au début d'un combat DM, banque 0 à la fin ; test de non-régression sur tous les persos.
-2. Règles sans décor : minuterie 200, vies 0x77, barre « tir à la corde », bonus de temps, fin de round. Testable sur un stage WHP existant.
-3. Ids de stage DM + conversion du décor **Skinhead** (0x1A, celui de la capture) → premier stage complet avec pièges, en vidéo.
-4. Les 7 autres stages, une trace de couverture par stage.
-5. Avant-combat (titre DEATH MATCH, bandeau), écran VS.
-6. Attribution des stages : table WH2 pour les persos communs, tirage au hasard pour les autres.
-7. IA : greffe de la logique DM générique de WH2 (évitement des pièges/murs) dans l'IA WHP de **chaque** perso, y compris ceux absents de WH2 (décision de Nicolas : adapter). **Uniquement en DEATH MATCH** (test de 0x105F00, comme WH2 teste $4131) : IA NORMAL de WHP inchangée. Variables d'état de l'IA (`$6045`…) à retrouver dans l'IA WHP.
+## Reste à faire
 
-Estimation honnête : les étapes 1-2 représentent une session, puis environ une session par stage. Le nombre de stages restants (8) fait de cette phase la plus longue du projet.
+1. **Valider la révision complète sous MAME** avec le BIOS et les données locales du constructeur. Relancer les scénarios NORMAL, Deathmatch, huit arènes et cinq arènes à pièges. Comparer en match avec WH2 le moment des impacts, le rendu et la trajectoire jusqu'au retour au contrôle, les interactions de la glisse avec les prises et les collisions, le compte et le relevé, les trois chutes et le temps écoulé. Vérifier aussi le déroulement visuel du choix de mode et de l'écran VS.
+2. **Compléter les réactions de l'IA Deathmatch** sur les profils WHP. Tester les ripostes pendant l'étourdissement et le comportement qui déclenche D dans WH2. Couvrir les deux côtés du terrain, les pièges et les personnages propres à WHP.
+3. **Compléter l'audio Deathmatch**. Prendre en charge les commandes musique 0x40 dans l'extension Z80 et comparer le volume des effets SSG entre WH2 et WHP R.
+4. **Vérifier les cas spéciaux d'impact**. Rechercher les transformations WHP qui justifient un traitement équivalent à WH2 0x2C794, actuellement neutralisé.
+5. **Valider sur cartouche**. Tester les banques P2 jusqu'à la banque 7, l'adressage des sprites et les extensions M1/V, puis contrôler le défilement ligne à ligne et l'audio sur le matériel cible.

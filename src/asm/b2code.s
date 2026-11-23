@@ -326,6 +326,7 @@ B2_POSR:
 1:      rts
         .equ    RASOK,0x105f0d
         .equ    TRAPDMG,0x105f09
+        .equ    DM_GLIDE,0x105f7a       | vitesse de glisse, un mot par joueur
 | après le chargement du stage (0x10028, à la place des objets de stage WHP) : panorama, puis objets DM (à porter)
 B2_OBJ: clr.l   CNT                     | CNT, C46, C48, (libre)
         clr.l   CTIM                    | CTIM, INTRO
@@ -588,6 +589,7 @@ B2_TITLE:
 | retour d0.w = banque DM du stage
 B2_STAGE:
         clr.b   RASOK
+        clr.l   DM_GLIDE
         moveq   #0,%d0                  | (essai) stage DM imposé : 0x105F7E = 0xA5, 0x105F7F = n° de stage WHP
         cmpi.b  #0xa5,0x105f7e
         bne.s   0f
@@ -691,7 +693,91 @@ B2_MOTION:
 .Lrestore_motion:
         move.l  (%sp)+,%d0
 .Lmotion:
+        cmpi.b  #0x15,0x3005(%a6)     | décor aquatique : WH2 0x12 et 0x1D
+        bne.s   .Lmove_player
+        tst.b   0x4120(%a6)
+        beq.s   dm_glide
+.Lmove_player:
         jmp     0x16078
+
+| Inertie horizontale du stage. La marche WHP 0x09/0x0A correspond à
+| WH2 0x05/0x06. Au sol, atteindre la vitesse demandée progressivement.
+dm_glide:
+        movem.l %d0-%d2/%a0,-(%sp)
+        lea     DM_GLIDE,%a0
+        tst.b   0x6005(%a5)
+        beq.s   .Lglide_slot
+        addq.l  #2,%a0
+.Lglide_slot:
+        tst.b   0x6058(%a5)           | prise : supprimer l'élan de la glisse
+        beq.s   .Lglide_speed
+        clr.w   (%a0)
+        bra.w   .Lglide_end
+.Lglide_speed:
+        move.w  0xe(%a5),%d0          | vitesse voulue par le script WHP
+        beq.s   .Lglide_ground
+        move.w  0x60da(%a5),%d1
+        sub.w   0x64(%a5),%d1
+        cmpi.w  #9,%d1
+        beq.s   .Lglide_ground
+        cmpi.w  #10,%d1
+        beq.s   .Lglide_ground
+        move.w  %d0,%d1               | départ d'un mouvement autre que la marche
+        cmpi.w  #0x400,%d1
+        ble.s   .Lglide_min
+        move.w  #0x400,%d1
+.Lglide_min:
+        cmpi.w  #-0x400,%d1
+        bge.s   .Lglide_seed
+        move.w  #-0x400,%d1
+.Lglide_seed:
+        move.w  %d1,(%a0)
+.Lglide_ground:
+        move.w  (%a5),%d1
+        cmp.w   0x4102(%a6),%d1
+        bhi.s   .Lglide_end
+        move.w  (%a0),%d1
+        move.w  %d0,%d2
+        beq.s   .Lglide_brake
+        bmi.s   .Lglide_negative
+        lsr.w   #7,%d2
+        add.w   %d2,%d1
+        bmi.s   .Lglide_store
+        cmp.w   %d1,%d0
+        bhi.s   .Lglide_store
+        bra.s   .Lglide_target
+.Lglide_negative:
+        neg.w   %d2
+        lsr.w   #7,%d2
+        sub.w   %d2,%d1
+        bpl.s   .Lglide_store
+        cmp.w   %d1,%d0
+        bcs.s   .Lglide_store
+        bra.s   .Lglide_target
+.Lglide_brake:
+        tst.w   %d1
+        beq.s   .Lglide_end
+        bmi.s   .Lglide_brake_negative
+        move.w  %d1,%d2
+        lsr.w   #5,%d2
+        beq.s   .Lglide_target
+        sub.w   %d2,%d1
+        bra.s   .Lglide_store
+.Lglide_brake_negative:
+        move.w  %d1,%d2
+        neg.w   %d2
+        lsr.w   #5,%d2
+        beq.s   .Lglide_target
+        add.w   %d2,%d1
+        bra.s   .Lglide_store
+.Lglide_target:
+        move.w  %d0,%d1
+.Lglide_store:
+        move.w  %d1,(%a0)
+        move.w  %d1,0xe(%a5)
+.Lglide_end:
+        movem.l (%sp)+,%d0-%d2/%a0
+        bra.w   .Lmove_player
 
 | ===================== Coup de piège (WH2 0x2C692) =====================
 | a0 = joueur touché, d0 = n° d'attaque WH2 (0x410-0x413). WHP : n° système 0x980 + sous-n° (tables de la banque remplies
