@@ -297,3 +297,23 @@ Recherche de toutes les références à `$3005(a6)` dans WHP. Pour nos ids DM 0x
 7. IA : greffe de la logique DM générique de WH2 (évitement des pièges/murs) dans l'IA WHP de **chaque** perso, y compris ceux absents de WH2 (décision de Nicolas : adapter). **Uniquement en DEATH MATCH** (test de 0x105F00, comme WH2 teste $4131) : IA NORMAL de WHP inchangée. Variables d'état de l'IA (`$6045`…) à retrouver dans l'IA WHP.
 
 Estimation honnête : les étapes 1-2 représentent une session, puis environ une session par stage. Le nombre de stages restants (8) fait de cette phase la plus longue du projet.
+
+## Décor mélangé / écran noir au K.-O. (interruption ligne à ligne)
+
+Cause : l'interruption timer du sol portée de WH2 (code RAM 0x10EA80) écrit l'adresse VRAM 0x8432 puis le X de la ligne.
+Le registre d'adresse VRAM n'est pas relisible : si la boucle principale était au milieu d'une suite d'écritures VRAM,
+la suite partait dans SCB4 (X des sprites 51+). WH2 fait toutes ses écritures VRAM pendant le VBL ; WHP les fait pendant
+l'image (moteur de sprites 0xBB5E, jusqu'aux lignes du sol), d'où des colonnes du décor décalées et des bandes noires
+durables, surtout au K.-O. (images chargées).
+
+Correction (`rinst`/`rirq`, b2code) : l'interruption lit le PC interrompu ; s'il est dans une routine qui écrit en VRAM
+(0x9900-0xEAC5 hors boucle d'attente du VBL 0xEAC6-0xEACF, 0xEAD0-0xFAFF, 0x139B0, 0x45C1C, 0x4D7C0, banque haute
+0x208B00-0x20A5FF, 0x230000, panorama 0x2F8900-0x2F8DDF), la ligne n'est pas écrite mais l'entrée est consommée.
+Mesure (stage 0x1A, 1300 images de combat) : 1,5 % des lignes sautées, la plupart pendant le VBL (invisibles).
+
+Limite restante, assumée : quand le moteur de sprites WHP tourne pendant les lignes du sol (images très chargées,
+≈ 0,6 % des images), ces lignes gardent le X de la ligne précédente pendant une image.
+
+Éclair du K.-O. : WHP passe en banque de palettes 1 pendant 0x20 images (0x4D9EA, $30B0). En DM cette banque n'est pas
+préparée → écran entièrement noir ; WH2 n'a pas d'éclair au K.-O. DM → supprimé en DM (relais 0x4D9CC, B2_NOFL).
+Mode normal inchangé (éclair blanc vérifié).

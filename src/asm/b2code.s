@@ -8,6 +8,7 @@ tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H2, 0xef9c,B2_H1, 0xf3ec,B
         .long   TH_TICK,B2_TICK, TH_TINIT,B2_TINIT, 0xd1c2,B2_AFTPAL, TH_BARS,B2_BARS
         .long   0x5c4a2,B2_RE, 0x4d2c4,LIFEA, 0x9caa,B2_VBL
         .long   0xf4ca,B2_LAYI, HRF,B2_INTRO, 0x120e0,B2_RES, THBON,B2_BON, THCIN,B2_CIN
+        .long   0x4d9cc,B2_NOFL
         .long   0,0
         .org    0xe0
 | points d'entrée à adresse fixe (utilisés par le code WH2 relogé de l'arbitre)
@@ -42,6 +43,7 @@ B2_INIT:
         moveq   #0x10,%d2
         jsr     P_DRAW
         jsr     RASI                    | WH2 0x20924E : défilement ligne à ligne du sol (timer, code RAM 0x10E900/0x10EA00)
+        bsr.w   rinst                   | interruption ligne à ligne remplacée (protégée des écritures VRAM de WHP)
         jsr     RASB
         jsr     RASC
         st      RASOK
@@ -304,6 +306,8 @@ B2_PIN: jsr     0x200292
         rts
 | entrée de l'ordinateur pendant $4120 (WHP 0x3A822 la met à 0) : WH2 impose des déplacements (0x1FCA8) pendant le compte
 | (C46 = 1) et au temps écoulé (C46 = 2), y compris pour l'ordinateur : Z = 1 (entrée gardée) dans ces deux cas.
+| K.-O. (WHP 0x4D9EA : éclair de palette, banque de palettes 1 pendant 0x20 images) : absent du K.-O. DM de WH2
+B2_NOFL: rts
 B2_CIN: cmpi.b  #1,0x105f07
         beq.s   9f
         cmpi.b  #2,0x105f07
@@ -879,3 +883,59 @@ snd_wh2:
 9:      rts
 sndtab: .incbin "sndtab.bin"
         .even
+
+| ===================== Interruption ligne à ligne protégée =====================
+| WH2 (0x2093C6, recopiée en RAM) écrit l'adresse VRAM 0x8432 puis le X de la ligne du sol à chaque interruption timer,
+| sans pouvoir rétablir l'adresse VRAM de la boucle principale (registre non relisible). Dans WH2 toutes les écritures
+| VRAM ont lieu pendant le VBL et le haut de l'image ; dans WHP le moteur de sprites (0xBB5E) écrit pendant l'image
+| (jusqu'aux lignes du sol) : une interruption au milieu d'une suite d'écritures envoyait la suite dans SCB4 (X des
+| sprites 51+) -> couche du décor mélangée / bandes noires durables, surtout au K.-O. (images plus chargées).
+| Ici : si le PC interrompu est dans une routine qui écrit en VRAM, la ligne n'est pas écrite (le X de la ligne
+| précédente reste, écart de 0 à 1 pixel) mais le pointeur avance : les lignes suivantes restent justes.
+rinst:  move.w  0x10ea8a,%d1            | adresse VRAM écrite par WH2 0x2092C2 dans le code RAM d'origine
+        lea     rirq(%pc),%a0
+        lea     0x10ea80,%a1
+        move.w  #(rend-rirq)/2-1,%d0
+1:      move.w  (%a0)+,(%a1)+
+        dbra    %d0,1b
+        move.w  %d1,0x10ea80+(radr-rirq)
+        rts
+rirq:   move.w  #2,0x3c000c             | acquittement (WH2)
+        movem.l %d0/%a0,-(%sp)
+        move.l  10(%sp),%d0             | PC interrompu (cadre : SR, PC)
+        cmpi.l  #0xead0,%d0
+        bcc.s   2f
+        cmpi.l  #0xeac6,%d0             | boucle d'attente du VBL de WHP (0xEACA) : cas courant
+        bcc.s   5f
+        cmpi.l  #0x9900,%d0             | 0x9900-0xEAC5 : texte FIX, moteurs de sprites 0xA4xx et 0xBB5E
+        bcc.s   8f
+        bra.s   5f
+2:      lea     rtab(%pc),%a0           | plages triées [début, fin) des routines qui écrivent en VRAM
+3:      cmp.l   (%a0)+,%d0
+        bcs.s   5f
+        cmp.l   (%a0)+,%d0
+        bcc.s   3b
+8:      movem.l (%sp)+,%d0/%a0          | ligne sautée : entrée consommée
+        move.l  %usp,%a6
+        addq.l  #2,%a6
+        move.l  %a6,%usp
+        lea     0x108000,%a6
+        rte
+5:      movem.l (%sp)+,%d0/%a0
+        .word   0x33fc                  | move.w #adr,0x3c0000
+radr:   .word   0x8432
+        .long   0x3c0000
+        move.l  %usp,%a6
+        move.w  (%a6)+,0x3c0002
+        move.l  %a6,%usp
+        lea     0x108000,%a6
+        rte
+rtab:   .long   0xead0,0xfb00           | couche, colonnes du décor, crédits
+        .long   0x139b0,0x13a40         | chiffres hexadécimaux FIX
+        .long   0x45c1c,0x45c4a         | lignes FIX du bandeau
+        .long   0x4d7c0,0x4d800         | recopie adresse+donnée (WHP)
+        .long   0x208b00,0x20a600       | routines VRAM de la banque haute WHP
+        .long   0x230000,0x230030
+        .long   0x2f8900,0x2f8de0       | panorama porté dans la banque DM (0x2F8900)
+        .long   0xffffffff
+rend:

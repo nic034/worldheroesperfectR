@@ -53,7 +53,8 @@ patch(0x11e3a,T(SW['th_bon'])+H('4e71'),H('422e30564eba0c9a'))   # état 4 : clr
 patch(0x45472,T(SW['th_bars'])+H('4e71'),H('61000054610001f0'))
 patch(0x10148,T(SW['th_tinit']),H('1d6e34144109'))
 patch(0x11764,T(SW['th_tick'])+H('6600ff46')+H('4e71')*12,H('7001122e4109023c00ef83001d4141091d6e30c530094eba00464a2e41096600ff2e'))
-patch(0x4d9c2,T(SW['th_dmg'])+H('6510604c')+H('4e71')*7,H('17416a089328600c650e0c280061600c644450e8607d603e'))
+patch(0x4d9c2,T(SW['th_dmg'])+H('6510604c')+H('1d7c002030b04e75')+H('4e71')*3,H('17416a089328600c650e0c280061600c644450e8607d603e'))
+patch(0x4d9ea,T(0x4d9cc),H('1d7c002030b0'))       # K.-O. : éclair de palette WHP ($30B0 = 0x20) ; relais 0x4D9CC (nops morts) ; en DM : aucun (WH2)
 for a,new,old in json.load(open('dm_patches.json'))['patches']:
     patch(a,H(new),H(old) if old else None)
 p1=swap(bytes(hi)+bytes(lo))
