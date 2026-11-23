@@ -1,4 +1,3 @@
-import sys; sys.path.insert(0,'/home/claude/scripts')
 import closure
 from closure import *
 closure.INLINE.update({0x200942:30}); closure.INLINE_PTRS.update({0x200942:[8]})

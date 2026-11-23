@@ -1,12 +1,12 @@
-"""Construit les banques DM (bank2.bin .. bank5.bin) et la liste des patchs P1 (dm_patches.json).
-Chaque banque = copie de la zone haute WHP ; zone des décors WHP 0x2F7800-0x2FFFFF remplacée par 2 stages DM.
+"""Construit les banques DM (bank2.bin .. bank7.bin) et la liste des patchs P1 (dm_patches.json).
+Chaque banque = copie de la zone haute WHP ; zone des décors WHP 0x2F7800-0x2FFFFF remplacée par un ou deux stages DM.
 Disposition commune : 0x2F7800 palettes (2 x 64), 0x2F8800 code, puis données."""
-import sys,json,struct,subprocess
-sys.path.insert(0,'/home/claude/scripts'); sys.path.insert(0,'/home/claude/port/dm')
+import json,struct,subprocess
+from pathlib import Path
 import rd, wh2stage as W
 R0,R1=0x2f7800,0x300000
 DMPAL,CODE,REFA,DATA=0x2f7800,0x2f8800,0x2fa000,0x2fb000   # REFA : code WH2 relogé (arbitre)
-# stage WH2 -> id WHP (ordre croissant), 2 par banque
+# stage WH2 -> id WHP (ordre croissant), un ou deux par banque
 STAGES=[0x12,0x13,0x15,0x16,0x17,0x19,0x1a,0x1c]
 GROUPS=[[0x12,0x1c],[0x13],[0x15],[0x16],[0x17,0x1a],[0x19]]     # 6 banques DM (2 à 7) : place pour les pièges
 BANKOF={s:2+g for g,gr in enumerate(GROUPS) for s in gr}
@@ -14,10 +14,10 @@ IDS={s:0x15+i for i,s in enumerate(STAGES)}
 # table WH2 personnage (0..13) -> id WHP du stage DM (même structure de couche que le stage WH2 0x10+i)
 lay={rd.L('wh2',0xfecc+s*16):IDS[s] for s in STAGES}
 stagetab=bytes(lay[rd.L('wh2',0xfecc+(0x10+i)*16)] for i in range(14))
-open('/home/claude/port/dm/stagetab.bin','wb').write(stagetab)
-open('/home/claude/port/dm/banktab.bin','wb').write(bytes(BANKOF[s] for s in STAGES))
+open('dm/stagetab.bin','wb').write(stagetab)
+open('dm/banktab.bin','wb').write(bytes(BANKOF[s] for s in STAGES))
 print('table personnage->stage',stagetab.hex())
-whphi=open('/home/claude/work/whp_hi.bin','rb').read()
+whphi=rd.images('whp')[1]
 patches=[]; infos=[]
 def p1(a,new): patches.append([a,new.hex(),None])
 # code panorama (identique pour toutes les banques)
@@ -26,9 +26,9 @@ pano=bytearray(rd.B('wh2',O0,O1-O0))
 for o in range(0,len(pano)-6,2):
     if pano[o:o+4]==bytes.fromhex('4a2e300f') and pano[o+4:o+6]==bytes.fromhex('6600'):
         pano[o+4:o+8]=bytes.fromhex('4e714e71')
-open('/home/claude/port/dm/pano.bin','wb').write(pano)
+open('dm/pano.bin','wb').write(pano)
 # barre unique : constructeur WH2 0x2CAAA-0x2CB41 (après lea $10D000,a0), branches internes vers 0x2CB42 = fin du bloc
-open('/home/claude/port/dm/barbuild.bin','wb').write(rd.B('wh2',0x2caaa,0x2cb42-0x2caaa))
+open('dm/barbuild.bin','wb').write(rd.B('wh2',0x2caaa,0x2cb42-0x2caaa))
 # dessins WH2 de la barre -> emplacements vides jamais écrits de la S-ROM WHP (relevé tools/mame/fixtiles.lua)
 TOPC=list(range(0x62,0x6b))+list(range(0x80,0x90)); BOTC=[c+0x10 for c in TOPC]
 FREE4=[0x406,0x408,0x40b,0x40c,0x41b,0x41c,0x439,0x43d,0x43e,0x43f,0x4a3,0x4a5,0x4aa,0x4ab,0x4ba,0x4bb,0x4c0,0x4c2,0x4c6,0x4c9,0x4d0,0x4d5,0x4d9,0x4dd,0x4eb]
@@ -37,9 +37,9 @@ tab=bytearray(128)
 s1p=[]
 for c,t in zip(TOPC,FREE4): tab[c-0x60]=t&0xff; s1p.append((t,0x300+c))
 for c,t in zip(BOTC,FREEA): tab[64+c-0x60]=t&0xff; s1p.append((t,0x300+c))
-open('/home/claude/port/dm/bartab.bin','wb').write(bytes(tab))
-json.dump(s1p,open('/home/claude/port/dm/s1patch.json','w'))
-open('/home/claude/port/dm/sndtab.bin','wb').write(rd.B('wh2',0xaa6c,256))   # WH2 0xAA6C : correspondance des sons
+open('dm/bartab.bin','wb').write(bytes(tab))
+json.dump(s1p,open('dm/s1patch.json','w'))
+open('dm/sndtab.bin','wb').write(rd.B('wh2',0xaa6c,256))   # WH2 0xAA6C : correspondance des sons
 import wh2port, trapport
 # arbitre WH2 0x4F8E6-0x4FEBC (+ WH2 0x2B078, suivi horizontal) : relogé à REFA, identique dans toutes les banques
 RA6={0x4137:0x105f06-0x108000, 0x41dc:0x105f0a-0x108000, 0x4146:0x105f07-0x108000, 0x4148:0x105f08-0x108000,
@@ -78,7 +78,7 @@ for o in range(0,0x20950c-0x20924e-6,2):        # tests de $300F (sens différen
 if len(refbin)&1: refbin+=b'\x00'
 refbin+=bytes(rasbin)
 assert len(refbin)<=DATA-REFA,hex(len(refbin))
-open('/home/claude/port/dm/bcd2asc.bin','wb').write(rd.B('wh2',0xdeac,0xdee4-0xdeac))
+open('dm/bcd2asc.bin','wb').write(rd.B('wh2',0xdeac,0xdee4-0xdeac))
 syms0=None
 # Images d'objets DM de WH2 (arbitre, chiffres du compte, lettres, bulle BANG!) : même numéro d'image que dans WH2,
 # ces numéros pointent vers l'image vide 0x272800 dans WHP. Copiées dans chaque banque DM.
@@ -103,6 +103,9 @@ def frame_blob(i):
                 elif b&0x40: r-=d[o+1]+1; o+=2          # suite de cases vides
                 else: assert d[o+1]==0,(hex(i),'palette relative'); o+=4; r-=1
     return p,mp-p,bytes(d)
+source = Path(__file__).resolve().parents[3] / 'src/asm/b2code.s'
+TH = {l.split()[2]:int(l.split()[0],16) for l in open('dmsw.sym') if len(l.split())==3}
+PH = {l.split()[2]:int(l.split()[0],16) for l in open('palhelp.sym') if len(l.split())==3}
 for b in range(len(GROUPS)):
     bank=bytearray(whphi); bank[R0-0x200000:]=b'\xff'*(R1-R0)
     cur=[DATA]
@@ -209,10 +212,26 @@ for b in range(len(GROUPS)):
         put(0x262800+i, struct.pack('>I',a))
     for k in range(2):
         for wp,(slot,dst) in OBJPAL.items(): put(DMPAL+k*0x800+32*slot, rd.B('wh2',0x1000+wp*32,32))
-    # attaques système WHP (index 19) : sous-n° 0x10-0x13 = pièges WH2 (réaction WH2 0x340A6, dégâts 0x0A WH2 -> 0x10 WHP)
-    rt=rd.L('whp',rd.L('whp',0x2000a0)+19*4); dt=rd.L('whp',rd.L('whp',0x2000bc)+19*4)
-    for sub in range(0x10,0x14):
-        put(rt+2*sub, rd.B('wh2',0x340a6+2*sub,2)); put(dt+2*sub, struct.pack('>H',0x10))
+    # Attaques système WHP (index 19). Les états WH2 sol/air (0x34126/0x341A6)
+    # sont adaptés aux scripts natifs de WHP. Les tables de la banque normale restent intactes.
+    rt = rd.L('whp', rd.L('whp', 0x2000a0) + 19*4)
+    dt = rd.L('whp', rd.L('whp', 0x2000bc) + 19*4)
+    ground_table = rd.L('whp', rd.L('whp', 0x2000a8) + 19*4)
+    air_table = rd.L('whp', rd.L('whp', 0x2000ac) + 19*4)
+    trap_states = (
+        (0xa8, 0xb8),  # 0x410 : projection (WH2 0x73/0x72)
+        (0xc6, 0xc7),  # 0x411 : réaction électrique longue (WH2 0x6A/0x7A)
+        (0xbe, 0xbf),  # 0x412 : impact électrique puis chute (WH2 0x6B/0x7B)
+        (0xae, 0xb8),  # 0x413 : scie (WH2 0x69/0x72)
+    )
+    for sub, (ground, air) in enumerate(trap_states, 0x10):
+        offset = 2 * sub
+        put(rt + offset, rd.B('wh2', 0x340a6 + offset, 2))
+        put(dt + offset, struct.pack('>H', 0x10))
+        assert rd.W('whp', ground_table + offset) == 0xa0
+        assert rd.W('whp', air_table + offset) == 0xb4
+        put(ground_table + offset, struct.pack('>H', ground))
+        put(air_table + offset, struct.pack('>H', air))
     # intro « DEATH MATCH » de WH2 (lettres puis FIGHT!) : WH2 0x1A19A (contrôleur) + 0x1A8CC-0x1AB7C (lettres), fermeture du code
     IB=[(0x19f24,0x19f26),(0x19f2e,0x19f34),(0x1a19a,0x1a504),(0x1a8cc,0x1ab7c),(0x1b4d4,0x1b4d8),(0x1b8a8,0x1b8bc)]
     idst=alloc(sum(e-s for s,e in IB)+2*len(IB))
@@ -239,13 +258,13 @@ for b in range(len(GROUPS)):
          -0x1ff0:-0x1800,-0x1ef0:-0x1700},[(0xcac0,0xcd5c),(0xdeac,0xdee4)],STUB={0xbfba:CODE+0xe8})
     assert bblob[bm(0xcd68)-bdst:bm(0xcd68)-bdst+8]==b'NO BONUS'
     put(bdst,bblob); BONW=bm(0xcac0)
-    TH={l.split()[2]:int(l.split()[0],16) for l in open('/home/claude/port/dmsw.sym') if len(l.split())==3}
-    PH={l.split()[2]:int(l.split()[0],16) for l in open('/home/claude/port/palhelp.sym') if len(l.split())==3}
     defs=f"--defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym TH_BARS={TH['th_bars']} --defsym ID0={IDS[GROUPS[b][0]]} --defsym REFE={REFA} --defsym TRAP0={traps[0]} --defsym TRAP1={(traps+[0])[1]} --defsym LIFEA={LIFEA} --defsym RASI={RASA} --defsym RASB={RASA+0x2093f2-0x20924e} --defsym RASC={RASA+0x2094b2-0x20924e} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={(pairs+pairs)[2]} --defsym PA1={(pairs+pairs)[3]} --defsym INTROW={INTROW} --defsym RESTXT={RESTXT} --defsym RESWIN={RESWIN} --defsym BONW={BONW} --defsym THBON={TH['th_bon']} --defsym THCIN={TH['th_cin']} --defsym HRF={PH['h_rf']}"
-    subprocess.check_call(f"cd /home/claude/port/dm && m68k-linux-gnu-as -m68000 {defs} -o b2code.o b2code.s && m68k-linux-gnu-ld -e 0 --section-start=.b2={CODE:#x} -o b2code.elf b2code.o && m68k-linux-gnu-objcopy -O binary -j .b2 b2code.elf b2code.bin",shell=True)
-    code=open('/home/claude/port/dm/b2code.bin','rb').read(); assert len(code)<=REFA-CODE; put(CODE,code)
+    subprocess.run(['m68k-linux-gnu-as', '-m68000', *defs.split(), '-o', 'b2code.o', str(source)], cwd='dm', check=True)
+    subprocess.run(['m68k-linux-gnu-ld', '-e', '0', f'--section-start=.b2={CODE:#x}', '-o', 'b2code.elf', 'b2code.o'], cwd='dm', check=True)
+    subprocess.run(['m68k-linux-gnu-objcopy', '-O', 'binary', '-j', '.b2', 'b2code.elf', 'b2code.bin'], cwd='dm', check=True)
+    code=open('dm/b2code.bin','rb').read(); assert len(code)<=REFA-CODE; put(CODE,code)
     syms={}
-    for l in subprocess.check_output('m68k-linux-gnu-nm /home/claude/port/dm/b2code.elf',shell=True).decode().split('\n'):
+    for l in subprocess.check_output(['m68k-linux-gnu-nm', 'dm/b2code.elf'], text=True).splitlines():
         p=l.split()
         if len(p)==3 and p[2].startswith('B2_'): syms[p[2]]=int(p[0],16)
     assert syms0 is None or syms==syms0; syms0=syms
@@ -254,7 +273,7 @@ for b in range(len(GROUPS)):
     assert bank[0:6]==bytes.fromhex('4ef900200292')                                        # vecteur IA WHP (appelé par 0x2D042 pour chaque joueur)
     put(0x200000,bytes.fromhex('4ef9')+struct.pack('>I',syms['B2_PIN']))                   # -> IA puis déplacements imposés de WH2 (0x1FCA8)
     infos[-1]['libre_banque']=R1-cur[0]
-    open(f'/home/claude/port/bank{2+b}.bin','wb').write(bank)
-open('/home/claude/port/dm/b2syms.txt','w').write(' '.join(f'--defsym {k}={v}' for k,v in syms0.items()))
-json.dump(dict(patches=patches,info=infos,ids={hex(k):hex(v) for k,v in IDS.items()}),open('/home/claude/port/dm_patches.json','w'),indent=1)
+    open(f'bank{2+b}.bin','wb').write(bank)
+open('dm/b2syms.txt','w').write(' '.join(f'--defsym {k}={v}' for k,v in syms0.items()) + '\n')
+json.dump(dict(patches=patches,info=infos,ids={hex(k):hex(v) for k,v in IDS.items()}),open('dm_patches.json','w'),indent=1)
 for i in infos: print(i)

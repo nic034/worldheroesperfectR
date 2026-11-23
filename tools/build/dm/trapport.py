@@ -1,6 +1,5 @@
 """Pièges des stages DM de WH2 : fermeture du code d'un gestionnaire de stage, blocs à recopier, images et boîtes."""
-import re,sys,struct
-sys.path.insert(0,'/home/claude/scripts')
+import re,struct
 import rd
 from closure import load,one
 get=load('wh2')

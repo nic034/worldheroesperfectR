@@ -80,7 +80,7 @@ ms_exit:
         movem.l (%sp)+,%d0-%d7/%a0-%a6
         rts
         .balign 2
-ms_pal: .incbin "/home/claude/work/wh2_ms_pal.bin"
-        .include "/home/claude/port/env_tables.s"
+ms_pal: .incbin "wh2_ms_pal.bin"
+        .include "env_tables.s"
         .balign 2
-env_vram: .incbin "/home/claude/port/env_vram.bin"
+env_vram: .incbin "env_vram.bin"

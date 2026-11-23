@@ -8,6 +8,7 @@ tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H2, 0xef9c,B2_H1, 0xf3ec,B
         .long   TH_TICK,B2_TICK, TH_TINIT,B2_TINIT, 0xd1c2,B2_AFTPAL, TH_BARS,B2_BARS
         .long   0x5c4a2,B2_RE, 0x4d2c4,LIFEA, 0x9caa,B2_VBL
         .long   0xf4ca,B2_LAYI, HRF,B2_INTRO, 0x120e0,B2_RES, THBON,B2_BON, THCIN,B2_CIN
+        .long   0x16078,B2_MOTION
         .long   0x4d9cc,B2_NOFL
         .long   0,0
         .org    0xe0
@@ -329,6 +330,7 @@ B2_POSR:
 1:      rts
         .equ    RASOK,0x105f0d
         .equ    TRAPDMG,0x105f09
+        .equ    DM_GLIDE,0x105f7a       | vitesse de glisse, un mot par joueur
 | après le chargement du stage (0x10028, à la place des objets de stage WHP) : panorama, puis objets DM (à porter)
 B2_OBJ: clr.l   CNT                     | CNT, C46, C48, (libre)
         clr.l   CTIM                    | CTIM, INTRO
@@ -343,13 +345,26 @@ B2_OBJ: clr.l   CNT                     | CNT, C46, C48, (libre)
         jsr     (%a0)
 2:      jmp     REFE                    | arbitre (WH2 0xBCE0 -> 0x4F8E6)
 trapv:  .long   TRAP0,TRAP1
-| test de contact d'un piège (WH2 0x20410C) = WHP 0xAC80 (même routine, boîtes de corps WHP 0x242800) avec le test WH2 du bord
+| Contact piège : garder les boîtes de joueur WHP et les limites Y de WH2.
 trbox:  clr.l   -0xdc0(%a6)
         cmpi.w  #0xfc00,2(%a5)
         bcs.s   1f
         moveq   #0,%d6
         rts
-1:      jmp     0xac84
+1:      movem.l %d1-%d4,-(%sp)          | boîte du piège, modifiée par le moteur
+2:      jsr     0xac84
+        beq.s   5f
+        cmpi.w  #0xf800,2(%a0)         | WH2 0x204350 : limite X de la cible
+        bcs.s   4f
+        subq.w  #1,%d0                 | d0 = nombre de candidats restants moins un
+        bcs.s   3f
+        lea     0x80(%a0),%a0
+        movem.l (%sp),%d1-%d4
+        bra.s   2b
+3:      moveq   #0,%d6
+4:      tst.w   %d6                    | rétablir Z avant le retour
+5:      lea     16(%sp),%sp
+        rts
 | vies de départ en DM (WH2 0x9FEE) : 0x77 chacun, compteur de chutes à 0
 B2_LIFE:
         move.b  #0x77,0x600c(%a1)
@@ -512,9 +527,28 @@ bcd2asc: .incbin "bcd2asc.bin"          | WH2 0xDEAC-0xDEE3 recopié tel quel (a
 B2_DMG: move.b  %d1,0x6a08(%a3)
         move.w  %d2,-(%sp)
         moveq   #0,%d2
-        move.b  TRAPDMG,%d2             | coup de piège : dégâts WH2 exacts (pas d'échelle ni de multiplicateurs WHP)
+        move.b  TRAPDMG,%d2
         beq.s   5f
         clr.b   TRAPDMG
+        tst.b   0x410a(%a6)             | WH2 0x359E4 : pas de transfert en stage bonus
+        bne.w   4f
+        btst    #7,0x60d6(%a0)           | WH2 0x35852 : priorité aux paliers de vie
+        bne.s   .Ltrap_life_tiers
+        btst    #5,0x60e3(%a3)           | WH2 $60E2 est un octet, WHP $60E2 un mot
+        beq.s   0f
+        moveq   #6,%d2
+        bra.s   0f
+.Ltrap_life_tiers:                      | WH2 0x348D2 : mêmes valeurs pour les 16 entrées
+        moveq   #1,%d2
+        cmpi.b  #0x1d,0x600c(%a0)
+        bls.s   0f
+        moveq   #2,%d2
+        cmpi.b  #0x3a,0x600c(%a0)
+        bls.s   0f
+        moveq   #3,%d2
+        cmpi.b  #0x57,0x600c(%a0)
+        bls.s   0f
+        moveq   #4,%d2
         bra.s   0f
 5:      move.b  %d1,%d2
         mulu.w  #0x77,%d2
@@ -559,6 +593,7 @@ B2_TITLE:
 | retour d0.w = banque DM du stage
 B2_STAGE:
         clr.b   RASOK
+        clr.l   DM_GLIDE
         moveq   #0,%d0                  | (essai) stage DM imposé : 0x105F7E = 0xA5, 0x105F7F = n° de stage WHP
         cmpi.b  #0xa5,0x105f7e
         bne.s   0f
@@ -634,6 +669,120 @@ B2_RE:  tst.b   0x105f0f                | (essai) coup de piège demandé
         movem.l (%sp)+,%d0-%d7/%a0-%a5
 skip:   addq.l  #4,%sp                  | machine de fin de round WHP sautée (pas de K.-O. WHP)
 9:      rts
+| Projection au sol après un coup de mur 0x990. WHP 0xA8 oriente sa
+| vitesse d'après le personnage. Le mur fournit le sens dans $605A.
+| L'état 0xB8 en l'air lit déjà ce champ. Conserver la vitesse WHP.
+B2_MOTION:
+        cmpi.w  #0x990,0x6050(%a5)
+        bne.s   .Lmotion
+        cmpi.b  #1,0x60dc(%a5)         | première phase avec recul de l'état 0xA8
+        bne.s   .Lmotion
+        btst    #7,0x605a(%a5)
+        beq.s   .Lmotion
+        move.l  %d0,-(%sp)
+        move.w  0x60da(%a5),%d0
+        sub.w   0x64(%a5),%d0
+        cmpi.w  #0xa8,%d0
+        bne.s   .Lrestore_motion
+        btst    #0,0x605a(%a5)
+        beq.s   .Lmotion_left
+        tst.w   0xe(%a5)
+        bpl.s   .Lrestore_motion
+        bra.s   .Lreverse_motion
+.Lmotion_left:
+        tst.w   0xe(%a5)
+        ble.s   .Lrestore_motion
+.Lreverse_motion:
+        neg.w   0xe(%a5)
+.Lrestore_motion:
+        move.l  (%sp)+,%d0
+.Lmotion:
+        cmpi.b  #0x15,0x3005(%a6)     | décor aquatique : WH2 0x12 et 0x1D
+        bne.s   .Lmove_player
+        tst.b   0x4120(%a6)
+        beq.s   dm_glide
+.Lmove_player:
+        jmp     0x16078
+
+| Inertie horizontale du stage. La marche WHP 0x09/0x0A correspond à
+| WH2 0x05/0x06. Au sol, atteindre la vitesse demandée progressivement.
+dm_glide:
+        movem.l %d0-%d2/%a0,-(%sp)
+        lea     DM_GLIDE,%a0
+        tst.b   0x6005(%a5)
+        beq.s   .Lglide_slot
+        addq.l  #2,%a0
+.Lglide_slot:
+        tst.b   0x6058(%a5)           | prise : supprimer l'élan de la glisse
+        beq.s   .Lglide_speed
+        clr.w   (%a0)
+        bra.w   .Lglide_end
+.Lglide_speed:
+        move.w  0xe(%a5),%d0          | vitesse voulue par le script WHP
+        beq.s   .Lglide_ground
+        move.w  0x60da(%a5),%d1
+        sub.w   0x64(%a5),%d1
+        cmpi.w  #9,%d1
+        beq.s   .Lglide_ground
+        cmpi.w  #10,%d1
+        beq.s   .Lglide_ground
+        move.w  %d0,%d1               | départ d'un mouvement autre que la marche
+        cmpi.w  #0x400,%d1
+        ble.s   .Lglide_min
+        move.w  #0x400,%d1
+.Lglide_min:
+        cmpi.w  #-0x400,%d1
+        bge.s   .Lglide_seed
+        move.w  #-0x400,%d1
+.Lglide_seed:
+        move.w  %d1,(%a0)
+.Lglide_ground:
+        move.w  (%a5),%d1
+        cmp.w   0x4102(%a6),%d1
+        bhi.s   .Lglide_end
+        move.w  (%a0),%d1
+        move.w  %d0,%d2
+        beq.s   .Lglide_brake
+        bmi.s   .Lglide_negative
+        lsr.w   #7,%d2
+        add.w   %d2,%d1
+        bmi.s   .Lglide_store
+        cmp.w   %d1,%d0
+        bhi.s   .Lglide_store
+        bra.s   .Lglide_target
+.Lglide_negative:
+        neg.w   %d2
+        lsr.w   #7,%d2
+        sub.w   %d2,%d1
+        bpl.s   .Lglide_store
+        cmp.w   %d1,%d0
+        bcs.s   .Lglide_store
+        bra.s   .Lglide_target
+.Lglide_brake:
+        tst.w   %d1
+        beq.s   .Lglide_end
+        bmi.s   .Lglide_brake_negative
+        move.w  %d1,%d2
+        lsr.w   #5,%d2
+        beq.s   .Lglide_target
+        sub.w   %d2,%d1
+        bra.s   .Lglide_store
+.Lglide_brake_negative:
+        move.w  %d1,%d2
+        neg.w   %d2
+        lsr.w   #5,%d2
+        beq.s   .Lglide_target
+        add.w   %d2,%d1
+        bra.s   .Lglide_store
+.Lglide_target:
+        move.w  %d0,%d1
+.Lglide_store:
+        move.w  %d1,(%a0)
+        move.w  %d1,0xe(%a5)
+.Lglide_end:
+        movem.l (%sp)+,%d0-%d2/%a0
+        bra.w   .Lmove_player
+
 | ===================== Coup de piège (WH2 0x2C692) =====================
 | a0 = joueur touché, d0 = n° d'attaque WH2 (0x410-0x413). WHP : n° système 0x980 + sous-n° (tables de la banque remplies
 | avec les valeurs WH2 : réaction $6044/$6045, dégâts), dégâts appliqués par WHP 0x4D534 (adversaire crédité, tir à la corde).
@@ -653,11 +802,28 @@ trap_hit:
         clr.b   0x60e0(%a0)
         move.b  #0xff,0x60c0(%a0)
         clr.b   0x6028(%a0)
-        move.b  #0x0a,TRAPDMG           | WH2 0x34912 : 0x0A pour les 4 attaques de piège
+        move.b  #0x0a,TRAPDMG           | WH2 0x34912 : base des quatre attaques
+        btst    #7,0x60d6(%a0)
+        beq.s   .Ltrap_regular
+        bsr.s   trap_damage_tail
+        bra.s   .Ltrap_done
+.Ltrap_regular:
         jsr     0x4d534
+.Ltrap_done:
         clr.b   TRAPDMG
         movem.l (%sp)+,%d0-%d7/%a0-%a6
         rts
+
+| WHP 0x4D60E exclut les n° de piège en présence du bit 7. Rejoindre
+| les garde-fous et le K.-O. de WHP avec le cadre attendu par 0x4DA18.
+trap_damage_tail:
+        move.l  %a3,-(%sp)
+        lea     -0x8000(%a6),%a3
+        tst.b   0x6005(%a0)
+        bne.s   1f
+        lea     -0x7f00(%a6),%a3
+1:      moveq   #0x0a,%d1
+        jmp     0x4d9ae
 | WH2 0xC4A0
 cnt_run:
         cmpi.b  #0xfd,CNT

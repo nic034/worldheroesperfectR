@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/home/claude/scripts')
+import sys
 import rd
 K={0x00:2,0x40:2,0x80:1,0xc0:3}
 def parse(tag,a,ntiles=32):

@@ -1,16 +1,97 @@
-set -e
-cd /home/claude/port
-# Son : pilote Z80 étendu (ext.asm) + table WH2 -> M1/V4
-( cd snd && z80asm -o ext.bin ext.asm && python3 -I build_snd.py )
-# 68000 : aiguillage de la file son WH2 vers la file WHP
-m68k-linux-gnu-as -m68000 -o snd68.o snd68.s && m68k-linux-gnu-ld -T snd68.ld -o snd68.elf snd68.o && m68k-linux-gnu-objcopy -O binary -j .s snd68.elf snd68.bin
-m68k-linux-gnu-as -m68000 -o enter.o enter.s && m68k-linux-gnu-ld -T enter.ld -o enter.elf enter.o && m68k-linux-gnu-objcopy -O binary -j .e enter.elf enter.bin
-E=$(m68k-linux-gnu-nm enter.elf | awk '/ ms_enter/{print $1}'); X=$(m68k-linux-gnu-nm enter.elf | awk '/ ms_exit/{print $1}')
-m68k-linux-gnu-as -m68000 --defsym MS_ENTER=0x$E --defsym MS_EXIT=0x$X -o stub.o stub.s && m68k-linux-gnu-ld -T stub.ld -o stub.elf stub.o && m68k-linux-gnu-objcopy -O binary -j .c4 stub.elf c4.bin
-python3 -I build_ms.py | tail -1
-m68k-linux-gnu-as -m68000 --defsym DMPAL=0x2f7800 -o palhelp.o palhelp.s && m68k-linux-gnu-ld -T palhelp.ld -o palhelp.elf palhelp.o && m68k-linux-gnu-objcopy -O binary -j .p1 palhelp.elf p1h.bin && m68k-linux-gnu-objcopy -O binary -j .p2 palhelp.elf p2h.bin && m68k-linux-gnu-nm palhelp.elf > palhelp.sym
-m68k-linux-gnu-as -m68000 -o dmsw.o dmsw.s && m68k-linux-gnu-ld -T dmsw.ld -o dmsw.elf dmsw.o && for s in a b c d; do m68k-linux-gnu-objcopy -O binary -j .s$s dmsw.elf dmsw_$s.bin; done && m68k-linux-gnu-nm dmsw.elf > dmsw.sym
-python3 -I dm/build_dm.py
-FR=0x10028
-m68k-linux-gnu-as -m68000 --defsym FIGHTRET=$FR $(cat dm/b2syms.txt) -o stg.o stg.s && m68k-linux-gnu-ld -T stg.ld -o stg.elf stg.o && m68k-linux-gnu-objcopy -O binary -j .c7 stg.elf c7.bin
-python3 -I mkp.py
+#!/usr/bin/env bash
+set -euo pipefail
+
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)
+build="$root/tools/build"
+asm="$root/src/asm"
+
+if [[ ${1:-} == --help || ${1:-} == -h ]]; then
+    printf 'Usage : bash %s [--check] [dossier_de_travail] [dossier_de_sortie]\n' "${BASH_SOURCE[0]}"
+    exit 0
+fi
+
+check_only=false
+if [[ ${1:-} == --check ]]; then
+    check_only=true
+    shift
+fi
+if (( $# > 2 )); then
+    printf 'Arguments inattendus. Voir --help.\n' >&2
+    exit 2
+fi
+
+export WHPR_WORK_DIR
+WHPR_WORK_DIR=$(realpath -m -- "${1:-$root/work}")
+output=$(realpath -m -- "${2:-$root/build}")
+export PYTHONPATH="$root/tools/analyse:$build/dm"
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONOPTIMIZE=0
+
+python3 "$build/check_build.py" inputs "$root/hash/neogeo.xml" "$WHPR_WORK_DIR"
+if "$check_only"; then
+    exit 0
+fi
+
+mkdir -p -- "$output"
+scratch=$(mktemp -d -- "$output/.whpr.XXXXXXXX")
+trap 'rm -rf -- "$scratch"' EXIT
+cd -- "$scratch"
+export WHPR_BUILD_DIR="$scratch"
+mkdir dm c
+
+assemble() {
+    local name=$1
+    shift
+    m68k-linux-gnu-as -m68000 -I "$scratch" "$@" -o "$name.o" "$asm/$name.s"
+    m68k-linux-gnu-ld -T "$asm/$name.ld" -o "$name.elf" "$name.o"
+}
+
+section() {
+    m68k-linux-gnu-objcopy -O binary -j "$2" "$1.elf" "$3"
+}
+
+z80asm -o ext.bin "$root/src/z80/ext.asm"
+python3 "$build/build_snd.py"
+python3 "$root/tools/analyse/mkimg.py" --whp-zip
+python3 "$build/gen_env.py"
+
+assemble snd68
+section snd68 .s snd68.bin
+assemble enter -I "$WHPR_WORK_DIR"
+section enter .e enter.bin
+# 0x231000-0x23FFFF réservés au contexte, puis commence le code relogé.
+context_size=$(wc -c < enter.bin)
+if (( context_size > 0xf000 )); then
+    printf 'Contexte MODE SELECT trop grand pour la banque 1 (0xf000 octets disponibles).\n' >&2
+    exit 1
+fi
+m68k-linux-gnu-nm enter.elf > enter.sym
+ms_enter=$(awk '$3 == "ms_enter" {print "0x" $1; found = 1} END {if (!found) exit 1}' enter.sym)
+ms_exit=$(awk '$3 == "ms_exit" {print "0x" $1; found = 1} END {if (!found) exit 1}' enter.sym)
+assemble stub --defsym "MS_ENTER=$ms_enter" --defsym "MS_EXIT=$ms_exit"
+section stub .c4 c4.bin
+assemble title
+section title .c5 c5.bin
+section title .c6 c6.bin
+assemble tiles
+section tiles .t tiles.bin
+python3 "$build/build_ms.py"
+
+assemble palhelp --defsym DMPAL=0x2f7800
+section palhelp .p1 p1h.bin
+section palhelp .p2 p2h.bin
+m68k-linux-gnu-nm palhelp.elf > palhelp.sym
+assemble dmsw
+for part in a b c d; do
+    section dmsw ".s$part" "dmsw_$part.bin"
+done
+m68k-linux-gnu-nm dmsw.elf > dmsw.sym
+python3 "$build/dm/build_dm.py"
+
+read -r -a symbols < dm/b2syms.txt
+assemble stg --defsym FIGHTRET=0x10028 "${symbols[@]}"
+section stg .c7 c7.bin
+python3 "$build/mkp.py"
+python3 "$build/check_build.py" archive "$root/hash/neogeo.xml" whpdm.zip
+mv -fT -- whpdm.zip "$output/whpdm.zip"
+printf 'Construit : %s\n' "$output/whpdm.zip"

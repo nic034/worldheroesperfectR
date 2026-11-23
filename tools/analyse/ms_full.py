@@ -1,4 +1,3 @@
-import sys; sys.path.insert(0,'/home/claude/scripts')
 from ms_closure import *
 CUT={0x188c8}
 def full(tag='wh2',entries=(0x4220c,0x42556,0x4255e,0x425a2,0x425e6),cut=CUT):

@@ -2,9 +2,9 @@
 
 Hack de **World Heroes Perfect** (Neo Geo, ADK 1995) : ajout du **mode Deathmatch de World Heroes 2**, porté fidèlement à partir du code et des graphismes de WH2, et écran titre « World Heroes Perfect **R** ».
 
-> Ce dépôt ne contient **aucune ROM ni aucune donnée extraite des ROM**. Il contient le code 68000 ajouté, les outils d'analyse et de construction, et la documentation. Il faut ses propres dumps de WHP, WH2 et du BIOS pour construire l'image.
+> Ce dépôt ne contient **aucune ROM ni aucune donnée extraite des ROM**. Il contient le code 68000 ajouté, les outils d'analyse et de construction, et la documentation. La construction utilise des dumps et des captures préparés localement. Le BIOS est nécessaire pour lancer le set sous MAME.
 
-## État (19/11/2026)
+## État du portage
 
 | Élément | État |
 |---|---|
@@ -12,8 +12,9 @@ Hack de **World Heroes Perfect** (Neo Geo, ADK 1995) : ajout du **mode Deathmatc
 | Écran MODE SELECT de WH2 (NORMAL GAME / DEATH MATCH) | ✅ fonctionnel : 1 joueur, 2 joueurs, désaccord → tirage au sort, temps écoulé, joueur qui rejoint pendant l'écran |
 | Trame de fond « WORLD HEROES PERFECT » sur le MODE SELECT | ✅ fait |
 | Sons de WH2 du MODE SELECT (voix « DEATH MATCH », effets) | ✅ portés : commandes WH2 jouées depuis les tables WH2 (pilote Z80 étendu), 136 échantillons WH2 ajoutés en V4. Écarts : musique WH2 non portée, effets SSG au volume WHP |
-| 8 stages deathmatch (pièges, décors, bandeau) | ⏳ à faire |
-| IA deathmatch de l'ordinateur (1 joueur) | ⏳ à faire |
+| 8 stages deathmatch | Décors, palettes, pièges et défilement du sol intégrés |
+| Règles et fin de combat | Barre unique, minuterie à 200, compte de l'arbitre, relevé, résultats et bonus intégrés |
+| IA deathmatch (1 joueur) | Déplacements d'errance bornés et déplacement vers le coin intégrés. Les réactions propres aux modes d'IA de WH2 restent à adapter |
 | Prototype v1 « murs piégés » (hors WH2, historique) | archivé dans `src/prototype/` |
 
 ## Principe technique
@@ -31,23 +32,70 @@ Détails : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Contraintes cartouche
 
-- **P** : P1 + P2 banquée.
+- **P** : P1 de 2 Mio + P2 de 7 Mio (banque 1 pour le sélecteur, banques 2 à 7 pour les stages).
 - **C** : > 32 Mo de sprites adressables (tuiles WH2 à +0x2000000) ; tuiles du R dans la moitié haute libre de c3/c4.
 - **M1** : 256 Ko (au lieu de 128 Ko) — extension du pilote + tables WH2 dans la banque 8.
 - **V** : +2 Mo (`dm-v4`, à 0x600000) pour les échantillons WH2 absents de WHP.
 
-## Construire (environnement actuel)
+## Construire sous Linux ou WSL
 
-Prérequis : `mame` (0.264 testé), `binutils-m68k-linux-gnu`, Python 3 + `capstone` + `Pillow`.
+Installer GNU binutils pour m68k (`binutils-m68k-linux-gnu`), `z80asm`, Python 3.9 ou ultérieur et Capstone (`python3 -m pip install capstone`). MAME (0.264 utilisé dans les essais du projet) sert à la capture et au lancement. Pillow sert aux outils dans `tools/art/`.
 
-1. `tools/analyse/mkset.py` : remet les sets ROM aux noms MAME (attention : dans les dumps utilisés, les moitiés de 2 Mo de 090-c1/c2 sont inversées par rapport à MAME).
-2. Captures MAME de WH2 (`tools/mame/w6.lua` : RAM + palettes à l'entrée du MODE SELECT, `w11.lua` : VRAM).
-3. `tools/build/gen_env.py` puis `tools/build/rebuild.sh` (assemble `src/z80/ext.asm` → M1/V4 via `build_snd.py`, assemble `src/asm/*.s`, construit la banque 1, produit P1/P2 et le set `whpdm`). Prérequis supplémentaire : `z80asm`.
-4. Art : `tools/art/pattern_perfect.py`, `tools/art/r_titre.py`.
-5. Lancer : `mame aes -bios unibios40 -cart whpdm -hashpath hash -rompath <roms>`.
+Le répertoire de travail contient les entrées locales suivantes.
 
-⚠️ Les scripts contiennent encore des chemins absolus de l'environnement de travail (`/home/claude/...`) : à paramétrer.
+| Chemin sous `work/` | Entrée |
+|---|---|
+| `whp.zip` | Set WHP normalisé aux noms MAME, dont `090-p1.p1`, `090-m1.m1` et `064-v2.v2` |
+| `wh2/057-p1.rom`, `057-m1.rom`, `057-s1.rom`, `057-v1.rom`, `057-v2.rom` | Dumps WH2, tous dans `wh2/` |
+| `wh2_ms_ram.bin`, `wh2_ms_pal.bin`, `wh2_ms_vram.bin` | Captures RAM, palettes et VRAM prises ensemble à l'entrée du MODE SELECT par `tools/mame/w6.lua` |
+| `c/wh2-c1.c1` à `c/wh2-c6.c6`, `c/dm-c9.c9`, `c/dm-c10.c10` | Entrées C déjà préparées. Les scripts `tools/art/pattern_perfect.py` et `tools/art/r_titre.py` prennent les captures du logo et le dossier de sortie en arguments |
+
+Si nécessaire, `tools/analyse/mkset.py` prépare les ZIP MAME à partir de l'arborescence historique des dumps. Il lit `WHPR_WORK_DIR` (par défaut `work/`) et accepte le dossier de sortie en premier argument. Il est prévu pour les dumps historiques dont les moitiés de 2 Mio de `090-c1.rom` et `090-c2.rom` sont inversées par rapport à MAME. Si les fichiers sont déjà au format MAME, fournir directement le ZIP normalisé.
+
+Pour reprendre les captures depuis la racine du dépôt, placer `wh2.zip` et `neogeo.zip` dans `work/` et lancer :
+
+```sh
+WHPR_WORK_DIR="$PWD/work" DRIVE_SCRIPT="$PWD/tools/mame/w6.lua" \
+  mame neogeo wh2 -rompath "$PWD/work" -autoboot_script "$PWD/tools/mame/drive.lua"
+```
+
+Le message `SNAP frame` confirme les trois captures. La compilation convertit `wh2_ms_vram.bin` en blocs de VRAM pour le chargeur 68000. Un fichier historique `work/env_vram.bin` est accepté et prend la priorité si présent. `tools/mame/w11.lua` reste disponible pour relever les écritures VRAM en texte.
+
+```sh
+bash tools/build/rebuild.sh --check
+bash tools/build/rebuild.sh
+```
+
+On peut passer deux chemins, par exemple `bash tools/build/rebuild.sh "/mes fichiers/whpr" "/mes fichiers/roms"`. Par défaut, le résultat est `build/whpdm.zip`. Le script vérifie les entrées, assemble le code et contrôle les noms, les tailles et les CRC du ZIP avant de le publier. Un échec laisse le ZIP précédent disponible.
+
+Pour lancer le mod sur AES, placer dans `work/` le set `aes.zip` contenant `uni-bios_4_0.rom` et `000-lo.lo`. `mkset.py` le prépare à partir des deux dumps locaux si le ZIP est absent.
+
+```sh
+mame aes -bios unibios40 -cart whpdm -hashpath hash -rompath 'build;work'
+```
 
 ## Tests de non-régression (MAME, pilotés en Lua)
 
-`tools/mame/drive.lua` + scénarios : `a2.lua` (1 joueur, choix DEATH MATCH), `a13.lua` (2 joueurs en désaccord → tirage au sort), `vt1.lua` (temps écoulé), `vt2.lua` (joueur 2 qui rejoint pendant l'écran → retour au PLAYER SELECT, comme WH2), `t26.lua` (R du titre).
+```sh
+python3 tools/mame/test_modes.py
+```
+
+Le banc lance cinq sessions AES indépendantes avec `whpdm` et UniBIOS 4.0. Il vérifie le mode NORMAL, le mode DEATH MATCH, la validation à deux joueurs, l'expiration de la minuterie et le retour au choix des personnages quand le joueur 2 rejoint. Le scénario deux joueurs accepte les deux résultats de la roulette. Le banc vérifie le résultat en RAM, tandis que le déroulement visuel de la roulette reste à contrôler à l'écran.
+
+Le répertoire `build/mame-tests/` contient un journal par scénario. La commande retourne un code non nul en cas d'assertion en échec, d'arrêt de MAME, de délai dépassé ou de résultat Lua absent. Les options `--rompath 'dossier1;dossier2'`, `--case join` et `--mame /chemin/vers/mame` permettent de cibler un essai. Les scripts historiques restent utilisables avec `tools/mame/drive.lua`, dont `t26.lua` pour le R du titre.
+
+Pour vérifier les huit stages Deathmatch :
+
+```sh
+python3 tools/mame/test_modes.py --stages
+```
+
+Chaque essai force l'identifiant WHP par le point d'essai déjà utilisé par `stg.lua`. Le banc confirme le stage choisi, les deux écritures du registre de banque, le numéro de banque recopié dans `DMACT`, l'initialisation du défilement ligne à ligne et le passage de la minuterie de 200 à 199. `--case stage_1c` cible un seul stage.
+
+Pour les collisions, la suite dédiée couvre les cinq stages dont les pièges infligent des dégâts :
+
+```sh
+python3 tools/mame/test_modes.py --traps
+```
+
+Le scénario dirige le joueur vers les bords et observe les contacts sans déclencher le coup via le point d'essai RAM. Chaque journal indique le joueur touché, l'attaque `0x990–0x993` et les valeurs de vie avant et après. Le banc contrôle le code de réaction et vérifie les dégâts attendus selon l'état du combat. Il exige au moins un transfert hors K.-O. sur chacune des cinq arènes. `--case trap_16` cible la scie de l'usine. La comparaison visuelle des décors et des animations reste un essai distinct.

@@ -1,8 +1,13 @@
-import struct,zipfile,sys
-def swap(d):
-    b=bytearray(d); b[0::2],b[1::2]=d[1::2],d[0::2]; return bytes(b)
-f=swap(open('/home/claude/work/whp/090-p1.rom','rb').read())
-hi,lo=bytearray(f[:0x100000]),bytearray(f[0x100000:])
+import json
+import os
+import zipfile
+from pathlib import Path
+
+from rd import images, word_swap
+
+work = Path(os.environ['WHPR_WORK_DIR'])
+whp_low, hi = images('whp')
+lo = bytearray(whp_low)
 H=bytes.fromhex
 def patch(a,new,old=None):
     if old is not None: assert lo[a:a+len(old)]==old,(hex(a),lo[a:a+len(old)].hex())
@@ -19,7 +24,6 @@ c7=open('c7.bin','rb').read(); assert len(c7)<=58 and lo[0x4d5cc:0x4d5d0]==H('4a
 patch(0x4d5d2,c7)
 patch(0x1711e,H('4eb90004d5d2'),H('4eb900016b6a'))
 # palettes DM : routines de redirection (blocs debug morts) + 8 sites
-import json
 assert lo[0x4d6d8:0x4d6dc]==H('4a2e30cd') and lo[0x4d872:0x4d876]==H('4a2e30cd')
 ph1=open('p1h.bin','rb').read(); ph2=open('p2h.bin','rb').read(); assert len(ph1)<=58 and len(ph2)<=60
 patch(0x4d6de,ph1); patch(0x4d878,ph2)
@@ -41,6 +45,7 @@ sd=open('dmsw_d.bin','rb').read(); assert len(sd)<=32 and lo[0x4d9f2:0x4d9f8]==H
 patch(0x4d9f8,sd)                                   # bloc debug mort (saut 0x4D9F6 vers 0x4DA18 conservé)
 patch(0x901e,H('4ef9')+SW['tirq'].to_bytes(4,'big'),H('4ef9000092d8'))   # interruption timer
 patch(0x9266,T(0x9caa),H('4eb900009caa'))           # VBL : partie VBL du défilement du sol WH2 en DM
+patch(0x2d088,T(0x16078),H('4eb900016078'))        # mouvement après le script de réaction du personnage
 for site,x in ((0x100a4,0xd1c2),(0x169d6,0xec60),(0x16a3e,0xebe8),(0x16aa2,0xf334),(0x16b12,0xef9c),(0x16cb0,0xf3ec),(0x10028,0x17c0a),(0x11c96,0x5c4a2),(0x10586,0x4d2c4),(0x171d8,0xf4ca)):
     patch(site,T(x),H('4eb9')+x.to_bytes(4,'big'))
 PH={l.split()[2]:int(l.split()[0],16) for l in open('palhelp.sym') if len(l.split())==3}
@@ -53,29 +58,30 @@ patch(0x11e3a,T(SW['th_bon'])+H('4e71'),H('422e30564eba0c9a'))   # état 4 : clr
 patch(0x45472,T(SW['th_bars'])+H('4e71'),H('61000054610001f0'))
 patch(0x10148,T(SW['th_tinit']),H('1d6e34144109'))
 patch(0x11764,T(SW['th_tick'])+H('6600ff46')+H('4e71')*12,H('7001122e4109023c00ef83001d4141091d6e30c530094eba00464a2e41096600ff2e'))
+# trap_damage_tail reprend les garde-fous et l'épilogue du calcul de dégâts WHP.
+assert lo[0x4d9ae:0x4d9c2] == H('4a2e412066644a2e30c9665e0c2800ff600c6756'), 'garde-fous WHP 0x4D9AE inattendus'
+assert lo[0x4da18:0x4da20] == H('422b6a10265f4e75'), 'épilogue WHP 0x4DA18 inattendu'
 patch(0x4d9c2,T(SW['th_dmg'])+H('6510604c')+H('1d7c002030b04e75')+H('4e71')*3,H('17416a089328600c650e0c280061600c644450e8607d603e'))
 patch(0x4d9ea,T(0x4d9cc),H('1d7c002030b0'))       # K.-O. : éclair de palette WHP ($30B0 = 0x20) ; relais 0x4D9CC (nops morts) ; en DM : aucun (WH2)
 for a,new,old in json.load(open('dm_patches.json'))['patches']:
     patch(a,H(new),H(old) if old else None)
-p1=swap(bytes(hi)+bytes(lo))
+p1=word_swap(hi+bytes(lo))
 bank1=open('bank1.bin','rb').read()
-import os
 banks=b''.join(open(f'bank{n}.bin','rb').read() for n in range(2,8))
 assert len(banks)==0x600000
-p2=swap(bank1+banks)
-src=zipfile.ZipFile('/home/claude/roms_dm/whp.zip')
-z=zipfile.ZipFile('/home/claude/roms_aes/whpdm.zip','w',zipfile.ZIP_DEFLATED)
-for n in src.namelist():
-    if n=='090-s1.s1':
-        s1=bytearray(src.read(n)); w2s1=open('/home/claude/work/wh2/057-s1.rom','rb').read()
-        for t,c in json.load(open('dm/s1patch.json')):
-            assert s1[t*32:t*32+32]==bytes(32)          # emplacement vide de la S-ROM WHP
-            s1[t*32:t*32+32]=w2s1[c*32:c*32+32]
-        z.writestr(n,bytes(s1))
-    elif n!='090-p1.p1': z.writestr(n,src.read(n))
-for i in range(1,7): z.writestr(f'wh2-c{i}.c{i}',open(f'/home/claude/port/c/wh2-c{i}.c{i}','rb').read())
-z.writestr('dm-c9.c9',open('/home/claude/port/c/dm-c9.c9','rb').read()); z.writestr('dm-c10.c10',open('/home/claude/port/c/dm-c10.c10','rb').read())
-z.writestr('dm-m1.m1',open('/home/claude/port/c/dm-m1.m1','rb').read()); z.writestr('dm-v4.v4',open('/home/claude/port/c/dm-v4.v4','rb').read())
-z.writestr('090-p1.p1',p1); z.writestr('dm-p2.p2',p2); z.close()
-open('p1.bin','wb').write(p1); open('p2.bin','wb').write(p2)
+p2=word_swap(bank1+banks)
+with zipfile.ZipFile(work / 'whp.zip') as src, zipfile.ZipFile('whpdm.zip','w',zipfile.ZIP_DEFLATED) as z:
+    for n in src.namelist():
+        if n=='090-s1.s1':
+            s1=bytearray(src.read(n)); w2s1=(work / 'wh2/057-s1.rom').read_bytes()
+            for t,c in json.load(open('dm/s1patch.json')):
+                assert s1[t*32:t*32+32]==bytes(32)          # emplacement vide de la S-ROM WHP
+                s1[t*32:t*32+32]=w2s1[c*32:c*32+32]
+            z.writestr(n,bytes(s1))
+        elif n not in ('090-p1.p1', '090-m1.m1'):
+            z.writestr(n,src.read(n))
+    for i in range(1,7): z.writestr(f'wh2-c{i}.c{i}',(work / f'c/wh2-c{i}.c{i}').read_bytes())
+    z.writestr('dm-c9.c9',(work / 'c/dm-c9.c9').read_bytes()); z.writestr('dm-c10.c10',(work / 'c/dm-c10.c10').read_bytes())
+    z.writestr('dm-m1.m1',open('c/dm-m1.m1','rb').read()); z.writestr('dm-v4.v4',open('c/dm-v4.v4','rb').read())
+    z.writestr('090-p1.p1',p1); z.writestr('dm-p2.p2',p2)
 print('ok')
