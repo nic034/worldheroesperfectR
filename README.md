@@ -98,4 +98,4 @@ Pour les collisions, la suite dédiée couvre les cinq stages dont les pièges i
 python3 tools/mame/test_modes.py --traps
 ```
 
-Le scénario dirige le joueur vers les bords et observe les contacts sans déclencher le coup via le point d'essai RAM. Chaque journal indique le joueur touché, l'attaque `0x990–0x993` et les valeurs de vie avant et après. Le banc contrôle le code de réaction et exige au moins un transfert de 10 points hors K.-O. sur chacune des cinq arènes. `--case trap_16` cible la scie de l'usine. La comparaison visuelle des décors et des animations reste un essai distinct.
+Le scénario dirige le joueur vers les bords et observe les contacts sans déclencher le coup via le point d'essai RAM. Chaque journal indique le joueur touché, l'attaque `0x990–0x993` et les valeurs de vie avant et après. Le banc contrôle le code de réaction et vérifie les dégâts attendus selon l'état du combat. Il exige au moins un transfert hors K.-O. sur chacune des cinq arènes. `--case trap_16` cible la scie de l'usine. La comparaison visuelle des décors et des animations reste un essai distinct.

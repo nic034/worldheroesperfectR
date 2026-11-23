@@ -1,7 +1,7 @@
 -- Mesure la transaction de dégâts dans trap_hit sur le premier combat du scénario.
 return function(h, in_fight)
   local mem = h.mem
-  local damage = 0x0a
+  local base_damage = 0x0a
   local reactions = {[0x990] = 0xff20, [0x991] = 0, [0x992] = 0, [0x993] = 0xff10}
   local players = {0x106000, 0x106100}
   local taps = {}
@@ -30,21 +30,32 @@ return function(h, in_fight)
     local reaction = mem:read_u16(victim + 0x44)
     local kind = mem:read_u8(victim + 0x46)
     local flag = mem:read_u8(victim + 0xd6)
-    if amount ~= damage then problem(string.format("ordre de dégâts %02x au lieu de %02x", amount, damage)) end
+    if amount ~= base_damage then problem(string.format("base %02x au lieu de %02x", amount, base_damage)) end
     if not reactions[attack] then
       problem(string.format("attaque hors plage : %04x", attack))
     elseif reaction ~= reactions[attack] or kind ~= 3 or flag & 0x40 == 0 then
       problem(string.format("réaction inattendue pour %04x : %04x, type=%02x, drapeaux=%02x", attack, reaction, kind, flag))
     end
+    local life = mem:read_u8(victim + 0x0c)
+    local tail_blocked = mem:read_u8(0x10c120) ~= 0 or mem:read_u8(0x10b0c9) ~= 0 or life == 0xff
+    local damage = base_damage
+    if tail_blocked or mem:read_u8(0x10c10a) ~= 0 then
+      damage = 0
+    elseif flag & 0x80 ~= 0 then
+      damage = math.min(4, math.max(1, (life + 28) // 29))
+    elseif mem:read_u8(opponent + 0xe3) & 0x20 ~= 0 then
+      damage = 6
+    end
     hit = {
       player = player, attack = attack, victim = victim, opponent = opponent, cleared = false,
-      before_victim = mem:read_u8(victim + 0x0c), before_opponent = mem:read_u8(opponent + 0x0c),
+      before_victim = life, before_opponent = mem:read_u8(opponent + 0x0c),
+      damage = damage, tail_blocked = tail_blocked,
     }
   end
 
   local function clear()
     if not hit then return end
-    if not hit.cleared then
+    if not hit.cleared and not hit.tail_blocked then
       -- B2_DMG consomme TRAPDMG avant les écritures des vies.
       hit.cleared = true
       return
@@ -52,14 +63,19 @@ return function(h, in_fight)
     -- trap_hit remet TRAPDMG à zéro après le retour du moteur de dégâts.
     local victim = mem:read_u8(hit.victim + 0x0c)
     local opponent = mem:read_u8(hit.opponent + 0x0c)
-    print(string.format("TRAP f%d J%d attaque=%04x vie=%02x>%02x adversaire=%02x>%02x",
-      h.frame(), hit.player, hit.attack, hit.before_victim, victim, hit.before_opponent, opponent))
+    local damage = hit.damage
+    print(string.format("TRAP f%d J%d attaque=%04x attendu=%d vie=%02x>%02x adversaire=%02x>%02x",
+      h.frame(), hit.player, hit.attack, damage, hit.before_victim, victim, hit.before_opponent, opponent))
     -- Mesurer le transfert sur un coup ordinaire, hors K.-O. et saturation.
-    if hit.before_victim > damage and hit.before_victim < 0xff and hit.before_opponent + damage < 0xee then
+    if damage == 0 then
+      if victim ~= hit.before_victim or opponent ~= hit.before_opponent then
+        problem("les vies ont changé malgré la protection du combat")
+      end
+    elseif hit.before_victim >= damage and hit.before_opponent + damage < 0xee then
       if victim == hit.before_victim - damage and opponent == hit.before_opponent + damage then
         transfers = transfers + 1
       else
-        problem("le transfert de vie attendu (−10/+10) n'a pas eu lieu")
+        problem(string.format("le transfert de vie attendu (−%d/+%d) n'a pas eu lieu", damage, damage))
       end
     end
     hit = nil

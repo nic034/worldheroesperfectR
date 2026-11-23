@@ -508,9 +508,28 @@ bcd2asc: .incbin "bcd2asc.bin"          | WH2 0xDEAC-0xDEE3 recopié tel quel (a
 B2_DMG: move.b  %d1,0x6a08(%a3)
         move.w  %d2,-(%sp)
         moveq   #0,%d2
-        move.b  TRAPDMG,%d2             | coup de piège : dégâts WH2 exacts (pas d'échelle ni de multiplicateurs WHP)
+        move.b  TRAPDMG,%d2
         beq.s   5f
         clr.b   TRAPDMG
+        tst.b   0x410a(%a6)             | WH2 0x359E4 : pas de transfert en stage bonus
+        bne.w   4f
+        btst    #7,0x60d6(%a0)           | WH2 0x35852 : priorité aux paliers de vie
+        bne.s   .Ltrap_life_tiers
+        btst    #5,0x60e3(%a3)           | WH2 $60E2 est un octet, WHP $60E2 un mot
+        beq.s   0f
+        moveq   #6,%d2
+        bra.s   0f
+.Ltrap_life_tiers:                      | WH2 0x348D2 : mêmes valeurs pour les 16 entrées
+        moveq   #1,%d2
+        cmpi.b  #0x1d,0x600c(%a0)
+        bls.s   0f
+        moveq   #2,%d2
+        cmpi.b  #0x3a,0x600c(%a0)
+        bls.s   0f
+        moveq   #3,%d2
+        cmpi.b  #0x57,0x600c(%a0)
+        bls.s   0f
+        moveq   #4,%d2
         bra.s   0f
 5:      move.b  %d1,%d2
         mulu.w  #0x77,%d2
@@ -649,11 +668,28 @@ trap_hit:
         clr.b   0x60e0(%a0)
         move.b  #0xff,0x60c0(%a0)
         clr.b   0x6028(%a0)
-        move.b  #0x0a,TRAPDMG           | WH2 0x34912 : 0x0A pour les 4 attaques de piège
+        move.b  #0x0a,TRAPDMG           | WH2 0x34912 : base des quatre attaques
+        btst    #7,0x60d6(%a0)
+        beq.s   .Ltrap_regular
+        bsr.s   trap_damage_tail
+        bra.s   .Ltrap_done
+.Ltrap_regular:
         jsr     0x4d534
+.Ltrap_done:
         clr.b   TRAPDMG
         movem.l (%sp)+,%d0-%d7/%a0-%a6
         rts
+
+| WHP 0x4D60E exclut les n° de piège en présence du bit 7. Rejoindre
+| les garde-fous et le K.-O. de WHP avec le cadre attendu par 0x4DA18.
+trap_damage_tail:
+        move.l  %a3,-(%sp)
+        lea     -0x8000(%a6),%a3
+        tst.b   0x6005(%a0)
+        bne.s   1f
+        lea     -0x7f00(%a6),%a3
+1:      moveq   #0x0a,%d1
+        jmp     0x4d9ae
 | WH2 0xC4A0
 cnt_run:
         cmpi.b  #0xfd,CNT

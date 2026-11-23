@@ -57,6 +57,9 @@ patch(0x11e3a,T(SW['th_bon'])+H('4e71'),H('422e30564eba0c9a'))   # état 4 : clr
 patch(0x45472,T(SW['th_bars'])+H('4e71'),H('61000054610001f0'))
 patch(0x10148,T(SW['th_tinit']),H('1d6e34144109'))
 patch(0x11764,T(SW['th_tick'])+H('6600ff46')+H('4e71')*12,H('7001122e4109023c00ef83001d4141091d6e30c530094eba00464a2e41096600ff2e'))
+# trap_damage_tail reprend les garde-fous et l'épilogue du calcul de dégâts WHP.
+assert lo[0x4d9ae:0x4d9c2] == H('4a2e412066644a2e30c9665e0c2800ff600c6756'), 'garde-fous WHP 0x4D9AE inattendus'
+assert lo[0x4da18:0x4da20] == H('422b6a10265f4e75'), 'épilogue WHP 0x4DA18 inattendu'
 patch(0x4d9c2,T(SW['th_dmg'])+H('6510604c')+H('4e71')*7,H('17416a089328600c650e0c280061600c644450e8607d603e'))
 for a,new,old in json.load(open('dm_patches.json'))['patches']:
     patch(a,H(new),H(old) if old else None)
