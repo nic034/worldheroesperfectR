@@ -1,14 +1,19 @@
--- Mesure la transaction de dégâts dans trap_hit sur le premier combat du scénario.
+-- Vérifie les dégâts de trap_hit et l'état de réaction choisi par WHP.
 return function(h, in_fight)
   local mem = h.mem
   local base_damage = 0x0a
   local reactions = {[0x990] = 0xff20, [0x991] = 0, [0x992] = 0, [0x993] = 0xff10}
+  local states = {
+    [0x990] = {ground = 0xa8, air = 0xb8}, [0x991] = {ground = 0xc6, air = 0xc7},
+    [0x992] = {ground = 0xbe, air = 0xbf}, [0x993] = {ground = 0xae, air = 0xb8},
+  }
   local players = {0x106000, 0x106100}
   local taps = {}
   local errors = {}
   local victim_id
   local hit
   local transfers = 0
+  local resolved = 0
 
   local function problem(message)
     errors[#errors + 1] = string.format("piège f%d : %s", h.frame(), message)
@@ -83,6 +88,22 @@ return function(h, in_fight)
     hit = nil
   end
 
+  local function check_state(victim, player, state)
+    local attack = mem:read_u16(victim + 0x50)
+    local expected = states[attack]
+    if not expected then return end
+    local air = mem:read_u16(victim - 0x6000) > mem:read_u16(0x10c102)
+    local target = air and expected.air or expected.ground
+    if target == 0xae and mem:read_u8(victim + 0xa13) ~= 0 then target = 0xaf end
+    print(string.format("TRAP_STATE f%d J%d attaque=%04x air=%s état=%04x",
+      h.frame(), player, attack, tostring(air), state))
+    if state == target then
+      resolved = resolved + 1
+    else
+      problem(string.format("état %04x au lieu de %04x pour %04x", state, target, attack))
+    end
+  end
+
   h.at(5, function()
     for player, base in ipairs(players) do
       taps[player] = mem:install_write_tap(base + 0x50, base + 0x51, "whpr_trap_attack_" .. player,
@@ -91,6 +112,15 @@ return function(h, in_fight)
           if in_fight() and pc >= 0x2f8800 and pc < 0x2fa000 and mask == 0xffff then
             if victim_id then problem("attaque de piège précédente sans ordre de dégâts") end
             victim_id = player
+          end
+        end)
+      local state_addr = base - 0x6000 + 0x66
+      taps["state" .. player] = mem:install_write_tap(state_addr, state_addr + 1, "whpr_trap_state_" .. player,
+        function(offset, data, mask)
+          local pc = h.cpu.state["CURPC"].value
+          -- Écriture de l'état pour une victime hors K.-O. (routage WHP 0x2DAD6).
+          if in_fight() and pc == 0x2db90 and mask == 0xffff then
+            check_state(base, player, data)
           end
         end)
     end
@@ -108,10 +138,11 @@ return function(h, in_fight)
   end)
 
   return function(expect)
-    expect(taps[1] and taps[2] and taps.damage, "observateurs des pièges absents")
+    expect(taps[1] and taps[2] and taps.damage and taps.state1 and taps.state2, "observateurs des pièges absents")
     for _, detail in ipairs(errors) do expect(false, detail) end
     expect(not victim_id, "attaque de piège sans ordre de dégâts")
     expect(not hit, "coup de piège non terminé")
     expect(transfers > 0, "aucun transfert de vie mesuré sur un coup de piège hors K.-O.")
+    expect(resolved > 0, "aucun état de réaction de piège mesuré hors K.-O.")
   end
 end

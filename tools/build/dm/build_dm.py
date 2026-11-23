@@ -212,10 +212,26 @@ for b in range(len(GROUPS)):
         put(0x262800+i, struct.pack('>I',a))
     for k in range(2):
         for wp,(slot,dst) in OBJPAL.items(): put(DMPAL+k*0x800+32*slot, rd.B('wh2',0x1000+wp*32,32))
-    # attaques système WHP (index 19) : sous-n° 0x10-0x13 = pièges WH2 (réaction WH2 0x340A6, dégâts 0x0A WH2 -> 0x10 WHP)
-    rt=rd.L('whp',rd.L('whp',0x2000a0)+19*4); dt=rd.L('whp',rd.L('whp',0x2000bc)+19*4)
-    for sub in range(0x10,0x14):
-        put(rt+2*sub, rd.B('wh2',0x340a6+2*sub,2)); put(dt+2*sub, struct.pack('>H',0x10))
+    # Attaques système WHP (index 19). Les états WH2 sol/air (0x34126/0x341A6)
+    # sont adaptés aux scripts natifs de WHP. Les tables de la banque normale restent intactes.
+    rt = rd.L('whp', rd.L('whp', 0x2000a0) + 19*4)
+    dt = rd.L('whp', rd.L('whp', 0x2000bc) + 19*4)
+    ground_table = rd.L('whp', rd.L('whp', 0x2000a8) + 19*4)
+    air_table = rd.L('whp', rd.L('whp', 0x2000ac) + 19*4)
+    trap_states = (
+        (0xa8, 0xb8),  # 0x410 : projection (WH2 0x73/0x72)
+        (0xc6, 0xc7),  # 0x411 : réaction électrique longue (WH2 0x6A/0x7A)
+        (0xbe, 0xbf),  # 0x412 : impact électrique puis chute (WH2 0x6B/0x7B)
+        (0xae, 0xb8),  # 0x413 : scie (WH2 0x69/0x72)
+    )
+    for sub, (ground, air) in enumerate(trap_states, 0x10):
+        offset = 2 * sub
+        put(rt + offset, rd.B('wh2', 0x340a6 + offset, 2))
+        put(dt + offset, struct.pack('>H', 0x10))
+        assert rd.W('whp', ground_table + offset) == 0xa0
+        assert rd.W('whp', air_table + offset) == 0xb4
+        put(ground_table + offset, struct.pack('>H', ground))
+        put(air_table + offset, struct.pack('>H', air))
     # intro « DEATH MATCH » de WH2 (lettres puis FIGHT!) : WH2 0x1A19A (contrôleur) + 0x1A8CC-0x1AB7C (lettres), fermeture du code
     IB=[(0x19f24,0x19f26),(0x19f2e,0x19f34),(0x1a19a,0x1a504),(0x1a8cc,0x1ab7c),(0x1b4d4,0x1b4d8),(0x1b8a8,0x1b8bc)]
     idst=alloc(sum(e-s for s,e in IB)+2*len(IB))
