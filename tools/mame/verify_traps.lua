@@ -31,8 +31,8 @@ return function(h, in_fight)
 
     local victim = players[player]
     local opponent = players[3 - player]
-    local y = mem:read_u16(victim - 0x6000 + 2)
-    if y >= 0xf800 then problem(string.format("cible hors limite Y : %04x", y)) end
+    local x = mem:read_u16(victim - 0x6000 + 2)
+    if x >= 0xf800 then problem(string.format("cible hors limite X : %04x", x)) end
     local attack = mem:read_u16(victim + 0x50)
     local reaction = mem:read_u16(victim + 0x44)
     local kind = mem:read_u8(victim + 0x46)
@@ -104,6 +104,18 @@ return function(h, in_fight)
     end
   end
 
+  local function check_wall_motion(object, player)
+    if mem:read_u16(object + 0x6050) ~= 0x990 then return end
+    if mem:read_u16(object + 0x60da) - mem:read_u16(object + 0x64) ~= 0xa8 then return end
+    if mem:read_u8(object + 0x60dc) ~= 1 then return end
+    local wall = mem:read_u8(object + 0x605a)
+    local dx = mem:read_u16(object + 0x0e)
+    if wall & 0x80 == 0 or dx == 0 then return end
+    if (wall & 1 ~= 0) ~= (dx < 0x8000) then
+      problem(string.format("J%d repoussé vers le mur, côté=%02x vitesse=%04x", player, wall, dx))
+    end
+  end
+
   h.at(5, function()
     for player, base in ipairs(players) do
       taps[player] = mem:install_write_tap(base + 0x50, base + 0x51, "whpr_trap_attack_" .. player,
@@ -114,13 +126,20 @@ return function(h, in_fight)
             victim_id = player
           end
         end)
-      local state_addr = base - 0x6000 + 0x66
+      local object = base - 0x6000
+      local state_addr = object + 0x66
       taps["state" .. player] = mem:install_write_tap(state_addr, state_addr + 1, "whpr_trap_state_" .. player,
         function(offset, data, mask)
           local pc = h.cpu.state["CURPC"].value
           -- Écriture de l'état pour une victime hors K.-O. (routage WHP 0x2DAD6).
           if in_fight() and pc == 0x2db90 and mask == 0xffff then
             check_state(base, player, data)
+          end
+        end)
+      taps["wall" .. player] = mem:install_write_tap(object + 2, object + 3, "whpr_trap_wall_" .. player,
+        function(offset, data, mask)
+          if in_fight() and h.cpu.state["CURPC"].value == 0x9c58 and mask == 0xffff then
+            check_wall_motion(object, player)
           end
         end)
     end
@@ -138,7 +157,8 @@ return function(h, in_fight)
   end)
 
   return function(expect)
-    expect(taps[1] and taps[2] and taps.damage and taps.state1 and taps.state2, "observateurs des pièges absents")
+    expect(taps[1] and taps[2] and taps.damage and taps.state1 and taps.state2
+      and taps.wall1 and taps.wall2, "observateurs des pièges absents")
     for _, detail in ipairs(errors) do expect(false, detail) end
     expect(not victim_id, "attaque de piège sans ordre de dégâts")
     expect(not hit, "coup de piège non terminé")

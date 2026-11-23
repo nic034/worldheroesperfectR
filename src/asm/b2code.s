@@ -8,6 +8,7 @@ tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H2, 0xef9c,B2_H1, 0xf3ec,B
         .long   TH_TICK,B2_TICK, TH_TINIT,B2_TINIT, 0xd1c2,B2_AFTPAL, TH_BARS,B2_BARS
         .long   0x5c4a2,B2_RE, 0x4d2c4,LIFEA, 0x9caa,B2_VBL
         .long   0xf4ca,B2_LAYI, HRF,B2_INTRO, 0x120e0,B2_RES, THBON,B2_BON, THCIN,B2_CIN
+        .long   0x16078,B2_MOTION
         .long   0,0
         .org    0xe0
 | points d'entrée à adresse fixe (utilisés par le code WH2 relogé de l'arbitre)
@@ -348,7 +349,7 @@ trbox:  clr.l   -0xdc0(%a6)
 1:      movem.l %d1-%d4,-(%sp)          | boîte du piège, modifiée par le moteur
 2:      jsr     0xac84
         beq.s   5f
-        cmpi.w  #0xf800,2(%a0)         | WH2 0x204350 : limite Y de la cible
+        cmpi.w  #0xf800,2(%a0)         | WH2 0x204350 : limite X de la cible
         bcs.s   4f
         subq.w  #1,%d0                 | d0 = nombre de candidats restants moins un
         bcs.s   3f
@@ -662,6 +663,36 @@ B2_RE:  tst.b   0x105f0f                | (essai) coup de piège demandé
         movem.l (%sp)+,%d0-%d7/%a0-%a5
 skip:   addq.l  #4,%sp                  | machine de fin de round WHP sautée (pas de K.-O. WHP)
 9:      rts
+| Projection au sol après un coup de mur 0x990. WHP 0xA8 oriente sa
+| vitesse d'après le personnage. Le mur fournit le sens dans $605A.
+| L'état 0xB8 en l'air lit déjà ce champ. Conserver la vitesse WHP.
+B2_MOTION:
+        cmpi.w  #0x990,0x6050(%a5)
+        bne.s   .Lmotion
+        cmpi.b  #1,0x60dc(%a5)         | première phase avec recul de l'état 0xA8
+        bne.s   .Lmotion
+        btst    #7,0x605a(%a5)
+        beq.s   .Lmotion
+        move.l  %d0,-(%sp)
+        move.w  0x60da(%a5),%d0
+        sub.w   0x64(%a5),%d0
+        cmpi.w  #0xa8,%d0
+        bne.s   .Lrestore_motion
+        btst    #0,0x605a(%a5)
+        beq.s   .Lmotion_left
+        tst.w   0xe(%a5)
+        bpl.s   .Lrestore_motion
+        bra.s   .Lreverse_motion
+.Lmotion_left:
+        tst.w   0xe(%a5)
+        ble.s   .Lrestore_motion
+.Lreverse_motion:
+        neg.w   0xe(%a5)
+.Lrestore_motion:
+        move.l  (%sp)+,%d0
+.Lmotion:
+        jmp     0x16078
+
 | ===================== Coup de piège (WH2 0x2C692) =====================
 | a0 = joueur touché, d0 = n° d'attaque WH2 (0x410-0x413). WHP : n° système 0x980 + sous-n° (tables de la banque remplies
 | avec les valeurs WH2 : réaction $6044/$6045, dégâts), dégâts appliqués par WHP 0x4D534 (adversaire crédité, tir à la corde).
