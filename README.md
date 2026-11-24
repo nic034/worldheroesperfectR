@@ -56,7 +56,7 @@ avec des palettes codées, puis `tools/art/logo_inputs.py` en tire `logo_can.jso
 `tools/art/pattern_perfect.py` (trame du MODE SELECT) et `tools/art/r_titre.py` (R du titre). Si MAME ne trouve pas
 les listes logicielles `wh2`/`whp`, donner leur dossier par `WHPR_HASHPATH`.
 
-Contrôle : sur deux dossiers vierges, deux passages donnent un `whpdm.zip` de contenu identique, et les 18 scénarios
+Contrôle : sur deux dossiers vierges, deux passages donnent un `whpdm.zip` de contenu identique, et les 21 scénarios
 passent. Les 8 entrées C produites sont identiques octet pour octet aux fichiers de référence du projet, `logo_can.json`
 et `logo_iso.png` aussi. Seule la banque 1 de `dm-p2` diffère du ZIP construit avec les captures historiques : 97
 octets de RAM WH2 (0x10E202-0x10E206, 0x10E900+) relevés à un autre instant. L'écran MODE SELECT reste identique
@@ -119,7 +119,7 @@ python3 tools/mame/test_modes.py --all
 python3 tools/analyse/sound_commands.py work/wh2.zip --music-only
 ```
 
-`--all` sélectionne les 18 scénarios existants (5 sélecteur, 8 stages, 5 pièges). Ce n'est pas une validation visuelle ni un test de combat NORMAL complet. Le second outil recense les entrées 0x40 ignorées par l'extension Z80 pour les commandes préfixées par `snd68`, dans les deux tables WH2. Il ne porte pas encore le séquenceur musical. Test de l'inventaire sur données synthétiques : 512 entrées, routage, lecture ZIP/brute, taille invalide et filtrage CSV. Validation du build et des combats réels non exécutée pour cette révision : dumps locaux et MAME non accessibles dans le banc courant.
+`--all` sélectionne les 21 scénarios existants (5 sélecteur, 8 stages, 5 pièges, 3 séries de victoires à deux joueurs ; `--series` lance ces trois derniers). Ce n'est pas une validation visuelle ni un test de combat NORMAL complet. Le second outil recense les entrées 0x40 ignorées par l'extension Z80 pour les commandes préfixées par `snd68`, dans les deux tables WH2. Il ne porte pas encore le séquenceur musical. Test de l'inventaire sur données synthétiques : 512 entrées, routage, lecture ZIP/brute, taille invalide et filtrage CSV. Validation du build et des combats réels non exécutée pour cette révision : dumps locaux et MAME non accessibles dans le banc courant.
 
 ### Préparer les archives originales directement (sans mkset.py)
 

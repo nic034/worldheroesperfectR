@@ -79,6 +79,8 @@ vartab: .byte   1,4,5,4,1,4,1,4
 | libèrent le combat ($4120) : départ retardé pour finir juste avant le contrôleur WHP (entrées des persos WHP conservées).
         .equ    IFLAG,0x105f70          | WH2 $422F
         .equ    INTRO,0x105f0c          | WH2 $4338
+        .equ    STRK1,0x105f4f          | séries de victoires (WH2 $6069 du joueur 1 / 2) : octets libres derrière les tampons de barre
+        .equ    STRK2,0x105f6f
 B2_INTRO:
         st.b    0x106072                | comme WHP 0x1D3E0 (demande par perso, lue en 0x4648C)
         st.b    0x106172
@@ -110,6 +112,7 @@ B2_RES: move.b  0x105f07,%d0            | WH2 0xC33A : C46 = 2 -> attendre les c
         move.b  #2,0x105f07             | temps écoulé sans K.-O. : chacun marche vers son coin (B2_PIN)
         bra.s   8f
 1:      jsr     RESWIN
+        bsr.w   streakup
         jsr     RESTXT
 2:      lea     -0x8000(%a6),%a5
         moveq   #0,%d0
@@ -135,12 +138,33 @@ B2_RES: move.b  0x105f07,%d0            | WH2 0xC33A : C46 = 2 -> attendre les c
         cmp.w   %d1,%d0
         bcs.s   8b
         jsr     RESWIN                  | vainqueur et texte (WH2 0xC876), drapeau de l'arbitre (C46 = 3)
+        bsr.w   streakup
         jsr     RESTXT
         move.b  #3,0x105f07
         move.w  #0x40,0x105f78
 6:      subq.w  #1,0x105f78
         bcc.s   8b
         bra.w   2b
+| séries de victoires (WH2 0xC9F8 / 0xCA48, après le texte de résultat) : le gagnant ajoute 1 (saturé à 0xFF), le perdant
+| repart à 0 ; égalité : rien. WHP n'a pas $6069 ; $4130 (WHP 0x12104) : 1 = joueur 1 perdant, 2 = joueur 2 perdant.
+streakup:
+        move.b  0x4130(%a6),%d0
+        andi.b  #3,%d0
+        beq.s   9f
+        cmpi.b  #3,%d0
+        beq.s   9f
+        cmpi.b  #1,%d0
+        bne.s   1f
+        clr.b   STRK1
+        addq.b  #1,STRK2
+        bcc.s   9f
+        st      STRK2
+        rts
+1:      clr.b   STRK2
+        addq.b  #1,STRK1
+        bcc.s   9f
+        st      STRK1
+9:      rts
 | bonus (WHP état 4, 0x11E3A : clr $3056 ; jsr 0x12ADA -> TRAP #15 th_bon) : en DM, bonus de WH2 (0xCAC0 relogé, appelé à
 | chaque image comme l'état 4 de WH2 ; NO BONUS si l'ordinateur gagne, sinon LIFE/TIME/TOTAL ajoutés au score), puis
 | les 0x80 images de l'état 5 de WH2 ; $3056 posé à la fin (attendu par l'état 5 de WHP).
@@ -604,7 +628,7 @@ B2_TITLE:
         rts
 | choix du stage DM (appelé par le crochet de stage, banque 2 posée provisoirement) :
 | comme WH2 0xAD6A : stage = personnage adverse + 0x10 (table WH2 -> id WHP), 1 joueur = adversaire ordinateur ;
-| 2 joueurs = personnage du joueur 2 (WH2 : joueur sans victoire consécutive ; compteur absent de WHP) ;
+| 2 joueurs = personnage du joueur sans série de victoires (WH2 0xAD92 ; séries STRK1/STRK2 tenues par streakup) ;
 | personnage sans stage DM dans WH2 (Jack, Ryofu, Zeus, Neo-Dio, Gokuu) -> stage aléatoire (décision de Nicolas).
 | retour d0.w = banque DM du stage
 B2_STAGE:
@@ -616,9 +640,23 @@ B2_STAGE:
         move.b  0x105f7f,%d0
         bra.s   2f
 0:      lea     0x106104,%a0            | joueur 2 (personnage + 1 en $6004)
-        cmpi.b  #2,0x10b408             | seul le joueur 2 en jeu -> adversaire = joueur 1
-        bne.s   1f
+        move.b  0x10b408,%d0            | joueurs en jeu : bit 0 = joueur 1, bit 1 = joueur 2
+        btst    #0,%d0
+        bne.s   6f
+        clr.b   STRK1                   | WH2 0xAC84 : un joueur absent perd sa série
+6:      btst    #1,%d0
+        bne.s   7f
+        clr.b   STRK2
+7:      cmpi.b  #2,%d0                  | seul le joueur 2 en jeu -> adversaire = joueur 1
+        bne.s   8f
         lea     0x106004,%a0
+8:      cmpi.b  #3,%d0                  | 2 joueurs (WH2 0xAD92) : personnage du joueur sans série de victoires
+        bne.s   1f
+        tst.b   STRK1                   | série du joueur 1 (ou deux séries, cas que WH2 laisse sans changement) : joueur 2
+        bne.s   1f
+        tst.b   STRK2
+        beq.s   1f                      | aucune série : joueur 2
+        lea     0x106004,%a0            | série du joueur 2 seule : personnage du joueur 1
 1:      moveq   #0,%d0
         move.b  (%a0),%d0
         subq.b  #1,%d0
