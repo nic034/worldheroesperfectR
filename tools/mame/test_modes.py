@@ -79,6 +79,7 @@ def main():
     parser.add_argument("--case", choices=(*SCENARIOS, *STAGE_BANKS, *TRAP_CASES), action="append", dest="cases")
     parser.add_argument("--stages", action="store_true", help="tester les huit stages Deathmatch")
     parser.add_argument("--traps", action="store_true", help="tester les collisions des cinq stages à pièges offensifs")
+    parser.add_argument("--all", action="store_true", help="tester le sélecteur, les huit stages et les cinq pièges")
     args = parser.parse_args()
 
     executable = shutil.which(args.mame)
@@ -91,7 +92,11 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     rompath = ";".join(map(str, paths))
     failed = False
-    selected = args.cases or []
+    selected = list(args.cases or [])
+    if args.all:
+        selected.extend(SCENARIOS)
+        selected.extend(STAGE_BANKS)
+        selected.extend(TRAP_CASES)
     if args.stages:
         selected.extend(STAGE_BANKS)
     if args.traps:
