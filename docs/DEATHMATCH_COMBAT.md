@@ -320,11 +320,36 @@ Les routines ont donné les mêmes positions et vitesses horizontales dans **9 9
 - **Vérifié sous MAME** (`verify_series.lua`, 3 scénarios de `test_modes.py --series`) : personnages 1 et 6 → sans série stage 0x18 (joueur 2), série du joueur 2 imposée → stage 0x19 (joueur 1) ; K.-O. du joueur 1 → séries 00/01 à la fin du compte.
 - **Sauts vers le coin** : l'écart noté plus haut (« WH2 enchaîne plusieurs sauts, WHP R un seul ») venait de la géométrie de l'essai, pas du code. Mesuré avec le joueur à terre au coin gauche (`corner3.lua`) : WHP R fait deux sauts, de 0x7880 à 0xA71F puis jusqu'à 0xCC00, comme WH2 (`corner2.lua`, deux sauts de 0x6F80 à 0xC800). Un seul saut apparaît seulement quand le coin est à moins d'un saut. Reste non porté : l'état 0x12 de WH2 à l'arrivée (0x23C56).
 
+## Étude de la musique WH2 des stages DM (24/11) : faisable, rien de porté
+
+**Commandes réellement envoyées par WH2** (relevé de 0x320000 pendant un combat DM, `tools/mame/ymlog.lua`, 8 stages forcés) : `ff` puis `fc` + piste de la table alternative, à l'ouverture du combat.
+Stages WH2 0x12, 0x16, 0x1A : `fc 28` ; 0x13, 0x17 : `fc 1D` ; 0x15, 0x19 : `fc 50` ; 0x1C : `fc 16`. **Quatre pistes** à porter, pas 80 : l'inventaire de 80 entrées 0x40 compte toutes les entrées de la table, pas celles que les stages DM utilisent.
+Le reste de la séquence (`db`, `16`, `87`, `1B B5`…) est identique d'un stage à l'autre et ce sont des voix et des effets.
+
+**Ce qui déclenche la musique** (blocage sélectif des commandes dans un vrai combat, stage 0x13) : sans l'octet de piste `1D`, plus aucune note FM. Bloquer `16`, `87` ou `1B B5` ne change rien. Bloquer `db` fait démarrer la musique environ 2 s plus tôt : la voix de FIGHT! retarde l'entrée de la piste (la piste elle-même commence environ 4 s après la commande avec les deux voix).
+
+**Le pilote Z80 de WH2 n'est pas celui de WHP.** Zone fixe 0x0000-0x7FFF : 10 % d'octets identiques seulement (3 377 sur 32 768). Pas de réemploi du séquenceur de WHP sur les données de WH2. Le pilote WH2 est un SNK « Ver 1.5b » complet (RAM 0xF800-0xFFFF entière). Désassemblage obtenu par le débogueur de MAME (`tools/mame/dasm_z80.lua`).
+
+**Volume mesuré** (`ymlog.lua` avec `ALLOW`/`ALLOWUNTIL` : seules `ff`, `fc` et la piste passent, tous les autres effets du jeu sont bloqués ; 160 s de relevé par piste ; `tools/analyse/ym_tracks.py`) :
+
+| commande | écritures YM hors acquittements | après suppression des répétitions | boucle estimée | timer A |
+|---|---|---|---|---|
+| `fc 1D` | 44 450 | 31 048 | 33,2 s (concordance 1,00) | 4,8 ms |
+| `fc 28` | 33 660 | 21 613 | 7,05 s (0,86) ou 95,7 s (0,91), à trancher | 6,1 ms |
+| `fc 50` | 35 188 | 24 979 | 52,9 s (0,996) | 4,05 ms |
+| `fc 16` | 42 727 | 28 497 | 54,6 s (0,92) | 5,0 ms |
+
+Chaque piste mélange FM (14-15 000 écritures), ADPCM-A (9-15 000) et ADPCM-B (4-17 000) : ce ne sont pas des percussions seules. Une boucle représente quelques milliers d'écritures, soit de l'ordre de 25 à 30 Ko par piste codée à trois octets, donc moins de 150 Ko pour les quatre.
+
+**Piste envisagée (non validée)** : enregistrer pour chaque piste les écritures YM2610 produites par le pilote WH2 (intro + une boucle), les rejouer dans le pilote WHP par un crochet sur l'interruption du timer A avec les mêmes valeurs de timer que WH2 (le tempo vient de 0x24/0x25), et recoder les adresses d'échantillons ADPCM-A/B de WH2 vers l'espace V de WHP (même méthode que `build_snd.py`). Aucun séquenceur à réécrire ; l'équivalence se vérifie en comparant les écritures YM de WHP R à celles de WH2.
+Points ouverts : (1) ADPCM-B : taille et recopie des échantillons de musique dans la V-ROM ; (2) conflits de canaux ADPCM-A entre musique rejouée et effets de WHP, que son allocateur ne connaît pas ; (3) effet du changement de période du timer A sur les effets du pilote WHP ; (4) piste `28` : boucle ; (5) fin de piste : WH2 envoie `ff` à la fin du combat.
+**Piège rencontré** : une commande écrite depuis Lua en 0x320001 n'arrive pas jusqu'au Z80 (aucune lecture du verrou de commandes) alors que les écritures du jeu arrivent. Les relevés isolés se font donc dans un vrai combat, en bloquant les commandes inutiles avec `ALLOW`.
+
 ## Reste à faire
 
 1. **Valider la révision complète sous MAME** avec le BIOS et les données locales du constructeur. Relancer les scénarios NORMAL, Deathmatch, huit arènes et cinq arènes à pièges. Comparer en match avec WH2 le moment des impacts, le rendu et la trajectoire jusqu'au retour au contrôle, les interactions de la glisse avec les prises et les collisions, le compte et le relevé, les trois chutes et le temps écoulé. Vérifier aussi le déroulement visuel du choix de mode et de l'écran VS.
 2. **Compléter les réactions de l'IA Deathmatch** sur les profils WHP. Tester les ripostes pendant l'étourdissement et le comportement qui déclenche D dans WH2. Couvrir les deux côtés du terrain, les pièges et les personnages propres à WHP.
-3. **Compléter l'audio Deathmatch**. Prendre en charge les commandes musique 0x40 dans l'extension Z80 et comparer le volume des effets SSG entre WH2 et WHP R.
+3. **Compléter l'audio Deathmatch**. Musique : quatre pistes à rejouer, voir l'étude ci-dessus. Comparer aussi le volume des effets SSG entre WH2 et WHP R.
 4. **Vérifier les cas spéciaux d'impact**. Rechercher les transformations WHP qui justifient un traitement équivalent à WH2 0x2C794, actuellement neutralisé.
 5. **Valider sur cartouche**. Tester les banques P2 jusqu'à la banque 7, l'adressage des sprites et les extensions M1/V, puis contrôler le défilement ligne à ligne et l'audio sur le matériel cible.
 
