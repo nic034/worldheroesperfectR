@@ -358,3 +358,11 @@ du panorama est à -159 ou moins (caméra contre le mur), comme dans WH2.
 Tests pièges : nouveau scénario `tools/mame/stgtrap.lua` (aller-retours vers chaque mur en frappant), au lieu du simple
 aller-retour de `stg.lua` dont le contact avec un piège dépendait du hasard du combat (trap_1a ratait, trap_17/19 aussi
 selon la construction). Résultat : 5 modes, 8 stages, 5 pièges OK.
+
+
+## Reprise sur les dumps utilisateur (24/11/2026)
+
+- Les trois archives originales ont été ouvertes et leurs CRC ZIP contrôlés. Normalisation locale réussie : WHP C1/C2, inversion des deux moitiés de 2 Mio ; C3–C6, réduction des doublons strictement identiques. Les 25 composants des deux jeux et les 5 composants BIOS uniques sont acceptés par `tools/build/prepare_inputs.py`. UniBIOS 4.0 authentifié par CRC et SHA1 de référence.
+- Audio : inventaire réel par `tools/analyse/sound_commands.py` : 80 entrées préfixables de type 0x40 (table alternative WH2, commandes 0x04–0x53 incluses), aucune dans la plage préfixable de la table principale. Attention : entrées, pas nombre de morceaux distincts. Le portage du séquenceur reste nécessaire. Les 8 préconditions binaires des patches M1 de `build_snd.py` correspondent au M1 WHP fourni. Analyse indépendante des 256 descripteurs ADPCM-A : 112 réemplois directs, 136 plages distinctes ajoutées, occupation V4 0xCA500 octets, marge 0x135B00. Aucun test d'écoute ni mesure SSG.
+- Impact spécial : inspection statique du P1 WH2 au PC 0x2C794 : la routine lit le mot 8(a0), compare les seuils d'image 0x46D4, 0x4710, 0x475C et 0x4764, puis, sur le chemin retenu, échange a0/a5 et appelle 0x29548 puis 0x2C7C8. Cela confirme une condition dépendante de l'image, et non une réaction générique applicable à tous les personnages. Identifier les images équivalentes et le rôle des deux appels dans WHP avant d'activer le relais. Aucun portage de ce cas revendiqué.
+- Limites : MAME, binutils m68k, z80asm et Capstone indisponibles dans le banc local ; le téléchargement réseau des outils n'a pas pu être réalisé. Captures MODE SELECT et ressources graphiques générées toujours absentes. Aucun build complet, aucune validation de combat ni test physique réalisé dans cette session. Les quatre points de la feuille de route restent ouverts.
