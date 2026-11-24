@@ -3,7 +3,7 @@
         .equ    O,0x20950c
         .section .b2,"ax"
 | table du répartiteur TRAP #15 (adresse fixe 0x2F8800 dans toutes les banques DM) : cible WHP -> routine DM
-tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H2, 0xef9c,B2_H1, 0xf3ec,B2_POSR
+tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H2L, 0xef9c,B2_H1L, 0xf3ec,B2_POSR
         .long   0x17c0a,B2_OBJ, 0x1d33e,B2_TITLE, TH_LIFE,B2_LIFE, TH_DMG,B2_DMG
         .long   TH_TICK,B2_TICK, TH_TINIT,B2_TINIT, 0xd1c2,B2_AFTPAL, TH_BARS,B2_BARS
         .long   0x5c4a2,B2_RE, 0x4d2c4,LIFEA, 0x9caa,B2_VBL
@@ -309,6 +309,22 @@ B2_PIN: jsr     0x200292
 | (C46 = 1) et au temps écoulé (C46 = 2), y compris pour l'ordinateur : Z = 1 (entrée gardée) dans ces deux cas.
 | K.-O. (WHP 0x4D9EA : éclair de palette, banque de palettes 1 pendant 0x20 images) : absent du K.-O. DM de WH2
 B2_NOFL: rts
+
+| Caméra horizontale (WHP 0x16A86/0x16AF6 : $3010 compte les pas d'un pixel, ±160).
+| Mesuré sous MAME (compteur du panorama $21A) : WH2 fait défiler ses arènes DM jusqu'à ±160 pixels, sauf la cage
+| WH2 0x1C dont la caméra reste fixe (0). WHP R la faisait défiler : colonnes du panorama que WH2 n'affiche jamais
+| (sol noir, piliers de la cage coupés). Sur 0x1C seulement, le pas est refusé : $3010 rétabli, d0=0, la boucle
+| de WHP s'arrête sans déplacer la caméra. (Les pièges des autres stages dépendent du compteur à ±159 : ne pas brider.)
+B2_H2L: cmpi.b  #0x1c,0x3005(%a6)
+        bne.w   B2_H2
+        addq.w  #1,0x3010(%a6)          | $3010 déjà décrémenté par l'appelant
+        moveq   #0,%d0
+        rts
+B2_H1L: cmpi.b  #0x1c,0x3005(%a6)
+        bne.w   B2_H1
+        subq.w  #1,0x3010(%a6)
+        moveq   #0,%d0
+        rts
 B2_CIN: cmpi.b  #1,0x105f07
         beq.s   9f
         cmpi.b  #2,0x105f07

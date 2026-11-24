@@ -1,0 +1,10 @@
+local base=dofile("scripts/stg.lua")
+return function(h)
+  h.at(10,function()
+    h.m.debugger:command("bpset 20973c,1,{printf \"A d3=%d d2=%x\",d3,d2; g}")
+    h.m.debugger:command("bpset 209596,1,{printf \"H1 216=%x\",w@10821a; g}")
+    h.m.debugger:command("bpset 209652,1,{printf \"H2 216=%x\",w@10821a; g}")
+    h.m.debugger:command("g") end)
+  h.at(tonumber(os.getenv("DUMPF") or "2999"),function() local L=manager.machine.debugger.consolelog; for i=1,#L do print('CL '..L[i]) end end)
+  base(h)
+end

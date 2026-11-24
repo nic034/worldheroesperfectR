@@ -33,7 +33,7 @@ def run_scenario(name, executable, rompath, output, timeout):
     if stage_case in STAGE_BANKS:
         env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_stage.lua"),
                    WHPR_STAGE_CASE=name, WHPR_STAGE_BANK=str(STAGE_BANKS[stage_case]),
-                   WHPR_SCENARIO=str(MAME_SCRIPTS / "stg.lua"),
+                   WHPR_SCENARIO=str(MAME_SCRIPTS / ("stgtrap.lua" if name in TRAP_CASES else "stg.lua")),
                    GAME="whp", S=stage_case.removeprefix("stage_"), T="2600", TAG=name)
         env["WHPR_TRAPS_SCRIPT"] = str(MAME_SCRIPTS / "verify_traps.lua") if name in TRAP_CASES else ""
     else:

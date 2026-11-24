@@ -341,3 +341,20 @@ Limite restante, assumée : quand le moteur de sprites WHP tourne pendant les li
 Éclair du K.-O. : WHP passe en banque de palettes 1 pendant 0x20 images (0x4D9EA, $30B0). En DM cette banque n'est pas
 préparée → écran entièrement noir ; WH2 n'a pas d'éclair au K.-O. DM → supprimé en DM (relais 0x4D9CC, B2_NOFL).
 Mode normal inchangé (éclair blanc vérifié).
+
+## Cage (WH2 0x1C) : caméra fixe, sol et piliers complets
+
+Symptôme : sur la cage, sol grillagé noir sur la gauche et pilier gauche absent, quel que soit le ciel tiré.
+Mesure sous MAME du compteur de colonnes du panorama ($21A, ±160) : WH2 fait défiler ses arènes DM
+(0x12 -158/+116, 0x13 -161/0, 0x15 -138/+6, 0x16 -65/+160, 0x17 -157/+80, 0x19 -161/+14, 0x1A -147/+35) sauf la cage,
+où la caméra reste à 0. WHP R la faisait défiler jusqu'à ±160 : le panorama redessinait des colonnes que WH2
+n'affiche jamais (colonnes A 9-23 vides).
+
+Correction : sites TRAP 0xF334/0xEF9C (pas de caméra de WHP 0x16A86/0x16AF6) → B2_H2L/B2_H1L. Sur le stage 0x1C le pas
+est refusé ($3010 rétabli, d0=0 : la boucle de WHP s'arrête sans bouger la caméra) ; sinon panorama WH2 inchangé.
+Ne pas brider les autres stages : les pièges de 0x17 et 0x19 (code WH2 0x2FD314…) ne se déclenchent que si le compteur
+du panorama est à -159 ou moins (caméra contre le mur), comme dans WH2.
+
+Tests pièges : nouveau scénario `tools/mame/stgtrap.lua` (aller-retours vers chaque mur en frappant), au lieu du simple
+aller-retour de `stg.lua` dont le contact avec un piège dépendait du hasard du combat (trap_1a ratait, trap_17/19 aussi
+selon la construction). Résultat : 5 modes, 8 stages, 5 pièges OK.
