@@ -4,7 +4,7 @@ Le titre, le MODE SELECT et ses sons sont intégrés. Le combat dispose des huit
 
 ## Validation depuis un checkout propre
 
-Le [README](../README.md#construire-sous-linux-ou-wsl) liste les entrées de construction. Il faut encore valider le ZIP de bout en bout dans MAME avec les dumps et captures de référence. La reprise des captures du logo reste à documenter ou automatiser.
+Le [README](../README.md#construire-sous-linux-ou-wsl) liste les entrées de construction. La chaîne archives d'origine → captures MAME → construction → 18 scénarios est automatisée et vérifiée (`prepare_inputs.py`, `prepare_captures.sh`, `rebuild.sh`, `test_modes.py --all`).
 
 Le banc `tools/mame/test_modes.py` vérifie les transitions du sélecteur et les résultats en RAM. Avec `--stages`, il couvre le chargement, la banque, l’initialisation du défilement et le premier décompte pour les huit stages Deathmatch. Avec `--traps`, il relève les collisions des cinq stages qui infligent des dégâts et vérifie la réaction et le transfert de vie. Les essais sur le set de référence restent à effectuer sous MAME. En combat, comparer à WH2 le rendu et le placement des pièges, le compte et le relevé, et le temps écoulé. Relever le comportement de l'IA sur plusieurs personnages, y compris ceux propres à WHP.
 

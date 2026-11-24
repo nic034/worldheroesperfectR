@@ -41,25 +41,37 @@ Détails : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 Installer GNU binutils pour m68k (`binutils-m68k-linux-gnu`), `z80asm`, Python 3.9 ou ultérieur et Capstone (`python3 -m pip install capstone`). MAME (0.264 utilisé dans les essais du projet) sert à la capture et au lancement. Pillow sert aux outils dans `tools/art/`.
 
-Le répertoire de travail contient les entrées locales suivantes.
+### Chaîne complète depuis les trois archives d'origine (vérifiée le 24/11/2026)
+
+```sh
+python3 tools/build/prepare_inputs.py /chemin/wh2.zip /chemin/whp.zip /chemin/neogeo.zip work
+bash tools/build/prepare_captures.sh work          # MAME : MODE SELECT de WH2, logo de WHP, tuiles C
+bash tools/build/rebuild.sh work build
+python3 tools/mame/test_modes.py --all --rompath "build;work"
+```
+
+`prepare_captures.sh` lance MAME deux fois (≈ 10 s) : `tools/mame/w6.lua` relève RAM, palettes et VRAM à l'entrée du
+MODE SELECT de WH2 ; `tools/mame/logo_capture.lua` rend le logo de WHP au titre (image 2680) et dans la démo (image 2960)
+avec des palettes codées, puis `tools/art/logo_inputs.py` en tire `logo_can.json` et `logo_iso.png`, entrées de
+`tools/art/pattern_perfect.py` (trame du MODE SELECT) et `tools/art/r_titre.py` (R du titre). Si MAME ne trouve pas
+les listes logicielles `wh2`/`whp`, donner leur dossier par `WHPR_HASHPATH`.
+
+Contrôle : sur deux dossiers vierges, deux passages donnent un `whpdm.zip` de contenu identique, et les 18 scénarios
+passent. Les 8 entrées C produites sont identiques octet pour octet aux fichiers de référence du projet, `logo_can.json`
+et `logo_iso.png` aussi. Seule la banque 1 de `dm-p2` diffère du ZIP construit avec les captures historiques : 97
+octets de RAM WH2 (0x10E202-0x10E206, 0x10E900+) relevés à un autre instant. L'écran MODE SELECT reste identique
+image par image (21 instantanés comparés).
+
+Le répertoire de travail contient alors :
 
 | Chemin sous `work/` | Entrée |
 |---|---|
-| `whp.zip` | Set WHP normalisé aux noms MAME, dont `090-p1.p1`, `090-m1.m1` et `064-v2.v2` |
-| `wh2/057-p1.rom`, `057-m1.rom`, `057-s1.rom`, `057-v1.rom`, `057-v2.rom` | Dumps WH2, tous dans `wh2/` |
-| `wh2_ms_ram.bin`, `wh2_ms_pal.bin`, `wh2_ms_vram.bin` | Captures RAM, palettes et VRAM prises ensemble à l'entrée du MODE SELECT par `tools/mame/w6.lua` |
-| `c/wh2-c1.c1` à `c/wh2-c6.c6`, `c/dm-c9.c9`, `c/dm-c10.c10` | Entrées C déjà préparées. Les scripts `tools/art/pattern_perfect.py` et `tools/art/r_titre.py` prennent les captures du logo et le dossier de sortie en arguments |
+| `whp.zip`, `wh2.zip`, `neogeo.zip`, `aes.zip` | Sets MAME normalisés (`prepare_inputs.py`) |
+| `wh2/057-*.rom` | Dumps WH2 |
+| `wh2_ms_ram.bin`, `wh2_ms_pal.bin`, `wh2_ms_vram.bin` | Captures du MODE SELECT (`prepare_captures.sh`, `tools/mame/w6.lua`) |
+| `c/wh2-c1.c1` à `c/wh2-c6.c6`, `c/dm-c9.c9`, `c/dm-c10.c10` | Tuiles C générées (`prepare_captures.sh`) |
 
-Si nécessaire, `tools/analyse/mkset.py` prépare les ZIP MAME à partir de l'arborescence historique des dumps. Il lit `WHPR_WORK_DIR` (par défaut `work/`) et accepte le dossier de sortie en premier argument. Il est prévu pour les dumps historiques dont les moitiés de 2 Mio de `090-c1.rom` et `090-c2.rom` sont inversées par rapport à MAME. Si les fichiers sont déjà au format MAME, fournir directement le ZIP normalisé.
-
-Pour reprendre les captures depuis la racine du dépôt, placer `wh2.zip` et `neogeo.zip` dans `work/` et lancer :
-
-```sh
-WHPR_WORK_DIR="$PWD/work" DRIVE_SCRIPT="$PWD/tools/mame/w6.lua" \
-  mame neogeo wh2 -rompath "$PWD/work" -autoboot_script "$PWD/tools/mame/drive.lua"
-```
-
-Le message `SNAP frame` confirme les trois captures. La compilation convertit `wh2_ms_vram.bin` en blocs de VRAM pour le chargeur 68000. Un fichier historique `work/env_vram.bin` est accepté et prend la priorité si présent. `tools/mame/w11.lua` reste disponible pour relever les écritures VRAM en texte.
+Si nécessaire, `tools/analyse/mkset.py` prépare les ZIP MAME à partir de l'arborescence historique des dumps (moitiés de 2 Mio de `090-c1.rom` et `090-c2.rom` inversées). Un fichier historique `work/env_vram.bin` est accepté et prend la priorité sur `wh2_ms_vram.bin`. `tools/mame/w11.lua` reste disponible pour relever les écritures VRAM en texte.
 
 ```sh
 bash tools/build/rebuild.sh --check

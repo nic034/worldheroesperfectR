@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Produit sous MAME les entrées capturées de WHP R à partir des archives originales préparées par prepare_inputs.py :
+#   wh2_ms_ram.bin, wh2_ms_pal.bin, wh2_ms_vram.bin  (entrée du MODE SELECT de WH2, tools/mame/w6.lua)
+#   c/wh2-c1..c6, c/dm-c9, c/dm-c10                   (trame « WORLD HEROES PERFECT » et R du titre)
+# Usage : bash tools/build/prepare_captures.sh DOSSIER_DE_TRAVAIL [mame]
+# Les listes logicielles de MAME (wh2, whp) doivent être trouvées : WHPR_HASHPATH=dossier « hash » de MAME si besoin.
+# Le dossier doit contenir wh2.zip, whp.zip, neogeo.zip, aes.zip et wh2/057-c*.rom (sortie de prepare_inputs.py).
+set -euo pipefail
+work=$(cd "${1:?dossier de travail}" && pwd)
+mame=${2:-mame}
+root=$(cd "$(dirname "$0")/../.." && pwd)
+hashpath=${WHPR_HASHPATH:-}
+if [[ -z "$hashpath" && -d /usr/share/games/mame/hash ]]; then hashpath=/usr/share/games/mame/hash; fi
+hashopt=(); [[ -n "$hashpath" ]] && hashopt=(-hashpath "$hashpath")
+mamecmd=("$mame" "${hashopt[@]}" -video none -sound none -nothrottle -noautosave -skip_gameinfo -rompath "$work"
+         -autoboot_script "$root/tools/mame/drive.lua")
+tmp=$(mktemp -d "$work/.captures.XXXXXX")
+trap 'rm -rf -- "$tmp"' EXIT
+
+for f in wh2.zip whp.zip neogeo.zip aes.zip wh2/057-c1.rom; do
+    [[ -e "$work/$f" ]] || { printf 'manquant : %s/%s (lancer prepare_inputs.py)\n' "$work" "$f" >&2; exit 1; }
+done
+
+printf 'MODE SELECT de WH2…\n'
+(cd "$tmp" && WHPR_WORK_DIR="$work" DRIVE_SCRIPT="$root/tools/mame/w6.lua" \
+    timeout 600 "${mamecmd[@]}" neogeo wh2 > "$tmp/w6.log" 2>&1) || true
+grep -q "SNAP frame" "$tmp/w6.log" || { printf 'capture MODE SELECT absente (voir %s)\n' "$tmp/w6.log" >&2; trap - EXIT; exit 1; }
+
+printf 'Logo de WHP (titre et démo)…\n'
+mkdir -p "$tmp/logo"
+(cd "$tmp" && OUT="$tmp/logo" DRIVE_SCRIPT="$root/tools/mame/logo_capture.lua" \
+    timeout 600 "${mamecmd[@]}" aes -bios unibios40 -cart whp > "$tmp/logo.log" 2>&1) || true
+for f in title_idx.png demo_idx.png demo_pal.bin; do
+    [[ -s "$tmp/logo/$f" ]] || { printf 'capture du logo absente : %s\n' "$f" >&2; trap - EXIT; exit 1; }
+done
+python3 "$root/tools/art/logo_inputs.py" "$tmp/logo" "$tmp/art"
+
+printf 'Tuiles C…\n'
+mkdir -p "$work/c"
+python3 "$root/tools/art/pattern_perfect.py" "$work/wh2/" "$tmp/art/logo_iso.png" "$work/c/"
+python3 "$root/tools/art/r_titre.py" "$tmp/art/logo_can.json" "$work/c/"
+printf 'Captures prêtes dans %s\n' "$work"
