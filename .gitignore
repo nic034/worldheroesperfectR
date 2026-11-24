@@ -17,3 +17,4 @@
 /roms/
 /build/
 /work/
+__pycache__/
