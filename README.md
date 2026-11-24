@@ -108,3 +108,13 @@ python3 tools/analyse/sound_commands.py work/wh2.zip --music-only
 ```
 
 `--all` sélectionne les 18 scénarios existants (5 sélecteur, 8 stages, 5 pièges). Ce n'est pas une validation visuelle ni un test de combat NORMAL complet. Le second outil recense les entrées 0x40 ignorées par l'extension Z80 pour les commandes préfixées par `snd68`, dans les deux tables WH2. Il ne porte pas encore le séquenceur musical. Test de l'inventaire sur données synthétiques : 512 entrées, routage, lecture ZIP/brute, taille invalide et filtrage CSV. Validation du build et des combats réels non exécutée pour cette révision : dumps locaux et MAME non accessibles dans le banc courant.
+
+### Préparer les archives originales directement (sans mkset.py)
+
+```sh
+python3 tools/build/prepare_inputs.py "/chemin/wh2.zip" "/chemin/whp.zip" "/chemin/neogeo.zip" work
+```
+
+Le dossier de sortie doit être nouveau. Le programme vérifie taille et CRC des ROMs, normalise les noms, inverse les moitiés C1/C2 WHP si nécessaire et réduit C3–C6 uniquement si les deux moitiés sont identiques. Il produit les sets originaux MAME WH2/WHP, les sets BIOS MVS/AES et les dumps WH2 requis par le constructeur. Le manifeste SHA1/CRC est local. Il ne crée ni données MODE SELECT ni graphismes de remplacement.
+
+Essai sur les trois archives fournies le 24/11/2026 : 11 ROMs WH2, 14 ROMs WHP et 5 composants BIOS uniques acceptés. UniBIOS 4.0 confirmé par CRC32 A7AAB458 et SHA1 938a0bda7d9a357240718c2cec319878d36b8f72. Renormalisation des deux sets identique ; rejet d'une moitié C3 modifiée et d'un dossier de sortie déjà existant vérifiés. Les commandes MAME et les assembleurs restent indisponibles dans le banc de cette session ; aucune validation dynamique revendiquée.
