@@ -99,3 +99,12 @@ python3 tools/mame/test_modes.py --traps
 ```
 
 Le scénario dirige le joueur vers les bords et observe les contacts sans déclencher le coup via le point d'essai RAM. Chaque journal indique le joueur touché, l'attaque `0x990–0x993` et les valeurs de vie avant et après. Le banc contrôle le code de réaction et vérifie les dégâts attendus selon l'état du combat. Il exige au moins un transfert hors K.-O. sur chacune des cinq arènes. `--case trap_16` cible la scie de l'usine. La comparaison visuelle des décors et des animations reste un essai distinct.
+
+### Régression complète et inventaire audio
+
+```sh
+python3 tools/mame/test_modes.py --all
+python3 tools/analyse/sound_commands.py work/wh2.zip --music-only
+```
+
+`--all` sélectionne les 18 scénarios existants (5 sélecteur, 8 stages, 5 pièges). Ce n'est pas une validation visuelle ni un test de combat NORMAL complet. Le second outil recense les entrées 0x40 ignorées par l'extension Z80 pour les commandes préfixées par `snd68`, dans les deux tables WH2. Il ne porte pas encore le séquenceur musical. Test de l'inventaire sur données synthétiques : 512 entrées, routage, lecture ZIP/brute, taille invalide et filtrage CSV. Validation du build et des combats réels non exécutée pour cette révision : dumps locaux et MAME non accessibles dans le banc courant.
