@@ -260,7 +260,7 @@ Les traces 68000 couvrent 70 mises à jour par scénario. Sur 304 cas près des 
 - **Mur de pointes** (WH2 0x17 / WHP R 0x19, n° 0x410) : identique au même rythme (étincelle +12, éclaboussure +18, victime plaquée jusqu'à +36, chute à +42).
 - **Explosions** (stade WH2 0x15 / WHP R 0x17 et jungle WH2 0x16 / WHP R 0x18, n° 0x411) : les objets du piège sont présents dans les deux jeux (colonnes d'explosion de la jungle). **Écart sur la victime** :
   - Dans WH2, elle prend l'image 0x5800, une grande flamme, quel que soit le personnage (vérifié sur les personnages 02 et 0x0E). Elle est projetée de 0x1800 en 24 images, de façon constante.
-  - Dans WHP R, elle joue la réaction de brûlure du personnage WHP (boules de feu, puis silhouette brûlée ; image 0x778C pour Hanzo). Elle est projetée d'environ 0x466D en 24 images, soit près de 3 fois plus loin.
+  - Dans WHP R, elle joue la réaction de brûlure du personnage WHP (boules de feu, puis silhouette brûlée ; image 0x778C pour Hanzo). Elle est projetée d'environ 0x466D en 24 images, soit près de 3 fois plus loin. **Corrigé le 25/11 : réaction de WH2 portée (ci-dessous).**
 - **Éclair** (WH2 0x19 / WHP R 0x1A) : aucun coup capté dans la fenêtre de l'essai, à refaire.
 
 **Réaction « flamme » de WH2 aux explosions : relevé pour le portage (25/11, décision de Nicolas : reprendre la réaction de WH2)**
@@ -274,11 +274,14 @@ Les traces 68000 couvrent 70 mises à jour par scénario. Sur 304 cas près des 
   - ph7-8 : images de chute propres au personnage jusqu'au sol.
   Mesuré : retour au contrôle vers +117 images.
 - **Images** : 0x5800-0x580C sont de type 3, palette WH2 0x2E. Ces numéros sont déjà pris dans WHP : il faudra les renuméroter.
-- **Plan de portage** :
-  1. Recopier les 4 images (renumérotées) et la palette 0x2E dans les banques DM.
-  2. Ajouter un état « flamme » libre pour chaque personnage de WHP, avec le gestionnaire de réaction de WHP équivalent.
-  3. Écrire son script : ph0-6 de WH2 traduits (0x60 → 0x4C pour le saut en phase 6 ; atterrissage final → état de relevé de WHP), ph7-8 avec les images de chute du personnage WHP.
-  4. Diriger la réaction du coup 0x991 (sol et air), en DM seulement, vers cet état.
+- **Portage fait (25/11)** (`tools/build/dm/build_dm.py`, bloc « Réaction flamme ») :
+  - États WHP libres de chaque personnage (classe 0, script de remplissage, aucun test dans le code de WHP) : 0xC8 vol en flamme au sol, 0xC9 en l'air, 0xCA et 0xCB rebond puis chute. Classe 12, celle de l'état 0xB8 de WHP (projection en l'air), patchée dans la P1 pour les 19 personnages, avec les pointeurs de scripts.
+  - Le vol (phases 0-5 de WH2) atterrit sur 0xCA/0xCB phase 0 au lieu de « même état phase 6 ». L'atterrissage passe dans les deux cas par le changement d'état (WHP 0x15346 → 0x15404) : l'enchaînement est le même.
+  - Scripts traduits de ceux de WH2, personnage par personnage (14 personnages communs) : attributs et vitesses repris tels quels ; état de relevé WH2 0x1A → WHP 0x1C et son de chute WH2 0x93 → WHP 0x0C, d'après la paire WH2 0x72 / WHP 0xB8. Images de chute de WH2 vérifiées égales à celles de l'état 0xB8 de WHP. Les 5 personnages propres à WHP prennent le script du personnage 0 de WH2 avec leurs images de chute de l'état 0xB8. Après déduplication : 1 492 octets.
+  - Images 0x5800-0x580C de WH2 renumérotées 0xDFFC, 0xDFF8, 0xDFF4, 0xDFF0 (premiers numéros libres de WHP en partant de 0xDFFC). Palette WH2 0x2E en case 53 des palettes DM, soit la palette 0xF5 en combat.
+  - Seules les banques 4 et 5 (stades WHP 0x17 et 0x18, les seuls à infliger le coup 0x411) contiennent scripts et images. Les scripts sont en tête de la zone de données, à la même adresse 0x2FB000 dans les deux banques. Les autres banques gardent 0xC6/0xC7 dans la table de réaction : 0x411 n'y survient pas.
+  - Mesuré (`tools/mame/flamelog.lua`, Fuuma touché au sol sur 0x17) : mêmes images, même hauteur à chaque image et mêmes changements de phase que WH2 de +1 à +86 (atterrissage +65, relevé +86). Coup en l'air (0xC9 → 0xCB, saut contre le mur) et victime J2 (Johnny, jungle 0x18) également vérifiés, couleurs de la flamme conformes à l'écran. Recul horizontal : −0x100 par image comme WH2 ; sur un essai, la distance totale diffère de WH2 (0x4880 contre 0x5100) parce que le recul ralentit à mi-vol. La cause n'est pas établie ; la caméra ou la position de l'adversaire est probable, mais pas vérifiée.
+  - Hors périmètre de cette reprise : le gestionnaire WH2 0x23AAE (palette du personnage remise à partir de la phase 7) n'a pas d'équivalent nécessaire. Dans WHP, `$20` vaut 0 pour un joueur et les images du personnage gardent leur palette.
 
 **Glisse du décor aquatique**. WH2 0x2C5C0 s'applique aux stages 0x12 et 0x1D, qui partagent le même décor. Ils correspondent au stage WHP R 0x15. Le relais de déplacement ajoute une vitesse horizontale par joueur, remise à zéro au chargement. Au sol, la marche accélère de `|vitesse demandée| >> 7` par image. Quand le script demande une vitesse nulle, la glisse freine de `|vitesse courante| >> 5` jusqu'à l'arrêt. Les autres mouvements initialisent la vitesse de glisse à partir de la vitesse WHP bornée à ±0x400. La vitesse du joueur en l'air, en prise ou pendant l'arrêt du combat suit son chemin WHP.
 

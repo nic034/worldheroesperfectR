@@ -55,4 +55,4 @@ Stub : si un joueur a rejoint pendant l'écran, retour au PLAYER SELECT (comme W
 
 ## 6. Combat Deathmatch
 
-Les banques 2 à 7 accueillent les huit stages et le code de combat Deathmatch. Le mode utilise la barre de vie unique, la minuterie à 200 et le compte de l'arbitre. Le relevé en combat, les pièges, la fin de round et l'IA sont détaillés dans [DEATHMATCH_COMBAT.md](DEATHMATCH_COMBAT.md). Les écarts encore à traiter figurent dans [SUITE.md](SUITE.md).
+Les banques 2 à 7 accueillent les huit stages et le code de combat Deathmatch. Réaction « flamme » de WH2 aux explosions : la P1 fixe la classe (12) et les pointeurs de scripts des états libres 0xC8-0xCB de chaque personnage ; scripts à 0x2FB000 et images 0xDFF0-0xDFFC (palette 0xF5) dans les banques 4 et 5 seulement. Le mode utilise la barre de vie unique, la minuterie à 200 et le compte de l'arbitre. Le relevé en combat, les pièges, la fin de round et l'IA sont détaillés dans [DEATHMATCH_COMBAT.md](DEATHMATCH_COMBAT.md). Les écarts encore à traiter figurent dans [SUITE.md](SUITE.md).

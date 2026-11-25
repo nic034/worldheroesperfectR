@@ -103,6 +103,82 @@ def frame_blob(i):
                 elif b&0x40: r-=d[o+1]+1; o+=2          # suite de cases vides
                 else: assert d[o+1]==0,(hex(i),'palette relative'); o+=4; r-=1
     return p,mp-p,bytes(d)
+# Réaction « flamme » de WH2 au coup d'explosion 0x411 (WH2 états 0x6A au sol / 0x7A en l'air, script WH2 0x80000[4*(perso*0x100+état)]).
+# WHP : 4 états libres par personnage (classe 0, script de remplissage) : 0xC8/0xC9 = vol en flamme (sol/air), 0xCA/0xCB = rebond puis chute
+# (phases 6 à 9 de WH2 : l'atterrissage du vol passe par le changement d'état WHP 0x15404, comme l'atterrissage « même état phase 6 » de WH2).
+# Images de flamme WH2 0x5800-0x580C (palette WH2 0x2E) renumérotées dans des numéros libres de WHP ; banques des stages à explosions seulement.
+OBJPAL[0x2e]=(53,0xf5)
+FLAME_SRC=[0x5800,0x5804,0x5808,0x580c]
+FLAME_IDS=[i for i in range(0xdffc,0x8000,-4) if rd.L('whp',0x262800+i)==0x272800 and i not in OBJIDS and i!=0xe57c][:4]
+FLAME_STAGES={0x15,0x16}                      # stades WH2 dont les pièges portent le coup 0x411 (WHP 0x17 et 0x18)
+FLAME_ST={0x6a:0xc8,0x7a:0xc9}; FLAME_LAND={0x6a:0xca,0x7a:0xcb}
+NCHAR=19                                      # blocs de 0x180 états de WHP (0x59C84 : classes, [0x5D500] : scripts)
+SCRT=rd.L('whp',0x5d500)
+def whp_entries(a):                           # script WHP : liste d'entrées (image, attributs, commandes) jusqu'à la fin
+    out=[]
+    while True:
+        w=rd.W('whp',a)
+        if w==0xffff: return out
+        if w==0xfffe: out.append(None); a+=4; continue          # boucle
+        if 0xff00<=w<0xfffd: return out                         # changement d'état
+        # 0xFFFD : attributs seuls, même disposition qu'une entrée avec image
+        attr=rd.L('whp',a+2); a+=6; cmds=[]
+        while (w2:=rd.W('whp',a))&0x8000:
+            c=(-w2)&0xffff; n=2 if c==0x60 else 0 if c in (0x30,0x48,0x58,0x64,0x68,0x6c) or 0x88<=c<=0xa8 else 1
+            cmds.append((c,[rd.W('whp',a+2+2*i) for i in range(n)])); a+=2+2*n
+        out.append((w,attr,cmds)); a+=2
+def wh2_flame(ch,st):                         # script WH2 de l'état st -> entrées (image, attributs, commandes, durée) ou ('BOUCLE',n,ph) / ('FIN',)
+    a=rd.L('wh2',0x80000+4*(ch*0x100+st)); out=[]
+    while True:
+        w=rd.W('wh2',a)
+        if w==0xffff: out.append(('FIN',)); return out
+        if w==0xfffe: out.append(('BOUCLE',rd.B('wh2',a+2,1)[0],rd.B('wh2',a+3,1)[0])); a+=4; continue
+        assert w<0x8000,(hex(a),hex(w))
+        attr=rd.L('wh2',a+2); a+=6; cmds=[]
+        while (w2:=rd.W('wh2',a))&0x8000:
+            c=(-w2)&0xffff; assert c in (8,0xc,0x10,0x60),(hex(a),hex(c))
+            cmds.append((c,rd.W('wh2',a+2))); a+=4
+        out.append((w,attr,cmds,rd.W('wh2',a))); a+=2
+def flame_scripts(ch):
+    """scripts WHP (octets) du personnage WHP ch (bloc 0..18) : {état WHP: script}. Personnages 14-18 (absents de WH2) : modèle du perso 0
+    de WH2 avec leurs propres images de chute (phases 4 et 5 de leur état WHP 0xB8, comme pour les persos 0-13)."""
+    b8=whp_entries(rd.L('whp',SCRT+4*(ch*0x180+0xb8)))
+    fall=(b8[4][0],b8[5][0])
+    res={}
+    for st in (0x6a,0x7a):
+        e=wh2_flame(ch if ch<14 else 0,st)
+        assert e[5]==('BOUCLE',0,1) and e[9]==('BOUCLE',0,8) and e[10]==('FIN',),e
+        if ch<14: assert (e[7][0],e[8][0])==fall,(ch,hex(e[7][0]),hex(e[8][0]),[hex(x) for x in fall])
+        def enc(ent,img=None):
+            w,attr,cmds,dur=ent; img=img if img is not None else w
+            if img in FLAME_SRC: img=FLAME_IDS[FLAME_SRC.index(img)]
+            o=struct.pack('>HI',img,attr)
+            for c,p in cmds:
+                o+=struct.pack('>H',(-c)&0xffff)
+                if c==0x60:
+                    s,ph=p>>8,p&0xff
+                    if s==st: assert ph==6; o+=struct.pack('>HH',FLAME_LAND[st],0)   # « même état phase 6 » -> état de rebond
+                    else: assert (s,ph)==(0x1a,0); o+=struct.pack('>HH',0x1c,0)      # relevé : WH2 0x1A = WHP 0x1C (cf. WH2 0x72 / WHP 0xB8)
+                elif c==0x10: assert p==0x93; o+=struct.pack('>H',0x0c)               # son de chute : WH2 0x93 = WHP 0x0C (WH2 0x72 / WHP 0xB8)
+                else: o+=struct.pack('>H',p)
+            return o+struct.pack('>H',dur)
+        res[FLAME_ST[st]]=b''.join(enc(x) for x in e[:5])+bytes.fromhex('fffe0001ffff')
+        res[FLAME_LAND[st]]=enc(e[6])+enc(e[7],fall[0])+enc(e[8],fall[1])+bytes.fromhex('fffe0002ffff')
+    return res
+FLAME=[flame_scripts(ch) for ch in range(NCHAR)]
+FLAMEBLK=bytearray(); FLAMEOFF={}
+for ch in range(NCHAR):
+    for st,s in FLAME[ch].items():
+        if s not in FLAMEOFF: FLAMEOFF[s]=len(FLAMEBLK); FLAMEBLK+=s
+FLAMEBLK=bytes(FLAMEBLK)
+for ch in range(NCHAR):                       # P1 : classe 12 (gestionnaire de l'état WHP 0xB8) et pointeurs de scripts (banques à explosions)
+    filler=rd.L('whp',SCRT+4*(ch*0x180+0xcc))
+    for st,s in FLAME[ch].items():
+        i=ch*0x180+st
+        assert rd.B('whp',0x59c84+i,1)[0]==0 and rd.L('whp',SCRT+4*i)==filler,(ch,hex(st))
+        p1(0x59c84+i,bytes([rd.B('whp',0x59c84+ch*0x180+0xb8,1)[0]]))
+        p1(SCRT+4*i,struct.pack('>I',DATA+FLAMEOFF[s]))
+print('flamme WH2 : images',[hex(i) for i in FLAME_IDS],'scripts',len(FLAMEBLK),'octets')
 source = Path(__file__).resolve().parents[3] / 'src/asm/b2code.s'
 TH = {l.split()[2]:int(l.split()[0],16) for l in open('dmsw.sym') if len(l.split())==3}
 PH = {l.split()[2]:int(l.split()[0],16) for l in open('palhelp.sym') if len(l.split())==3}
@@ -113,6 +189,10 @@ for b in range(len(GROUPS)):
         cur[0]=(cur[0]+al-1)&~(al-1); a=cur[0]; cur[0]+=n; assert cur[0]<=R1,'banque pleine'; return a
     def put(a,data): bank[a-0x200000:a-0x200000+len(data)]=data
     put(DMPAL,b'\0'*0x1000); put(REFA,bytes(refbin))
+    flame=bool(FLAME_STAGES&set(GROUPS[b]))
+    if flame:                                          # scripts de flamme en tête de la zone de données : même adresse dans chaque banque concernée
+        assert alloc(len(FLAMEBLK))==DATA
+        put(DATA,FLAMEBLK)
     pairs=[]; traps=[]; bankids=set()
     for k in range(len(GROUPS[b])):
         S=GROUPS[b][k]; ID=IDS[S]
@@ -122,7 +202,7 @@ for b in range(len(GROUPS)):
             tb,tc,tids,text,ts3=trapport.stage(TH_)
             tscr=sorted(trapport.scripts); tsites=list(trapport.idsites)
             bad=[hex(i) for i in tids if rd.B('wh2',rd.L('wh2',0x295000+i)+6)[0]!=0]
-            def libre(i): return 0<i<0xe000 and rd.L('whp',0x262800+i)==0x272800 and i not in OBJIDS and i not in bankids and i!=0xe57c
+            def libre(i): return 0<i<0xe000 and rd.L('whp',0x262800+i)==0x272800 and i not in OBJIDS and i not in bankids and i not in FLAME_IDS and i!=0xe57c
             delta=None
             for dd in sorted(range(-0x2000,0x2000,4),key=abs):     # n° d'images occupés dans WHP : décalage de tout le jeu d'images
                 if all(libre(i+dd) for i in tids): delta=dd; break
@@ -135,7 +215,7 @@ for b in range(len(GROUPS)):
         COMP=sorted(set(rd.W('wh2',0x4f978+2*i) for i in range(14))) if S==0x12 else []   # compagnon de l'arbitre (WH2 0x4F936, images 0x2900-0x2934, type 0)
         for i in COMP: tpals|=trapport.pals0(rd.L('wh2',0x295000+i))
         used=sorted((set(rd.B('wh2',a)[0] for a in L['pals'])|set(rd.B('wh2',a)[0] for a in P['pals'])|tpals)-{0})
-        assert len(used)<=63
+        assert len(used)<=48                     # cases 48-60 : palettes d'objets (OBJPAL)
         remap={old:0xc0+i for i,old in enumerate(used)}; remap[0]=0
         pbase=DMPAL+k*0x800
         for i,old in enumerate(used): put(pbase+32*i, rd.B('wh2',0x1000+src[old]*32,32))
@@ -210,6 +290,10 @@ for b in range(len(GROUPS)):
     for i in OBJIDS:
         p,mo,blob=frame_blob(i); a=alloc(len(blob)); blob=bytearray(blob); blob[12:16]=struct.pack('>I',a+mo); put(a,bytes(blob))
         put(0x262800+i, struct.pack('>I',a))
+    if flame:
+        for src,dst in zip(FLAME_SRC,FLAME_IDS):
+            p,mo,blob=frame_blob(src); a=alloc(len(blob)); blob=bytearray(blob); blob[12:16]=struct.pack('>I',a+mo); put(a,bytes(blob))
+            put(0x262800+dst, struct.pack('>I',a))
     for k in range(2):
         for wp,(slot,dst) in OBJPAL.items(): put(DMPAL+k*0x800+32*slot, rd.B('wh2',0x1000+wp*32,32))
     # Attaques système WHP (index 19). Les états WH2 sol/air (0x34126/0x341A6)
@@ -220,7 +304,7 @@ for b in range(len(GROUPS)):
     air_table = rd.L('whp', rd.L('whp', 0x2000ac) + 19*4)
     trap_states = (
         (0xa8, 0xb8),  # 0x410 : projection (WH2 0x73/0x72)
-        (0xc6, 0xc7),  # 0x411 : réaction électrique longue (WH2 0x6A/0x7A)
+        (0xc8, 0xc9) if flame else (0xc6, 0xc7),  # 0x411 : explosion -> flamme de WH2 (WH2 0x6A/0x7A ; WHP 0xC6/0xC7 hors stades à explosions)
         (0xbe, 0xbf),  # 0x412 : impact électrique puis chute (WH2 0x6B/0x7B)
         (0xae, 0xb8),  # 0x413 : scie (WH2 0x69/0x72)
     )

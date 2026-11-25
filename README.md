@@ -12,10 +12,10 @@ Hack de **World Heroes Perfect** (Neo Geo, ADK 1995) : ajout du **mode Deathmatc
 | Écran MODE SELECT de WH2 (NORMAL GAME / DEATH MATCH) | ✅ fonctionnel : 1 joueur, 2 joueurs, désaccord → tirage au sort, temps écoulé, joueur qui rejoint pendant l'écran |
 | Trame de fond « WORLD HEROES PERFECT » sur le MODE SELECT | ✅ fait |
 | Sons de WH2 du MODE SELECT (voix « DEATH MATCH », effets) | ✅ portés : commandes WH2 jouées depuis les tables WH2 (pilote Z80 étendu), 136 échantillons WH2 ajoutés en V4. Écarts : musique WH2 du MODE SELECT non portée, effets SSG au volume WHP |
-| 8 stages deathmatch | Décors, palettes, pièges et défilement du sol intégrés |
+| 8 stages deathmatch | Décors, palettes, pièges et défilement du sol intégrés ; victime des explosions en flamme comme dans WH2 (image, trajectoire et rebond identiques image par image) |
 | Règles et fin de combat | Barre unique, minuterie à 200, compte de l'arbitre, relevé, résultats et bonus intégrés |
 | Musique des combats deathmatch | ✅ les quatre pistes de WH2, rejouées par le pilote Z80 étendu à partir d'écritures YM2610 relevées sous MAME ; 100 % des notes à moins de 6 ms de WH2 (combat de 102 s par piste) |
-| IA deathmatch (1 joueur) | Déplacements d'errance bornés et déplacement vers le coin intégrés. Les réactions propres aux modes d'IA de WH2 restent à adapter |
+| IA deathmatch (1 joueur) | Déplacements d'errance bornés et déplacement vers le coin intégrés. Riposte pendant l'étourdissement et bouton D des modes d'IA de WH2 : hors périmètre (décision du 25/11) |
 | Prototype v1 « murs piégés » (hors WH2, historique) | archivé dans `src/prototype/` |
 
 ## Principe technique
