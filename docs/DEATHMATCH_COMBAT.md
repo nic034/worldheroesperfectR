@@ -320,36 +320,48 @@ Les routines ont donné les mêmes positions et vitesses horizontales dans **9 9
 - **Vérifié sous MAME** (`verify_series.lua`, 3 scénarios de `test_modes.py --series`) : personnages 1 et 6 → sans série stage 0x18 (joueur 2), série du joueur 2 imposée → stage 0x19 (joueur 1) ; K.-O. du joueur 1 → séries 00/01 à la fin du compte.
 - **Sauts vers le coin** : l'écart noté plus haut (« WH2 enchaîne plusieurs sauts, WHP R un seul ») venait de la géométrie de l'essai, pas du code. Mesuré avec le joueur à terre au coin gauche (`corner3.lua`) : WHP R fait deux sauts, de 0x7880 à 0xA71F puis jusqu'à 0xCC00, comme WH2 (`corner2.lua`, deux sauts de 0x6F80 à 0xC800). Un seul saut apparaît seulement quand le coin est à moins d'un saut. Reste non porté : l'état 0x12 de WH2 à l'arrivée (0x23C56).
 
-## Étude de la musique WH2 des stages DM (24/11) : faisable, rien de porté
+## Musique WH2 des stages DM : portée (25/11)
 
-**Commandes réellement envoyées par WH2** (relevé de 0x320000 pendant un combat DM, `tools/mame/ymlog.lua`, 8 stages forcés) : `ff` puis `fc` + piste de la table alternative, à l'ouverture du combat.
-Stages WH2 0x12, 0x16, 0x1A : `fc 28` ; 0x13, 0x17 : `fc 1D` ; 0x15, 0x19 : `fc 50` ; 0x1C : `fc 16`. **Quatre pistes** à porter, pas 80 : l'inventaire de 80 entrées 0x40 compte toutes les entrées de la table, pas celles que les stages DM utilisent.
-Le reste de la séquence (`db`, `16`, `87`, `1B B5`…) est identique d'un stage à l'autre et ce sont des voix et des effets.
+Avant ce portage, un combat DM de WHP R était **sans musique**. WHP envoie la musique du stage par 0x10EFC (site 0x101FE, début du round) : `fc` + une valeur lue dans une table indexée par `$3005`. Pour les stages DM, cette valeur est 0xFF, d'où `fc ff` (tous les sons arrêtés).
 
-**Ce qui déclenche la musique** (blocage sélectif des commandes dans un vrai combat, stage 0x13) : sans l'octet de piste `1D`, plus aucune note FM. Bloquer `16`, `87` ou `1B B5` ne change rien. Bloquer `db` fait démarrer la musique environ 2 s plus tôt : la voix de FIGHT! retarde l'entrée de la piste (la piste elle-même commence environ 4 s après la commande avec les deux voix).
+**Pistes de WH2** (relevé des commandes 0x320000 en combat DM, 8 stages forcés) : `fc 28` (stages WH2 0x12, 0x16, 0x1A = WHP 0x15, 0x18, 0x1B), `fc 1D` (0x13, 0x17 = WHP 0x16, 0x19), `fc 50` (0x15, 0x19 = WHP 0x17, 0x1A), `fc 16` (0x1C = WHP 0x1C). Quatre pistes en tout. Sans l'octet de piste, plus aucune note (vérifié par blocage sélectif) ; le reste de la séquence de début de combat de WH2 (`db`, `16`, `87`, `1B B5`) sert aux voix et aux effets.
 
-**Le pilote Z80 de WH2 n'est pas celui de WHP.** Zone fixe 0x0000-0x7FFF : 10 % d'octets identiques seulement (3 377 sur 32 768). Pas de réemploi du séquenceur de WHP sur les données de WH2. Le pilote WH2 est un SNK « Ver 1.5b » complet (RAM 0xF800-0xFFFF entière). Désassemblage obtenu par le débogueur de MAME (`tools/mame/dasm_z80.lua`).
+**Pourquoi un rejeu.** Le pilote Z80 de WH2 n'a que 10 % d'octets communs avec celui de WHP : WHP ne sait pas lire les séquences de WH2. WHP R rejoue donc les écritures YM2610 que le pilote de WH2 produit pour chaque piste.
 
-**Volume mesuré** (`ymlog.lua` avec `ALLOW`/`ALLOWUNTIL` : seules `ff`, `fc` et la piste passent, tous les autres effets du jeu sont bloqués ; 160 s de relevé par piste ; `tools/analyse/ym_tracks.py`) :
+**Relevé** (`tools/mame/wh2_music.lua`, lancé par `prepare_captures.sh`, 300 s par piste, environ 30 s de calcul chacune) : WH2 est mené jusqu'à un combat DM ; l'octet de piste envoyé au Z80 est remplacé par la piste voulue, puis toute autre commande son est bloquée. La musique joue seule et ses écritures YM2610 sont notées. Rien de ces relevés n'entre dans le dépôt : ils restent dans le dossier de travail.
 
-| commande | écritures YM hors acquittements | après suppression des répétitions | boucle estimée | timer A |
-|---|---|---|---|---|
-| `fc 1D` | 44 450 | 31 048 | 33,2 s (concordance 1,00) | 4,8 ms |
-| `fc 28` | 33 660 | 21 613 | 7,05 s (0,86) ou 95,7 s (0,91), à trancher | 6,1 ms |
-| `fc 50` | 35 188 | 24 979 | 52,9 s (0,996) | 4,05 ms |
-| `fc 16` | 42 727 | 28 497 | 54,6 s (0,92) | 5,0 ms |
+**Conversion** (`tools/build/build_music.py`, appelé par `build_snd.py`) :
+- **Tics.** Le pilote de WH2 joue sa musique sous les interruptions des timers A (tempo) et B (16 ms fixes). Toutes les écritures entre deux acquittements du timer A forment un tic. Une écriture faite sous le timer B part au tic A suivant (écart inférieur à une période A, 4 à 6 ms), dans le même ordre. Mesuré : les notes d'un tic B tombent exactement sur la grille des notes A.
+- **Boucle.** La période se choisit sur les notes (clés FM, déclenchements ADPCM), à un tic près, car les enveloppes et vibratos cadencés par le timer B tombent d'un passage à l'autre dans des tics voisins. Résultat : `1D` intro 2 311 tics + boucle 6 912 (33,2 s) ; `28` boucle 16 129 (98,7 s) ; `50` boucle 13 057 (52,9 s) ; `16` intro 2 386 + boucle 11 137 (environ 55,7 s, avec deux changements de tempo : timer A 0x2FF puis 0x2EA). Concordance des notes entre passages successifs : 0,995 à 0,999. Le retour de boucle se fait dans un silence de 4 tics.
+- **Filtrage.** Acquittements, timer B, SSG et prédiviseurs restent ceux de WHP. Les canaux ADPCM-A 3 à 5 (effets de WHP) sont retirés. Le timer A (0x24/0x25) est rejoué : WHP prend la cadence de la piste.
+- **Échantillons.** Les adresses ADPCM-A/B de WH2 sont réécrites à chaque déclenchement vers une copie dans l'espace V de WHP : 69 plages recopiées en V4 (0xCA500-0x126800), 3 déjà présentes.
+- **Encodage.** 2 octets par écriture, fin de tic, attente de n tics, banque suivante, retour de boucle (format en tête de `build_music.py`). Une écriture qui ne change pas la valeur d'un registre est retirée, sauf pour les clés, commandes ADPCM, drapeaux, timer A, fréquences FM (verrou partagé A4-AE) et adresses d'échantillons. Total : 121 339 octets pour les quatre pistes.
 
-Chaque piste mélange FM (14-15 000 écritures), ADPCM-A (9-15 000) et ADPCM-B (4-17 000) : ce ne sont pas des percussions seules. Une boucle représente quelques milliers d'écritures, soit de l'ordre de 25 à 30 Ko par piste codée à trois octets, donc moins de 150 Ko pour les quatre.
+**M1 de 256 Ko.** MAME ne banque que les 256 premiers Ko de la M1 (masque `0x3FFFF` dans `audio_cpu_banking_init`) : un premier essai avec une M1 de 512 Ko lisait le début du pilote pour la piste placée au-delà de 0x40000. Disposition : 0x20000-0x217FF banque 8 (extension, tables, moteur), 0x21800-0x3FFFF flux (122 880 octets disponibles).
 
-**Piste envisagée (non validée)** : enregistrer pour chaque piste les écritures YM2610 produites par le pilote WH2 (intro + une boucle), les rejouer dans le pilote WHP par un crochet sur l'interruption du timer A avec les mêmes valeurs de timer que WH2 (le tempo vient de 0x24/0x25), et recoder les adresses d'échantillons ADPCM-A/B de WH2 vers l'espace V de WHP (même méthode que `build_snd.py`). Aucun séquenceur à réécrire ; l'équivalence se vérifie en comparant les écritures YM de WHP R à celles de WH2.
-Points ouverts : (1) ADPCM-B : taille et recopie des échantillons de musique dans la V-ROM ; (2) conflits de canaux ADPCM-A entre musique rejouée et effets de WHP, que son allocateur ne connaît pas ; (3) effet du changement de période du timer A sur les effets du pilote WHP ; (4) piste `28` : boucle ; (5) fin de piste : WH2 envoie `ff` à la fin du combat.
-**Piège rencontré** : une commande écrite depuis Lua en 0x320001 n'arrive pas jusqu'au Z80 (aucune lecture du verrou de commandes) alors que les écritures du jeu arrivent. Les relevés isolés se font donc dans un vrai combat, en bloquant les commandes inutiles avec `ALLOW`.
+**Moteur Z80** (`src/z80/rp.asm`, banque 8 exécutée dans la fenêtre 0x8000 ; flux lu par la fenêtre 0xC000, port 0x0A ; RAM FD40-FDDF, `src/z80/rpram.inc`) :
+- **Cadence.** L'interruption du timer A (0x0E25) compte aussi pour le rejeu. La boucle principale (0x0156) traite, après la musique de WHP, autant de tics que de débordements.
+- **Départ.** Le 68000 envoie en DM, à la place de `fc ff`, `fc` + préfixe 0x04 + piste (`B2_STGMUS`, TRAP #15 sur 0x101FE, même condition `$4121` = 1 que WHP). L'extension reconnaît l'entrée 0x40 de la table alternative de WH2, arrête la musique de WHP par 0x0C86 (comme son propre départ de musique, effets conservés) et lance la piste. Le `ff` de WH2 n'est pas repris : il couperait les voix en cours. La musique VS de WHP (`fc 1b`) reste celle de WHP.
+- **Fin.** Une musique de WHP qui part (0x048F) ou la commande FF arrête le rejeu (notes FM relâchées, ADPCM-B arrêté, ADPCM-A 0-2 coupés).
+- **Partage avec les effets de WHP.** Le pilote WHP met à 8 l'octet +11h de la structure « musique » d'un canal quand un effet le prend, et le rétablit à la fin de l'effet. Structures : FM1 F980, FM2 F9C0, FM5 F900, FM6 F940, ADPCM-A n FA00+40h·n, ADPCM-B FB80. Tant qu'un canal est pris, le rejeu n'y écrit pas mais tient une ombre à jour. Quand le canal est rendu, l'ombre est réécrite : 30 registres d'instrument FM, volumes ADPCM-A, réglages ADPCM-B.
+
+**Vérifié sous MAME :**
+- **Notes.** `tools/analyse/compare_music.py` compare 102 s de combat DM par piste (vies bloquées) au relevé de WH2. Résultat : 2 735/2 735 événements de note pour `1D`, 2 058/2 058 pour `28`, 2 154/2 154 pour `50`, 3 024/3 024 pour `16`, tous à moins de 6 ms, coutures de boucle comprises. Après une couture, le rejeu peut garder un tic d'écart avec le relevé de WH2 : la période de WH2 elle-même varie d'un tic quand la piste change de tempo.
+- **Cadence.** Timer A 4,806 ms (`1D`) et 4,626 ms (début de `16`), comme WH2.
+- **Niveau.** Musique seule, piste `16`, 32 s : −23,50 dB contre −23,56 dB dans WH2 (moins de 0,15 dB d'écart par tranche de 5 s), enveloppes corrélées à 0,966.
+- **Partage des canaux.** Test forcé (FM1 et ADPCM-A 1 marqués pris pendant 5 s) : aucune écriture du rejeu sur ces canaux, les autres continuent (458 écritures), puis l'instrument FM1 et le volume ADPCM-A 1 sont rétablis à la sortie. Dans les combats mesurés, les effets de WHP n'ont utilisé que les canaux ADPCM-A 3 à 5 : le cas réel n'est pas encore observé.
+- **Banc de test.** `test_modes.py --music` : `music_16`, `music_1c`, `music_normal`. Le mode NORMAL ne lance jamais le rejeu.
+
+**Limites et points ouverts :**
+- **Commande F2 de WHP.** Elle sauvegarde l'état de la musique en FBC0-FDFF, zone où vivent l'extension (FC00) et le rejeu (FD40). Elle n'est jamais envoyée dans les parcours relevés, mais WHP a un envoi de F2 à 0xFE7C : risque déjà présent pour la banque de sons WH2.
+- **Registres communs.** Le niveau total ADPCM-A (0x01) et le LFO (0x22) sont écrits par le rejeu : ils valent aussi pour les effets de WHP.
+- **Pas d'écoute humaine.** Les comparaisons portent sur les écritures YM2610 et sur le signal audio, pas sur une écoute.
 
 ## Reste à faire
 
 1. **Valider la révision complète sous MAME** avec le BIOS et les données locales du constructeur. Relancer les scénarios NORMAL, Deathmatch, huit arènes et cinq arènes à pièges. Comparer en match avec WH2 le moment des impacts, le rendu et la trajectoire jusqu'au retour au contrôle, les interactions de la glisse avec les prises et les collisions, le compte et le relevé, les trois chutes et le temps écoulé. Vérifier aussi le déroulement visuel du choix de mode et de l'écran VS.
 2. **Compléter les réactions de l'IA Deathmatch** sur les profils WHP. Tester les ripostes pendant l'étourdissement et le comportement qui déclenche D dans WH2. Couvrir les deux côtés du terrain, les pièges et les personnages propres à WHP.
-3. **Compléter l'audio Deathmatch**. Musique : quatre pistes à rejouer, voir l'étude ci-dessus. Comparer aussi le volume des effets SSG entre WH2 et WHP R.
+3. **Compléter l'audio Deathmatch**. Musique faite (voir plus haut). Reste à comparer le volume des effets SSG entre WH2 et WHP R.
 4. **Vérifier les cas spéciaux d'impact**. Rechercher les transformations WHP qui justifient un traitement équivalent à WH2 0x2C794, actuellement neutralisé.
 5. **Valider sur cartouche**. Tester les banques P2 jusqu'à la banque 7, l'adressage des sprites et les extensions M1/V, puis contrôler le défilement ligne à ligne et l'audio sur le matériel cible.
 

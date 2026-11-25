@@ -27,6 +27,9 @@ STAGE_BANKS = {
 # Séries de victoires du Deathmatch à deux joueurs (choix du stage de WH2 0xAD92, mise à jour de WH2 0xC9F8 / 0xCA48).
 SERIES_CASES = ("stage_2p", "stage_2p_series", "series_update")
 
+# Musique Deathmatch de WH2 rejouée par l'extension Z80 (verify_music.lua).
+MUSIC_CASES = ("music_16", "music_1c", "music_normal")
+
 # 0x15 et 0x1b ont des objets de décor. 0x1c n'a pas de gestionnaire de pièges.
 TRAP_CASES = {f"trap_{stage:02x}": f"stage_{stage:02x}" for stage in range(0x16, 0x1b)}
 
@@ -35,6 +38,8 @@ def run_scenario(name, executable, rompath, output, timeout):
     stage_case = TRAP_CASES.get(name, name)
     if name in SERIES_CASES:
         env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_series.lua"), WHPR_SERIES_CASE=name)
+    elif name in MUSIC_CASES:
+        env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_music.lua"), WHPR_MUSIC_CASE=name)
     elif stage_case in STAGE_BANKS:
         env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_stage.lua"),
                    WHPR_STAGE_CASE=name, WHPR_STAGE_BANK=str(STAGE_BANKS[stage_case]),
@@ -81,11 +86,13 @@ def main():
                         help="répertoires MAME séparés par des points-virgules")
     parser.add_argument("--output", type=Path, default=ROOT / "build" / "mame-tests")
     parser.add_argument("--timeout", type=float, default=120, help="délai réel par scénario (secondes)")
-    parser.add_argument("--case", choices=(*SCENARIOS, *STAGE_BANKS, *TRAP_CASES, *SERIES_CASES), action="append", dest="cases")
+    parser.add_argument("--case", choices=(*SCENARIOS, *STAGE_BANKS, *TRAP_CASES, *SERIES_CASES, *MUSIC_CASES), action="append", dest="cases")
     parser.add_argument("--stages", action="store_true", help="tester les huit stages Deathmatch")
     parser.add_argument("--traps", action="store_true", help="tester les collisions des cinq stages à pièges offensifs")
     parser.add_argument("--series", action="store_true", help="tester les séries de victoires à deux joueurs")
-    parser.add_argument("--all", action="store_true", help="tester le sélecteur, les huit stages, les cinq pièges et les séries")
+    parser.add_argument("--music", action="store_true", help="tester la musique Deathmatch de WH2")
+    parser.add_argument("--all", action="store_true",
+                        help="tester le sélecteur, les huit stages, les cinq pièges, les séries et la musique")
     args = parser.parse_args()
 
     executable = shutil.which(args.mame)
@@ -104,12 +111,15 @@ def main():
         selected.extend(STAGE_BANKS)
         selected.extend(TRAP_CASES)
         selected.extend(SERIES_CASES)
+        selected.extend(MUSIC_CASES)
     if args.stages:
         selected.extend(STAGE_BANKS)
     if args.traps:
         selected.extend(TRAP_CASES)
     if args.series:
         selected.extend(SERIES_CASES)
+    if args.music:
+        selected.extend(MUSIC_CASES)
     for name in dict.fromkeys(selected or SCENARIOS):
         error = run_scenario(name, str(Path(executable).resolve()), rompath, args.output, args.timeout)
         status = f"ÉCHEC ({error})" if error else "OK"

@@ -10,6 +10,7 @@ tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H2L, 0xef9c,B2_H1L, 0xf3ec
         .long   0xf4ca,B2_LAYI, HRF,B2_INTRO, 0x120e0,B2_RES, THBON,B2_BON, THCIN,B2_CIN
         .long   0x16078,B2_MOTION
         .long   0x4d9cc,B2_NOFL
+        .long   0x10efc,B2_STGMUS
         .long   0,0
         .org    0xe0
 | points d'entrée à adresse fixe (utilisés par le code WH2 relogé de l'arbitre)
@@ -333,6 +334,38 @@ B2_PIN: jsr     0x200292
 | (C46 = 1) et au temps écoulé (C46 = 2), y compris pour l'ordinateur : Z = 1 (entrée gardée) dans ces deux cas.
 | K.-O. (WHP 0x4D9EA : éclair de palette, banque de palettes 1 pendant 0x20 images) : absent du K.-O. DM de WH2
 B2_NOFL: rts
+
+| musique du combat DM. WHP 0x10EFC (site 0x101FE, début du round) envoie « fc » + musique du stage lue dans une
+| table indexée par $3005 ; pour les stages DM la table donne 0xFF, d'où « fc ff » (tous les sons arrêtés, combat sans
+| musique). En DM : la piste de WH2 (au début du combat WH2 envoie « ff fc <piste> »), par « fc » + préfixe 0x04 +
+| piste (table alternative de WH2, rejouée par l'extension Z80, qui arrête la musique de WHP en cours).
+| Même condition d'envoi que WHP ($4121 = 1). Le « ff » de WH2 n'est pas repris : il couperait les voix en cours.
+| Stages WHP -> WH2 : 0x15=0x12, 0x16=0x13, 0x17=0x15, 0x18=0x16, 0x19=0x17, 0x1A=0x19, 0x1B=0x1A, 0x1C=0x1C ;
+| pistes envoyées par WH2 au début du combat (relevé MAME) : 0x12/0x16/0x1A -> 28, 0x13/0x17 -> 1D, 0x15/0x19 -> 50,
+| 0x1C -> 16.
+B2_STGMUS:
+        cmpi.b  #1,0x4121(%a6)
+        bne.s   9f
+        moveq   #0,%d0
+        move.b  0x3005(%a6),%d0
+        subi.b  #0x15,%d0
+        cmpi.b  #7,%d0
+        bhi.s   9f
+        bra.s   mussend
+9:      rts
+| d0 = stage WHP - 0x15 (0 à 7)
+mussend: movem.l %d0-%d1,-(%sp)
+        move.b  mustab(%pc,%d0.w),%d1
+        move.w  #0xfc,%d0
+        jsr     0x10d7c
+        moveq   #4,%d0
+        jsr     0x10d7c
+        move.b  %d1,%d0
+        jsr     0x10d7c
+        movem.l (%sp)+,%d0-%d1
+        rts
+mustab: .byte   0x28,0x1d,0x50,0x28,0x1d,0x50,0x28,0x16
+        .even
 
 | Caméra horizontale (WHP 0x16A86/0x16AF6 : $3010 compte les pas d'un pixel, ±160).
 | Mesuré sous MAME (compteur du panorama $21A) : WH2 fait défiler ses arènes DM jusqu'à ±160 pixels, sauf la cage

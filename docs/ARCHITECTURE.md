@@ -44,9 +44,10 @@ Stub : si un joueur a rejoint pendant l'écran, retour au PLAYER SELECT (comme W
 **Côté Z80** (`src/z80/ext.asm`, copié en RAM 0xFC00 au démarrage par un chargeur logé dans les trous des RST) :
 - crochet 1 (0x046D) : préfixe 0x04 → drapeau ; à la commande suivante, banque 8 ouverte sur la fenêtre 0x8000 (port 0x0B), lecture de l'entrée WH2 (table principale 0x8200 ou table alternative 0x8C00), copie de l'entrée et de l'échantillon converti, banque 2 rendue, puis branchement dans le pilote WHP (0x048C) ;
 - crochet 2 (0x05EF) : si l'échantillon vient de WH2, pointeur sur la copie au lieu de `(0x2E04)`.
-- type 0x40 (musique WH2) : ignoré.
+- type 0x40 (musique WH2), table alternative : rejeu de la piste (`src/z80/rp.asm`, voir [DEATHMATCH_COMBAT.md](DEATHMATCH_COMBAT.md#musique-wh2-des-stages-dm--portée-2511)) ; autres entrées 0x40 ignorées ;
+- table de sauts en FC00 (crochets 0x046D, 0x05EF, boucle principale 0x0156, interruption du timer A 0x0E25, départ de musique WHP 0x048F, commande FF).
 
-**Données** (`tools/build/build_snd.py`) : M1 256 Ko, banque 8 = extension + table de commandes WH2 (0x644A) + table d'échantillons convertie + table alternative (0x680A). Échantillons : 112 déjà présents dans les V-ROM WHP (réutilisés), 136 ajoutés dans `dm-v4` (0x600000+).
+**Données** (`tools/build/build_snd.py`) : M1 256 Ko (MAME ne banque pas au-delà), banque 8 = extension + table de commandes WH2 (0x644A) + table d'échantillons convertie + table alternative (0x680A) + table des pistes et moteur de rejeu ; 0x21800-0x3FFFF flux musicaux (`build_music.py`). Échantillons : 112 déjà présents dans les V-ROM WHP (réutilisés), 136 ajoutés dans `dm-v4` (0x600000+).
 
 **Vérifié** (trace MAME) : `68k→Z80 04 E2` → `ADPCM-A canal 5 départ 0x6BE400` (voix « DEATH MATCH » de WH2) ; sons du combat WHP inchangés (écritures YM2610, niveau audio non nul).
 

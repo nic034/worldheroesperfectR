@@ -50,7 +50,8 @@ section() {
     m68k-linux-gnu-objcopy -O binary -j "$2" "$1.elf" "$3"
 }
 
-z80asm -o ext.bin "$root/src/z80/ext.asm"
+z80asm -I "$root/src/z80" -o ext.bin "$root/src/z80/ext.asm"
+z80asm -I "$root/src/z80" -o rp.bin "$root/src/z80/rp.asm"
 python3 "$build/build_snd.py"
 python3 "$root/tools/analyse/mkimg.py" --whp-zip
 python3 "$build/gen_env.py"

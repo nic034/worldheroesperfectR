@@ -1,10 +1,18 @@
-; Extension du pilote son ADK de WHP : banque de commandes WH2
-; Préfixe 0x04 + n° de commande WH2 -> entrée de la table WH2 (copiée), échantillon WH2 (adresses converties)
+; Extension du pilote son ADK de WHP (recopiée en RAM à FC00 au démarrage) : banque de commandes WH2 et musique WH2
+; Préfixe 0x04 + n° de commande WH2 -> entrée de la table WH2 (copiée), échantillon WH2 (adresses converties).
+; Entrée de type 40h (musique) reçue par la table alternative (après FC) : rejeu de la piste WH2 (rp.asm, banque 8).
+        include "rpram.inc"
 EXTPEND: equ 0fdf0h
 USESMP:  equ 0fdf1h
 ENT:     equ 0fdf2h
 SMP:     equ 0fdf6h
         org 0fc00h
+        jp hook1                ; FC00 : 0x046D, commande < F0h
+        jp hook2                ; FC03 : 0x05EF, échantillon de l'entrée
+        jp tramp                ; FC06 : 0x0156, boucle principale
+        jp irqa                 ; FC09 : 0x0E25, débordement du timer A
+        jp mstart               ; FC0C : 0x048F, départ d'une musique de WHP
+        jp ffhook               ; FC0F : commande FF (table 0x0ABC)
 hook1:  push af
         ld a,(EXTPEND)
         or a
@@ -23,6 +31,7 @@ doext:  xor a
         ld (EXTPEND),a
         pop af
         ld c,a
+        ld (CMDSAV),a
         di
         ld a,8
         in a,(0bh)
@@ -32,6 +41,7 @@ doext:  xor a
         add hl,hl
         ld de,08200h            ; table principale WH2
         ld a,(0f81fh)           ; FC/FD actifs -> table alternative WH2 (comme le pilote)
+        ld (CMDALT),a
         or a
         jr z,tmain
         cp 0fdh
@@ -61,7 +71,7 @@ tmain:  add hl,de
         ei
         ld a,(ENT)
         cp 40h
-        jr z,drop
+        jr z,music
         or a
         jr z,go
         bit 7,a
@@ -76,6 +86,27 @@ tmain:  add hl,de
 go:     pop hl
         ld hl,ENT
         jp 048ch
+music:  ld a,(CMDALT)           ; musique WH2 : seulement les pistes rejouables (table alternative)
+        or a
+        jr z,drop
+        di
+        ld a,8
+        in a,(0bh)
+        ld a,(CMDSAV)
+        call RP_CODE            ; rp_find
+        ld a,2
+        in a,(0bh)
+        ei
+        jr z,drop
+        call rpstop
+        call 0c86h              ; arrêt de la musique de WHP (comme son départ de musique 0x04E1), effets conservés
+        di
+        ld a,8
+        in a,(0bh)
+        call RP_CODE+3          ; rp_init
+        ld a,2
+        in a,(0bh)
+        ei
 drop:   pop hl
         ret
 hook2:  ld a,(USESMP)
@@ -86,4 +117,42 @@ hook2:  ld a,(USESMP)
         ld hl,SMP
         ret
 h2n:    ld hl,(2e04h)
+        ret
+
+; boucle principale : traitement musical de WHP, puis tics du rejeu
+tramp:  call 0e56h
+        ld a,(RP_ACT)
+        or a
+        ret z
+        ld a,(RP_CNT)
+        or a
+        ret z
+        ld a,8
+        in a,(0bh)
+        call RP_CODE+6          ; rp_ticks
+        ld a,2
+        in a,(0bh)
+        ret
+
+; interruption, débordement du timer A : compteur de WHP et compteur du rejeu
+irqa:   ld hl,0f832h
+        inc (hl)
+        ld hl,RP_CNT
+        inc (hl)
+        jp 0e42h
+
+; une musique de WHP part, ou commande FF : fin du rejeu
+mstart: call rpstop
+        jp 04a5h
+ffhook: call rpstop
+        jp 0b7eh
+
+; fin du rejeu (rp_stop, banque 8)
+rpstop: di
+        ld a,8
+        in a,(0bh)
+        call RP_CODE+9
+        ld a,2
+        in a,(0bh)
+        ei
         ret

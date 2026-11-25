@@ -1,6 +1,9 @@
 # Construit M1 étendue (256 Ko) + V-ROM 4 (échantillons WH2 manquants) pour WHP R
+# M1 : 0x00000-0x1FFFF pilote de WHP (zone fixe corrigée) ; 0x20000-0x217FF banque 8 (extension : code recopié en RAM,
+# tables de commandes et d'échantillons WH2, table des pistes et moteur de rejeu rp.asm) ; 0x21800-0x3FFFF flux musicaux WH2.
 import os
 import struct
+import sys
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -34,14 +37,28 @@ for i in range(256):
         a=newmap[key]
     smp+=struct.pack('<HH',a>>8,(a+len(data)-1)>>8)+e[4:6]
 assert len(smp)==1536
+# --- musique Deathmatch de WH2 (relevés de prepare_captures.sh) : flux en M1 à 0x24000, échantillons en V4
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_music
+captures = [work / 'music' / f'wh2_trk_{t}.txt' for t in ('1d', '28', '50', '16')]
+for c in captures:
+    assert c.exists(), f'relevé musical absent : {c} (lancer prepare_captures.sh)'
+MUS0 = 0x21800                  # MAME ne banque que 256 Ko de M1 : flux entre la fin du moteur et 0x40000
+streams, tracks, pos = build_music.build([str(c) for c in captures], v2, vp, v4, pos, base, MUS0)
+assert MUS0 + len(streams) <= 0x40000, f'flux musicaux trop grands : {len(streams)} octets'
 # --- bloc étendu (fichier 0x20000 = banque 8 de la fenêtre 0x8000)
-ext=open('ext.bin','rb').read(); assert len(ext)<0x200
-blk=bytearray(0x4000)
+ext=open('ext.bin','rb').read(); assert len(ext)<=0x140, 'ext.bin déborde sur la RAM du rejeu (FD40)'
+rp=open('rp.bin','rb').read(); assert 0x1040+len(rp)<=MUS0-0x20000, 'rp.bin déborde sur les flux'
+blk=bytearray(MUS0-0x20000)
 blk[0:len(ext)]=ext
 blk[0x200:0x600]=d2[CMD2:CMD2+1024]
 blk[0x600:0xc00]=smp
 blk[0xc00:0x1000]=d2[0x680a:0x680a+1024]   # table alternative WH2
-m1+=bytes(blk)+b'\xff'*(0x20000-len(blk))
+assert len(tracks)<=0x40
+blk[0x1000:0x1000+len(tracks)]=tracks      # 0x9000 : table des pistes
+blk[0x1040:0x1040+len(rp)]=rp              # 0x9040 : moteur de rejeu
+m1+=bytes(blk)+streams
+m1+=b'\xff'*(0x40000-len(m1))
 # --- patches zone fixe
 def patch(a,new,old):
     assert m1[a:a+len(old)]==old,(hex(a),m1[a:a+len(old)].hex()); m1[a:a+len(new)]=new
@@ -54,7 +71,12 @@ patch(0x0031,H('01')+struct.pack('<H',L)+H('edb0')+H('1830'),H('00'*7))  # jr 0x
 patch(0x0069,H('3e02')+H('db0b')+H('c9'),H('00'*5))
 patch(0x0128,H('cd1900'),H('cd6701'))
 patch(0x046d,H('cd00fc'),H('6f2600'))
-patch(0x05ef,H('cd88fc'),H('2a042e'))
+patch(0x05ef,H('cd03fc'),H('2a042e'))
+# rejeu de la musique WH2 : boucle principale, interruption du timer A, départ d'une musique WHP, commande FF
+patch(0x0156,H('cd06fc'),H('cd560e'))
+patch(0x0e25,H('cd09fc00000000'),H('2132f834cd420e'))
+patch(0x048f,H('ca0cfc'),H('caa504'))
+patch(0x0ada,H('0ffc'),H('7e0b'))
 # offsets de jr exacts
 def jr(at,target):
     off=target-(at+2); assert -128<=off<128; m1[at+1]=off&0xff

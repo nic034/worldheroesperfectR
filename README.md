@@ -11,9 +11,10 @@ Hack de **World Heroes Perfect** (Neo Geo, ADK 1995) : ajout du **mode Deathmatc
 | Écran titre « World Heroes Perfect R » (R rouge sous le TM) | ✅ fait, testé MAME (AES + UniBIOS 4.0) |
 | Écran MODE SELECT de WH2 (NORMAL GAME / DEATH MATCH) | ✅ fonctionnel : 1 joueur, 2 joueurs, désaccord → tirage au sort, temps écoulé, joueur qui rejoint pendant l'écran |
 | Trame de fond « WORLD HEROES PERFECT » sur le MODE SELECT | ✅ fait |
-| Sons de WH2 du MODE SELECT (voix « DEATH MATCH », effets) | ✅ portés : commandes WH2 jouées depuis les tables WH2 (pilote Z80 étendu), 136 échantillons WH2 ajoutés en V4. Écarts : musique WH2 non portée, effets SSG au volume WHP |
+| Sons de WH2 du MODE SELECT (voix « DEATH MATCH », effets) | ✅ portés : commandes WH2 jouées depuis les tables WH2 (pilote Z80 étendu), 136 échantillons WH2 ajoutés en V4. Écarts : musique WH2 du MODE SELECT non portée, effets SSG au volume WHP |
 | 8 stages deathmatch | Décors, palettes, pièges et défilement du sol intégrés |
 | Règles et fin de combat | Barre unique, minuterie à 200, compte de l'arbitre, relevé, résultats et bonus intégrés |
+| Musique des combats deathmatch | ✅ les quatre pistes de WH2, rejouées par le pilote Z80 étendu à partir d'écritures YM2610 relevées sous MAME ; 100 % des notes à moins de 6 ms de WH2 (combat de 102 s par piste) |
 | IA deathmatch (1 joueur) | Déplacements d'errance bornés et déplacement vers le coin intégrés. Les réactions propres aux modes d'IA de WH2 restent à adapter |
 | Prototype v1 « murs piégés » (hors WH2, historique) | archivé dans `src/prototype/` |
 
@@ -45,19 +46,20 @@ Installer GNU binutils pour m68k (`binutils-m68k-linux-gnu`), `z80asm`, Python 3
 
 ```sh
 python3 tools/build/prepare_inputs.py /chemin/wh2.zip /chemin/whp.zip /chemin/neogeo.zip work
-bash tools/build/prepare_captures.sh work          # MAME : MODE SELECT de WH2, logo de WHP, tuiles C
+bash tools/build/prepare_captures.sh work          # MAME : MODE SELECT de WH2, logo de WHP, tuiles C, musique DM
 bash tools/build/rebuild.sh work build
 python3 tools/mame/test_modes.py --all --rompath "build;work"
 ```
 
-`prepare_captures.sh` lance MAME deux fois (≈ 10 s) : `tools/mame/w6.lua` relève RAM, palettes et VRAM à l'entrée du
+`prepare_captures.sh` lance MAME six fois (≈ 2 min) : `tools/mame/w6.lua` relève RAM, palettes et VRAM à l'entrée du
 MODE SELECT de WH2 ; `tools/mame/logo_capture.lua` rend le logo de WHP au titre (image 2680) et dans la démo (image 2960)
 avec des palettes codées, puis `tools/art/logo_inputs.py` en tire `logo_can.json` et `logo_iso.png`, entrées de
-`tools/art/pattern_perfect.py` (trame du MODE SELECT) et `tools/art/r_titre.py` (R du titre). Si MAME ne trouve pas
+`tools/art/pattern_perfect.py` (trame du MODE SELECT) et `tools/art/r_titre.py` (R du titre) ; `tools/mame/wh2_music.lua`
+relève pendant 300 s chacune des quatre pistes Deathmatch de WH2 (`work/music/`, rejouées par l'extension Z80). Si MAME ne trouve pas
 les listes logicielles `wh2`/`whp`, donner leur dossier par `WHPR_HASHPATH`.
 
 Contrôle : sur deux dossiers vierges, deux passages donnent un `whpdm.zip` de contenu identique, et les 21 scénarios
-passent. Les 8 entrées C produites sont identiques octet pour octet aux fichiers de référence du projet, `logo_can.json`
+passent (vérification du 24/11, avant la musique ; la musique ajoute 3 scénarios, 24 au total). Les 8 entrées C produites sont identiques octet pour octet aux fichiers de référence du projet, `logo_can.json`
 et `logo_iso.png` aussi. Seule la banque 1 de `dm-p2` diffère du ZIP construit avec les captures historiques : 97
 octets de RAM WH2 (0x10E202-0x10E206, 0x10E900+) relevés à un autre instant. L'écran MODE SELECT reste identique
 image par image (21 instantanés comparés).
@@ -119,7 +121,7 @@ python3 tools/mame/test_modes.py --all
 python3 tools/analyse/sound_commands.py work/wh2.zip --music-only
 ```
 
-`--all` sélectionne les 21 scénarios existants (5 sélecteur, 8 stages, 5 pièges, 3 séries de victoires à deux joueurs ; `--series` lance ces trois derniers). Ce n'est pas une validation visuelle ni un test de combat NORMAL complet. Le second outil recense les entrées 0x40 ignorées par l'extension Z80 pour les commandes préfixées par `snd68`, dans les deux tables WH2. Il ne porte pas encore le séquenceur musical. Test de l'inventaire sur données synthétiques : 512 entrées, routage, lecture ZIP/brute, taille invalide et filtrage CSV. Validation du build et des combats réels non exécutée pour cette révision : dumps locaux et MAME non accessibles dans le banc courant.
+`--all` sélectionne les 24 scénarios existants (5 sélecteur, 8 stages, 5 pièges, 3 séries de victoires à deux joueurs, 3 musique ; `--series` et `--music` lancent ces groupes). Ce n'est pas une validation visuelle ni un test de combat NORMAL complet. Le second outil recense les entrées 0x40 ignorées par l'extension Z80 pour les commandes préfixées par `snd68`, dans les deux tables WH2. La musique DM est rejouée à partir de relevés (voir `docs/DEATHMATCH_COMBAT.md`). Test de l'inventaire sur données synthétiques : 512 entrées, routage, lecture ZIP/brute, taille invalide et filtrage CSV. Validation du build et des combats réels non exécutée pour cette révision : dumps locaux et MAME non accessibles dans le banc courant.
 
 ### Préparer les archives originales directement (sans mkset.py)
 
