@@ -355,7 +355,7 @@ Avant ce portage, un combat DM de WHP R était **sans musique**. WHP envoie la m
 **Limites et points ouverts :**
 - **Commande F2 de WHP.** Elle sauvegarde l'état de la musique en FBC0-FDFF, zone où vivent l'extension (FC00) et le rejeu (FD40). Elle n'est jamais envoyée dans les parcours relevés, mais WHP a un envoi de F2 à 0xFE7C : risque déjà présent pour la banque de sons WH2.
 - **Registres communs.** Le niveau total ADPCM-A (0x01) et le LFO (0x22) sont écrits par le rejeu : ils valent aussi pour les effets de WHP.
-- **Pas d'écoute humaine.** Les comparaisons portent sur les écritures YM2610 et sur le signal audio, pas sur une écoute.
+- **Écoute.** Nicolas a écouté les extraits du stage 0x1C (WH2 d'origine, WHP R musique seule, WHP R en combat avec voix et coups) le 25/11 : conforme. Pas encore de partie complète écoutée en jeu sous MAME.
 
 ## Reste à faire
 
