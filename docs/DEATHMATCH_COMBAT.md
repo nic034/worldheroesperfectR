@@ -263,6 +263,23 @@ Les traces 68000 couvrent 70 mises à jour par scénario. Sur 304 cas près des 
   - Dans WHP R, elle joue la réaction de brûlure du personnage WHP (boules de feu, puis silhouette brûlée ; image 0x778C pour Hanzo). Elle est projetée d'environ 0x466D en 24 images, soit près de 3 fois plus loin.
 - **Éclair** (WH2 0x19 / WHP R 0x1A) : aucun coup capté dans la fenêtre de l'essai, à refaire.
 
+**Réaction « flamme » de WH2 aux explosions : relevé pour le portage (25/11, décision de Nicolas : reprendre la réaction de WH2)**
+- **État** : coup 0x411 → état 0x6A au sol, 0x7A en l'air. Index d'état = `$64` (base du personnage) + état ; script = WH2 `0x80000[4×index]`, gestionnaire = WH2 `0x5227C[4×index]`. Le gestionnaire de 0x6A est commun à tous les personnages (WH2 0x23A82 : moteur de scripts 0x1FA72, test d'atterrissage) ; chaque personnage a sa propre copie du script.
+- **Format des scripts** (interpréteur WH2 0xF46C, identique dans WHP à 0x15696) : image (mot), attributs (long), commandes négatives avec paramètres, durée (mot positif). Mots spéciaux en tête d'entrée : `FFFF` fin, `FFFE n p` boucle, `FFFD` attributs seuls, autre valeur = changement d'état. Différences de WHP : images jusqu'à 0xFEFF (commandes à partir de 0xFF00), changement d'état sur deux mots (état, paramètre) au lieu d'un mot (paramètre:état).
+- **Commandes du script** : 8 (vitesse et accélération horizontales) et 0xC (vitesse verticale et gravité), indices dans les tables WH2 0x87756 / 0x877D6 / 0x87856 / 0x878D6 ; **identiques dans WHP** (mêmes routines, tables identiques à 0x6A7EA / 0x6A86A / 0x6A8EA / 0x6A96A). 0x60 (« à l'atterrissage : état, phase ») : WH2 deux octets ; WHP deux mots (`$60B0` = état relatif à `$64`, `$60E4` = phase, lus en 0x1534A) ; WHP a aussi 0x4C (0x1591A) = « à l'atterrissage : même état, phase N ».
+- **Script de flamme** (personnage 0 de WH2, 0x91730 ; 3 variantes très proches sur 14 personnages) :
+  - ph0 : image 0x5800, attributs 0x40010503, vitesses 8:0A07 et C:0B01, atterrissage → même état phase 6 ;
+  - ph1-4 : images 0x5800, 0x5804, 0x5808, 0x580C, une image chacune, en boucle sur ph1 (le vol) ;
+  - ph6 : image de flamme retournée (attributs 0x40810103), rebond 8:0207 et C:0501, atterrissage → état 0x1A (relevé) ;
+  - ph7-8 : images de chute propres au personnage jusqu'au sol.
+  Mesuré : retour au contrôle vers +117 images.
+- **Images** : 0x5800-0x580C sont de type 3, palette WH2 0x2E. Ces numéros sont déjà pris dans WHP : il faudra les renuméroter.
+- **Plan de portage** :
+  1. Recopier les 4 images (renumérotées) et la palette 0x2E dans les banques DM.
+  2. Ajouter un état « flamme » libre pour chaque personnage de WHP, avec le gestionnaire de réaction de WHP équivalent.
+  3. Écrire son script : ph0-6 de WH2 traduits (0x60 → 0x4C pour le saut en phase 6 ; atterrissage final → état de relevé de WHP), ph7-8 avec les images de chute du personnage WHP.
+  4. Diriger la réaction du coup 0x991 (sol et air), en DM seulement, vers cet état.
+
 **Glisse du décor aquatique**. WH2 0x2C5C0 s'applique aux stages 0x12 et 0x1D, qui partagent le même décor. Ils correspondent au stage WHP R 0x15. Le relais de déplacement ajoute une vitesse horizontale par joueur, remise à zéro au chargement. Au sol, la marche accélère de `|vitesse demandée| >> 7` par image. Quand le script demande une vitesse nulle, la glisse freine de `|vitesse courante| >> 5` jusqu'à l'arrêt. Les autres mouvements initialisent la vitesse de glisse à partir de la vitesse WHP bornée à ±0x400. La vitesse du joueur en l'air, en prise ou pendant l'arrêt du combat suit son chemin WHP.
 
 Les routines ont donné les mêmes positions et vitesses horizontales dans **9 984 cas** sur 68000 à entrées de mouvement identiques, pour les deux joueurs, au sol, en l'air et pendant le gel du combat. Deux séquences marche/frein ont comparé 576 mises à jour supplémentaires. Le banc vérifie aussi la remise à zéro au chargement et pendant les prises. Le scénario MAME du stage 0x15 contrôle le démarrage de la glisse. Les contacts entre joueurs qui ajustent la vitesse de glisse dans WH2 0x3620A restent à comparer en match.
