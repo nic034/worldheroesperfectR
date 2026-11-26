@@ -486,6 +486,13 @@ Revérification du 26/11 au soir (combat complet par stage, allers-retours entre
    une routine qui écrit en VRAM, rien n'est écrit en VRAM pendant ce VBL (position de départ des couches reprise à
    l'image suivante).
 
+6. **Barre de vie DM sur l'écran de continuation.** WHP n'affiche ses barres qu'en combat (`$3004` = 2, 0x454F2) ;
+   la barre DM était réimprimée à chaque image, donc restait au-dessus de l'écran CONTINUE. Elle n'est plus imprimée
+   hors combat (son calcul continue). Contrôlé sur des séquences complètes (présentation, combat, K.-O., YOU LOSE,
+   continuation, GAME OVER) des stages 0x15, 0x19 et 0x1B. Le décor du stage reste visible derrière CONTINUE, comme
+   dans WHP. Une première version qui sautait aussi le calcul de la barre laissait un caractère « v » parasite sur
+   l'écran GAME OVER (écrit par l'objet WHP 0x101600) ; cause exacte non établie, absente avec la version retenue.
+
 Bancs ajoutés : défaut D dans `bgcheck.lua` (grand objet de premier plan déplacé pendant les lignes visibles :
 avant 506 et 1 021 images sur 1 021 pour 0x15 et 0x16, après 0 sur les huit stages) ; `tools/mame/bgsig.lua` et
 `tools/analyse/bgsig.py` (colonnes de décor et paires de colonnes voisines vues dans WHP R mais jamais dans WH2).

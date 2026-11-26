@@ -524,6 +524,8 @@ B2_BARS:
         lea     BARBUF,%a0
         .incbin "barbuild.bin"          | WH2 0x2CAAA-0x2CB41 (fin des branches = étiquette suivante)
 barprint:
+        cmpi.b  #2,0x3004(%a6)          | comme les barres de WHP (0x454F2) : affichée seulement en combat ; sinon la
+        bne.w   9f                      | barre DM restait sur l'écran de continuation (redessinée après l'effacement)
         lea     BARBUF,%a0
         lea     BARTOP,%a1
         lea     bartab(%pc),%a2
@@ -548,7 +550,7 @@ barprint:
 2:      lea     BARBOT,%a0
         move.w  #0x1a00,%d1
         bsr.s   barrow
-        movem.l (%sp)+,%d0-%d7/%a0-%a5
+9:      movem.l (%sp)+,%d0-%d7/%a0-%a5
         jmp     0x45668
 | impression d'une ligne de 30 caractères (a0) en d0, attribut d1 : un caractère à la fois, colonne suivante
 | = +0x20 (comme les barres de WHP 0x4562E ; WHP 0xD388 avance d'une ligne quand on lui donne un compte)
