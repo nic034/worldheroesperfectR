@@ -475,6 +475,13 @@ texte du sol (0x1B), pas d'autre effet de décor WH2 sur les stages DM (`$3032` 
 Limite assumée : 2 à 9 % de lignes du sol écrites en moins que WH2 (lignes sautées par la protection de
 l'interruption ; 0x18 est le plus touché).
 
+Son de la scie (usine, 26/11), relevé sur 1 200 images de combat (commandes 68k→Z80 et écritures YM2610) :
+WH2 envoie 0xBE une image sur deux tant que la scie est à l'écran (203 commandes) ; chaque commande relance sur le canal
+ADPCM-A 3 le même échantillon de 1 280 octets (≈ 0,14 s, WH2 V 0x2DB200), niveau 0x1C sur 0x1F, deux voies. WHP R :
+177 commandes (préfixe 0x04), 178 relances sur le canal 3, niveau 0x1C, échantillon identique octet pour octet
+(dm-v4 0x82900), même rythme. Le canal 3 n'est utilisé par la musique dans aucun des deux jeux (musique : FM et ADPCM-A
+0, 1, 2, 5). Le bourdonnement continu est donc celui de WH2 ; le réduire serait un écart volontaire.
+
 ## Reste à faire
 
 1. **Valider la révision complète sous MAME** avec le BIOS et les données locales du constructeur. Relancer les scénarios NORMAL, Deathmatch, huit arènes et cinq arènes à pièges. Comparer en match avec WH2 le moment des impacts, le rendu et la trajectoire jusqu'au retour au contrôle, les interactions de la glisse avec les prises et les collisions, le compte et le relevé, les trois chutes et le temps écoulé. Vérifier aussi le déroulement visuel du choix de mode et de l'écran VS.
