@@ -526,7 +526,7 @@ ADPCM-A 3 le même échantillon de 1 280 octets (≈ 0,14 s, WH2 V 0x2DB200), ni
 
 ## Place (27/11)
 
-Archive `whpdm.zip` : 24,2 Mo → 19,8 Mo ; ROM : 55,9 Mo → 46,9 Mo.
+Archive `whpdm.zip` : 24,2 Mo → 19,8 Mo ; ROM cumulées : 53,4 Mio → 44,4 Mio.
 
 - **R du titre** : `dm-c9`/`dm-c10` passent de 2 Mo à 4 Ko chacune (6 tuiles dans les 512 premiers octets, contenu
   identique).
