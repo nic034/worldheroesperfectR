@@ -6,10 +6,12 @@
 --             « base » (hors interruption ligne à ligne) ou « ligne » (code de l'interruption en RAM 0x10EA80/0x2093C6) ;
 --             défaut A = écriture « ligne » arrivée moins de 120 lignes après une écriture « base » (haut de l'image décalé).
 --             défaut C = sprites de décor (1-99) modifiés d'une image à l'autre alors que la caméra n'a pas bougé.
+--             défaut D = grand objet de premier plan (emplacements 245-380, 12 tuiles ou plus) déplacé pendant les lignes
+--             visibles : coupé en deux à l'écran (piliers, chaînes de WH2 dessinés par le moteur de WHP).
 --   OUT_<n>.bin : VRAM complète (0x8800 mots) aux points de contrôle n = 1 (début), 2 (mur gauche), 3 (mur droit),
 --             avec OUT_<n>.txt : positions des couches ($222/$22E, +4, +8 : structures de WH2 0x2097B8) au même moment.
 -- TAG (WHP R) : verdict « WHPR_RESULT TAG PASS/FAIL » pour tools/mame/test_modes.py --background :
---             défaut A nul ; pool d'objets WHP (0x107204 + curseur 0x107200) sous 100 (au-dessus, il chevaucherait les
+--             défauts A et D nuls ; pool d'objets WHP (0x107204 + curseur 0x107200) sous 100 (au-dessus, il chevaucherait les
 --             personnages) ; cage 0x1C : la couche a6+8 défile d'une ligne par image (effet WH2 n° 1).
 return function(h)
   local g=os.getenv("GAME"); local S=tonumber(os.getenv("S") or "0",16); local OUT=assert(os.getenv("OUT"))
@@ -38,10 +40,27 @@ return function(h)
   local addr=0; local lastbase=nil; local defA=0; local nline=0; local nbase=0
   local rasx={}                                  -- sprites dont le X est réécrit ligne à ligne (exclus du défaut C)
   local fl=0
-  _G.bgtap=mem:install_write_tap(0x3c0000,0x3c0003,"bg",function(off,data,mask)
+  local modv=1; local defD=0
+  _G.bgtap=mem:install_write_tap(0x3c0000,0x3c0005,"bg",function(off,data,mask)
     if off==0x3c0000 then addr=data; return end
-    local f=h.frame(); if f<T or f>C3 then return end
-    if addr<0x8400 or addr>=0x8600 then return end
+    if off==0x3c0004 then modv=data; return end
+    local nexta=(addr+modv)&0xffff                          -- adresse suivante : incrément du registre de modulo
+    local f=h.frame()
+    if f<T or f>C3 then addr=nexta; return end
+    -- défaut D : position d'un grand sprite de premier plan (245-380, tête de chaîne, 12 tuiles ou plus) changée
+    -- pendant les lignes visibles : le haut et le bas de l'objet s'affichent à deux positions (objet coupé)
+    local sl=addr&0x1ff
+    if (addr>=0x8200+245 and addr<=0x8200+380) or (addr>=0x8400+245 and addr<=0x8400+380) then
+      local ln=(m.time:as_double()-t0)/lineT
+      local s3=vram:read(0x8200+sl)
+      if ln>=32 and ln<256 and (s3&0x40)==0 and (s3&0x3f)>=12 then
+        local cur=vram:read(addr)
+        local moved=(data>>7)~=(cur>>7)
+        if addr<0x8400 and (data&0x40)~=0 then moved=false end      -- chaînée : sa position n'est pas affichée
+        if moved then defD=defD+1; if defD<=20 then log:write(string.format("D f%d emplacement %d ligne %d\n",f,sl,math.floor(ln))) end end
+      end
+    end
+    if addr<0x8400 or addr>=0x8600 then addr=nexta; return end
     local pc=h.cpu.state["CURPC"].value
     local now=m.time:as_double()
     local isline=(pc>=0x10ea00 and pc<0x10eb00) or (pc>=0x2093c6 and pc<0x2093ea)   -- RAM : WH2 0x10EA00, WHP R 0x10EA80
@@ -51,6 +70,7 @@ return function(h)
         defA=defA+1; log:write(string.format("A f%d a=%04x x=%d %.0f lignes après la base\n",f,addr,data>>7,(now-lastbase[2])/lineT))
       end
     else nbase=nbase+1; lastbase={addr,now} end
+    addr=nexta
   end)
   local function layers()
     local s=""
@@ -95,12 +115,12 @@ return function(h)
     end
   end) end
   h.at(C3+1,function()
-    log:write(string.format("RESUME base=%d ligne=%d defautA=%d defautC=%d images=%d pool<%d\n",nbase,nline,defA,defC,C3-T+1,poolmax))
+    log:write(string.format("RESUME base=%d ligne=%d defautA=%d defautC=%d defautD=%d images=%d pool<%d\n",nbase,nline,defA,defC,defD,C3-T+1,poolmax))
     log:close()
     local TAG=os.getenv("TAG")
     if TAG and g~="wh2" then
-      local ok=defA==0 and poolmax<=100 and (S~=0x1c or y8n>=C3-T-60)
-      print(string.format("défaut A %d, pool < %d, couche a6+8 : %d changements",defA,poolmax,y8n))
+      local ok=defA==0 and defD==0 and poolmax<=100 and (S~=0x1c or y8n>=C3-T-60)
+      print(string.format("défaut A %d, défaut D %d, pool < %d, couche a6+8 : %d changements",defA,defD,poolmax,y8n))
       print("WHPR_RESULT "..TAG..(ok and " PASS" or " FAIL"))
     end
     m:exit()

@@ -38,6 +38,7 @@ B2_INIT:
 | 0xF5A0 juste avant ce crochet) -> 0x52. Les décors WH2 occupent 1-21 et 50-81 ; à partir de 72, les jauges coupaient
 | la chaîne de sprites du sol (zone noire). 82-99 est libre dans WH2 : au-dessus du décor, sous les personnages (100+).
         move.w  #0x52,0x107204
+        clr.w   0x10eb40                | relais de premier plan (fg.s) : aucun
         move.w  #0x8432,0x108504
         lea     pstruct(%pc),%a0
         jsr     P_SETUP
@@ -422,8 +423,12 @@ B2_VBL: tst.b   RASOK
         ori.w   #0x0700,%sr
         jsr     0x10e900                | WH2 0x2000BC : timer et pointeur de table du sol
         move.w  #2,0x3c000c             | interruption ligne à ligne en attente : acquittée
-        jsr     B2_POS                  | WH2 0x2097B8 : X/Y de départ de la couche (les lignes du sol la modifient)
-        move.w  (%sp)+,%sr
+        move.l  72(%sp),%d0             | PC interrompu (VBL WHP 0x9240 : 8 + 56 octets empilés, retour du TRAP, SR ci-dessus)
+        jsr     0x10ea80+(vrbusy-rirq)  | copie en RAM (même test que l'interruption ligne à ligne)
+        bne.s   2f                      | boucle principale au milieu d'écritures VRAM : rien en VRAM ici (sinon son adresse
+        jsr     B2_POS                  | VRAM serait déplacée) | WH2 0x2097B8 : X/Y de départ de la couche
+        jsr     FGVBL                   | premier plan de WH2 : positions recopiées pendant le VBL (fg.s)
+2:      move.w  (%sp)+,%sr
 1:      jmp     0x9caa
 | position de la caméra (WHP 0xF3EC) : puis table du sol recalculée (WH2 0x2093F2 après chaque défilement) et recopiée (0x2094B2)
 B2_POSR:
@@ -1210,18 +1215,8 @@ rinst:  move.w  0x10ea8a,%d1            | adresse VRAM écrite par WH2 0x2092C2 
 rirq:   move.w  #2,0x3c000c             | acquittement (WH2)
         movem.l %d0/%a0,-(%sp)
         move.l  10(%sp),%d0             | PC interrompu (cadre : SR, PC)
-        cmpi.l  #0xead0,%d0
-        bcc.s   2f
-        cmpi.l  #0xeac6,%d0             | boucle d'attente du VBL de WHP (0xEACA) : cas courant
-        bcc.s   5f
-        cmpi.l  #0x9900,%d0             | 0x9900-0xEAC5 : texte FIX, moteurs de sprites 0xA4xx et 0xBB5E
-        bcc.s   8f
-        bra.s   5f
-2:      lea     rtab(%pc),%a0           | plages triées [début, fin) des routines qui écrivent en VRAM
-3:      cmp.l   (%a0)+,%d0
-        bcs.s   5f
-        cmp.l   (%a0)+,%d0
-        bcc.s   3b
+        bsr.s   vrbusy
+        beq.s   5f
 8:      movem.l (%sp)+,%d0/%a0          | ligne sautée : entrée consommée
         move.l  %usp,%a6
         addq.l  #2,%a6
@@ -1237,6 +1232,22 @@ radr:   .word   0x8432
         move.l  %a6,%usp
         lea     0x108000,%a6
         rte
+| Z = 0 si d0 (PC) est dans une routine qui écrit en VRAM ; aussi appelé par B2_VBL (copie en RAM)
+vrbusy: cmpi.l  #0xead0,%d0
+        bcc.s   2f
+        cmpi.l  #0xeac6,%d0             | boucle d'attente du VBL de WHP (0xEACA) : cas courant
+        bcc.s   5f
+        cmpi.l  #0x9900,%d0             | 0x9900-0xEAC5 : texte FIX, moteurs de sprites 0xA4xx et 0xBB5E
+        bcc.s   8f
+5:      moveq   #0,%d0
+        rts
+2:      lea     rtab(%pc),%a0           | plages triées [début, fin) des routines qui écrivent en VRAM
+3:      cmp.l   (%a0)+,%d0
+        bcs.s   5b
+        cmp.l   (%a0)+,%d0
+        bcc.s   3b
+8:      moveq   #1,%d0
+        rts
 rtab:   .long   0xead0,0xfb00           | couche, colonnes du décor, crédits
         .long   0x139b0,0x13a40         | chiffres hexadécimaux FIX
         .long   0x45c1c,0x45c4a         | lignes FIX du bandeau
@@ -1246,3 +1257,6 @@ rtab:   .long   0xead0,0xfb00           | couche, colonnes du décor, crédits
         .long   0x2f8900,0x2f8de0       | panorama porté dans la banque DM (0x2F8900)
         .long   0xffffffff
 rend:
+        .if     (rend-rirq) > 0xc0              | copie en RAM 0x10EA80-0x10EB3F ; 0x10EB40 : relais de premier plan (fg.s)
+        .error  "interruption ligne à ligne trop longue pour la RAM"
+        .endif

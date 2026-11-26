@@ -469,6 +469,34 @@ Trois défauts trouvés et corrigés :
    P1) vise B2_CAGE. Mesuré : 0x3C lignes par 60 images, rebouclage à 0x150, comme WH2 ; rangées de la ville
    correctement redessinées au fil du défilement.
 
+Revérification du 26/11 au soir (combat complet par stage, allers-retours entre les murs) :
+
+4. **Piliers de l'entrepôt (WH2 0x12) et chaînes de l'usine (WH2 0x13) coupés en deux** dès que la caméra bougeait.
+   Ce sont des objets de WH2 placés devant les personnages (emplacements 300+, 17 tuiles de haut). Le moteur de
+   sprites de WHP écrit leurs positions pendant l'image (lignes 112-234), WH2 pendant le VBL : le haut de l'objet
+   gardait l'ancienne position, le bas prenait la nouvelle. Correction (`src/asm/fg.s`, banques de ces deux stages) :
+   chaque objet reçoit une colonne « relais » devant lui (1 pixel de large, tuile vide 0x10) ; sa première colonne
+   y est chaînée, et le VBL recopie la position que le moteur a calculée dans le relais. L'objet entier change donc de
+   position en une fois, entre deux images, comme dans WH2. Seuls les objets créés par le code de stage de WH2 passent
+   par le relais (appel de l'allocateur WH2 0x20B4A2) ; les portraits de WHP gardent l'allocateur d'origine.
+5. **Écritures VRAM du VBL au milieu de celles de la boucle principale.** En DM, le moteur de sprites de WHP tourne
+   parfois jusqu'à la fin de l'image ; le VBL l'interrompait et déplaçait l'adresse VRAM (B2_POS, puis le relais),
+   d'où des sprites mal écrits (vu sur les portraits pendant la mise au point du point 4). B2_VBL applique désormais
+   le même test que l'interruption ligne à ligne (`vrbusy`, partagé avec elle) : si la boucle principale était dans
+   une routine qui écrit en VRAM, rien n'est écrit en VRAM pendant ce VBL (position de départ des couches reprise à
+   l'image suivante).
+
+Bancs ajoutés : défaut D dans `bgcheck.lua` (grand objet de premier plan déplacé pendant les lignes visibles :
+avant 506 et 1 021 images sur 1 021 pour 0x15 et 0x16, après 0 sur les huit stages) ; `tools/mame/bgsig.lua` et
+`tools/analyse/bgsig.py` (colonnes de décor et paires de colonnes voisines vues dans WHP R mais jamais dans WH2).
+La comparaison stricte à position égale n'est pas un critère : WH2 lui-même montre plusieurs contenus pour une même
+position (accumulateurs fractionnaires de la caméra, 12 à 17 % des cas). Les colonnes absentes de WH2 restantes
+(0 à 16 par stage, sur 69 à 118) ont été vérifiées à l'image : variantes animées ou positions non visitées par le
+combat WH2 ; la cage diffère entièrement car la variante de ciel tirée n'est pas la même.
+
+Limite assumée : les petits objets (pièges, emplacements 82+) et les personnages restent écrits pendant l'image par
+le moteur de WHP, comme dans WHP.
+
 Contrôlé sans écart : ciels de la cage (trois palettes de WH2 selon la variante tirée : jour 0xCB, couchant 0xD1, nuit
 0xD2 ; le ciel bleu de WHP R est la variante « jour », vue aussi dans WH2), feu des barils (0x15), bandeau lumineux et
 texte du sol (0x1B), pas d'autre effet de décor WH2 sur les stages DM (`$3032` = 0). Défaut C : du même ordre que WH2.
@@ -480,7 +508,7 @@ WH2 envoie 0xBE une image sur deux tant que la scie est à l'écran (203 command
 ADPCM-A 3 le même échantillon de 1 280 octets (≈ 0,14 s, WH2 V 0x2DB200), niveau 0x1C sur 0x1F, deux voies. WHP R :
 177 commandes (préfixe 0x04), 178 relances sur le canal 3, niveau 0x1C, échantillon identique octet pour octet
 (dm-v4 0x82900), même rythme. Le canal 3 n'est utilisé par la musique dans aucun des deux jeux (musique : FM et ADPCM-A
-0, 1, 2, 5). Le bourdonnement continu est donc celui de WH2 ; le réduire serait un écart volontaire.
+0, 1, 2, 5). Le bourdonnement continu est donc celui de WH2. **Décision de Nicolas (26/11) : niveau gardé tel quel, fidèle à WH2.**
 
 ## Reste à faire
 

@@ -277,6 +277,10 @@ print('projections WH2 (scie, pointes) :',sum(len(v) for v in PROJS[0x13].values
 source = Path(__file__).resolve().parents[3] / 'src/asm/b2code.s'
 TH = {l.split()[2]:int(l.split()[0],16) for l in open('dmsw.sym') if len(l.split())==3}
 PH = {l.split()[2]:int(l.split()[0],16) for l in open('palhelp.sym') if len(l.split())==3}
+FG_WH2={0x12,0x13}
+subprocess.run(['m68k-linux-gnu-as','-m68000','-o','fg.o',str(Path(source).parent/'fg.s')],cwd='dm',check=True)
+subprocess.run(['m68k-linux-gnu-objcopy','-O','binary','-j','.fg','fg.o','fg.bin'],cwd='dm',check=True)
+FGBIN=open('dm/fg.bin','rb').read()
 for b in range(len(GROUPS)):
     bank=bytearray(whphi); bank[R0-0x200000:]=b'\xff'*(R1-R0)
     cur=[DATA]
@@ -295,6 +299,12 @@ for b in range(len(GROUPS)):
         blk=FLAMEBLK if flame else LIGHTBLK
         assert alloc(len(blk))==DATA
         put(DATA,blk)
+    # premier plan de WH2 dessiné par le moteur de WHP pendant l'image (src/asm/fg.s) : stages à objets hauts devant les
+    # personnages (inventaire des emplacements 245-380 des huit stages : piliers de WH2 0x12, chaînes de WH2 0x13)
+    if set(GROUPS[b])&FG_WH2:
+        fga=alloc(len(FGBIN)); put(fga,FGBIN); FGALLOC,FGVBL=fga,fga+4
+    else:
+        FGALLOC,FGVBL=0xf69c,CODE+0xe8                  # allocateur de WHP inchangé ; VBL : rts de la table d'entrées
     pairs=[]; traps=[]; bankids=set()
     for k in range(len(GROUPS[b])):
         S=GROUPS[b][k]; ID=IDS[S]
@@ -366,7 +376,7 @@ for b in range(len(GROUPS)):
                 put(tbox+i-mn,struct.pack('>I',e))
             mn+=delta
             size=sum(e-s for s,e in tb)+2*len(tb); tdst=alloc(size)
-            TEXT={0xaa26:CODE+0xe0,0xd316:0x13102,0xd3c8:0x131b4,0x200a30:0x9c46,0x20410c:CODE+0xec,0x20b4a2:0xf69c,
+            TEXT={0xaa26:CODE+0xe0,0xd316:0x13102,0xd3c8:0x131b4,0x200a30:0x9c46,0x20410c:CODE+0xec,0x20b4a2:FGALLOC,
                   0x20b3ca:0xf5c4,0x20b9e0:0xf85c,0x295000:0x262800,0x260000:(tbox-mn)&0xffffffff,0x2c724:CODE+0xf0,0x2c692:CODE+0xe4,0x2c71c:CODE+0xe4,0x2c794:CODE+0xe8,0x2a05e:CODE+0xe8,0x2be3c:CODE+0xe8,
                   0x20b242:None}
             blob,mm=wh2port.port_multi(tb,tdst,{k_:v for k_,v in TEXT.items() if v is not None} | {0x20b242:None} if False else {k_:v for k_,v in TEXT.items() if v is not None},
@@ -443,7 +453,7 @@ for b in range(len(GROUPS)):
          -0x1ff0:-0x1800,-0x1ef0:-0x1700},[(0xcac0,0xcd5c),(0xdeac,0xdee4)],STUB={0xbfba:CODE+0xe8})
     assert bblob[bm(0xcd68)-bdst:bm(0xcd68)-bdst+8]==b'NO BONUS'
     put(bdst,bblob); BONW=bm(0xcac0)
-    defs=f"--defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym TH_BARS={TH['th_bars']} --defsym ID0={IDS[GROUPS[b][0]]} --defsym REFE={REFA} --defsym TRAP0={traps[0]} --defsym TRAP1={(traps+[0])[1]} --defsym LIFEA={LIFEA} --defsym RASI={RASA} --defsym RASB={RASA+0x2093f2-0x20924e} --defsym RASC={RASA+0x2094b2-0x20924e} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={(pairs+pairs)[2]} --defsym PA1={(pairs+pairs)[3]} --defsym INTROW={INTROW} --defsym RESTXT={RESTXT} --defsym RESWIN={RESWIN} --defsym BONW={BONW} --defsym THBON={TH['th_bon']} --defsym THCIN={TH['th_cin']} --defsym HRF={PH['h_rf']}"
+    defs=f"--defsym FGALLOC={FGALLOC} --defsym FGVBL={FGVBL} --defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym TH_BARS={TH['th_bars']} --defsym ID0={IDS[GROUPS[b][0]]} --defsym REFE={REFA} --defsym TRAP0={traps[0]} --defsym TRAP1={(traps+[0])[1]} --defsym LIFEA={LIFEA} --defsym RASI={RASA} --defsym RASB={RASA+0x2093f2-0x20924e} --defsym RASC={RASA+0x2094b2-0x20924e} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={(pairs+pairs)[2]} --defsym PA1={(pairs+pairs)[3]} --defsym INTROW={INTROW} --defsym RESTXT={RESTXT} --defsym RESWIN={RESWIN} --defsym BONW={BONW} --defsym THBON={TH['th_bon']} --defsym THCIN={TH['th_cin']} --defsym HRF={PH['h_rf']}"
     subprocess.run(['m68k-linux-gnu-as', '-m68000', *defs.split(), '-o', 'b2code.o', str(source)], cwd='dm', check=True)
     subprocess.run(['m68k-linux-gnu-ld', '-e', '0', f'--section-start=.b2={CODE:#x}', '-o', 'b2code.elf', 'b2code.o'], cwd='dm', check=True)
     subprocess.run(['m68k-linux-gnu-objcopy', '-O', 'binary', '-j', '.b2', 'b2code.elf', 'b2code.bin'], cwd='dm', check=True)
