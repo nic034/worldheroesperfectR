@@ -524,6 +524,32 @@ ADPCM-A 3 le même échantillon de 1 280 octets (≈ 0,14 s, WH2 V 0x2DB200), ni
 (dm-v4 0x82900), même rythme. Le canal 3 n'est utilisé par la musique dans aucun des deux jeux (musique : FM et ADPCM-A
 0, 1, 2, 5). Le bourdonnement continu est donc celui de WH2. **Décision de Nicolas (26/11) : niveau gardé tel quel, fidèle à WH2.**
 
+## Place (27/11)
+
+Archive `whpdm.zip` : 24,2 Mo → 19,8 Mo ; ROM : 55,9 Mo → 46,9 Mo.
+
+- **R du titre** : `dm-c9`/`dm-c10` passent de 2 Mo à 4 Ko chacune (6 tuiles dans les 512 premiers octets, contenu
+  identique).
+- **C-ROM de WH2** (12 Mo, 98 304 tuiles) : seules 13 568 tuiles sont gardées, les autres mises à zéro, et les paires
+  raccourcies (c1/c2 512 Ko, c3/c4 1 Mo, c5/c6 2 Mo). Liste `tools/build/dm/wh2_tuiles.txt`, produite par
+  `tools/analyse/wh2tiles.py --liste` : tuiles des images WH2 exportées par le portage (objets DM, flamme, étincelles,
+  squelettes des 14 personnages, pièges des huit stages, images citées par le code de résultat, d'intro, de bonus et
+  de l'arbitre), plus les tuiles affichées relevées sous MAME (`TILES=` dans `drive.lua` : 32 scénarios, combats
+  complets des huit stages, trois ciels de la cage et du stage 0x18), chacune élargie à son bloc de 256 tuiles.
+  Vérifié : 448 captures (titre → sélecteur → combat → GAME OVER, huit stages) identiques pixel à pixel avant et après ;
+  32 scénarios OK ; `wh2tiles.py --check` : aucune tuile affichée hors de la liste. Risque résiduel : une image de WH2
+  affichée par un chemin non relevé et hors des blocs gardés apparaîtrait vide ; relancer `--check` sur de nouveaux
+  relevés après tout ajout.
+- **Non fait, avec la raison** :
+  - Regrouper les banques P2 DM (6 × 1 Mo, chacune une copie de la banque haute de WHP pour ~34 Ko propres) : la seule
+    zone de WHP dont l'inutilité en DM est démontrée (données des stages WHP, 0x2F7800-0x2FFFFF) est déjà réemployée ;
+    aucune autre zone libre ≥ 2 Ko dans WHP, et « non lue pendant un essai » ne suffit pas à prouver qu'une zone ne
+    sert jamais.
+  - `dm-v4` : occupée jusqu'à 0x126800, une taille de 1 Mo ne suffit pas ; gain possible de 0,5 Mo seulement avec une
+    taille non standard (1,5 Mo).
+  - Code commun des banques : 12 octets libres dans la zone de code (0x2F8800-0x2F9FFF) après les corrections du
+    26/11 ; le test de plage VRAM est désormais partagé entre l'interruption ligne à ligne et le VBL.
+
 ## Reste à faire
 
 1. **Valider la révision complète sous MAME** avec le BIOS et les données locales du constructeur. Relancer les scénarios NORMAL, Deathmatch, huit arènes et cinq arènes à pièges. Comparer en match avec WH2 le moment des impacts, le rendu et la trajectoire jusqu'au retour au contrôle, les interactions de la glisse avec les prises et les collisions, le compte et le relevé, les trois chutes et le temps écoulé. Vérifier aussi le déroulement visuel du choix de mode et de l'écran VS.

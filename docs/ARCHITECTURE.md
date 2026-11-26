@@ -36,6 +36,7 @@ Stub : si un joueur a rejoint pendant l'écran, retour au PLAYER SELECT (comme W
 - Tuiles WH2 à C-ROM +0x2000000 → bit 18 du numéro de tuile ; 61 sites d'écriture (`tools/build/tile_sites.txt`) passent par des trampolines `ori.w #$40` sur le mot d'attribut.
 - Trame du MODE SELECT : tuiles 0xA452+col+8*ligne repeintes (« PERFECT » issu du logo WHP).
 - R du titre : tuiles 0x18000-0x18005, sprites 378-379, palette 0x4F (index 13 = rouge pur affiché).
+- C-ROM de WH2 élaguées à la construction (`mkp.py`, liste `tools/build/dm/wh2_tuiles.txt`, outil `tools/analyse/wh2tiles.py`).
 
 ## 5. Sons WH2
 

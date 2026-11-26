@@ -1,0 +1,30 @@
+# Tuiles WH2 gardées dans wh2-c1..c6 (numéros WH2, 0x00000-0x17FFF ; WHP R : +0x40000). Toutes les autres sont mises à
+# zéro par mkp.py, et les fichiers raccourcis à la dernière tuile gardée de chaque paire.
+# Établie le 26/11/2026 par tools/analyse/wh2tiles.py, réunion de :
+#  - statique : tuiles des images WH2 exportées par le portage (objets DM OBJIDS, flamme, étincelles, squelettes des
+#    14 personnages, images des pièges des huit stages) et des images citées par le code de résultat, d'intro, de
+#    bonus et de l'arbitre de WH2 ;
+#  - relevé MAME (TILES=… dans tools/mame/drive.lua) : 32 scénarios de test_modes.py --all, combats complets des huit
+#    stages jusqu'au GAME OVER, trois ciels de la cage et du stage 0x18 ;
+# chaque tuile élargie à son bloc aligné de 256 tuiles (marge pour les images voisines non vues).
+# Contrôle : tools/analyse/wh2tiles.py --check <relevés TILES> signale toute tuile affichée hors de ces plages.
+00000-001ff
+01d00-01eff
+0a000-0acff
+0b000-0b5ff
+0b700-0bcff
+0be00-0beff
+11700-117ff
+11d00-11eff
+12000-120ff
+12500-125ff
+12d00-12dff
+14700-147ff
+14900-14bff
+14d00-14dff
+15700-157ff
+15d00-15dff
+16c00-16fff
+17300-173ff
+17800-179ff
+17d00-17fff

@@ -41,10 +41,10 @@
 				<!-- 1400000-17fffff empty -->
 				<rom loadflag="load16_byte" name="064-c7.c7" offset="0x1800000" size="0x200000" />   <!-- mask rom TC5316200 -->
 				<rom loadflag="load16_byte" name="064-c8.c8" offset="0x1800001" size="0x200000" />   <!-- mask rom TC5316200 -->
-				<rom loadflag="load16_byte" name="wh2-c1.c1" offset="0x2000000" size="0x200000" />
-				<rom loadflag="load16_byte" name="wh2-c2.c2" offset="0x2000001" size="0x200000" />
-				<rom loadflag="load16_byte" name="wh2-c3.c3" offset="0x2400000" size="0x200000" />
-				<rom loadflag="load16_byte" name="wh2-c4.c4" offset="0x2400001" size="0x200000" />
+				<rom loadflag="load16_byte" name="wh2-c1.c1" offset="0x2000000" size="0x80000" />
+				<rom loadflag="load16_byte" name="wh2-c2.c2" offset="0x2000001" size="0x80000" />
+				<rom loadflag="load16_byte" name="wh2-c3.c3" offset="0x2400000" size="0x100000" />
+				<rom loadflag="load16_byte" name="wh2-c4.c4" offset="0x2400001" size="0x100000" />
 				<rom loadflag="load16_byte" name="wh2-c5.c5" offset="0x2800000" size="0x200000" />
 				<rom loadflag="load16_byte" name="wh2-c6.c6" offset="0x2800001" size="0x200000" />
 			</dataarea>

@@ -87,7 +87,9 @@ def input_errors(work, sizes):
     for name, size in sizes.items():
         if name in generated:
             continue
-        if name.startswith(("wh2-c", "dm-c")):
+        if name.startswith("wh2-c"):
+            required[f"c/{name}"] = 0x200000       # entrées complètes ; l'archive reçoit des fichiers élagués (mkp.py)
+        elif name.startswith("dm-c"):
             required[f"c/{name}"] = size
         else:
             original[name] = size

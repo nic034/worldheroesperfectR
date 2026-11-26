@@ -1,6 +1,6 @@
 # Suite du portage
 
-Le titre, le MODE SELECT et ses sons sont intégrés. Le combat dispose des huit stages, des pièges, de la perspective du sol, de la barre de vie unique, du compte de l'arbitre, du relevé, de l'intro, du bonus et de la musique de WH2. Les mesures et les essais précédents sont consignés dans [DEATHMATCH_COMBAT.md](DEATHMATCH_COMBAT.md).
+Le titre, le MODE SELECT et ses sons sont intégrés. Place réduite le 27/11 (archive 24,2 → 19,8 Mo, voir [DEATHMATCH_COMBAT.md](DEATHMATCH_COMBAT.md#place-2711)). Le combat dispose des huit stages, des pièges, de la perspective du sol, de la barre de vie unique, du compte de l'arbitre, du relevé, de l'intro, du bonus et de la musique de WH2. Les mesures et les essais précédents sont consignés dans [DEATHMATCH_COMBAT.md](DEATHMATCH_COMBAT.md).
 
 ## Validation depuis un checkout propre
 

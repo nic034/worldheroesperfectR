@@ -80,7 +80,23 @@ with zipfile.ZipFile(work / 'whp.zip') as src, zipfile.ZipFile('whpdm.zip','w',z
             z.writestr(n,bytes(s1))
         elif n not in ('090-p1.p1', '090-m1.m1'):
             z.writestr(n,src.read(n))
-    for i in range(1,7): z.writestr(f'wh2-c{i}.c{i}',(work / f'c/wh2-c{i}.c{i}').read_bytes())
+    # C-ROM WH2 élaguées : seules les tuiles de tools/build/dm/wh2_tuiles.txt sont gardées (les autres à zéro), et
+    # chaque paire est raccourcie à sa dernière tuile gardée (tailles de hash/neogeo.xml). Tuile t de la paire k :
+    # octets (t - 0x8000k) x 64 dans chacun des deux fichiers (chargement load16_byte).
+    keep=[tuple(int(x,16) for x in l.split('-')) for l in open(Path(__file__).resolve().parent / 'dm/wh2_tuiles.txt') if l.strip() and l[0]!='#']
+    import xml.etree.ElementTree as ET
+    hsize={r.get('name'):int(r.get('size'),0) for r in ET.parse(Path(__file__).resolve().parents[2] / 'hash/neogeo.xml').iter('rom')}
+    for k in range(3):
+        n=hsize[f'wh2-c{2*k+1}.c{2*k+1}']
+        assert hsize[f'wh2-c{2*k+2}.c{2*k+2}']==n
+        for c in (2*k+1,2*k+2):
+            src=(work / f'c/wh2-c{c}.c{c}').read_bytes(); out=bytearray(n)
+            for a,b in keep:
+                a=max(a,0x8000*k); b=min(b,0x8000*k+0x7fff)
+                if a>b: continue
+                lo,hi=(a-0x8000*k)*64,(b-0x8000*k+1)*64; assert hi<=n,('plage gardée au-delà de la taille',hex(a),hex(b))
+                out[lo:hi]=src[lo:hi]
+            z.writestr(f'wh2-c{c}.c{c}',bytes(out))
     z.writestr('dm-c9.c9',(work / 'c/dm-c9.c9').read_bytes()); z.writestr('dm-c10.c10',(work / 'c/dm-c10.c10').read_bytes())
     z.writestr('dm-m1.m1',open('c/dm-m1.m1','rb').read()); z.writestr('dm-v4.v4',open('c/dm-v4.v4','rb').read())
     z.writestr('090-p1.p1',p1); z.writestr('dm-p2.p2',p2)
