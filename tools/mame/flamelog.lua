@@ -1,6 +1,6 @@
 -- relevé image par image de la victime d'un coup de piège (6050 = 0x98x WHP / 0x41x WH2)
 -- GAME (wh2 ou autre), S (stage WHP forcé), T (début de la marche vers le mur), N (images à relever, défaut 160)
--- PAT=trap : motif de stgtrap.lua ; JUMP : sauts répétés vers le mur
+-- PAT=trap : motif de stgtrap.lua ; JUMP : sauts répétés vers le mur ; POKEF/POKEP/POKEDY : joueur soulevé à une image donnée
 -- SNAP (préfixe des captures, toutes les 6 images de SNAP0 à SNAP0+48)
 -- sortie : f-hit, joueur, état relatif ($60DA-$64), phase $60DC, image $8, palette forcée $20, y (a5), x $2, g = sol $4102
 return function(h)
@@ -17,6 +17,9 @@ return function(h)
     h.p1(1900,"Right",8); h.p1(1950,"A",8)
   end
   local T=tonumber(os.getenv("T")); local N=tonumber(os.getenv("N") or "160"); local hit=nil; local vic=nil
+  local PF=tonumber(os.getenv("POKEF") or "0")         -- POKEF / POKEP (1 ou 2) / POKEDY : soulever un joueur juste avant un coup connu
+  if PF>0 then h.at(PF,function() local b=(os.getenv("POKEP")=="2") and 0x100100 or 0x100000
+    h.mem:write_u16(b,h.mem:read_u16(b)+tonumber(os.getenv("POKEDY") or "800",16)) end) end
   local SNAP=os.getenv("SNAP")
   if os.getenv("PAT")=="trap" then           -- motif de stgtrap.lua : aller-retours vers chaque mur en frappant
     for k=0,5 do

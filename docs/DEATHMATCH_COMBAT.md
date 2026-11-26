@@ -297,6 +297,10 @@ Les traces 68000 couvrent 70 mises à jour par scénario. Sur 304 cas près des 
   - Les deux stades sont dans des banques différentes (3 et 6). Les pointeurs de la P1 visent la même adresse dans les deux banques, chacune y plaçant son propre script (scie ou pointes). Les emplacements sont dans la fin libre de la zone de l'arbitre (0x2FAA20-0x2FAFFF, libre dans toutes les banques), puis en tête de la zone de données (2 102 octets). Il reste 472 octets libres dans la banque 3 et 64 dans la banque 6.
   - Les 5 personnages propres à WHP passent immédiatement à leur réaction native (0xAE, 0xA8 ou 0xB8), faute de place dans la banque 6 : le modèle WH2 avec leurs images demandait 1,2 Ko de plus.
   - Mesuré : scie (Fuuma, WHP R 0x16) et pointes (WH2 0x17 / WHP R 0x19, Johnny dans WH2 et Fuuma dans WHP R) ont la même hauteur à chaque image relevée et les mêmes changements de phase que WH2. Pour les pointes : décollage à +40, sommet 0x58A0 à +56, chute à +76. Seuls les x diffèrent, à cause de la caméra. Une victime de la scie peut être touchée à nouveau en retombant sur la scie (+57), comme avec la réaction WHP.
+- **Coups reçus en l'air (26/11)**. Pour les provoquer, la victime est soulevée de 0x800 l'image avant un coup connu (`flamelog.lua`, `POKEF`/`POKEP`/`POKEDY`), dans les deux jeux.
+  - Éclair 0xCF (WH2 0x7B) : mêmes phases et même hauteur à chaque image de +73 à +129, relevé à +153 dans les deux jeux.
+  - Scie 0xB7 (WH2 0x72) : même hauteur de +19 à +55. Dans WHP R, la victime retombe ensuite sur la scie et est touchée à nouveau.
+  - Pointes : dans WH2, la victime soulevée n'est plus touchée, pas de comparaison directe. WHP R utilise le même script WH2 0x72 que la scie, déjà comparé.
 - **Écarts de position expliqués : la caméra (26/11)**. Les coordonnées x et y des objets sont relatives à l'écran. Quand la caméra défile, WHP 0x9D90-0x9DCE (même routine que WH2) décale tous les objets de la liste, à raison de 0x80 par pixel. Le sol `$4102` suit aussi la caméra : il descend jusqu'à 0x4200 dans WHP R quand l'autre joueur saute, et jusqu'à 0x4500 dans WH2 pendant le vol de la victime. Les écarts relevés viennent tous de là :
   - recul de la flamme « ralenti » à mi-vol : la caméra défilait de +0x80 par image (écritures en 0x9DC4). Le déplacement propre reste −0x100 par image, comme dans WH2 ;
   - décalage de −0x80 à +136 sur l'éclair : `$4102` passe de 0x4800 à 0x4780 à cette image ;
@@ -422,10 +426,18 @@ Avant ce portage, un combat DM de WHP R était **sans musique**. WHP envoie la m
 - **Cadence.** Timer A 4,806 ms (`1D`) et 4,626 ms (début de `16`), comme WH2.
 - **Niveau.** Musique seule, piste `16`, 32 s : −23,50 dB contre −23,56 dB dans WH2 (moins de 0,15 dB d'écart par tranche de 5 s), enveloppes corrélées à 0,966.
 - **Partage des canaux.** Test forcé (FM1 et ADPCM-A 1 marqués pris pendant 5 s) : aucune écriture du rejeu sur ces canaux, les autres continuent (458 écritures), puis l'instrument FM1 et le volume ADPCM-A 1 sont rétablis à la sortie. Dans les combats mesurés, les effets de WHP n'ont utilisé que les canaux ADPCM-A 3 à 5 : le cas réel n'est pas encore observé.
+
+**Partage des canaux : balayage complet (26/11).** En combat DM (stage 0x15, piste 28 en cours), j'ai envoyé chaque commande puis relevé l'octet +11h des structures de canal pendant 22 images.
+- **Effets de WHP 0x01-0xEF** : aucun ne prend un canal FM, ADPCM-A 0-2 ou ADPCM-B. Ils n'utilisent que les ADPCM-A 3-5, déjà retirés de la musique.
+- **Effets WH2 par le préfixe 0x04** : seul 0x4F prend l'ADPCM-A 0. Il passe par la machinerie d'effets de WHP sans poser le drapeau de partage : le rejeu réécrit l'ADPCM-A 0 au déclenchement suivant de la piste (+23 images) et coupe l'effet.
+- **Ce cas ne se produit pas en jeu.** Le son WH2 0x4F n'apparaît nulle part dans le code ni dans les scripts de WH2. Il n'a été envoyé dans aucun combat DM relevé : 8 stages forcés avec pièges, sons WH2 vus ee, ec, e2, piste, db, be, 93, a4, b7, aa, c0, a3. Le partage n'a donc pas de cas réel. Le test forcé reste la seule vérification du mécanisme.
 - **Banc de test.** `test_modes.py --music` : `music_16`, `music_1c`, `music_normal`. Le mode NORMAL ne lance jamais le rejeu.
 
 **Limites et points ouverts :**
-- **Commande F2 de WHP.** Elle sauvegarde l'état de la musique en FBC0-FDFF, zone où vivent l'extension (FC00) et le rejeu (FD40). Elle n'est jamais envoyée dans les parcours relevés, mais WHP a un envoi de F2 à 0xFE7C : risque déjà présent pour la banque de sons WH2.
+- **Commande F2 de WHP.** Elle sauvegarde l'état de la musique en FBC0-FDFF, zone où vivent l'extension (FC00) et le rejeu (FD40). Elle n'est jamais envoyée dans les parcours relevés, mais WHP a un envoi de F2 à 0xFE7C : risque déjà présent pour la banque de sons WH2. **Précisé le 26/11.** 0xFE7C est le seul envoi de F2 de WHP, et F3 (restauration) n'est jamais envoyé.
+- 0xFE68 est atteint depuis la boucle de démonstration (0xFBF4-0xFC6E, `USER_MODE` = 1) quand `$3408` signale un départ, au passage `USER_MODE` = 2.
+- Sur AES (la cible), le départ d'une partie pendant la démonstration ne passe pas par là. Essai : démonstration jusqu'à l'image 3000, puis Start ; `USER_MODE` passe de 1 à 2, aucun F2 envoyé, l'extension en FC00 reste intacte jusqu'à l'image 9000.
+- Le risque ne concerne donc qu'un départ par crédit en mode MVS, hors cible. Non corrigé : neutraliser F2 changerait WHP pour un cas qui ne se produit pas sur la cible.
 - **Registres communs.** Le niveau total ADPCM-A (0x01) et le LFO (0x22) sont écrits par le rejeu : ils valent aussi pour les effets de WHP.
 - **Écoute.** Nicolas a écouté les extraits du stage 0x1C (WH2 d'origine, WHP R musique seule, WHP R en combat avec voix et coups) le 25/11 : conforme. Pas encore de partie complète écoutée en jeu sous MAME.
 
