@@ -59,6 +59,7 @@ ms_enter:
 | ---- sortie : résultat + retour à l'état WHP ----
 ms_exit:
         movem.l %d0-%d7/%a0-%a6,-(%sp)
+        move.w  0x108206,-(%sp)         | compteur d'images de WH2 (dépend du temps passé par le joueur dans le sélecteur)
         move.b  0x10c131,DMFLAG
         move.b  0x10c555,DMSEL
         move.w  0x10b408,-(%sp)         | joueurs en jeu : valeur vivante (un joueur a pu rejoindre)
@@ -72,6 +73,8 @@ ms_exit:
         dbra    %d1,2b
         bra.s   1b
 3:      move.w  (%sp)+,0x10b408
+        move.w  (%sp)+,0x10eb60         | -> graine des variantes de décor (B2_LAYI) : WHP remet son compteur à zéro
+                                        | après le dernier choix du joueur, la variante de ciel ne changeait jamais
         lea     0x100028,%a1            | désactive tous les objets (écran suivant propre)
         move.w  #(0x3100/0x80-1),%d1
 4:      clr.b   (%a1)

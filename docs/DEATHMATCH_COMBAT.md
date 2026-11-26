@@ -493,6 +493,13 @@ Revérification du 26/11 au soir (combat complet par stage, allers-retours entre
    dans WHP. Une première version qui sautait aussi le calcul de la barre laissait un caractère « v » parasite sur
    l'écran GAME OVER (écrit par l'objet WHP 0x101600) ; cause exacte non établie, absente avec la version retenue.
 
+7. **Ciel de la cage (et variante du stage 0x18) toujours le même.** WH2 tire la variante (WH2 0x10FF6) avec ses
+   compteurs d'images `$206/$207`, qui dépendent du temps passé par le joueur dans les menus. WHP remet ce compteur à
+   zéro après le dernier choix du joueur : au début du combat il valait toujours 0x4C7, d'où toujours le ciel de jour
+   (relevé : seuls 3 octets du BIOS différaient dans toute la RAM entre deux parties décalées). Correction : la sortie
+   du sélecteur de mode (`enter.s`) garde le compteur de WH2 du sélecteur en 0x10EB60, ajouté au tirage par B2_LAYI.
+   Mesuré : selon le moment du choix, variantes 5, 4 et 1 (jour, nuit, couchant), comme dans WH2.
+
 Bancs ajoutés : défaut D dans `bgcheck.lua` (grand objet de premier plan déplacé pendant les lignes visibles :
 avant 506 et 1 021 images sur 1 021 pour 0x15 et 0x16, après 0 sur les huit stages) ; `tools/mame/bgsig.lua` et
 `tools/analyse/bgsig.py` (colonnes de décor et paires de colonnes voisines vues dans WHP R mais jamais dans WH2).

@@ -17,10 +17,11 @@ return function(h)
     h.p1(1300,"Right",8); h.p1(1350,"A",8)
     T=tonumber(os.getenv("T") or "1800")
   else
-    for f=400,2400,50 do h.at(f,function() h.mem:write_u8(0x105f7e,0xa5); h.mem:write_u8(0x105f7f,S) end) end
+    local D=tonumber(os.getenv("D") or "0")             -- décalage des entrées (autre tirage des variantes aléatoires)
+    for f=400,2400+D,50 do h.at(f,function() h.mem:write_u8(0x105f7e,0xa5); h.mem:write_u8(0x105f7f,S) end) end
     for k=0,8 do h.start1(500+k*60,8) end
     for k=0,6 do h.p1(1100+k*40,"A",8) end
-    h.p1(1520,"Right",8); h.p1(1570,"A",8)
+    h.p1(1520+D,"Right",8); h.p1(1570+D,"A",8)
     T=tonumber(os.getenv("T") or "2300")
   end
   local f=T+2; local dir="Left"

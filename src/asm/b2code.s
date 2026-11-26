@@ -68,6 +68,7 @@ B2_LAYI:
         cmpi.b  #0x18,0x10b005          | WH2 0x16 -> WHP 0x18
         bne.s   9f
 1:      lea     0xc04200,%a4
+        add.b   0x10eb61,%d7            | graine posée à la sortie du sélecteur (enter.s) : WH2 n'y remet pas son compteur
         add.b   0x108207,%d7
         andi.w  #0xff,%d7
         move.b  (%a4,%d7.w),%d7

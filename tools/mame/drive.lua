@@ -29,6 +29,32 @@ H.cpu = m.devices[":maincpu"]
 H.m = m
 local fn = dofile(os.getenv("DRIVE_SCRIPT"))
 fn(H)
+-- TILES=préfixe : relevé des tuiles de WH2 affichées (numéro >= 0x40000), écrit à la sortie (outil d'élagage des C-ROM)
+local TILES = os.getenv("TILES")
+if TILES then
+  local vram = emu.item(m.devices[":spritegen"].items["0/m_videoram"])
+  local seen = {}
+  emu.register_frame_done(function()
+    for s = 1, 380 do
+      local s3 = vram:read(0x8200 + s); local h = s3 & 0x3f
+      if (s3 & 0x40) ~= 0 then h = _G.__th or 0 else _G.__th = h end
+      for r = 0, math.min(h, 32) - 1 do
+        local at = vram:read(s * 64 + 2 * r + 1)
+        local t = vram:read(s * 64 + 2 * r) | (((at >> 4) & 0xf) << 16)
+        if t >= 0x40000 then
+          if (at & 8) ~= 0 then for k = 0, 7 do seen[(t & ~7) + k] = true end
+          elseif (at & 4) ~= 0 then for k = 0, 3 do seen[(t & ~3) + k] = true end
+          else seen[t] = true end
+        end
+      end
+    end
+  end)
+  emu.register_stop(function()
+    math.randomseed(os.time() + math.floor(os.clock() * 1e6)); local f = assert(io.open(TILES .. "." .. math.random(1, 1e9), "w"))
+    for t in pairs(seen) do f:write(string.format("%x\n", t - 0x40000)) end
+    f:close()
+  end)
+end
 emu.register_frame_done(function()
   frame = frame + 1
   for _,e in ipairs(sched) do if e.f == frame then e.fn() end end
