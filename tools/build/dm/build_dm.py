@@ -216,6 +216,34 @@ for ch in range(NCHAR):                       # P1 : classe et pointeur de scrip
 for a,old,new in ((0x3dfde,0x6b,0xce),(0x3dfe6,0x7b,0xcf),(0x3e088,0x5810,SPARK_BASE)):
     assert rd.W('whp',a)==old,(hex(a),hex(rd.W('whp',a))); p1(a,struct.pack('>H',new))
 print('réactions WH2 : flamme',[hex(i) for i in FLAME_IDS],len(FLAMEBLK),'octets ; éclair',hex(SPARK_BASE),[hex(i) for i in SKEL_IDS],len(LIGHTBLK),'octets')
+# Pose d'arrivée au coin neutre pendant le compte (WH2 0x1FD70 : état 0x12, pose propre à chaque personnage, gestionnaire WH2
+# 0x2580E = vitesses et déplacements imposés effacés puis garde normale). WHP n'a pas cet état : état libre 0x17 (classe de l'état
+# WHP 0), script WH2 0x12 traduit. Personnages 14-18 et perso 0 (images de la pose absentes de WHP) : script de leur garde WHP (état 4). Scripts dans les cases de palettes DM 24-47
+# des deux moitiés (inutilisées : 24 palettes au plus par stage), même adresse dans toutes les banques DM.
+CORNER_ST=0x17
+CORNER={}
+for ch in range(NCHAR):
+    CORNER[ch]=None
+    if ch>=14: continue
+    e=wh2_script(ch,0x12)
+    if any(x[0] not in ('BOUCLE','FIN','ETAT') and x[0]!=0xfffd and rd.L('whp',0x262800+x[0])==0x272800 for x in e):
+        continue                                     # images absentes de WHP (perso 0 : 0x5D8-0x5E0) : garde WHP
+    CORNER[ch]=b''.join(enc(x,lambda s,ph: None) for x in e)
+CORNER_ZONES=[[DMPAL+24*32,DMPAL+48*32],[DMPAL+0x800+24*32,DMPAL+0x800+48*32]]
+CORNER_ADDR={}
+for ch in range(NCHAR):
+    if CORNER[ch] is None: continue
+    n=len(CORNER[ch]); n+=n&1
+    z=next(z for z in CORNER_ZONES if z[0]+n<=z[1]); CORNER_ADDR[ch]=z[0]; z[0]+=n
+for ch in range(NCHAR):
+    i=ch*0x180+CORNER_ST
+    assert rd.B('whp',0x59c84+i,1)[0]==0,(ch,)
+    # classe de l'état WHP 0 (pose d'avant combat, même script que WH2 0x12 pour le perso 1) : gestionnaire 0x348C4, qui garde
+    # l'état tant que le combat est arrêté ($4120, cas du compte) puis passe à la garde 0x34932. La classe 1 (garde) repassait
+    # aussitôt à l'état 4.
+    p1(0x59c84+i,bytes([rd.B('whp',0x59c84+ch*0x180,1)[0] if ch in CORNER_ADDR else rd.B('whp',0x59c84+ch*0x180+4,1)[0]]))
+    p1(SCRT+4*i,struct.pack('>I',CORNER_ADDR[ch] if ch in CORNER_ADDR else rd.L('whp',SCRT+4*(ch*0x180+4))))
+print('pose au coin WH2 :',sum(len(v) for v in CORNER.values() if v),'octets')
 # Projections de WH2 par la scie (0x413, stade WH2 0x13) et les pointes (0x410, stade WH2 0x17), au lieu des scripts natifs WHP
 # 0xAE / 0xA8 / 0xB8 (impulsions directes, victime 30 % plus haut et 10 images plus tôt au sol). États libres 0xB3 (sol) et 0xB7 (air),
 # même adresse de script dans les banques 3 et 6 : contenu propre à chaque banque (scie ou pointes), placé dans la fin libre de la zone
@@ -256,6 +284,7 @@ for b in range(len(GROUPS)):
         cur[0]=(cur[0]+al-1)&~(al-1); a=cur[0]; cur[0]+=n; assert cur[0]<=R1,'banque pleine'; return a
     def put(a,data): bank[a-0x200000:a-0x200000+len(data)]=data
     put(DMPAL,b'\0'*0x1000); put(REFA,bytes(refbin))
+    for ch,a in CORNER_ADDR.items(): put(a,CORNER[ch])
     flame=bool(FLAME_STAGES&set(GROUPS[b])); light=bool(LIGHT_STAGES&set(GROUPS[b]))
     proj=[S for S in PROJ if S in GROUPS[b]]
     assert flame+light+bool(proj)<=1 and len(proj)<=1
@@ -288,7 +317,7 @@ for b in range(len(GROUPS)):
         COMP=sorted(set(rd.W('wh2',0x4f978+2*i) for i in range(14))) if S==0x12 else []   # compagnon de l'arbitre (WH2 0x4F936, images 0x2900-0x2934, type 0)
         for i in COMP: tpals|=trapport.pals0(rd.L('wh2',0x295000+i))
         used=sorted((set(rd.B('wh2',a)[0] for a in L['pals'])|set(rd.B('wh2',a)[0] for a in P['pals'])|tpals)-{0})
-        assert len(used)<=48                     # cases 48-60 : palettes d'objets (OBJPAL)
+        assert len(used)<=24                     # cases 24-47 : scripts de la pose au coin ; 48-60 : palettes d'objets (OBJPAL)
         remap={old:0xc0+i for i,old in enumerate(used)}; remap[0]=0
         pbase=DMPAL+k*0x800
         for i,old in enumerate(used): put(pbase+32*i, rd.B('wh2',0x1000+src[old]*32,32))

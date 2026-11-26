@@ -280,7 +280,17 @@ B2_AIF: movem.l %d1-%d2/%a1,-(%sp)
 | au temps écoulé (C46 = 2), chacun marche vers son coin. Les entrées sont déjà effacées ($4120). Branché par le vecteur
 | 0x200000 de la copie de la zone haute WHP des banques DM (jmp 0x200292 -> jmp B2_PIN).
 B2_PIN: jsr     0x200292
-        move.b  0x105f07,%d0
+        move.w  0x60da(%a5),%d0         | pose du coin (état 0x17) : quitter dès la fin du compte, vers la garde WHP (état 4),
+        sub.w   0x64(%a5),%d0           | sinon la pose de victoire n'est jamais lancée (gestionnaire 0x348C4 tant que $4120)
+        cmpi.w  #0x17,%d0
+        bne.s   0f
+        cmpi.b  #0xfe,0x105f06
+        beq.s   0f
+        movem.l %d0-%d7/%a0-%a6,-(%sp)
+        move.w  #4,0x66(%a5)
+        jsr     0x38778
+        movem.l (%sp)+,%d0-%d7/%a0-%a6
+0:      move.b  0x105f07,%d0
         beq.s   9f
         cmpi.b  #0xff,0x600c(%a5)
         beq.s   9f
@@ -328,8 +338,15 @@ B2_PIN: jsr     0x200292
         cmp.w   2(%a5),%d0
         bcs.s   8f
         rts
-8:      clr.b   0x105f07                | arrivé au coin (WH2 : puis état 0x12 ; WHP : le perso reste debout)
-        clr.b   0x6000(%a5)
+8:      clr.b   0x105f07                | arrivé au coin : WH2 0x1FD6C-0x1FD76 puis 0x2580E (pose 0x12 de WH2 = état WHP 0x17,
+        clr.b   0x6000(%a5)             | vitesses et déplacements imposés effacés)
+        clr.b   0x6001(%a5)
+        clr.l   0xc(%a5)
+        clr.l   0x10(%a5)
+        movem.l %d0-%d7/%a0-%a6,-(%sp)
+        move.w  #0x17,0x66(%a5)
+        jsr     0x38778                 | = WH2 0x23C56 : état $66
+        movem.l (%sp)+,%d0-%d7/%a0-%a6
         rts
 | entrée de l'ordinateur pendant $4120 (WHP 0x3A822 la met à 0) : WH2 impose des déplacements (0x1FCA8) pendant le compte
 | (C46 = 1) et au temps écoulé (C46 = 2), y compris pour l'ordinateur : Z = 1 (entrée gardée) dans ces deux cas.

@@ -308,6 +308,13 @@ Les traces 68000 couvrent 70 mises à jour par scénario. Sur 304 cas près des 
 
 Les routines ont donné les mêmes positions et vitesses horizontales dans **9 984 cas** sur 68000 à entrées de mouvement identiques, pour les deux joueurs, au sol, en l'air et pendant le gel du combat. Deux séquences marche/frein ont comparé 576 mises à jour supplémentaires. Le banc vérifie aussi la remise à zéro au chargement et pendant les prises. Le scénario MAME du stage 0x15 contrôle le démarrage de la glisse. Les contacts entre joueurs qui ajustent la vitesse de glisse dans WH2 0x3620A restent à comparer en match.
 
+**Glisse en match (26/11, `tools/mame/glidelog.lua`)**. J1 marche à droite 40 images puis s'arrête, sur WH2 0x12 et WHP R 0x15. Mêmes valeurs dans les deux jeux, à une image près (moment de l'appui) :
+- accélération de 3 par image jusqu'à 0x75-0x78 ;
+- freinage de 0xC par 4 images, puis plus doux.
+La suite de l'essai n'est pas comparable (l'ordinateur frappe J1 dans WH2).
+
+WH2 0x3620A relève d'un autre cas : le recadrage d'un joueur sorti des murs, appelé par WH2 0x36032/0x3604C. Si le joueur recadré tient l'autre (`$605B`), WH2 déplace aussi l'autre et remet sa glisse (`$606C`) à sa vitesse demandée (`$606A`). L'équivalent WHP (0x4D136, drapeau `$6068`) déplace l'autre sans toucher à la glisse. Pendant une prise, le relais DM efface déjà la glisse (`$6058`) : la seule différence est donc 0 au lieu de la vitesse demandée, pendant une prise contre un mur, sur le stage d'eau. Écart jugé négligeable, non porté.
+
 ## Fait : perspective du sol des stages DM (défilement ligne à ligne de WH2) (20/11, 15h)
 - **Code** : WH2 0x20924E-0x20950C (initialisation, programmation du timer, modèles de code RAM, calcul de la table, recopie) + tables d'ondulation 0x2099E2-0x209A84, relogés dans la banque (`wh2port.py`) ; appel externe WH2 0x2062BC (attente d'image) supprimé ; tests de `$300F` neutralisés comme pour le panorama.
 - **Branchements** : init + premier calcul dans `B2_INIT` (`RASOK` 0x105F0D posé ; remis à 0 par `B2_STAGE`) ; table recalculée et recopiée après la position de caméra (`B2_POSR` autour de WH2 0x2097B8, site WHP 0x16CB0) ; VBL : WHP 0x9266 `jsr 0x9CAA` → TRAP #15 → `B2_VBL` (`jsr 0x10E900` comme WH2 0x2000BC) ; interruption timer : vecteur WHP 0x901E → `tirq` (bloc debug mort 0x4D9F8, 24 octets) : en DM `jmp 0x10EA00`, sinon acquittement WHP inchangé.
@@ -377,6 +384,13 @@ Les 56 tests du drapeau DM (`$4131`) de la zone haute de WH2 forment 8 gabarits 
 - **Séries** : WHP n'a pas `$6069` ; deux octets libres de la RAM DM (0x105F4F joueur 1, 0x105F6F joueur 2, derrière les tampons des barres). `streakup` (après `RESWIN`, donc au K.-O. comme au temps écoulé) : gagnant +1 (saturé à 0xFF), perdant 0, égalité sans effet — comme WH2 0xC9F8 / 0xCA48, d'après `$4130` (1 = joueur 1 perdant, 2 = joueur 2 perdant).
 - **Vérifié sous MAME** (`verify_series.lua`, 3 scénarios de `test_modes.py --series`) : personnages 1 et 6 → sans série stage 0x18 (joueur 2), série du joueur 2 imposée → stage 0x19 (joueur 1) ; K.-O. du joueur 1 → séries 00/01 à la fin du compte.
 - **Sauts vers le coin** : l'écart noté plus haut (« WH2 enchaîne plusieurs sauts, WHP R un seul ») venait de la géométrie de l'essai, pas du code. Mesuré avec le joueur à terre au coin gauche (`corner3.lua`) : WHP R fait deux sauts, de 0x7880 à 0xA71F puis jusqu'à 0xCC00, comme WH2 (`corner2.lua`, deux sauts de 0x6F80 à 0xC800). Un seul saut apparaît seulement quand le coin est à moins d'un saut. Reste non porté : l'état 0x12 de WH2 à l'arrivée (0x23C56).
+
+**Pose d'arrivée au coin (26/11)**. Dans WH2, à l'arrivée au coin, l'état 0x12 (WH2 0x1FD70) prend le relais : la réception du saut est coupée et le personnage prend aussitôt une pose propre à chacun (Fuuma : 0x84C-0x85C ; Johnny : 0x3C00 puis 0x3ECC-0x3EDC…). Son gestionnaire (WH2 0x2580E) efface les vitesses et les déplacements imposés, puis enchaîne sur la garde. WHP R jouait la réception (état 0x18, environ 15 images) puis la garde WHP (état 4).
+- **Porté** : état libre WHP 0x17 avec le script WH2 0x12 de chaque personnage, traduit. Les images ont les mêmes numéros dans WHP, vérifié pour les personnages 1 à 13. Le personnage 0 (Hanzou) fait exception : ses images de pose 0x5D8-0x5E0 sont absentes de WHP. Lui et les 5 personnages propres à WHP gardent la garde WHP (pointeur vers leur état 4).
+- **À l'arrivée** (`B2_PIN`) : effacement de `$6000/$6001`, `$C`, `$10`, puis état 0x17 par WHP 0x38778, comme WH2 0x23C56.
+- **Gestionnaire** : celui de l'état WHP 0 (0x348C4), qui garde la pose tant que le combat est arrêté (`$4120`). Celui de la garde (classe 1) repassait aussitôt à l'état 4. Dès que le compte se termine (`CNT` ≠ 0xFE), `B2_PIN` remet la garde WHP (état 4) : sans cela, la pose de victoire (état 0x24) n'était jamais lancée. C'était une régression constatée puis corrigée : victoire à +480/+500, comme avant le portage.
+- **Place** : les 686 octets de scripts sont dans les cases de palettes DM 24-47, inutilisées (24 palettes au plus par stage, désormais vérifié à la construction). Même adresse dans toutes les banques.
+- **Mesuré** (Fuuma, `corner3.lua`) : pose 0x84C-0x85C dès l'arrivée, comme WH2. Le cas où le joueur à terre se relève avant la fin du compte n'a pas été capté : avec le scénario utilisé, le compte va toujours à son terme.
 
 ## Musique WH2 des stages DM : portée (25/11)
 
