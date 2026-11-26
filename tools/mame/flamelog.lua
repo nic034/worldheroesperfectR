@@ -2,7 +2,7 @@
 -- GAME (wh2 ou autre), S (stage WHP forcé), T (début de la marche vers le mur), N (images à relever, défaut 160)
 -- PAT=trap : motif de stgtrap.lua ; JUMP : sauts répétés vers le mur
 -- SNAP (préfixe des captures, toutes les 6 images de SNAP0 à SNAP0+48)
--- sortie : f-hit, joueur, état relatif ($60DA-$64), phase $60DC, image $8, palette forcée $20, y (a5), x $2
+-- sortie : f-hit, joueur, état relatif ($60DA-$64), phase $60DC, image $8, palette forcée $20, y (a5), x $2, g = sol $4102
 return function(h)
   local g=os.getenv("GAME"); local S=tonumber(os.getenv("S") or "0",16)
   if g=="wh2" then
@@ -33,9 +33,9 @@ return function(h)
     end
     if hit and f-hit<=N then
       local b=vic
-      print(string.format("%4d st=%04x ph=%02x img=%04x p20=%02x y=%04x x=%04x vx=%04x vy=%04x",f-hit,
+      print(string.format("%4d st=%04x ph=%02x img=%04x p20=%02x y=%04x x=%04x vx=%04x vy=%04x g=%04x",f-hit,
         (m:read_u16(b+0x60da)-m:read_u16(b+0x64))&0xffff, m:read_u8(b+0x60dc), m:read_u16(b+8), m:read_u8(b+0x20),
-        m:read_u16(b), m:read_u16(b+2), m:read_u16(b+0xe), m:read_u16(b+0x12)))
+        m:read_u16(b), m:read_u16(b+2), m:read_u16(b+0xe), m:read_u16(b+0x12), m:read_u16(0x10c102)))
       local S0=tonumber(os.getenv("SNAP0") or "0")
       if SNAP and (f-hit-S0)%6==0 and f-hit>=S0 and f-hit<=S0+48 then h.m.screens[":screen"]:snapshot(SNAP.."_"..(f-hit)..".png") end
     end
