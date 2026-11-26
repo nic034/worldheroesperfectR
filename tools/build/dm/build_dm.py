@@ -146,23 +146,25 @@ def wh2_script(ch,st):                        # script WH2 -> entrées (image, a
         w=rd.W('wh2',a)
         if w==0xffff: out.append(('FIN',)); return out
         if w==0xfffe: out.append(('BOUCLE',rd.B('wh2',a+2,1)[0],rd.B('wh2',a+3,1)[0])); a+=4; continue
-        assert w<0x8000,(hex(a),hex(w))
-        attr=rd.L('wh2',a+2); a+=6; cmds=[]
+        if w>=0x8000 and w!=0xfffd:                                     # changement d'état : mot suivant = phase:état
+            v=rd.W('wh2',a+2); assert v!=0xffff; out.append(('ETAT',v&0xff,v>>8)); return out
+        attr=rd.L('wh2',a+2); a+=6; cmds=[]                              # 0xFFFD : attributs seuls (même disposition)
         while (w2:=rd.W('wh2',a))&0x8000:
-            c=(-w2)&0xffff; assert c in (8,0xc,0x10,0x24,0x60),(hex(a),hex(c))
+            c=(-w2)&0xffff; assert c in (8,0xc,0x10,0x24,0x34,0x60),(hex(a),hex(c))
             cmds.append((c,rd.W('wh2',a+2))); a+=4
         out.append((w,attr,cmds,rd.W('wh2',a))); a+=2
 def enc(ent,land,img=None):
     """entrée WH2 -> WHP. land : état WH2 -> (état WHP, phase WHP) pour la commande 0x60 (WH2 : un mot état:phase ; WHP : deux mots)."""
     if ent[0]=='BOUCLE': return struct.pack('>HBB',0xfffe,ent[1],ent[2])
     if ent[0]=='FIN': return b'\xff\xff'
+    if ent[0]=='ETAT': return struct.pack('>HHH',0xfffc,*land(ent[1],ent[2]))   # WHP : marqueur, état, phase
     w,attr,cmds,dur=ent; img=img if img is not None else IMGMAP.get(w,w)
     o=struct.pack('>HI',img,attr)
     for c,p in cmds:
         if c==0x10: o+=struct.pack('>HH',(-SNDCMD)&0xffff,p); continue          # son WH2 tel quel
         o+=struct.pack('>H',(-c)&0xffff)
         if c==0x60: o+=struct.pack('>HH',*land(p>>8,p&0xff))
-        else: o+=struct.pack('>H',p)                                         # 8, 0xC (mêmes tables), 0x24 (même routine n° 5)
+        else: o+=struct.pack('>H',p)                                         # 8, 0xC (mêmes tables), 0x24, 0x34 (mêmes routines)
     return o+struct.pack('>H',dur)
 GETUP=lambda s,ph: (0x1c,0) if (s,ph)==(0x1a,0) else None                  # relevé : WH2 0x1A = WHP 0x1C (paire WH2 0x72 / WHP 0xB8)
 def fall_imgs(ch):                            # images de chute de l'état WHP 0xB8 (phases 4 et 5) ; égales à celles de WH2 pour les persos 0-13
@@ -214,6 +216,36 @@ for ch in range(NCHAR):                       # P1 : classe et pointeur de scrip
 for a,old,new in ((0x3dfde,0x6b,0xce),(0x3dfe6,0x7b,0xcf),(0x3e088,0x5810,SPARK_BASE)):
     assert rd.W('whp',a)==old,(hex(a),hex(rd.W('whp',a))); p1(a,struct.pack('>H',new))
 print('réactions WH2 : flamme',[hex(i) for i in FLAME_IDS],len(FLAMEBLK),'octets ; éclair',hex(SPARK_BASE),[hex(i) for i in SKEL_IDS],len(LIGHTBLK),'octets')
+# Projections de WH2 par la scie (0x413, stade WH2 0x13) et les pointes (0x410, stade WH2 0x17), au lieu des scripts natifs WHP
+# 0xAE / 0xA8 / 0xB8 (impulsions directes, victime 30 % plus haut et 10 images plus tôt au sol). États libres 0xB3 (sol) et 0xB7 (air),
+# même adresse de script dans les banques 3 et 6 : contenu propre à chaque banque (scie ou pointes), placé dans la fin libre de la zone
+# REFA puis en tête de la zone de données. Personnages 14-18 (absents de WH2) : passage immédiat à leur état WHP natif, faute de place
+# dans la banque 6 (le modèle du perso 0 de WH2 avec leurs images demandait 1,2 Ko de plus).
+PROJ_ST=(0xb3,0xb7)
+PROJ={0x13:{0xb3:(0x69,0xae),0xb7:(0x72,0xb8)}, 0x17:{0xb3:(0x73,0xa8),0xb7:(0x72,0xb8)}}   # stade WH2 : état WHP -> (état WH2, état WHP natif)
+def proj_script(ch,st,w2st,nat):
+    if ch>=14: return struct.pack('>HHH',0xfffc,nat,0)          # persos propres à WHP : place insuffisante, réaction native de WHP
+    e=wh2_script(ch,w2st)
+    out=b''
+    land=lambda s,ph: (st,ph) if s==w2st else GETUP(s,ph)
+    for k,x in enumerate(e):
+        img=None
+        if x[0] not in ('BOUCLE','FIN','ETAT') and x[0]!=0xfffd:
+            assert rd.L('whp',0x262800+x[0])!=0x272800,(ch,hex(x[0]))     # image WH2 présente sous le même numéro dans WHP
+        out+=enc(x,land,img)
+    return out
+PROJS={S:{(ch,st):proj_script(ch,st,*v) for ch in range(NCHAR) for st,v in d.items()} for S,d in PROJ.items()}
+PROJ_ADDR={}; _pa=REFA+len(refbin); _pa+=_pa&1; PROJ_DATA=0    # d'abord la fin libre de la zone REFA (même adresse dans toutes les banques)
+for key in [(ch,st) for st in PROJ_ST for ch in range(NCHAR)]:
+    n=max(len(d[key]) for d in PROJS.values()); n+=n&1
+    if _pa<DATA and _pa+n>DATA: _pa=DATA                      # puis la tête de la zone de données (banques 3 et 6)
+    PROJ_ADDR[key]=_pa; _pa+=n
+    if _pa>DATA: PROJ_DATA=_pa-DATA
+for (ch,st),a in PROJ_ADDR.items():
+    i=ch*0x180+st
+    assert rd.B('whp',0x59c84+i,1)[0]==0,(ch,hex(st))
+    p1(0x59c84+i,bytes([rd.B('whp',0x59c84+ch*0x180+0xb8,1)[0]])); p1(SCRT+4*i,struct.pack('>I',a))
+print('projections WH2 (scie, pointes) :',sum(len(v) for v in PROJS[0x13].values()),'+',sum(len(v) for v in PROJS[0x17].values()),'octets ; zone de données utilisée',PROJ_DATA)
 source = Path(__file__).resolve().parents[3] / 'src/asm/b2code.s'
 TH = {l.split()[2]:int(l.split()[0],16) for l in open('dmsw.sym') if len(l.split())==3}
 PH = {l.split()[2]:int(l.split()[0],16) for l in open('palhelp.sym') if len(l.split())==3}
@@ -225,7 +257,11 @@ for b in range(len(GROUPS)):
     def put(a,data): bank[a-0x200000:a-0x200000+len(data)]=data
     put(DMPAL,b'\0'*0x1000); put(REFA,bytes(refbin))
     flame=bool(FLAME_STAGES&set(GROUPS[b])); light=bool(LIGHT_STAGES&set(GROUPS[b]))
-    assert not (flame and light)
+    proj=[S for S in PROJ if S in GROUPS[b]]
+    assert flame+light+bool(proj)<=1 and len(proj)<=1
+    if proj:                                           # projections WH2 : adresses fixées dans la P1
+        assert alloc(PROJ_DATA)==DATA if PROJ_DATA else True
+        for key,a in PROJ_ADDR.items(): put(a,PROJS[proj[0]][key])
     if flame or light:                                 # scripts de réaction en tête de la zone de données (adresse DATA fixée dans la P1)
         blk=FLAMEBLK if flame else LIGHTBLK
         assert alloc(len(blk))==DATA
@@ -339,10 +375,10 @@ for b in range(len(GROUPS)):
     ground_table = rd.L('whp', rd.L('whp', 0x2000a8) + 19*4)
     air_table = rd.L('whp', rd.L('whp', 0x2000ac) + 19*4)
     trap_states = (
-        (0xa8, 0xb8),  # 0x410 : projection (WH2 0x73/0x72)
+        PROJ_ST if 0x17 in GROUPS[b] else (0xa8, 0xb8),  # 0x410 : pointes -> projection de WH2 (WH2 0x73/0x72 ; WHP 0xA8/0xB8 ailleurs)
         (0xc8, 0xc9) if flame else (0xc6, 0xc7),  # 0x411 : explosion -> flamme de WH2 (WH2 0x6A/0x7A ; WHP 0xC6/0xC7 hors stades à explosions)
         (0xce, 0xcf) if light else (0xbe, 0xbf),  # 0x412 : éclair -> électrocution de WH2 (WH2 0x6B/0x7B ; WHP 0xBE/0xBF hors stade à éclair)
-        (0xae, 0xb8),  # 0x413 : scie (WH2 0x69/0x72)
+        PROJ_ST if 0x13 in GROUPS[b] else (0xae, 0xb8),  # 0x413 : scie -> projection de WH2 (WH2 0x69/0x72 ; WHP 0xAE/0xB8 ailleurs)
     )
     for sub, (ground, air) in enumerate(trap_states, 0x10):
         offset = 2 * sub
