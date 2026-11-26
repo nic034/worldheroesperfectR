@@ -2,7 +2,7 @@
 # Forme : le R de « PERFECT » du logo WHP (palette 0x4F), extrait de la VRAM du titre (logo_can.json,
 #         produit par capture MAME). Contour = index 2, relief bas = index 4 (bleu, 7 px),
 #         intérieur = index 13 = rouge pur affiché (0xE90000 à l'écran), sans la texture du logo.
-# Sortie : dm-c9 / dm-c10 = tuiles 0x18000-0x18005 (C-ROM 0xC00000), 2 colonnes x 3 tuiles.
+# Sortie : dm-c9 / dm-c10 (4 Ko chacune) = tuiles 0x18000-0x18005 (C-ROM 0xC00000), 2 colonnes x 3 tuiles.
 import json, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 from tiles import encode_tile
@@ -47,7 +47,7 @@ for y in range(OH):                          # intérieur en rouge plein
     for x in range(OW):
         if out[y][x] not in (0, 2, 4): out[y][x] = 13
 
-buf = bytearray(0x400000)
+buf = bytearray(0x2000)                     # 2 x 4 Ko : les 6 tuiles tiennent dans les 512 premiers octets
 for col in range(2):
     for row in range(3):
         encode_tile(buf, col*3+row, [[out[row*16+y][col*16+x] for x in range(16)] for y in range(16)])

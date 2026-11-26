@@ -34,7 +34,7 @@ Détails : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 ## Contraintes cartouche
 
 - **P** : P1 de 2 Mio + P2 de 7 Mio (banque 1 pour le sélecteur, banques 2 à 7 pour les stages).
-- **C** : > 32 Mo de sprites adressables (tuiles WH2 à +0x2000000) ; tuiles du R dans la moitié haute libre de c3/c4.
+- **C** : > 32 Mo de sprites adressables (tuiles WH2 à +0x2000000) ; tuiles du R dans `dm-c9`/`dm-c10` (4 Ko chacune, à 0xC00000, dans le trou de 4 Mo entre c3/c4 et c5/c6).
 - **M1** : 256 Ko (au lieu de 128 Ko) — extension du pilote + tables WH2 dans la banque 8.
 - **V** : +2 Mo (`dm-v4`, à 0x600000) pour les échantillons WH2 absents de WHP.
 
