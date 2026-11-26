@@ -20,6 +20,7 @@ tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H2L, 0xef9c,B2_H1L, 0xf3ec
         nop
         bra.w   trbox                   | 0x2F88EC : test de contact (= WH2 0x20410C)
         bra.w   spark                   | 0x2F88F0 : étincelle d'impact (= WH2 0x2C724)
+        bra.w   scr_snd                 | 0x2F88F4 : commande de script WH2 0x10 (son WH2), table WHP 0x1573C + 0xF8
         .org    0x100
 pano:   .incbin "pano.bin"
         .equ    P_SETUP,pano+(0x209766-O)
@@ -1092,6 +1093,17 @@ ob_bang:
 1:      rts
 bangscr: .word  0x57f4,0x0002,0x0000,0x0001,0x0002,0x0001,0x8000
 | son WH2 (WH2 0xAA26) : table de correspondance WH2 puis préfixe 0x04 (banque WH2 du pilote Z80 étendu)
+| Commande de script 0x10 de WH2 (WH2 0xFD54) : son WH2 donné par l'octet bas du paramètre.
+| Reliée à la commande libre 0xF8 de WHP pour les scripts de réaction DM repris de WH2 (flamme, éclair).
+scr_snd:
+        move.w  (%a0)+,%d0
+        andi.w  #0xff,%d0
+        beq.s   9f
+        movem.l %d0-%d7/%a0-%a6,-(%sp)
+        bsr.w   snd_wh2
+        movem.l (%sp)+,%d0-%d7/%a0-%a6
+9:      rts
+
 snd_wh2:
         andi.w  #0xff,%d0
         move.l  %d1,-(%sp)              | WH2 : la file son ignore une demande identique à la précédente dans la même image ;

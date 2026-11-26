@@ -1,5 +1,6 @@
 -- relevé image par image de la victime d'un coup de piège (6050 = 0x98x WHP / 0x41x WH2)
 -- GAME (wh2 ou autre), S (stage WHP forcé), T (début de la marche vers le mur), N (images à relever, défaut 160)
+-- PAT=trap : motif de stgtrap.lua ; JUMP : sauts répétés vers le mur
 -- SNAP (préfixe des captures, toutes les 6 images de SNAP0 à SNAP0+48)
 -- sortie : f-hit, joueur, état relatif ($60DA-$64), phase $60DC, image $8, palette forcée $20, y (a5), x $2
 return function(h)
@@ -17,7 +18,14 @@ return function(h)
   end
   local T=tonumber(os.getenv("T")); local N=tonumber(os.getenv("N") or "160"); local hit=nil; local vic=nil
   local SNAP=os.getenv("SNAP")
-  h.p1(T,"Left",420); h.p1(T+430,"Right",900)
+  if os.getenv("PAT")=="trap" then           -- motif de stgtrap.lua : aller-retours vers chaque mur en frappant
+    for k=0,5 do
+      local f0=T+k*220
+      h.p1(f0,(k%2==0) and "Left" or "Right",110)
+      for f=f0+112,f0+214,8 do h.p1(f,((f//8)%2==0) and "A" or "B",3) end
+    end
+  else h.p1(T,"Left",420); h.p1(T+430,"Right",900) end
+  if os.getenv("JUMP") then for k=0,12 do h.p1(T+k*32,"Up",6) end end
   for f=T,T+1400 do h.at(f,function() local m=h.mem
     for k,b in ipairs({0x100000,0x100100}) do
       local v=m:read_u16(b+0x6050)
@@ -29,7 +37,7 @@ return function(h)
         (m:read_u16(b+0x60da)-m:read_u16(b+0x64))&0xffff, m:read_u8(b+0x60dc), m:read_u16(b+8), m:read_u8(b+0x20),
         m:read_u16(b), m:read_u16(b+2), m:read_u16(b+0xe), m:read_u16(b+0x12)))
       local S0=tonumber(os.getenv("SNAP0") or "0")
-      if SNAP and (f-hit)%6==0 and f-hit>=S0 and f-hit<=S0+48 then h.m.screens[":screen"]:snapshot(SNAP.."_"..(f-hit)..".png") end
+      if SNAP and (f-hit-S0)%6==0 and f-hit>=S0 and f-hit<=S0+48 then h.m.screens[":screen"]:snapshot(SNAP.."_"..(f-hit)..".png") end
     end
     if hit and f-hit==N then h.m:exit() end
   end) end
