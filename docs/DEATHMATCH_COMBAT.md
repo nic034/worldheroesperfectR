@@ -394,7 +394,7 @@ Les 56 tests du drapeau DM (`$4131`) de la zone haute de WH2 forment 8 gabarits 
 - **À l'arrivée** (`B2_PIN`) : effacement de `$6000/$6001`, `$C`, `$10`, puis état 0x17 par WHP 0x38778, comme WH2 0x23C56.
 - **Gestionnaire** : celui de l'état WHP 0 (0x348C4), qui garde la pose tant que le combat est arrêté (`$4120`). Celui de la garde (classe 1) repassait aussitôt à l'état 4. Dès que le compte se termine (`CNT` ≠ 0xFE), `B2_PIN` remet la garde WHP (état 4) : sans cela, la pose de victoire (état 0x24) n'était jamais lancée. C'était une régression constatée puis corrigée : victoire à +480/+500, comme avant le portage.
 - **Place** : les 686 octets de scripts sont dans les cases de palettes DM 24-47, inutilisées (24 palettes au plus par stage, désormais vérifié à la construction). Même adresse dans toutes les banques.
-- **Mesuré** (Fuuma, `corner3.lua`) : pose 0x84C-0x85C dès l'arrivée, comme WH2. Le cas où le joueur à terre se relève avant la fin du compte n'a pas été capté : avec le scénario utilisé, le compte va toujours à son terme.
+- **Mesuré** (Fuuma, `corner3.lua`) : pose 0x84C-0x85C dès l'arrivée, comme WH2. Relevé avant la fin du compte (`tools/mame/corner_getup.lua`, stage 0x1C, Mudman au tapis contre l'ordinateur Johnny) : l'ordinateur prend la pose 0x17 au coin (image 3500). J1 se relève avec 0x3C de vie, comme dans WH2. Dès la reprise (`$4120` = 0), l'ordinateur quitte la pose par la garde et rejoue normalement : saut à 3570, attaque à 4010.
 
 ## Musique WH2 des stages DM : portée (25/11)
 
