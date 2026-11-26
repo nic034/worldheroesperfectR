@@ -34,6 +34,10 @@ pano:   .incbin "pano.bin"
         .even
 B2_INIT:
         clr.b   0x105f70                | IFLAG (intro DM)
+| pool d'emplacements de sprites des objets WHP (jauges HERO, allocateur 0xF5C4) : base 0x48 (ROM 0x170BC, posée par
+| 0xF5A0 juste avant ce crochet) -> 0x52. Les décors WH2 occupent 1-21 et 50-81 ; à partir de 72, les jauges coupaient
+| la chaîne de sprites du sol (zone noire). 82-99 est libre dans WH2 : au-dessus du décor, sous les personnages (100+).
+        move.w  #0x52,0x107204
         move.w  #0x8432,0x108504
         lea     pstruct(%pc),%a0
         jsr     P_SETUP
@@ -406,10 +410,20 @@ B2_CIN: cmpi.b  #1,0x105f07
         beq.s   9f
         tst.b   0x4120(%a6)
 9:      rts
+| Ordre : WH2 appelle 0x10E900 en tête de son VBL (0x2000BC), ce qui reprogramme le timer et remet le pointeur de table ;
+| la position de départ de la couche (0x2097B8) est écrite plus tard. Ici l'appel vient tard dans le VBL de WHP : les
+| interruptions ligne à ligne de l'image précédente tournent encore. Si le X de départ était écrit avant la
+| reprogrammation, une interruption en retard le remplaçait par une valeur du sol : tout le haut de l'image suivante
+| était décalé (une image sur deux sur l'usine). D'où : interruptions masquées, timer reprogrammé d'abord,
+| interruption en attente acquittée, puis X de départ.
 B2_VBL: tst.b   RASOK
         beq.s   1f
-        jsr     B2_POS                  | WH2 0x2097B8 à chaque image : X/Y de départ de la couche (les lignes du sol la modifient)
-        jsr     0x10e900
+        move.w  %sr,-(%sp)
+        ori.w   #0x0700,%sr
+        jsr     0x10e900                | WH2 0x2000BC : timer et pointeur de table du sol
+        move.w  #2,0x3c000c             | interruption ligne à ligne en attente : acquittée
+        jsr     B2_POS                  | WH2 0x2097B8 : X/Y de départ de la couche (les lignes du sol la modifient)
+        move.w  (%sp)+,%sr
 1:      jmp     0x9caa
 | position de la caméra (WHP 0xF3EC) : puis table du sol recalculée (WH2 0x2093F2 après chaque défilement) et recopiée (0x2094B2)
 B2_POSR:
@@ -419,6 +433,17 @@ B2_POSR:
         jsr     RASB
         jsr     RASC
 1:      rts
+| Cage (WHP 0x1C = WH2 0x1C) : effet de décor WH2 n° 1 (WH2 0x1109C, $3032 = 1) = la ville défile d'une ligne par image
+| (ascenseur), couche a6+8, WH2 0x208C3C. WHP a la même routine en 0xEFA2 ; seule différence, son drapeau $301C(a5)
+| (= $3024 pour a6+8) au lieu de $3030(a6) : nul dans WH2 pour ce stage, mis à 1 par WHP ici (sinon rangées 32 lignes plus
+| haut) -> forcé à 0 le temps de l'appel. Appelé à chaque image par le répartiteur d'effets de WHP 0x17258 (entrée 0x1C de
+| la table 0x17268, P1). 0xEFA2 est dans la plage protégée de l'interruption ligne à ligne (0xEAD0-0xFB00).
+B2_CAGE:
+        move.b  0x3024(%a6),-(%sp)
+        clr.b   0x3024(%a6)
+        jsr     0xefa2
+        move.b  (%sp)+,0x3024(%a6)
+        rts
         .equ    RASOK,0x105f0d
         .equ    TRAPDMG,0x105f09
         .equ    DM_GLIDE,0x105f7a       | vitesse de glisse, un mot par joueur

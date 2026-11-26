@@ -457,8 +457,10 @@ for b in range(len(GROUPS)):
     put(0x201ca8,bytes.fromhex('4ef9')+struct.pack('>I',syms['B2_AIF']))                   # -> filtre de déplacement DM de WH2 (banques DM seulement)
     assert bank[0:6]==bytes.fromhex('4ef900200292')                                        # vecteur IA WHP (appelé par 0x2D042 pour chaque joueur)
     put(0x200000,bytes.fromhex('4ef9')+struct.pack('>I',syms['B2_PIN']))                   # -> IA puis déplacements imposés de WH2 (0x1FCA8)
-    infos[-1]['libre_banque']=R1-cur[0]
+    infos[-1]['libre_banque']=R1-cur[0]; infos[-1]['libre_code']=REFA-CODE-len(code)
     open(f'bank{2+b}.bin','wb').write(bank)
+assert rd.L('whp',0x17268+4*0x1c)==0x164d4                      # répartiteur d'effets de décor WHP 0x17258 : id 0x1C sans effet
+p1(0x17268+4*0x1c,struct.pack('>I',syms0['B2_CAGE']))         # -> cage : défilement vertical de la ville (effet WH2 n° 1)
 open('dm/b2syms.txt','w').write(' '.join(f'--defsym {k}={v}' for k,v in syms0.items()) + '\n')
 json.dump(dict(patches=patches,info=infos,ids={hex(k):hex(v) for k,v in IDS.items()}),open('dm_patches.json','w'),indent=1)
 for i in infos: print(i)

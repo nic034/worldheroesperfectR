@@ -441,6 +441,40 @@ Avant ce portage, un combat DM de WHP R était **sans musique**. WHP envoie la m
 - **Registres communs.** Le niveau total ADPCM-A (0x01) et le LFO (0x22) sont écrits par le rejeu : ils valent aussi pour les effets de WHP.
 - **Écoute.** Nicolas a écouté les extraits du stage 0x1C (WH2 d'origine, WHP R musique seule, WHP R en combat avec voix et coups) le 25/11 : conforme. Pas encore de partie complète écoutée en jeu sous MAME.
 
+## Banc des décors et corrections (26/11)
+
+Banc `tools/mame/bgcheck.lua` (WH2 ou WHP R, stage forcé) : J1 va au mur gauche puis au mur droit en sautant.
+Il classe chaque écriture du registre X du sol (SCB4 0x8400-0x85FF) en « base » ou « ligne » (code de l'interruption en
+RAM), compte les défauts A (écriture « ligne » moins de 120 lignes après une écriture « base » de la même adresse : haut
+de l'image décalé) et C (sprites de décor 1-99 modifiés alors que couches et caméra sont immobiles), et relève VRAM,
+positions des couches et capture à trois points de contrôle. `tools/analyse/bgcompare.py` compare ces relevés à ceux de
+WH2, emplacement par emplacement. `test_modes.py --background` (inclus dans `--all`) en fait 8 scénarios `decor_15`…`decor_1c`.
+
+Trois défauts trouvés et corrigés :
+
+1. **Haut de l'image décalé une image sur deux** (usine : pneus ↔ caisses). Course entre l'interruption ligne à ligne
+   et le X de départ écrit par B2_VBL : B2_POS était appelé avant la reprogrammation du timer (0x10E900), interruptions
+   ouvertes ; une interruption en retard de l'image précédente écrasait le X de départ. Correction : interruptions
+   masquées, timer reprogrammé, interruption en attente acquittée, puis B2_POS (ordre de WH2). Défaut A : 606 → 0.
+2. **Trapèze noir sur le sol** contre un mur (stages 0x17, 0x19, 0x1B). Les objets des pièges sont dessinés par WHP dans
+   un pool d'emplacements de sprites (allocateur 0xF5C4, base 0x107204 = 0x48 lue en ROM 0x170BC). Les décors WH2
+   occupent 1-21 et 50-81 : à partir de 72, les objets coupaient la chaîne de sprites du sol. En DM, B2_INIT met la base
+   à 0x52 : 82-99 est libre dans WH2, au-dessus du décor et sous les personnages (100+), comme les objets de WH2
+   (100-109, sous les personnages 150+). Le banc vérifie que le pool reste sous 100 (maximum mesuré : 91).
+3. **Ville immobile dans la cage** (0x1C). WH2 a un effet de décor par stage (WH2 0x1109C, type `$3032` lu en
+   0x1058C[stage]) ; seule la cage en a un parmi les stages DM : type 1, la couche a6+8 descend d'une ligne par image
+   (période 336 lignes, ascenseur), WH2 0x208C3C. WHP a la même routine en 0xEFA2 (identique octet pour octet, sauf le
+   drapeau `$301C(a5)` au lieu de `$3030(a6)`, nul dans WH2 pour ce stage, mis à 1 ici par WHP → forcé à 0 pendant
+   l'appel) et le même répartiteur par image (WHP 0x17258, table 0x17268 indexée par `$3005`) : l'entrée 0x1C (0x172D8,
+   P1) vise B2_CAGE. Mesuré : 0x3C lignes par 60 images, rebouclage à 0x150, comme WH2 ; rangées de la ville
+   correctement redessinées au fil du défilement.
+
+Contrôlé sans écart : ciels de la cage (trois palettes de WH2 selon la variante tirée : jour 0xCB, couchant 0xD1, nuit
+0xD2 ; le ciel bleu de WHP R est la variante « jour », vue aussi dans WH2), feu des barils (0x15), bandeau lumineux et
+texte du sol (0x1B), pas d'autre effet de décor WH2 sur les stages DM (`$3032` = 0). Défaut C : du même ordre que WH2.
+Limite assumée : 2 à 9 % de lignes du sol écrites en moins que WH2 (lignes sautées par la protection de
+l'interruption ; 0x18 est le plus touché).
+
 ## Reste à faire
 
 1. **Valider la révision complète sous MAME** avec le BIOS et les données locales du constructeur. Relancer les scénarios NORMAL, Deathmatch, huit arènes et cinq arènes à pièges. Comparer en match avec WH2 le moment des impacts, le rendu et la trajectoire jusqu'au retour au contrôle, les interactions de la glisse avec les prises et les collisions, le compte et le relevé, les trois chutes et le temps écoulé. Vérifier aussi le déroulement visuel du choix de mode et de l'écran VS.

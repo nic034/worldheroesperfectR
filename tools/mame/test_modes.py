@@ -33,10 +33,16 @@ MUSIC_CASES = ("music_16", "music_1c", "music_normal")
 # 0x15 et 0x1b ont des objets de décor. 0x1c n'a pas de gestionnaire de pièges.
 TRAP_CASES = {f"trap_{stage:02x}": f"stage_{stage:02x}" for stage in range(0x16, 0x1b)}
 
+# Décors des huit stages DM (bgcheck.lua) : interruption ligne à ligne, pool d'emplacements des objets, défilement de la cage.
+BACKGROUND_CASES = tuple(f"decor_{stage:02x}" for stage in range(0x15, 0x1d))
+
 
 def run_scenario(name, executable, rompath, output, timeout):
     stage_case = TRAP_CASES.get(name, name)
-    if name in SERIES_CASES:
+    if name in BACKGROUND_CASES:
+        env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "bgcheck.lua"), GAME="whp",
+                   S=name.removeprefix("decor_"), OUT="decor", TAG=name)
+    elif name in SERIES_CASES:
         env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_series.lua"), WHPR_SERIES_CASE=name)
     elif name in MUSIC_CASES:
         env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_music.lua"), WHPR_MUSIC_CASE=name)
@@ -86,13 +92,15 @@ def main():
                         help="répertoires MAME séparés par des points-virgules")
     parser.add_argument("--output", type=Path, default=ROOT / "build" / "mame-tests")
     parser.add_argument("--timeout", type=float, default=120, help="délai réel par scénario (secondes)")
-    parser.add_argument("--case", choices=(*SCENARIOS, *STAGE_BANKS, *TRAP_CASES, *SERIES_CASES, *MUSIC_CASES), action="append", dest="cases")
+    parser.add_argument("--case", choices=(*SCENARIOS, *STAGE_BANKS, *TRAP_CASES, *SERIES_CASES, *MUSIC_CASES, *BACKGROUND_CASES), action="append", dest="cases")
     parser.add_argument("--stages", action="store_true", help="tester les huit stages Deathmatch")
     parser.add_argument("--traps", action="store_true", help="tester les collisions des cinq stages à pièges offensifs")
     parser.add_argument("--series", action="store_true", help="tester les séries de victoires à deux joueurs")
     parser.add_argument("--music", action="store_true", help="tester la musique Deathmatch de WH2")
+    parser.add_argument("--background", action="store_true",
+                        help="tester les décors des huit stages Deathmatch (banc bgcheck.lua)")
     parser.add_argument("--all", action="store_true",
-                        help="tester le sélecteur, les huit stages, les cinq pièges, les séries et la musique")
+                        help="tester le sélecteur, les huit stages, les cinq pièges, les séries, la musique et les décors")
     args = parser.parse_args()
 
     executable = shutil.which(args.mame)
@@ -112,6 +120,9 @@ def main():
         selected.extend(TRAP_CASES)
         selected.extend(SERIES_CASES)
         selected.extend(MUSIC_CASES)
+        selected.extend(BACKGROUND_CASES)
+    if args.background:
+        selected.extend(BACKGROUND_CASES)
     if args.stages:
         selected.extend(STAGE_BANKS)
     if args.traps:

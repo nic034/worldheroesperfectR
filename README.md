@@ -112,7 +112,7 @@ Pour les collisions, la suite dédiée couvre les cinq stages dont les pièges i
 python3 tools/mame/test_modes.py --traps
 ```
 
-Le scénario dirige le joueur vers les bords et observe les contacts sans déclencher le coup via le point d'essai RAM. Chaque journal indique le joueur touché, l'attaque `0x990–0x993` et les valeurs de vie avant et après. Le banc contrôle le code de réaction et vérifie les dégâts attendus selon l'état du combat. Il exige au moins un transfert hors K.-O. sur chacune des cinq arènes. `--case trap_16` cible la scie de l'usine. La comparaison visuelle des décors et des animations reste un essai distinct.
+Le scénario dirige le joueur vers les bords et observe les contacts sans déclencher le coup via le point d'essai RAM. Chaque journal indique le joueur touché, l'attaque `0x990–0x993` et les valeurs de vie avant et après. Le banc contrôle le code de réaction et vérifie les dégâts attendus selon l'état du combat. Il exige au moins un transfert hors K.-O. sur chacune des cinq arènes. `--case trap_16` cible la scie de l'usine. Le banc des décors (`--background`) couvre l'interruption ligne à ligne, les emplacements de sprites des objets et le défilement de la cage ; la comparaison image par image avec WH2 se fait avec `tools/analyse/bgcompare.py`.
 
 ### Régression complète et inventaire audio
 
@@ -121,7 +121,7 @@ python3 tools/mame/test_modes.py --all
 python3 tools/analyse/sound_commands.py work/wh2.zip --music-only
 ```
 
-`--all` sélectionne les 24 scénarios existants (5 sélecteur, 8 stages, 5 pièges, 3 séries de victoires à deux joueurs, 3 musique ; `--series` et `--music` lancent ces groupes). Ce n'est pas une validation visuelle ni un test de combat NORMAL complet. Le second outil recense les entrées 0x40 ignorées par l'extension Z80 pour les commandes préfixées par `snd68`, dans les deux tables WH2. La musique DM est rejouée à partir de relevés (voir `docs/DEATHMATCH_COMBAT.md`). Test de l'inventaire sur données synthétiques : 512 entrées, routage, lecture ZIP/brute, taille invalide et filtrage CSV. Validation du build et des combats réels non exécutée pour cette révision : dumps locaux et MAME non accessibles dans le banc courant.
+`--all` sélectionne les 32 scénarios existants (5 sélecteur, 8 stages, 5 pièges, 3 séries de victoires à deux joueurs, 3 musique, 8 décors ; `--series`, `--music` et `--background` lancent ces groupes). Ce n'est pas une validation visuelle ni un test de combat NORMAL complet. Le second outil recense les entrées 0x40 ignorées par l'extension Z80 pour les commandes préfixées par `snd68`, dans les deux tables WH2. La musique DM est rejouée à partir de relevés (voir `docs/DEATHMATCH_COMBAT.md`). Test de l'inventaire sur données synthétiques : 512 entrées, routage, lecture ZIP/brute, taille invalide et filtrage CSV. Validation du build et des combats réels non exécutée pour cette révision : dumps locaux et MAME non accessibles dans le banc courant.
 
 ### Préparer les archives originales directement (sans mkset.py)
 
