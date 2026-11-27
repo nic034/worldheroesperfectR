@@ -229,7 +229,13 @@ for ch in range(NCHAR):
     if any(x[0] not in ('BOUCLE','FIN','ETAT') and x[0]!=0xfffd and rd.L('whp',0x262800+x[0])==0x272800 for x in e):
         continue                                     # images absentes de WHP (perso 0 : 0x5D8-0x5E0) : garde WHP
     CORNER[ch]=b''.join(enc(x,lambda s,ph: None) for x in e)
-CORNER_ZONES=[[DMPAL+24*32,DMPAL+48*32],[DMPAL+0x800+24*32,DMPAL+0x800+48*32]]
+# objets de WH2 positionnés pendant le VBL (src/asm/fg.s) : code commun rangé dans les cases de palettes 24-47 de la
+# seconde moitié (chargées comme palettes 0xD8-0xEF, inutilisées, comme les scripts du coin de la première moitié)
+subprocess.run(['m68k-linux-gnu-as','-m68000','-o','fg.o',str(Path(__file__).resolve().parents[3]/'src/asm/fg.s')],cwd='dm',check=True)
+subprocess.run(['m68k-linux-gnu-objcopy','-O','binary','-j','.fg','fg.o','fg.bin'],cwd='dm',check=True)
+FGBIN=open('dm/fg.bin','rb').read()
+FGADDR=DMPAL+0x800+24*32; FGALLOC,FGVBL,FGALLOCA=FGADDR,FGADDR+2,FGADDR+6
+CORNER_ZONES=[[DMPAL+24*32,DMPAL+48*32],[FGADDR+((len(FGBIN)+31)&~31),DMPAL+0x800+48*32]]
 CORNER_ADDR={}
 for ch in range(NCHAR):
     if CORNER[ch] is None: continue
@@ -277,17 +283,13 @@ print('projections WH2 (scie, pointes) :',sum(len(v) for v in PROJS[0x13].values
 source = Path(__file__).resolve().parents[3] / 'src/asm/b2code.s'
 TH = {l.split()[2]:int(l.split()[0],16) for l in open('dmsw.sym') if len(l.split())==3}
 PH = {l.split()[2]:int(l.split()[0],16) for l in open('palhelp.sym') if len(l.split())==3}
-FG_WH2={0x12,0x13}
-subprocess.run(['m68k-linux-gnu-as','-m68000','-o','fg.o',str(Path(source).parent/'fg.s')],cwd='dm',check=True)
-subprocess.run(['m68k-linux-gnu-objcopy','-O','binary','-j','.fg','fg.o','fg.bin'],cwd='dm',check=True)
-FGBIN=open('dm/fg.bin','rb').read()
 for b in range(len(GROUPS)):
     bank=bytearray(whphi); bank[R0-0x200000:]=b'\xff'*(R1-R0)
     cur=[DATA]
     def alloc(n,al=2):
         cur[0]=(cur[0]+al-1)&~(al-1); a=cur[0]; cur[0]+=n; assert cur[0]<=R1,'banque pleine'; return a
     def put(a,data): bank[a-0x200000:a-0x200000+len(data)]=data
-    put(DMPAL,b'\0'*0x1000); put(REFA,bytes(refbin))
+    put(DMPAL,b'\0'*0x1000); put(FGADDR,FGBIN); put(REFA,bytes(refbin))
     for ch,a in CORNER_ADDR.items(): put(a,CORNER[ch])
     flame=bool(FLAME_STAGES&set(GROUPS[b])); light=bool(LIGHT_STAGES&set(GROUPS[b]))
     proj=[S for S in PROJ if S in GROUPS[b]]
@@ -299,12 +301,6 @@ for b in range(len(GROUPS)):
         blk=FLAMEBLK if flame else LIGHTBLK
         assert alloc(len(blk))==DATA
         put(DATA,blk)
-    # premier plan de WH2 dessiné par le moteur de WHP pendant l'image (src/asm/fg.s) : stages à objets hauts devant les
-    # personnages (inventaire des emplacements 245-380 des huit stages : piliers de WH2 0x12, chaînes de WH2 0x13)
-    if set(GROUPS[b])&FG_WH2:
-        fga=alloc(len(FGBIN)); put(fga,FGBIN); FGALLOC,FGVBL=fga,fga+4
-    else:
-        FGALLOC,FGVBL=0xf69c,CODE+0xe8                  # allocateur de WHP inchangé ; VBL : rts de la table d'entrées
     pairs=[]; traps=[]; bankids=set()
     for k in range(len(GROUPS[b])):
         S=GROUPS[b][k]; ID=IDS[S]
@@ -377,7 +373,7 @@ for b in range(len(GROUPS)):
             mn+=delta
             size=sum(e-s for s,e in tb)+2*len(tb); tdst=alloc(size)
             TEXT={0xaa26:CODE+0xe0,0xd316:0x13102,0xd3c8:0x131b4,0x200a30:0x9c46,0x20410c:CODE+0xec,0x20b4a2:FGALLOC,
-                  0x20b3ca:0xf5c4,0x20b9e0:0xf85c,0x295000:0x262800,0x260000:(tbox-mn)&0xffffffff,0x2c724:CODE+0xf0,0x2c692:CODE+0xe4,0x2c71c:CODE+0xe4,0x2c794:CODE+0xe8,0x2a05e:CODE+0xe8,0x2be3c:CODE+0xe8,
+                  0x20b3ca:FGALLOCA,0x20b9e0:0xf85c,0x295000:0x262800,0x260000:(tbox-mn)&0xffffffff,0x2c724:CODE+0xf0,0x2c692:CODE+0xe4,0x2c71c:CODE+0xe4,0x2c794:CODE+0xe8,0x2a05e:CODE+0xe8,0x2be3c:CODE+0xe8,
                   0x20b242:None}
             blob,mm=wh2port.port_multi(tb,tdst,{k_:v for k_,v in TEXT.items() if v is not None} | {0x20b242:None} if False else {k_:v for k_,v in TEXT.items() if v is not None},
                 {0x300f:0x105f03-0x108000},tc,STUB={0x2c724:CODE+0xf0,0x2c692:CODE+0xe4,0x2c71c:CODE+0xe4,0x2c794:CODE+0xe8,0x2a05e:CODE+0xe8,0x2be3c:CODE+0xe8})

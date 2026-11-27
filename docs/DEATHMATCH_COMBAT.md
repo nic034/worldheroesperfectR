@@ -500,7 +500,7 @@ Revérification du 26/11 au soir (combat complet par stage, allers-retours entre
    du sélecteur de mode (`enter.s`) garde le compteur de WH2 du sélecteur en 0x10EB60, ajouté au tirage par B2_LAYI.
    Mesuré : selon le moment du choix, variantes 5, 4 et 1 (jour, nuit, couchant), comme dans WH2.
 
-Bancs ajoutés : défaut D dans `bgcheck.lua` (grand objet de premier plan déplacé pendant les lignes visibles :
+Bancs ajoutés : défauts D et E dans `bgcheck.lua` (grand objet de premier plan déplacé pendant les lignes visibles :
 avant 506 et 1 021 images sur 1 021 pour 0x15 et 0x16, après 0 sur les huit stages) ; `tools/mame/bgsig.lua` et
 `tools/analyse/bgsig.py` (colonnes de décor et paires de colonnes voisines vues dans WHP R mais jamais dans WH2).
 La comparaison stricte à position égale n'est pas un critère : WH2 lui-même montre plusieurs contenus pour une même
@@ -508,8 +508,14 @@ position (accumulateurs fractionnaires de la caméra, 12 à 17 % des cas). Les c
 (0 à 16 par stage, sur 69 à 118) ont été vérifiées à l'image : variantes animées ou positions non visitées par le
 combat WH2 ; la cage diffère entièrement car la variante de ciel tirée n'est pas la même.
 
-Limite assumée : les petits objets (pièges, emplacements 82+) et les personnages restent écrits pendant l'image par
-le moteur de WHP, comme dans WHP.
+8. **Objets des pièges coupés** (27/11) : même cause que le point 4, sur les objets du premier pool (82+) des stages
+   WH2 0x15, 0x17 et 0x1A, traversés par le faisceau au moment de l'écriture à presque chaque image (défaut E : 597,
+   772 et 912 images sur 1 021). Le relais (`fg.s`) couvre désormais les deux allocateurs (WH2 0x20B3CA → 0xF5C4 et
+   WH2 0x20B4A2 → 0xF69C) dans toutes les banques ; son code est rangé dans les cases de palettes 24-47 de la seconde
+   moitié (chargées comme palettes 0xD8-0xEF, inutilisées, comme les scripts du coin de la première moitié), ce qui
+   rend 248 octets aux banques 2 et 3. Défaut E : 0 sur les huit stages ; pool ≤ 94.
+
+Limite assumée : les personnages restent écrits pendant l'image par le moteur de WHP, comme dans WHP.
 
 Contrôlé sans écart : ciels de la cage (trois palettes de WH2 selon la variante tirée : jour 0xCB, couchant 0xD1, nuit
 0xD2 ; le ciel bleu de WHP R est la variante « jour », vue aussi dans WH2), feu des barils (0x15), bandeau lumineux et

@@ -8,10 +8,11 @@
 --             défaut C = sprites de décor (1-99) modifiés d'une image à l'autre alors que la caméra n'a pas bougé.
 --             défaut D = grand objet de premier plan (emplacements 245-380, 12 tuiles ou plus) déplacé pendant les lignes
 --             visibles : coupé en deux à l'écran (piliers, chaînes de WH2 dessinés par le moteur de WHP).
+--             défaut E = objet des pièges (emplacements 82-99) déplacé pendant que le faisceau le traverse.
 --   OUT_<n>.bin : VRAM complète (0x8800 mots) aux points de contrôle n = 1 (début), 2 (mur gauche), 3 (mur droit),
 --             avec OUT_<n>.txt : positions des couches ($222/$22E, +4, +8 : structures de WH2 0x2097B8) au même moment.
 -- TAG (WHP R) : verdict « WHPR_RESULT TAG PASS/FAIL » pour tools/mame/test_modes.py --background :
---             défauts A et D nuls ; pool d'objets WHP (0x107204 + curseur 0x107200) sous 100 (au-dessus, il chevaucherait les
+--             défauts A, D et E nuls ; pool d'objets WHP (0x107204 + curseur 0x107200) sous 100 (au-dessus, il chevaucherait les
 --             personnages) ; cage 0x1C : la couche a6+8 défile d'une ligne par image (effet WH2 n° 1).
 return function(h)
   local g=os.getenv("GAME"); local S=tonumber(os.getenv("S") or "0",16); local OUT=assert(os.getenv("OUT"))
@@ -40,7 +41,7 @@ return function(h)
   local addr=0; local lastbase=nil; local defA=0; local nline=0; local nbase=0
   local rasx={}                                  -- sprites dont le X est réécrit ligne à ligne (exclus du défaut C)
   local fl=0
-  local modv=1; local defD=0
+  local modv=1; local defD=0; local defE=0
   _G.bgtap=mem:install_write_tap(0x3c0000,0x3c0005,"bg",function(off,data,mask)
     if off==0x3c0000 then addr=data; return end
     if off==0x3c0004 then modv=data; return end
@@ -58,6 +59,19 @@ return function(h)
         local moved=(data>>7)~=(cur>>7)
         if addr<0x8400 and (data&0x40)~=0 then moved=false end      -- chaînée : sa position n'est pas affichée
         if moved then defD=defD+1; if defD<=20 then log:write(string.format("D f%d emplacement %d ligne %d\n",f,sl,math.floor(ln))) end end
+      end
+    end
+    -- défaut E : objet des pièges (emplacements 82-99, tête de chaîne) déplacé pendant que le faisceau est dans sa
+    -- hauteur : coupé à l'écran pendant une image
+    if (addr>=0x8200+82 and addr<=0x8200+99) or (addr>=0x8400+82 and addr<=0x8400+99) then
+      local s3=vram:read(0x8200+sl)
+      if (s3&0x40)==0 and (s3&0x3f)>0 then
+        local y=(m.time:as_double()-t0)/lineT-32
+        local top=(496-(s3>>7))%512; if top>=480 then top=top-512 end
+        local cur=vram:read(addr)
+        if (data>>7)~=(cur>>7) and not (addr<0x8400 and (data&0x40)~=0) and y>=0 and y<224 and y>=top and y<top+16*(s3&0x3f) then
+          defE=defE+1; if defE<=10 then log:write(string.format("E f%d emplacement %d ligne %d (haut %d)\n",f,sl,math.floor(y),top)) end
+        end
       end
     end
     if addr<0x8400 or addr>=0x8600 then addr=nexta; return end
@@ -115,12 +129,12 @@ return function(h)
     end
   end) end
   h.at(C3+1,function()
-    log:write(string.format("RESUME base=%d ligne=%d defautA=%d defautC=%d defautD=%d images=%d pool<%d\n",nbase,nline,defA,defC,defD,C3-T+1,poolmax))
+    log:write(string.format("RESUME base=%d ligne=%d defautA=%d defautC=%d defautD=%d defautE=%d images=%d pool<%d\n",nbase,nline,defA,defC,defD,defE,C3-T+1,poolmax))
     log:close()
     local TAG=os.getenv("TAG")
     if TAG and g~="wh2" then
-      local ok=defA==0 and defD==0 and poolmax<=100 and (S~=0x1c or y8n>=C3-T-60)
-      print(string.format("défaut A %d, défaut D %d, pool < %d, couche a6+8 : %d changements",defA,defD,poolmax,y8n))
+      local ok=defA==0 and defD==0 and defE==0 and poolmax<=100 and (S~=0x1c or y8n>=C3-T-60)
+      print(string.format("défauts A %d, D %d, E %d, pool < %d, couche a6+8 : %d changements",defA,defD,defE,poolmax,y8n))
       print("WHPR_RESULT "..TAG..(ok and " PASS" or " FAIL"))
     end
     m:exit()
