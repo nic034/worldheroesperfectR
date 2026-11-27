@@ -415,6 +415,14 @@ Campagne de 130 combats, des deux côtés :
 - WHP R : les 19 personnages sur le stage 0x19 (pointes aux deux murs), 5 personnages sur 0x16, 0x17, 0x18 et 0x1A ;
 - WH2 : les 14 personnages communs sur 0x19, 3 personnages (1, 6 et 12) sur les autres stages.
 
+
+**Correction (27/11, nuit) : coordonnées d'écran.** La position `$2` des joueurs est relative à la caméra : 0x5400 et
+0xCC00 sont les bords de l'écran (bornes `$4104`), pas les murs du décor. Vérifié en 2 joueurs : J2 immobile passe de
+0xBC00 à 0xCC00 quand J1 recule et que la caméra défile, dans WHP d'origine comme dans WHP R. Ci-dessous, « près du
+mur » se lit donc « près du bord de l'écran » ; ce bord n'est un mur du décor (et ses pièges) que si la caméra est en
+butée. La comparaison WH2 / WHP R reste à mesure égale (même moteur, même coordonnée). Les coups de piège, eux, sont
+comptés directement.
+
 - **La règle de WH2 s'applique à tous les personnages.** Points d'arrêt sur `B2_AIF` (stage 0x19, J1 à gauche) :
   49 à 208 étapes de déplacement filtrées par combat, de 5 à 11 refusées, personnages propres à WHP compris.
   Exception : le personnage 17 n'en a eu aucune de refusée dans cet essai, sur 133 étapes filtrées.
