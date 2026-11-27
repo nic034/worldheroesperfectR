@@ -1,0 +1,33 @@
+WHP R : patchs IPS à appliquer sur le jeu WHP d'origine (usage personnel, ne pas publier).
+
+Une commande : python3 mkips.py appliquer whp.zip <ce dossier> whpdm.zip
+
+Ou à la main (PyIPS, Lunar IPS, Flips), fichier par fichier ; « vide.bin » = fichier de 0 octet :
+
+  090-s1.s1    <- 090-s1.rom + 090-s1.s1.ips               CRC32 attendu 457409e6
+  090-v1.v1    <- copier 090-v1.rom                        CRC32 attendu 30cf2709
+  064-v2.v2    <- copier 090-v2.rom                        CRC32 attendu b6527edd
+  090-v3.v3    <- copier 090-v3.rom                        CRC32 attendu 1908a7ce
+  090-c1.c1    <- 090-c1.rom + 090-c1.c1.ips               CRC32 attendu cd30ed9b
+  090-c2.c2    <- 090-c2.rom + 090-c2.c2.ips               CRC32 attendu 10eed5ee
+  064-c3.c3    <- 090-c3.rom + 064-c3.c3.ips               CRC32 attendu 436d1b31
+  064-c4.c4    <- 090-c4.rom + 064-c4.c4.ips               CRC32 attendu f9c8dd26
+  064-c5.c5    <- 090-c5.rom + 064-c5.c5.ips               CRC32 attendu 8e34a9f4
+  064-c6.c6    <- 090-c6.rom + 064-c6.c6.ips               CRC32 attendu a43e4766
+  064-c7.c7    <- copier 090-c7.rom                        CRC32 attendu 59d97215
+  064-c8.c8    <- copier 090-c8.rom                        CRC32 attendu fc092367
+  wh2-c1.c1    <- (fichier vide) + wh2-c1.c1.ips           CRC32 attendu 5e6e0373
+  wh2-c2.c2    <- (fichier vide) + wh2-c2.c2.ips           CRC32 attendu dfb9e30c
+  wh2-c3.c3    <- (fichier vide) + wh2-c3.c3.ips           CRC32 attendu 982e9ec7
+  wh2-c4.c4    <- (fichier vide) + wh2-c4.c4.ips           CRC32 attendu 90da5d90
+  wh2-c5.c5    <- (fichier vide) + wh2-c5.c5.ips           CRC32 attendu c9efd9d3
+  wh2-c6.c6    <- (fichier vide) + wh2-c6.c6.ips           CRC32 attendu b3970ef1
+  dm-c9.c9     <- (fichier vide) + dm-c9.c9.ips            CRC32 attendu 57c9b43a
+  dm-c10.c10   <- (fichier vide) + dm-c10.c10.ips          CRC32 attendu 1bfdc10d
+  dm-m1.m1     <- 090-m1.rom + dm-m1.m1.ips                CRC32 attendu 06db8e2c
+  dm-v4.v4     <- (fichier vide) + dm-v4.v4.ips            CRC32 attendu c3492a4a
+  090-p1.p1    <- 090-p1.rom + 090-p1.p1.ips               CRC32 attendu 6b1fe21e
+  dm-p2.p2     <- 090-p1.rom + dm-p2.p2.ips                CRC32 attendu 276981c7
+
+Puis : tous les fichiers ci-dessus dans whpdm.zip ; neogeo.xml dans un dossier à part (ne pas remplacer
+celui de MAME) ; mame aes -bios unibios40 -hashpath <dossier du xml> -rompath <dossier de whpdm.zip;BIOS> -cart whpdm

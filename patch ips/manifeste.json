@@ -1,0 +1,232 @@
+[
+ {
+  "cible": "090-s1.s1",
+  "cible_taille": 131072,
+  "cible_crc32": "457409e6",
+  "cible_sha1": "c7dbcf926a73d518c7c0bfe30fc6d0623e7f5382",
+  "source": "090-s1.rom",
+  "source_crc32": "174a880f",
+  "ips": "090-s1.s1.ips",
+  "ips_taille": 1587
+ },
+ {
+  "cible": "090-v1.v1",
+  "cible_taille": 2097152,
+  "cible_crc32": "30cf2709",
+  "cible_sha1": "d1845033f16de2470afd3858ee0efb45176d9ed7",
+  "source": "090-v1.rom",
+  "ips": null
+ },
+ {
+  "cible": "064-v2.v2",
+  "cible_taille": 2097152,
+  "cible_crc32": "b6527edd",
+  "cible_sha1": "2bcf5bfa6e117cf4a3728a5e5f5771313c93f22a",
+  "source": "090-v2.rom",
+  "ips": null
+ },
+ {
+  "cible": "090-v3.v3",
+  "cible_taille": 2097152,
+  "cible_crc32": "1908a7ce",
+  "cible_sha1": "78f31bcfea33eb94752bbf5226c481baec1af5ac",
+  "source": "090-v3.rom",
+  "ips": null
+ },
+ {
+  "cible": "090-c1.c1",
+  "cible_taille": 4194304,
+  "cible_crc32": "cd30ed9b",
+  "cible_sha1": "839c20f7ff31251acc875ae402b5d267e55510c7",
+  "source": "090-c1.rom",
+  "source_crc32": "aecd5bb1",
+  "ips": "090-c1.c1.ips",
+  "ips_taille": 3513115
+ },
+ {
+  "cible": "090-c2.c2",
+  "cible_taille": 4194304,
+  "cible_crc32": "10eed5ee",
+  "cible_sha1": "12131b1c8c017ea77a98c044b392a5db6aad0143",
+  "source": "090-c2.rom",
+  "source_crc32": "7566ffc0",
+  "ips": "090-c2.c2.ips",
+  "ips_taille": 3414162
+ },
+ {
+  "cible": "064-c3.c3",
+  "cible_taille": 2097152,
+  "cible_crc32": "436d1b31",
+  "cible_sha1": "059776d77b91377ed0bcfc278802d659c917fc0f",
+  "source": "090-c3.rom",
+  "source_crc32": "52ac82aa",
+  "ips": "064-c3.c3.ips",
+  "ips_taille": 11
+ },
+ {
+  "cible": "064-c4.c4",
+  "cible_taille": 2097152,
+  "cible_crc32": "f9c8dd26",
+  "cible_sha1": "25a9eea1d49b21b4a988beb32c25bf2f7796f227",
+  "source": "090-c4.rom",
+  "source_crc32": "e55832d1",
+  "ips": "064-c4.c4.ips",
+  "ips_taille": 11
+ },
+ {
+  "cible": "064-c5.c5",
+  "cible_taille": 2097152,
+  "cible_crc32": "8e34a9f4",
+  "cible_sha1": "67b839b426ef3fad0a85d951fdd44c0a45c55226",
+  "source": "090-c5.rom",
+  "source_crc32": "b3b49535",
+  "ips": "064-c5.c5.ips",
+  "ips_taille": 11
+ },
+ {
+  "cible": "064-c6.c6",
+  "cible_taille": 2097152,
+  "cible_crc32": "a43e4766",
+  "cible_sha1": "54f282f2b1ff2934cca7acbb4386a2b99a29df3a",
+  "source": "090-c6.rom",
+  "source_crc32": "360f3799",
+  "ips": "064-c6.c6.ips",
+  "ips_taille": 11
+ },
+ {
+  "cible": "064-c7.c7",
+  "cible_taille": 2097152,
+  "cible_crc32": "59d97215",
+  "cible_sha1": "85a960dc7f364df13ee0c2f99a4c53aefb081486",
+  "source": "090-c7.rom",
+  "ips": null
+ },
+ {
+  "cible": "064-c8.c8",
+  "cible_taille": 2097152,
+  "cible_crc32": "fc092367",
+  "cible_sha1": "69ff4ae909dd857de3ca8645d63f8b4bde117448",
+  "source": "090-c8.rom",
+  "ips": null
+ },
+ {
+  "cible": "wh2-c1.c1",
+  "cible_taille": 524288,
+  "cible_crc32": "5e6e0373",
+  "cible_sha1": "74ce2c05e39be8428970e943673052b1fbf0d902",
+  "source": "(fichier vide)",
+  "source_crc32": "00000000",
+  "ips": "wh2-c1.c1.ips",
+  "ips_taille": 55521
+ },
+ {
+  "cible": "wh2-c2.c2",
+  "cible_taille": 524288,
+  "cible_crc32": "dfb9e30c",
+  "cible_sha1": "6757aa78341495e808b02b51e0a27286dc0b3d11",
+  "source": "(fichier vide)",
+  "source_crc32": "00000000",
+  "ips": "wh2-c2.c2.ips",
+  "ips_taille": 44129
+ },
+ {
+  "cible": "wh2-c3.c3",
+  "cible_taille": 1048576,
+  "cible_crc32": "982e9ec7",
+  "cible_sha1": "cb59f0167eaec980663e329021c5d255936fb2d2",
+  "source": "(fichier vide)",
+  "source_crc32": "00000000",
+  "ips": "wh2-c3.c3.ips",
+  "ips_taille": 392408
+ },
+ {
+  "cible": "wh2-c4.c4",
+  "cible_taille": 1048576,
+  "cible_crc32": "90da5d90",
+  "cible_sha1": "d0d835a4a0f1806ca4f1a75cbb8fce2e9cc019f8",
+  "source": "(fichier vide)",
+  "source_crc32": "00000000",
+  "ips": "wh2-c4.c4.ips",
+  "ips_taille": 365221
+ },
+ {
+  "cible": "wh2-c5.c5",
+  "cible_taille": 2097152,
+  "cible_crc32": "c9efd9d3",
+  "cible_sha1": "f959a1d9a9ed970aa96ae8c152392722178a39ff",
+  "source": "(fichier vide)",
+  "source_crc32": "00000000",
+  "ips": "wh2-c5.c5.ips",
+  "ips_taille": 297402
+ },
+ {
+  "cible": "wh2-c6.c6",
+  "cible_taille": 2097152,
+  "cible_crc32": "b3970ef1",
+  "cible_sha1": "5f441a3ed7fb99e26e2494e52866794b3127cebf",
+  "source": "(fichier vide)",
+  "source_crc32": "00000000",
+  "ips": "wh2-c6.c6.ips",
+  "ips_taille": 288007
+ },
+ {
+  "cible": "dm-c9.c9",
+  "cible_taille": 4096,
+  "cible_crc32": "57c9b43a",
+  "cible_sha1": "2aafc37658987fa4744b3ff4f77be7260e5ac5c3",
+  "source": "(fichier vide)",
+  "source_crc32": "00000000",
+  "ips": "dm-c9.c9.ips",
+  "ips_taille": 298
+ },
+ {
+  "cible": "dm-c10.c10",
+  "cible_taille": 4096,
+  "cible_crc32": "1bfdc10d",
+  "cible_sha1": "6a494660d74c323a47cd373d509dfd7c3aaef360",
+  "source": "(fichier vide)",
+  "source_crc32": "00000000",
+  "ips": "dm-c10.c10.ips",
+  "ips_taille": 290
+ },
+ {
+  "cible": "dm-m1.m1",
+  "cible_taille": 262144,
+  "cible_crc32": "06db8e2c",
+  "cible_sha1": "42a8f2172a21305480e18186c2da3cc042148747",
+  "source": "090-m1.rom",
+  "source_crc32": "28065668",
+  "ips": "dm-m1.m1.ips",
+  "ips_taille": 126696
+ },
+ {
+  "cible": "dm-v4.v4",
+  "cible_taille": 2097152,
+  "cible_crc32": "c3492a4a",
+  "cible_sha1": "7771f3debc6aa29ab0f90fccedefee791354ee66",
+  "source": "(fichier vide)",
+  "source_crc32": "00000000",
+  "ips": "dm-v4.v4.ips",
+  "ips_taille": 1186216
+ },
+ {
+  "cible": "090-p1.p1",
+  "cible_taille": 2097152,
+  "cible_crc32": "6b1fe21e",
+  "cible_sha1": "8dc82fa1ff67fff5fb8baa2405e4bacf8e04d61e",
+  "source": "090-p1.rom",
+  "source_crc32": "afaa4702",
+  "ips": "090-p1.p1.ips",
+  "ips_taille": 2853
+ },
+ {
+  "cible": "dm-p2.p2",
+  "cible_taille": 7340032,
+  "cible_crc32": "276981c7",
+  "cible_sha1": "cc95d0050089d9df235bd4076ce230f923c78dde",
+  "source": "090-p1.rom",
+  "source_crc32": "afaa4702",
+  "ips": "dm-p2.p2.ips",
+  "ips_taille": 7089651
+ }
+]
