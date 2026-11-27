@@ -57,6 +57,27 @@ blk[0xc00:0x1000]=d2[0x680a:0x680a+1024]   # table alternative WH2
 assert len(tracks)<=0x40
 blk[0x1000:0x1000+len(tracks)]=tracks      # 0x9000 : table des pistes
 blk[0x1040:0x1040+len(rp)]=rp              # 0x9040 : moteur de rejeu
+# effets SSG de WH2 (commandes 0xEB-0xEE de la table principale : séquence n sur les canaux A et B, voir rp.asm ssgfix)
+W=lambda d,a: struct.unpack('<H',d[a:a+2])[0]
+def ssg_seq(d,p):
+    out=bytearray()
+    while True:
+        out.append(d[p]); p+=1
+        if out[-1]==0xff: return bytes(out)
+assert m1[0x622a]==0xff                                   # SSGEND (rpram.inc)
+assert m1[0x1f5:0x201]==bytes.fromhex('000801080209020a040a0420') and d2[0x1ef:0x1fb]==bytes.fromhex('00080108020902100' '40a0420')
+# masques SSG initiaux (FF10-FF13, FF50-FF53, FF90-FF93) : seul FF53 diffère (WHP 0Ah, WH2 10h) ; ext.asm / rp.asm
+SSGT=bytearray(); b2=W(d2,0x2e08)
+for cmd in range(0x04,0xef):                              # commandes WH2 préfixées (0x04-0xEE)
+    e=d2[CMD2+4*cmd:CMD2+4*cmd+4]
+    if e[0]!=0 or not e[1]&0x70 or e[1]&0x0f: continue
+    assert e[1]==0x30, (hex(cmd),e.hex())                 # seules les commandes 0xEB-0xEE : canaux A et B
+    n=e[2]&0x0f; seqs=[(0x00,ssg_seq(d2,W(d2,b2+2*n))),(0x40,ssg_seq(d2,W(d2,b2+0x20+2*n)))]
+    assert sum(len(q) for _,q in seqs)<=64                # SSGBUF
+    SSGT+=bytes([cmd,len(seqs)])+b''.join(bytes([ix,len(q)])+q for ix,q in seqs)
+SSGT+=b'\0'
+assert 0x1040+len(rp)<=0x1600 and 0x1600+len(SSGT)<=MUS0-0x20000
+blk[0x1600:0x1600+len(SSGT)]=SSGT                         # 0x9600 : SSG_TAB
 m1+=bytes(blk)+streams
 m1+=b'\xff'*(0x40000-len(m1))
 # --- patches zone fixe

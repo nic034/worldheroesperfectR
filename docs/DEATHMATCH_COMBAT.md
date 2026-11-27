@@ -571,8 +571,8 @@ Archive `whpdm.zip` : 24,2 Mo → 19,8 Mo ; ROM cumulées : 53,4 Mio → 44,4 Mi
 
 1. **Valider la révision complète sous MAME** avec le BIOS et les données locales du constructeur. Relancer les scénarios NORMAL, Deathmatch, huit arènes et cinq arènes à pièges. Comparer en match avec WH2 le moment des impacts, le rendu et la trajectoire jusqu'au retour au contrôle, les interactions de la glisse avec les prises et les collisions, le compte et le relevé, les trois chutes et le temps écoulé. Vérifier aussi le déroulement visuel du choix de mode et de l'écran VS.
 2. **IA Deathmatch** : riposte pendant l'étourdissement et bouton D relevés, classés hors périmètre (décision de Nicolas, 25/11). Reste à observer en match l'IA de WHP près des murs et des pièges, des deux côtés du terrain, y compris pour les personnages propres à WHP.
-3. **Compléter l'audio Deathmatch**. Musique faite (voir plus haut). Effets SSG mesurés le 27/11 (ci-dessous) : écart
-   confirmé, non porté faute de place Z80 prouvée libre ; décision à prendre.
+3. ~~Compléter l'audio Deathmatch~~ : musique faite ; effets SSG du MODE SELECT portés le 27/11 (ci-dessous, décision
+   de Nicolas : « comme WH2 »).
 
 **Effets SSG du MODE SELECT (27/11)**. Relevé sous MAME : seuls 0xEE (curseur, image 1901) et 0xEC (validation, 1953)
 sont des effets SSG de WH2 envoyés par WHP R ; aucun en combat. Les entrées WH2 0xEB-0xEE (`00 30 0n 11`) jouent la
@@ -584,8 +584,19 @@ Pour jouer les octets de WH2 (117 octets pour n = 2 et 4), il faudrait une zone 
 lecture : la zone fixe 0x0000-0x7FFF n'a aucun trou de 48 octets ; la fin vide du M1 (0xF223-0xFFFF) n'est visible
 en 0xF000 que si le port 0x08 vaut 0x1E, ce que les musiques de type 1 de WHP changent ; les séquences 1-5 de WHP
 peuvent aussi être appelées par ses musiques (commande de séquence 0x1E1D, index 0-31), donc pas de remplacement sur
-place. Reste une copie en RAM à la demande (zone FMSH du rejeu, libre hors musique DM), avec 37 octets de code libres
-dans `ext.asm` : faisable mais fragile.
+place. Solution retenue : une copie en RAM à la demande.
+- **Porté (27/11, décision de Nicolas : « comme WH2 »)**. `build_snd.py` range les séquences SSG de WH2 des commandes
+  0xEB-0xEE (canaux A et B) en banque 8 (0x9600, `SSG_TAB`). Après le départ de l'effet par le pilote de WHP,
+  `ext.asm` appelle `ssgfix` (rp.asm, banque 8), qui recopie les séquences de WH2 dans `SSGBUF` (0xFD60, 64 octets
+  au plus, dans l'ombre FM du rejeu) et y pointe les canaux A et B. Ce n'est pas fait pendant le rejeu d'une
+  musique de WH2 ; au départ d'une musique de WH2, `ssgkill` termine un tel effet encore en cours.
+- **Second écart trouvé en route** : le masque de bruit initial du canal SSG B vaut 0x0A dans WHP (table M1 0x01F5)
+  et 0x10 dans WH2 (0x01EF). Avec 0x0A, le pilote coupe le son du canal B : même avant ce portage, WHP R ne jouait
+  que le canal A de ces effets. `ssgfix` pose 0x10 ; la commande de WHP suivante remet 0x0A (seulement si la
+  valeur est encore 0x10, sinon la valeur du pilote de WHP est laissée).
+- **Vérifié** (`tools/mame/ssglog.lua`) : écritures YM2610 des registres SSG 0x00-0x0D identiques à WH2, dans le
+  même ordre, pour 0xEE (80 écritures) et 0xEC (134 écritures). Écart de temps de 12 ms au plus, moins d'un tic du
+  pilote : c'est la phase du tic au moment de la commande. Musique DM, mode normal et 32 scénarios OK.
 4. ~~Vérifier les cas spéciaux d'impact~~ : **fait le 27/11**, WH2 0x2C794 ne peut pas se déclencher dans WHP R (voir « Impact spécial » plus bas) ; la neutralisation est fidèle.
 5. **Valider sur cartouche**. Tester les banques P2 jusqu'à la banque 7, l'adressage des sprites et les extensions M1/V, puis contrôler le défilement ligne à ligne et l'audio sur le matériel cible.
 

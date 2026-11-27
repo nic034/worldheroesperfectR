@@ -10,6 +10,7 @@
         jp rp_init
         jp rp_ticks
         jp rp_stop
+        jp ssgfix
 
 ; A = commande WH2 -> NZ si la piste existe (RP_PTR = entrée de la table)
 rp_find: ld c,a
@@ -29,7 +30,8 @@ rfyes:  ld (RP_PTR),hl
         ret
 
 ; départ de la piste trouvée par rp_find
-rp_init: ld hl,(RP_PTR)
+rp_init: call ssgkill
+        ld hl,(RP_PTR)
         inc hl
         ld a,(hl)
         ld (RP_BANK),a
@@ -542,3 +544,71 @@ rs1:    ld a,b
 koff:   ld d,28h
         ld e,c
         jp o0x
+
+; ---- Effets SSG de WH2 (commandes 0xEB-0xEE : séquence n sur les canaux A et B) ----
+; Le pilote de WHP vient de lancer l'effet avec SES séquences n (table (2E08h)) ; on recopie celles de WH2 dans
+; SSGBUF et on y pointe les canaux (structure FF00/FF40/FF80, mot +0 = position dans la séquence).
+; Seulement hors rejeu de musique WH2 (SSGBUF est dans l'ombre FM du rejeu) et pour la table principale de WH2.
+ssgfix: ld a,(ENT)
+        or a
+        ret nz
+        ld a,(RP_ACT)
+        or a
+        ret nz
+        ld a,(CMDALT)
+        or a
+        ret nz
+        ld a,(CMDSAV)
+        ld c,a
+        ld hl,SSG_TAB
+sg1:    ld a,(hl)
+        or a
+        ret z
+        inc hl
+        ld b,(hl)
+        inc hl
+        cp c
+        jr z,sg3
+sg2:    inc hl
+        ld e,(hl)
+        ld d,0
+        inc hl
+        add hl,de
+        djnz sg2
+        jr sg1
+sg3:    ld a,10h                ; masque de bruit du canal B : 10h dans WH2 (table 0x01EF), 0Ah dans WHP (0x01F5),
+        ld (0ff53h),a           ; qui laisse le son du canal B coupé ; rendu à 0Ah par la commande de WHP suivante
+        ld de,SSGBUF
+sg4:    ld a,(hl)
+        inc hl
+        push hl
+        ld l,a
+        ld h,0ffh
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        pop hl
+        ld a,(hl)
+        inc hl
+        push bc
+        ld c,a
+        ld b,0
+        ldir
+        pop bc
+        djnz sg4
+        ret
+
+; départ d'une musique WH2 : un effet SSG de WH2 encore en cours lirait l'ombre FM -> fin de séquence
+ssgkill: ld hl,0ff01h
+        call sgk1
+        ld l,41h
+        call sgk1
+        ld l,81h
+sgk1:    ld a,(hl)
+        cp SSGBUF/256
+        ret nz
+        ld (hl),SSGEND/256
+        dec hl
+        ld (hl),SSGEND&0ffh
+        inc hl
+        ret

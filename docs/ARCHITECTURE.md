@@ -45,6 +45,7 @@ Stub : si un joueur a rejoint pendant l'écran, retour au PLAYER SELECT (comme W
 **Côté Z80** (`src/z80/ext.asm`, copié en RAM 0xFC00 au démarrage par un chargeur logé dans les trous des RST) :
 - crochet 1 (0x046D) : préfixe 0x04 → drapeau ; à la commande suivante, banque 8 ouverte sur la fenêtre 0x8000 (port 0x0B), lecture de l'entrée WH2 (table principale 0x8200 ou table alternative 0x8C00), copie de l'entrée et de l'échantillon converti, banque 2 rendue, puis branchement dans le pilote WHP (0x048C) ;
 - crochet 2 (0x05EF) : si l'échantillon vient de WH2, pointeur sur la copie au lieu de `(0x2E04)`.
+- effets SSG de WH2 (0xEB-0xEE) : après le départ de l'effet par WHP, `ssgfix` (banque 8) recopie les séquences de WH2 en RAM (0xFD60) et y pointe les canaux A et B ; masque de bruit du canal B mis à la valeur de WH2 (0x10) jusqu'à la commande de WHP suivante ;
 - type 0x40 (musique WH2), table alternative : rejeu de la piste (`src/z80/rp.asm`, voir [DEATHMATCH_COMBAT.md](DEATHMATCH_COMBAT.md#musique-wh2-des-stages-dm--portée-2511)) ; autres entrées 0x40 ignorées ;
 - table de sauts en FC00 (crochets 0x046D, 0x05EF, boucle principale 0x0156, interruption du timer A 0x0E25, départ de musique WHP 0x048F, commande FF).
 
@@ -52,7 +53,7 @@ Stub : si un joueur a rejoint pendant l'écran, retour au PLAYER SELECT (comme W
 
 **Vérifié** (trace MAME) : `68k→Z80 04 E2` → `ADPCM-A canal 5 départ 0x6BE400` (voix « DEATH MATCH » de WH2) ; sons du combat WHP inchangés (écritures YM2610, niveau audio non nul).
 
-**Écarts connus** : effets SSG 0xEC/0xEE (curseur et validation du MODE SELECT) joués avec les séquences SSG de WHP : même construction, volumes de WH2 plus forts d'environ 2 pas (détail dans DEATHMATCH_COMBAT.md) ; musique de sélection WH2 non portée (celle du PLAYER SELECT WHP continue).
+**Écarts connus** : musique de sélection WH2 non portée (celle du PLAYER SELECT WHP continue).
 
 ## 6. Combat Deathmatch
 

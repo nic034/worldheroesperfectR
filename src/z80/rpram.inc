@@ -14,5 +14,9 @@ CMDSAV:  equ 0fd4bh             ; commande WH2 reçue
 AVOL:    equ 0fd4ch             ; ombre : volume / panoramique ADPCM-A 0-2 (3 octets)
 BSH:     equ 0fd4fh             ; ombre : ADPCM-B registres 11h, 19h, 1Ah, 1Bh (4 octets)
 FMSH:    equ 0fd60h             ; ombre FM : 4 canaux x 32 octets (30 registres : 30h-9Ch par opérateur, B0h, B4h)
+SSGBUF:  equ 0fd60h             ; séquences SSG de WH2 en cours (64 octets au plus, dans FMSH : hors rejeu seulement)
+SSG_TAB: equ 09600h             ; séquences SSG de WH2 par commande (build_snd.py) : cmd, nb, {ix bas, long, octets}, fin 0
+SSGEND:  equ 0622ah             ; octet FFh de la M1 de WHP (fin de séquence de ses emplacements vides 8-15)
+ENT:     equ 0fdf2h             ; entrée de commande WH2 copiée (4 octets)
 RP_CODE: equ 09040h             ; points d'entrée du moteur (banque 8, fenêtre 0x8000) : +0 recherche, +3 départ, +6 tics, +9 arrêt
 RP_TAB:  equ 09000h             ; table des pistes (8 octets par piste, fin = FFh)

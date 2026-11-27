@@ -4,7 +4,6 @@
         include "rpram.inc"
 EXTPEND: equ 0fdf0h
 USESMP:  equ 0fdf1h
-ENT:     equ 0fdf2h
 SMP:     equ 0fdf6h
         org 0fc00h
         jp hook1                ; FC00 : 0x046D, commande < F0h
@@ -20,6 +19,13 @@ hook1:  push af
         pop af
         cp 4
         jr z,setpend
+        push af                 ; commande de WHP (hors préfixe) : masque de bruit du canal SSG B rendu à WHP s'il
+        ld a,(0ff53h)           ; vaut encore le 10h posé par ssgfix pour un effet de WH2 (toute autre valeur est
+        cp 10h                  ; celle du pilote de WHP : laissée telle quelle)
+        jr nz,h1k
+        ld a,0ah
+        ld (0ff53h),a
+h1k:    pop af
         ld l,a
         ld h,0
         ret
@@ -85,7 +91,16 @@ tmain:  add hl,de
         ld (USESMP),a
 go:     pop hl
         ld hl,ENT
-        jp 048ch
+        di                      ; pas d'interruption entre le départ de l'effet et la pose des séquences de WH2
+        call 048ch
+        di
+        ld a,8
+        in a,(0bh)
+        call RP_CODE+12         ; ssgfix : effets SSG de WH2 joués avec les séquences de WH2
+        ld a,2
+        in a,(0bh)
+        ei
+        ret
 music:  ld a,(CMDALT)           ; musique WH2 : seulement les pistes rejouables (table alternative)
         or a
         jr z,drop
