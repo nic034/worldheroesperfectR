@@ -46,6 +46,10 @@ patch(0x4d9f8,sd)                                   # bloc debug mort (saut 0x4D
 patch(0x901e,H('4ef9')+SW['tirq'].to_bytes(4,'big'),H('4ef9000092d8'))   # interruption timer
 patch(0x9266,T(0x9caa),H('4eb900009caa'))           # VBL : partie VBL du défilement du sol WH2 en DM
 patch(0x2d088,T(0x16078),H('4eb900016078'))        # mouvement après le script de réaction du personnage
+# recadrage contre le mur (WHP 0x4D136) : tst.w $6068(a5) ; beq.s rts ; trap #15 0x4D130 (add.w d0,2(a0) ; rts) ; rts
+# en DM : B2_REFR (glisse de WH2 0x3620A sur le décor aquatique) ; sinon 0x4D130, même effet que l'original
+patch(0x4d136,H('4a6d6068')+H('6706')+T(0x4d130)+H('4e75'),H('4a6d60686700fa94d16800024e75'))
+assert lo[0x4d130:0x4d136]==H('d16800024e75')
 for site,x in ((0x100a4,0xd1c2),(0x169d6,0xec60),(0x16a3e,0xebe8),(0x16aa2,0xf334),(0x16b12,0xef9c),(0x16cb0,0xf3ec),(0x10028,0x17c0a),(0x11c96,0x5c4a2),(0x10586,0x4d2c4),(0x171d8,0xf4ca),(0x101fe,0x10efc)):
     patch(site,T(x),H('4eb9')+x.to_bytes(4,'big'))
 PH={l.split()[2]:int(l.split()[0],16) for l in open('palhelp.sym') if len(l.split())==3}

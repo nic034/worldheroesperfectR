@@ -317,7 +317,9 @@ Les routines ont donné les mêmes positions et vitesses horizontales dans **9 9
 - freinage de 0xC par 4 images, puis plus doux.
 La suite de l'essai n'est pas comparable (l'ordinateur frappe J1 dans WH2).
 
-WH2 0x3620A relève d'un autre cas : le recadrage d'un joueur sorti des murs, appelé par WH2 0x36032/0x3604C. Si le joueur recadré tient l'autre (`$605B`), WH2 déplace aussi l'autre et remet sa glisse (`$606C`) à sa vitesse demandée (`$606A`). L'équivalent WHP (0x4D136, drapeau `$6068`) déplace l'autre sans toucher à la glisse. Pendant une prise, le relais DM efface déjà la glisse (`$6058`) : la seule différence est donc 0 au lieu de la vitesse demandée, pendant une prise contre un mur, sur le stage d'eau. Écart jugé négligeable, non porté.
+WH2 0x3620A relève d'un autre cas : le recadrage d'un joueur sorti des murs, appelé par WH2 0x36032/0x3604C. **Correction du 27/11** : `$605B` n'est pas une prise mais l'étourdissement (WH2 0x1F6D2 y copie l'état `$60DB` quand le joueur est touché ; WHP fait de même avec `$6068`, relevé en match). Quand la victime étourdie est repoussée contre le mur, WH2 repousse l'attaquant et remet sa glisse (`$606C`) à sa vitesse demandée (`$606A`) ; WHP (0x4D136) repousse l'attaquant sans toucher à la glisse. Le cas est courant (attaquer un adversaire acculé sur le stage d'eau) : un attaquant qui arrivait en glissant gardait son élan dans WHP R au lieu de prendre sa vitesse demandée. Un relevé de WH2 (`tools/mame/grabwall.lua`, prise de l'ordinateur contre le mur) confirme qu'une vraie prise ne passe pas par 0x3620A (`$605B` à 0) et que la glisse y vaut 0 dans WH2 comme dans WHP R.
+- **Porté (27/11)** : P1 0x4D136 → `tst.w $6068(a5) ; beq.s rts ; trap #15 0x4D130 ; rts` (0x4D130 = `add.w d0,2(a0) ; rts` de WHP : hors DM, même effet que l'original). En DM, `B2_REFR` repousse l'attaquant puis, sur le stage 0x15, recopie sa vitesse demandée dans sa glisse. La vitesse demandée (WH2 `$606A`) est notée par `dm_glide` à l'entrée, comme WH2 0x2C5F2/0x2C61E (RAM 0x10EB64, jamais écrite par WHP en combat, remise à 0 par B2_INIT). Le test de WH2 sur `$602E` de l'attaquant (pas de recul pour certaines classes d'état) relève du moteur et n'est pas repris : WHP garde le sien.
+- **Vérifié** : point d'arrêt MAME sur `B2_REFR` (17 passages en 1 500 images d'essai sur 0x15, victime étourdie contre le mur gauche, attaquant repoussé) ; 32 scénarios OK, mode normal inchangé.
 
 ## Fait : perspective du sol des stages DM (défilement ligne à ligne de WH2) (20/11, 15h)
 - **Code** : WH2 0x20924E-0x20950C (initialisation, programmation du timer, modèles de code RAM, calcul de la table, recopie) + tables d'ondulation 0x2099E2-0x209A84, relogés dans la banque (`wh2port.py`) ; appel externe WH2 0x2062BC (attente d'image) supprimé ; tests de `$300F` neutralisés comme pour le panorama.
@@ -559,7 +561,8 @@ Archive `whpdm.zip` : 24,2 Mo → 19,8 Mo ; ROM cumulées : 53,4 Mio → 44,4 Mi
   cases de palettes 24-47 de la seconde moitié de DMPAL (chargées comme palettes 0xD8-0xEF, inutilisées en DM ; les
   scripts du coin tiennent tous dans la première moitié, 686 octets sur 768). Le son WH2 (`scr_snd`, `snd_wh2` et sa
   table de 256 octets, 434 octets) y est déplacé tel quel : octets identiques à l'ancienne construction, seuls changent
-  les trois sauts qui y mènent. Zone de code : 12 → **446 octets libres** ; `.b2x` : 78 octets libres. 32 scénarios OK.
+  les trois sauts qui y mènent. Zone de code : 12 → **446 octets libres** ; `.b2x` : 78 octets libres. 32 scénarios OK. (372 octets libres après le
+  portage du recadrage contre le mur, le même jour.)
   Ne rien y mettre qui écrive en VRAM sans ajouter sa plage à `rtab`.
   Si la place manque encore : les cases 55-60 (192 octets par moitié) sont libres mais chargées comme palettes
   0xF7-0xFC, dont l'usage en DM n'est pas prouvé nul ; au-delà, étendre la commutation de banques (voir SUITE.md).
@@ -568,8 +571,22 @@ Archive `whpdm.zip` : 24,2 Mo → 19,8 Mo ; ROM cumulées : 53,4 Mio → 44,4 Mi
 
 1. **Valider la révision complète sous MAME** avec le BIOS et les données locales du constructeur. Relancer les scénarios NORMAL, Deathmatch, huit arènes et cinq arènes à pièges. Comparer en match avec WH2 le moment des impacts, le rendu et la trajectoire jusqu'au retour au contrôle, les interactions de la glisse avec les prises et les collisions, le compte et le relevé, les trois chutes et le temps écoulé. Vérifier aussi le déroulement visuel du choix de mode et de l'écran VS.
 2. **IA Deathmatch** : riposte pendant l'étourdissement et bouton D relevés, classés hors périmètre (décision de Nicolas, 25/11). Reste à observer en match l'IA de WHP près des murs et des pièges, des deux côtés du terrain, y compris pour les personnages propres à WHP.
-3. **Compléter l'audio Deathmatch**. Musique faite (voir plus haut). Reste à comparer le volume des effets SSG entre WH2 et WHP R.
-4. **Vérifier les cas spéciaux d'impact**. Rechercher les transformations WHP qui justifient un traitement équivalent à WH2 0x2C794, actuellement neutralisé.
+3. **Compléter l'audio Deathmatch**. Musique faite (voir plus haut). Effets SSG mesurés le 27/11 (ci-dessous) : écart
+   confirmé, non porté faute de place Z80 prouvée libre ; décision à prendre.
+
+**Effets SSG du MODE SELECT (27/11)**. Relevé sous MAME : seuls 0xEE (curseur, image 1901) et 0xEC (validation, 1953)
+sont des effets SSG de WH2 envoyés par WHP R ; aucun en combat. Les entrées WH2 0xEB-0xEE (`00 30 0n 11`) jouent la
+séquence SSG n sur les canaux A et B ; l'extension les passe au pilote de WHP, qui lit **ses** séquences n (table
+`(0x2E08)` : WH2 0x5FA7, WHP 0x6121). Les séquences ont la même construction, sans adresse absolue ; seuls changent le
+paramètre de la commande 0x3F (WH2 0x0F, WHP 0x03) et les volumes (commande 0x56) : canal A de 0xEC, WH2
+0x0E/0C/0B/09/07/05/03 contre WHP 0x0C/0A/09/07/05/03/01 ; canal B 0x0C/08/… contre 0x0A/08/…, dernier pas 0x01 contre 0x00.
+Pour jouer les octets de WH2 (117 octets pour n = 2 et 4), il faudrait une zone lisible par le Z80 pendant toute la
+lecture : la zone fixe 0x0000-0x7FFF n'a aucun trou de 48 octets ; la fin vide du M1 (0xF223-0xFFFF) n'est visible
+en 0xF000 que si le port 0x08 vaut 0x1E, ce que les musiques de type 1 de WHP changent ; les séquences 1-5 de WHP
+peuvent aussi être appelées par ses musiques (commande de séquence 0x1E1D, index 0-31), donc pas de remplacement sur
+place. Reste une copie en RAM à la demande (zone FMSH du rejeu, libre hors musique DM), avec 37 octets de code libres
+dans `ext.asm` : faisable mais fragile.
+4. ~~Vérifier les cas spéciaux d'impact~~ : **fait le 27/11**, WH2 0x2C794 ne peut pas se déclencher dans WHP R (voir « Impact spécial » plus bas) ; la neutralisation est fidèle.
 5. **Valider sur cartouche**. Tester les banques P2 jusqu'à la banque 7, l'adressage des sprites et les extensions M1/V, puis contrôler le défilement ligne à ligne et l'audio sur le matériel cible.
 
 ## Décor mélangé / écran noir au K.-O. (interruption ligne à ligne)
@@ -615,4 +632,12 @@ selon la construction). Résultat : 5 modes, 8 stages, 5 pièges OK.
 - Les trois archives originales ont été ouvertes et leurs CRC ZIP contrôlés. Normalisation locale réussie : WHP C1/C2, inversion des deux moitiés de 2 Mio ; C3–C6, réduction des doublons strictement identiques. Les 25 composants des deux jeux et les 5 composants BIOS uniques sont acceptés par `tools/build/prepare_inputs.py`. UniBIOS 4.0 authentifié par CRC et SHA1 de référence.
 - Audio : inventaire réel par `tools/analyse/sound_commands.py` : 80 entrées préfixables de type 0x40 (table alternative WH2, commandes 0x04–0x53 incluses), aucune dans la plage préfixable de la table principale. Attention : entrées, pas nombre de morceaux distincts. Le portage du séquenceur reste nécessaire. Les 8 préconditions binaires des patches M1 de `build_snd.py` correspondent au M1 WHP fourni. Analyse indépendante des 256 descripteurs ADPCM-A : 112 réemplois directs, 136 plages distinctes ajoutées, occupation V4 0xCA500 octets, marge 0x135B00. Aucun test d'écoute ni mesure SSG.
 - Impact spécial : inspection statique du P1 WH2 au PC 0x2C794 : la routine lit le mot 8(a0), compare les seuils d'image 0x46D4, 0x4710, 0x475C et 0x4764, puis, sur le chemin retenu, échange a0/a5 et appelle 0x29548 puis 0x2C7C8. Cela confirme une condition dépendante de l'image, et non une réaction générique applicable à tous les personnages. Identifier les images équivalentes et le rôle des deux appels dans WHP avant d'activer le relais. Aucun portage de ce cas revendiqué.
+- **Impact spécial, conclusion (27/11)** : les images testées sont celles de la réaction « gelé » de WH2, états 0x6C (sol)
+  et 0x7C (air), commune aux 15 personnages (image propre 0x46D4 + 4 × perso, images communes 0x475C/0x4760/0x4764 ;
+  son 0xA8, même construction que la flamme 0x6A). WH2 y entre par les coups de type 0x330/0x331 (tables 0x3088E/0x308D2).
+  Quand un piège (pointes 0x2BF08, scie 0x2C294) touche un joueur gelé, WH2 lance l'objet 0x29548 (images 0x4710+,
+  projeté vers le haut : la glace qui éclate) puis 0x2C7C8 remet l'octet $20 du joueur. Dans WHP, aucun script des
+  19 personnages n'emploie 0x46D4-0x470F ni 0x475C-0x4764 (balayage des 19 × 0x180 états ; seul le perso 12 utilise
+  0x4740-0x4748, hors des plages testées) : la condition est toujours fausse dans WHP R, et le `rts` actuel donne
+  exactement le comportement de WH2.
 - Limites : MAME, binutils m68k, z80asm et Capstone indisponibles dans le banc local ; le téléchargement réseau des outils n'a pas pu être réalisé. Captures MODE SELECT et ressources graphiques générées toujours absentes. Aucun build complet, aucune validation de combat ni test physique réalisé dans cette session. Les quatre points de la feuille de route restent ouverts.

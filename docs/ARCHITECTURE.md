@@ -52,7 +52,7 @@ Stub : si un joueur a rejoint pendant l'écran, retour au PLAYER SELECT (comme W
 
 **Vérifié** (trace MAME) : `68k→Z80 04 E2` → `ADPCM-A canal 5 départ 0x6BE400` (voix « DEATH MATCH » de WH2) ; sons du combat WHP inchangés (écritures YM2610, niveau audio non nul).
 
-**Écarts connus** : effets SSG 0xEC/0xEE joués avec les données SSG de WHP (même mélodie, WH2 plus fort) ; musique de sélection WH2 non portée (celle du PLAYER SELECT WHP continue).
+**Écarts connus** : effets SSG 0xEC/0xEE (curseur et validation du MODE SELECT) joués avec les séquences SSG de WHP : même construction, volumes de WH2 plus forts d'environ 2 pas (détail dans DEATHMATCH_COMBAT.md) ; musique de sélection WH2 non portée (celle du PLAYER SELECT WHP continue).
 
 ## 6. Combat Deathmatch
 

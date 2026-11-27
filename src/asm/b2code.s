@@ -11,6 +11,7 @@ tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H2L, 0xef9c,B2_H1L, 0xf3ec
         .long   0x16078,B2_MOTION
         .long   0x4d9cc,B2_NOFL
         .long   0x10efc,B2_STGMUS
+        .long   0x4d130,B2_REFR
         .long   0,0
         .org    0xe0
 | points d'entrée à adresse fixe (utilisés par le code WH2 relogé de l'arbitre)
@@ -39,6 +40,7 @@ B2_INIT:
 | la chaîne de sprites du sol (zone noire). 82-99 est libre dans WH2 : au-dessus du décor, sous les personnages (100+).
         move.w  #0x52,0x107204
         clr.w   0x10eb40                | relais de premier plan (fg.s) : aucun
+        clr.l   DM_REQ                  | vitesses demandées (WH2 $606A) des deux joueurs
         move.w  #0x8432,0x108504
         lea     pstruct(%pc),%a0
         jsr     P_SETUP
@@ -453,6 +455,7 @@ B2_CAGE:
         .equ    RASOK,0x105f0d
         .equ    TRAPDMG,0x105f09
         .equ    DM_GLIDE,0x105f7a       | vitesse de glisse, un mot par joueur
+        .equ    DM_REQ,0x10eb64         | vitesse demandée (WH2 $606A), un mot par joueur ; RAM jamais écrite par WHP en combat
 | après le chargement du stage (0x10028, à la place des objets de stage WHP) : panorama, puis objets DM (à porter)
 B2_OBJ: clr.l   CNT                     | CNT, C46, C48, (libre)
         clr.l   CTIM                    | CTIM, INTRO
@@ -842,10 +845,34 @@ B2_MOTION:
 .Lmove_player:
         jmp     0x16078
 
+| Recadrage contre le mur (WHP 0x4D136, site P1 : trap #15 sur 0x4D130 = add.w d0,2(a0) ; rts). Le joueur a5 sorti
+| du mur est en étourdissement ($6068 WHP = $605B WH2) : l'autre (a0) est repoussé. WH2 0x3620A remet en plus la
+| glisse de a0 ($606C) à sa vitesse demandée ($606A) ; sur le décor aquatique seulement (la glisse n'existe pas ailleurs).
+B2_REFR:
+        add.w   %d0,2(%a0)
+        cmpi.b  #0x15,0x3005(%a6)
+        bne.s   9f
+        move.l  %d1,-(%sp)
+        tst.b   0x6005(%a0)
+        bne.s   1f
+        move.w  DM_REQ,%d1
+        move.w  %d1,DM_GLIDE
+        bra.s   2f
+1:      move.w  DM_REQ+2,%d1
+        move.w  %d1,DM_GLIDE+2
+2:      move.l  (%sp)+,%d1
+9:      rts
+
 | Inertie horizontale du stage. La marche WHP 0x09/0x0A correspond à
 | WH2 0x05/0x06. Au sol, atteindre la vitesse demandée progressivement.
 dm_glide:
         movem.l %d0-%d2/%a0,-(%sp)
+        lea     DM_REQ,%a0              | WH2 0x2C5F2/0x2C61E : $606A = vitesse à l'entrée (script ou glisse de l'image
+        tst.b   0x6005(%a5)             | précédente), notée avant tout autre test, prise comprise
+        beq.s   .Lreq_slot
+        addq.l  #2,%a0
+.Lreq_slot:
+        move.w  0xe(%a5),(%a0)
         lea     DM_GLIDE,%a0
         tst.b   0x6005(%a5)
         beq.s   .Lglide_slot

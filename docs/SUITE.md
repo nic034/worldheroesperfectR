@@ -17,7 +17,7 @@ Le banc `tools/mame/test_modes.py` vérifie les transitions du sélecteur et les
 
 ## Place pour le code Deathmatch
 
-Le code commun des banques DM dispose de 446 octets libres (zone 0x2F8800-0x2F9FFF) et de 78 octets dans la seconde zone `.b2x` (0x2F8400-0x2F85FF), après le déplacement du son WH2 le 27/11. Si cela ne suffit plus, étendre la commutation de banques est possible mais coûteux :
+Le code commun des banques DM dispose de 372 octets libres (zone 0x2F8800-0x2F9FFF) et de 78 octets dans la seconde zone `.b2x` (0x2F8400-0x2F85FF), après le déplacement du son WH2 le 27/11. Si cela ne suffit plus, étendre la commutation de banques est possible mais coûteux :
 
 - Ajouter des banques ne donne pas plus de place visible en même temps : la fenêtre P2 (0x200000-0x2FFFFF) montre une banque de 1 Mo à la fois, et chaque banque DM doit garder la copie de la banque haute de WHP, appelée en permanence.
 - Une banque « de code » avec des sauts relais (changer de banque, appeler, revenir) devrait recopier aussi tout ce que ce code lit dans la banque du stage, et tenir compte du VBL et de l'interruption ligne à ligne, qui peuvent tomber pendant l'appel.
