@@ -6,8 +6,13 @@
 | Correction : chaque objet alloué par le code de stage de WH2 reçoit une colonne de plus devant lui (le « relais » :
 | 1 pixel de large, tuile vide 0x10). Sa première colonne est chaînée au relais ; le matériel ignore alors la position
 | qu'y écrit le moteur et prend celle du relais, que le VBL recopie depuis la première colonne (Y, hauteur, X - 1).
-| Code indépendant de sa position, rangé dans les cases de palettes DM 55-60 (jamais chargées) de la première moitié ;
-| appelé à la place des allocateurs de WHP (WH2 0x20B4A2 -> 0xF69C, WH2 0x20B3CA -> 0xF5C4) et par B2_VBL.
+| Code indépendant de sa position, rangé dans les cases de palettes 24+ de la seconde moitié de DMPAL (0x2F8300 ;
+| chargées comme palettes 0xD8-0xEF, inutilisées en DM) ; appelé à la place des allocateurs de WHP (WH2 0x20B4A2 ->
+| 0xF69C, WH2 0x20B3CA -> 0xF5C4) et par B2_VBL.
+| Limite connue : la libération de WHP (0xF73A) ne rend pas la colonne du relais, et FGN n'est remis à zéro qu'au
+| chargement du stage (B2_INIT). Un objet relayé libéré puis réalloué en combat perdrait donc une colonne par cycle,
+| jusqu'à FGMAX relais ; au-delà, objets alloués sans relais. Mesuré le 27/11 sur 5 000-7 000 images par stage : les
+| objets de WH2 sont alloués une seule fois, au chargement (FGN = 2 au plus, premier pool au plus 93 < 100).
         .equ    FGN,0x10eb40            | nombre de relais (mot, remis à zéro par B2_INIT), puis leurs emplacements (mots)
         .equ    FGMAX,8
         .section .fg,"ax"

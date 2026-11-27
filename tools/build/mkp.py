@@ -94,12 +94,12 @@ with zipfile.ZipFile(work / 'whp.zip') as src, zipfile.ZipFile('whpdm.zip','w',z
         n=hsize[f'wh2-c{2*k+1}.c{2*k+1}']
         assert hsize[f'wh2-c{2*k+2}.c{2*k+2}']==n
         for c in (2*k+1,2*k+2):
-            src=(work / f'c/wh2-c{c}.c{c}').read_bytes(); out=bytearray(n)
+            cdat=(work / f'c/wh2-c{c}.c{c}').read_bytes(); out=bytearray(n)   # noms distincts de lo (P1) et src (archive)
             for a,b in keep:
                 a=max(a,0x8000*k); b=min(b,0x8000*k+0x7fff)
                 if a>b: continue
-                lo,hi=(a-0x8000*k)*64,(b-0x8000*k+1)*64; assert hi<=n,('plage gardée au-delà de la taille',hex(a),hex(b))
-                out[lo:hi]=src[lo:hi]
+                o0,o1=(a-0x8000*k)*64,(b-0x8000*k+1)*64; assert o1<=n,('plage gardée au-delà de la taille',hex(a),hex(b))
+                out[o0:o1]=cdat[o0:o1]
             z.writestr(f'wh2-c{c}.c{c}',bytes(out))
     z.writestr('dm-c9.c9',(work / 'c/dm-c9.c9').read_bytes()); z.writestr('dm-c10.c10',(work / 'c/dm-c10.c10').read_bytes())
     z.writestr('dm-m1.m1',open('c/dm-m1.m1','rb').read()); z.writestr('dm-v4.v4',open('c/dm-v4.v4','rb').read())

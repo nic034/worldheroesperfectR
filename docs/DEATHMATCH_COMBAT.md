@@ -400,32 +400,47 @@ Les 56 tests du drapeau DM (`$4131`) de la zone haute de WH2 forment 8 gabarits 
 
 ## IA près des murs et des pièges : relevé (27/11)
 
-Banc `tools/mame/aiwall.lua` : J1 ne joue pas (reste à gauche, ou marche jusqu'au mur droit puis s'arrête), personnage
-de l'ordinateur imposé (`$6104`, vérifié par la base `$64` dans les deux jeux), 2 400 images. Seules les images de
-combat en cours comptent (`$4120` = 0) : sans ce filtre, le saut au coin neutre pendant le compte faussait les
-chiffres. 130 combats : WHP R 19 personnages sur le stage 0x19 (pointes aux deux murs) et 5 personnages sur 0x16,
-0x17, 0x18 et 0x1A ; WH2 les 14 personnages communs sur 0x19 et 3 personnages (1, 6, 12) sur les autres ; deux côtés.
+Banc `tools/mame/aiwall.lua` :
+- J1 ne joue pas : il reste à gauche (côté L), ou marche jusqu'au mur droit puis s'arrête (côté R) ;
+- le personnage de l'ordinateur est imposé (`$6104`, vérifié par la base `$64` dans les deux jeux) ;
+- 2 400 images mesurées à partir du vrai début du combat : premier passage de `$4120` de non nul à 0, en combat
+  (WH2 vers l'image 2 073-2 132, WHP R vers 2 611) ;
+- seules comptent les images de combat en cours (`$4120` = 0).
+
+La première version du banc, celle du premier rapport, se calait sur une image fixe. Dans WHP R, la mesure et la
+marche de J1 commençaient pendant l'intro du round : J1 n'atteignait pas le mur droit. Les chiffres ci-dessous
+viennent de la version corrigée.
+
+Campagne de 130 combats, des deux côtés :
+- WHP R : les 19 personnages sur le stage 0x19 (pointes aux deux murs), 5 personnages sur 0x16, 0x17, 0x18 et 0x1A ;
+- WH2 : les 14 personnages communs sur 0x19, 3 personnages (1, 6 et 12) sur les autres stages.
 
 - **La règle de WH2 s'applique à tous les personnages.** Points d'arrêt sur `B2_AIF` (stage 0x19, J1 à gauche) :
   49 à 208 étapes de déplacement filtrées par combat, de 5 à 11 refusées, personnages propres à WHP compris.
   Exception : le personnage 17 n'en a eu aucune de refusée dans cet essai, sur 133 étapes filtrées.
 - **Stage 0x19, 14 personnages communs : proche de WH2.** Part des images près d'un mur (x < 0x6000 ou x ≥ 0xC000) :
-  - J1 à gauche : WH2 7,1 % / 9,3 %, WHP R 6,3 % / 9,0 %. Coups de piège reçus par l'ordinateur : 0,34 contre
-    0,47 pour 1 000 images.
-  - J1 à droite : WH2 4,5 % / 5,2 %, WHP R 8,3 % / 5,2 %. Coups de piège : 0,63 contre 0,65.
-  - Coups de piège reçus par J1 immobile : 5,7 à 6,5 pour 1 000 images dans les deux jeux.
-- **Autres stages (personnages 1, 6, 12) : l'ordinateur de WHP R reste plus souvent près du mur gauche.** Il y passe
-  environ 20 % des images, contre environ 8 % dans WH2, surtout le personnage 1 (jusqu'à 53 % sur 0x16). Il reçoit
-  donc plus de coups de piège sur 0x16 et 0x18. La cause tient à la règle de WH2 elle-même, appliquée à une IA qui
-  recule plus que celle de WH2 :
+  - J1 à gauche : WH2 5,9 % / 11,3 %, WHP R 6,3 % / 9,0 % ;
+  - J1 à droite : WH2 8,2 % / 5,8 %, WHP R 4,5 % / 8,8 % ;
+  - coups de piège reçus par l'ordinateur : un peu plus nombreux dans WHP R (0,47 contre 0,28 pour 1 000 images à
+    gauche, 0,89 contre 0,51 à droite) ;
+  - coups de piège reçus par J1 immobile : 5,7 à 6,8 pour 1 000 images dans les deux jeux.
+- **Autres stages (personnages 1, 6 et 12) : l'ordinateur de WHP R reste plus souvent près du mur gauche.**
+  - Part des images près du mur gauche : 24 % (J1 à gauche) et 18 % (J1 à droite), contre 7,5 % et 4,2 % dans WH2.
+    L'ordinateur de WH2 penche plutôt à droite (15,4 % et 11,5 %).
+  - Coups de piège reçus par l'ordinateur : 1,37 contre 0,99 pour 1 000 images (J1 à gauche), 1,03 contre 0,94
+    (J1 à droite).
+  La cause tient à la règle de WH2 elle-même, appliquée à une IA qui recule plus que celle de WH2 :
   - les seuils de WH2 ne sont pas symétriques : marche à gauche permise jusqu'à x = 0x6000, saut à gauche permis
     dès x ≥ 0x7000, mais marche à droite refusée dès x ≥ 0x8000 ;
   - les motifs de WHP contiennent plus de reculs que l'errance de WH2.
   Ce n'est pas une erreur de portage (seuils identiques à WH2 0x210D9C-0x210E72). Changer cela voudrait dire inventer
   une règle que WH2 n'a pas.
-- **Durée des combats.** J1 immobile tient environ deux fois plus longtemps dans WHP R (premier compte à 1 100-2 100
-  images contre 600-1 200 dans WH2). Cela vient de l'IA et des dégâts de WHP, ramenés à la vie DM (×0x77/0xC0) : c'est
-  l'équilibre de WHP, gardé selon la règle « le reste fidèle à WHP ».
+- **L'ordinateur de WHP R est bien moins meurtrier.**
+  - WH2 met J1 immobile au compte dans les 52 essais comparables, en 950 à 1 120 images (médiane).
+  - WHP R n'y arrive que dans 29 essais sur 52 en 2 400 images. Quand il y arrive, il lui faut 1 550 à 2 020 images
+    (médiane).
+  Cela vient de l'IA et des dégâts de WHP, ramenés à la vie DM (×0x77/0xC0) : c'est l'équilibre de WHP, gardé selon
+  la règle « le reste fidèle à WHP ».
 - **Limite** : l'IA tire au hasard et chaque cas n'a qu'un combat. Ce sont des tendances, pas des valeurs précises.
 
 ## Musique WH2 des stages DM : portée (25/11)
