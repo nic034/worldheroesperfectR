@@ -11,7 +11,7 @@ Hack de **World Heroes Perfect** (Neo Geo, ADK 1995) : ajout du **mode Deathmatc
 | Écran titre « World Heroes Perfect R » (R rouge sous le TM) | ✅ fait, testé MAME (AES + UniBIOS 4.0) |
 | Écran MODE SELECT de WH2 (NORMAL GAME / DEATH MATCH) | ✅ fonctionnel : 1 joueur, 2 joueurs, désaccord → tirage au sort, temps écoulé, joueur qui rejoint pendant l'écran |
 | Trame de fond « WORLD HEROES PERFECT » sur le MODE SELECT | ✅ fait |
-| Sons de WH2 du MODE SELECT (voix « DEATH MATCH », effets) | ✅ portés : commandes WH2 jouées depuis les tables WH2 (pilote Z80 étendu), 136 échantillons WH2 ajoutés en V4. Écarts : musique WH2 du MODE SELECT non portée, effets SSG au volume WHP |
+| Sons de WH2 du MODE SELECT (voix « DEATH MATCH », effets) | ✅ portés : commandes WH2 jouées depuis les tables WH2 (pilote Z80 étendu), 136 échantillons WH2 ajoutés en V4. Effets SSG du MODE SELECT joués avec les séquences de WH2 (27/11). Écart : musique WH2 du MODE SELECT non portée |
 | 8 stages deathmatch | Décors, palettes, pièges et défilement du sol intégrés ; réactions des victimes de WH2 pour les quatre pièges (scie, pointes, explosions, éclair) : images, trajectoire et sons de WH2, identiques image par image |
 | Règles et fin de combat | Barre unique, minuterie à 200, compte de l'arbitre, relevé, résultats et bonus intégrés |
 | Musique des combats deathmatch | ✅ les quatre pistes de WH2, rejouées par le pilote Z80 étendu à partir d'écritures YM2610 relevées sous MAME ; 100 % des notes à moins de 6 ms de WH2 (combat de 102 s par piste) |
@@ -87,6 +87,31 @@ Pour lancer le mod sur AES, placer dans `work/` le set `aes.zip` contenant `uni-
 ```sh
 mame aes -bios unibios40 -cart whpdm -hashpath hash -rompath 'build;work'
 ```
+
+### Patchs IPS et liste MAME avec empreintes
+
+`tools/build/mkips.py` fabrique, à partir de **son propre** jeu WHP d'origine et du `whpdm.zip` construit, un patch IPS
+par fichier qui diffère (les fichiers nouveaux se patchent sur un fichier vide de 0 octet), un manifeste, un
+`LISEZMOI.txt` et la liste logicielle MAME avec CRC32 et SHA-1 :
+
+```sh
+python3 tools/build/mkips.py creer whp.zip build/whpdm.zip ips/          # patchs + manifeste + neogeo.xml
+python3 tools/build/mkips.py appliquer whp.zip ips/ whpdm.zip            # reconstruit et vérifie whpdm.zip
+python3 tools/build/mkips.py xml build/whpdm.zip neogeo.xml              # liste MAME seule
+```
+
+**Les patchs contiennent des données de WHP et de WH2** (banques P2, graphismes et sons de WH2) : ils servent à
+l'usage personnel de qui possède les ROM, et ne sont pas publiés ici. Vérifié le 27/11 : patchs appliqués par PyIPS
+et par `appliquer`, résultat identique octet pour octet ; construction reproductible (deux constructions identiques).
+
+`dist/neogeo.xml` est la liste MAME avec empreintes de la révision actuelle (MAME : « romset neogeo:whpdm is good »).
+La placer dans un dossier à part, sans remplacer celle de MAME :
+
+```sh
+mame aes -bios unibios40 -cart whpdm -hashpath dist -rompath 'build;work'
+```
+
+À regénérer (`mkips.py xml`) à chaque changement du code ; `hash/neogeo.xml`, sans empreintes, sert aux tests.
 
 ## Tests de non-régression (MAME, pilotés en Lua)
 
