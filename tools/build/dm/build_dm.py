@@ -235,7 +235,9 @@ subprocess.run(['m68k-linux-gnu-as','-m68000','-o','fg.o',str(Path(__file__).res
 subprocess.run(['m68k-linux-gnu-objcopy','-O','binary','-j','.fg','fg.o','fg.bin'],cwd='dm',check=True)
 FGBIN=open('dm/fg.bin','rb').read()
 FGADDR=DMPAL+0x800+24*32; FGALLOC,FGVBL,FGALLOCA=FGADDR,FGADDR+2,FGADDR+6
-CORNER_ZONES=[[DMPAL+24*32,DMPAL+48*32],[FGADDR+((len(FGBIN)+31)&~31),DMPAL+0x800+48*32]]
+# seconde zone de code commune (.b2x de b2code.s) : suite des cases 24-47 de la seconde moitié, après fg.s
+XADDR,XEND=FGADDR+((len(FGBIN)+31)&~31),DMPAL+0x800+48*32
+CORNER_ZONES=[[DMPAL+24*32,DMPAL+48*32]]
 CORNER_ADDR={}
 for ch in range(NCHAR):
     if CORNER[ch] is None: continue
@@ -451,9 +453,11 @@ for b in range(len(GROUPS)):
     put(bdst,bblob); BONW=bm(0xcac0)
     defs=f"--defsym FGALLOC={FGALLOC} --defsym FGVBL={FGVBL} --defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym TH_BARS={TH['th_bars']} --defsym ID0={IDS[GROUPS[b][0]]} --defsym REFE={REFA} --defsym TRAP0={traps[0]} --defsym TRAP1={(traps+[0])[1]} --defsym LIFEA={LIFEA} --defsym RASI={RASA} --defsym RASB={RASA+0x2093f2-0x20924e} --defsym RASC={RASA+0x2094b2-0x20924e} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={(pairs+pairs)[2]} --defsym PA1={(pairs+pairs)[3]} --defsym INTROW={INTROW} --defsym RESTXT={RESTXT} --defsym RESWIN={RESWIN} --defsym BONW={BONW} --defsym THBON={TH['th_bon']} --defsym THCIN={TH['th_cin']} --defsym HRF={PH['h_rf']}"
     subprocess.run(['m68k-linux-gnu-as', '-m68000', *defs.split(), '-o', 'b2code.o', str(source)], cwd='dm', check=True)
-    subprocess.run(['m68k-linux-gnu-ld', '-e', '0', f'--section-start=.b2={CODE:#x}', '-o', 'b2code.elf', 'b2code.o'], cwd='dm', check=True)
+    subprocess.run(['m68k-linux-gnu-ld', '-e', '0', f'--section-start=.b2={CODE:#x}', f'--section-start=.b2x={XADDR:#x}', '-o', 'b2code.elf', 'b2code.o'], cwd='dm', check=True)
     subprocess.run(['m68k-linux-gnu-objcopy', '-O', 'binary', '-j', '.b2', 'b2code.elf', 'b2code.bin'], cwd='dm', check=True)
     code=open('dm/b2code.bin','rb').read(); assert len(code)<=REFA-CODE; put(CODE,code)
+    subprocess.run(['m68k-linux-gnu-objcopy', '-O', 'binary', '-j', '.b2x', 'b2code.elf', 'b2x.bin'], cwd='dm', check=True)
+    codex=open('dm/b2x.bin','rb').read(); assert len(codex)<=XEND-XADDR; put(XADDR,codex)
     syms={}
     for l in subprocess.check_output(['m68k-linux-gnu-nm', 'dm/b2code.elf'], text=True).splitlines():
         p=l.split()
@@ -463,7 +467,7 @@ for b in range(len(GROUPS)):
     put(0x201ca8,bytes.fromhex('4ef9')+struct.pack('>I',syms['B2_AIF']))                   # -> filtre de déplacement DM de WH2 (banques DM seulement)
     assert bank[0:6]==bytes.fromhex('4ef900200292')                                        # vecteur IA WHP (appelé par 0x2D042 pour chaque joueur)
     put(0x200000,bytes.fromhex('4ef9')+struct.pack('>I',syms['B2_PIN']))                   # -> IA puis déplacements imposés de WH2 (0x1FCA8)
-    infos[-1]['libre_banque']=R1-cur[0]; infos[-1]['libre_code']=REFA-CODE-len(code)
+    infos[-1]['libre_banque']=R1-cur[0]; infos[-1]['libre_code']=REFA-CODE-len(code); infos[-1]['libre_code2']=XEND-XADDR-len(codex)
     open(f'bank{2+b}.bin','wb').write(bank)
 assert rd.L('whp',0x17268+4*0x1c)==0x164d4                      # répartiteur d'effets de décor WHP 0x17258 : id 0x1C sans effet
 p1(0x17268+4*0x1c,struct.pack('>I',syms0['B2_CAGE']))         # -> cage : défilement vertical de la ville (effet WH2 n° 1)

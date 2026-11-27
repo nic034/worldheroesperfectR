@@ -555,6 +555,14 @@ Archive `whpdm.zip` : 24,2 Mo → 19,8 Mo ; ROM cumulées : 53,4 Mio → 44,4 Mi
     taille non standard (1,5 Mo).
   - Code commun des banques : 12 octets libres dans la zone de code (0x2F8800-0x2F9FFF) après les corrections du
     26/11 ; le test de plage VRAM est désormais partagé entre l'interruption ligne à ligne et le VBL.
+- **Code commun (27/11, soir)** : seconde zone de code commune `.b2x` (0x2F8400-0x2F85FF), à la suite de `fg.s` dans les
+  cases de palettes 24-47 de la seconde moitié de DMPAL (chargées comme palettes 0xD8-0xEF, inutilisées en DM ; les
+  scripts du coin tiennent tous dans la première moitié, 686 octets sur 768). Le son WH2 (`scr_snd`, `snd_wh2` et sa
+  table de 256 octets, 434 octets) y est déplacé tel quel : octets identiques à l'ancienne construction, seuls changent
+  les trois sauts qui y mènent. Zone de code : 12 → **446 octets libres** ; `.b2x` : 78 octets libres. 32 scénarios OK.
+  Ne rien y mettre qui écrive en VRAM sans ajouter sa plage à `rtab`.
+  Si la place manque encore : les cases 55-60 (192 octets par moitié) sont libres mais chargées comme palettes
+  0xF7-0xFC, dont l'usage en DM n'est pas prouvé nul ; au-delà, étendre la commutation de banques (voir SUITE.md).
 
 ## Reste à faire
 

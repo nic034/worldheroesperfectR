@@ -1142,6 +1142,9 @@ ob_bang:
         clr.b   0x28(%a5)
 1:      rts
 bangscr: .word  0x57f4,0x0002,0x0000,0x0001,0x0002,0x0001,0x8000
+| ---- Section .b2x : seconde zone de code commune (cases de palettes 24+ de la seconde moitié de DMPAL, après fg.s,
+| 0x2F8400-0x2F85FF). Ces cases ne sont jamais des palettes affichées en combat DM (voir build_dm.py, XADDR).
+        .section .b2x,"ax"
 | son WH2 (WH2 0xAA26) : table de correspondance WH2 puis préfixe 0x04 (banque WH2 du pilote Z80 étendu)
 | Commande de script 0x10 de WH2 (WH2 0xFD54) : son WH2 donné par l'octet bas du paramètre.
 | Reliée à la commande libre 0xF8 de WHP pour les scripts de réaction DM repris de WH2 (flamme, éclair).
@@ -1198,6 +1201,7 @@ snd_wh2:
 9:      rts
 sndtab: .incbin "sndtab.bin"
         .even
+        .section .b2,"ax"
 
 | ===================== Interruption ligne à ligne protégée =====================
 | WH2 (0x2093C6, recopiée en RAM) écrit l'adresse VRAM 0x8432 puis le X de la ligne du sol à chaque interruption timer,
