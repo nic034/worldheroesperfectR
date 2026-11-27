@@ -398,6 +398,36 @@ Les 56 tests du drapeau DM (`$4131`) de la zone haute de WH2 forment 8 gabarits 
 - **Place** : les 686 octets de scripts sont dans les cases de palettes DM 24-47, inutilisées (24 palettes au plus par stage, désormais vérifié à la construction). Même adresse dans toutes les banques.
 - **Mesuré** (Fuuma, `corner3.lua`) : pose 0x84C-0x85C dès l'arrivée, comme WH2. Relevé avant la fin du compte (`tools/mame/corner_getup.lua`, stage 0x1C, Mudman au tapis contre l'ordinateur Johnny) : l'ordinateur prend la pose 0x17 au coin (image 3500). J1 se relève avec 0x3C de vie, comme dans WH2. Dès la reprise (`$4120` = 0), l'ordinateur quitte la pose par la garde et rejoue normalement : saut à 3570, attaque à 4010.
 
+## IA près des murs et des pièges : relevé (27/11)
+
+Banc `tools/mame/aiwall.lua` : J1 ne joue pas (reste à gauche, ou marche jusqu'au mur droit puis s'arrête), personnage
+de l'ordinateur imposé (`$6104`, vérifié par la base `$64` dans les deux jeux), 2 400 images. Seules les images de
+combat en cours comptent (`$4120` = 0) : sans ce filtre, le saut au coin neutre pendant le compte faussait les
+chiffres. 130 combats : WHP R 19 personnages sur le stage 0x19 (pointes aux deux murs) et 5 personnages sur 0x16,
+0x17, 0x18 et 0x1A ; WH2 les 14 personnages communs sur 0x19 et 3 personnages (1, 6, 12) sur les autres ; deux côtés.
+
+- **La règle de WH2 s'applique à tous les personnages.** Points d'arrêt sur `B2_AIF` (stage 0x19, J1 à gauche) :
+  49 à 208 étapes de déplacement filtrées par combat, de 5 à 11 refusées, personnages propres à WHP compris.
+  Exception : le personnage 17 n'en a eu aucune de refusée dans cet essai, sur 133 étapes filtrées.
+- **Stage 0x19, 14 personnages communs : proche de WH2.** Part des images près d'un mur (x < 0x6000 ou x ≥ 0xC000) :
+  - J1 à gauche : WH2 7,1 % / 9,3 %, WHP R 6,3 % / 9,0 %. Coups de piège reçus par l'ordinateur : 0,34 contre
+    0,47 pour 1 000 images.
+  - J1 à droite : WH2 4,5 % / 5,2 %, WHP R 8,3 % / 5,2 %. Coups de piège : 0,63 contre 0,65.
+  - Coups de piège reçus par J1 immobile : 5,7 à 6,5 pour 1 000 images dans les deux jeux.
+- **Autres stages (personnages 1, 6, 12) : l'ordinateur de WHP R reste plus souvent près du mur gauche.** Il y passe
+  environ 20 % des images, contre environ 8 % dans WH2, surtout le personnage 1 (jusqu'à 53 % sur 0x16). Il reçoit
+  donc plus de coups de piège sur 0x16 et 0x18. La cause tient à la règle de WH2 elle-même, appliquée à une IA qui
+  recule plus que celle de WH2 :
+  - les seuils de WH2 ne sont pas symétriques : marche à gauche permise jusqu'à x = 0x6000, saut à gauche permis
+    dès x ≥ 0x7000, mais marche à droite refusée dès x ≥ 0x8000 ;
+  - les motifs de WHP contiennent plus de reculs que l'errance de WH2.
+  Ce n'est pas une erreur de portage (seuils identiques à WH2 0x210D9C-0x210E72). Changer cela voudrait dire inventer
+  une règle que WH2 n'a pas.
+- **Durée des combats.** J1 immobile tient environ deux fois plus longtemps dans WHP R (premier compte à 1 100-2 100
+  images contre 600-1 200 dans WH2). Cela vient de l'IA et des dégâts de WHP, ramenés à la vie DM (×0x77/0xC0) : c'est
+  l'équilibre de WHP, gardé selon la règle « le reste fidèle à WHP ».
+- **Limite** : l'IA tire au hasard et chaque cas n'a qu'un combat. Ce sont des tendances, pas des valeurs précises.
+
 ## Musique WH2 des stages DM : portée (25/11)
 
 Avant ce portage, un combat DM de WHP R était **sans musique**. WHP envoie la musique du stage par 0x10EFC (site 0x101FE, début du round) : `fc` + une valeur lue dans une table indexée par `$3005`. Pour les stages DM, cette valeur est 0xFF, d'où `fc ff` (tous les sons arrêtés).
@@ -570,7 +600,7 @@ Archive `whpdm.zip` : 24,2 Mo → 19,8 Mo ; ROM cumulées : 53,4 Mio → 44,4 Mi
 ## Reste à faire
 
 1. **Valider la révision complète sous MAME** avec le BIOS et les données locales du constructeur. Relancer les scénarios NORMAL, Deathmatch, huit arènes et cinq arènes à pièges. Comparer en match avec WH2 le moment des impacts, le rendu et la trajectoire jusqu'au retour au contrôle, les interactions de la glisse avec les prises et les collisions, le compte et le relevé, les trois chutes et le temps écoulé. Vérifier aussi le déroulement visuel du choix de mode et de l'écran VS.
-2. **IA Deathmatch** : riposte pendant l'étourdissement et bouton D relevés, classés hors périmètre (décision de Nicolas, 25/11). Reste à observer en match l'IA de WHP près des murs et des pièges, des deux côtés du terrain, y compris pour les personnages propres à WHP.
+2. ~~IA Deathmatch~~ : riposte et bouton D hors périmètre (décision du 25/11) ; comportement près des murs et des pièges observé le 27/11 (voir « IA près des murs et des pièges : relevé »).
 3. ~~Compléter l'audio Deathmatch~~ : musique faite ; effets SSG du MODE SELECT portés le 27/11 (ci-dessous, décision
    de Nicolas : « comme WH2 »).
 
