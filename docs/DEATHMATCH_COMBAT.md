@@ -666,8 +666,62 @@ Correction (`rinst`/`rirq`, b2code) : l'interruption lit le PC interrompu ; s'il
 0x208B00-0x20A5FF, 0x230000, panorama 0x2F8900-0x2F8DDF), la ligne n'est pas écrite mais l'entrée est consommée.
 Mesure (stage 0x1A, 1300 images de combat) : 1,5 % des lignes sautées, la plupart pendant le VBL (invisibles).
 
-Limite restante, assumée : quand le moteur de sprites WHP tourne pendant les lignes du sol (images très chargées,
-≈ 0,6 % des images), ces lignes gardent le X de la ligne précédente pendant une image.
+Limite restante : voir « Clignotement du décor » ci-dessous (mesure du 28/11).
+
+### Clignotement du décor en haut de l'image et sûreté de l'interruption (27-28/11)
+
+Signalé par Nicolas : « de temps en temps … ça clignote entre le fond et ce qui est derrière les personnes ».
+Relevé (`tools/mame/rsck.lua`, 900 images de combat par stage, adversaire ordinateur au coin) :
+
+- **Haut de l'image décalé d'une image** (70 à 142 pixels). Image chargée : le VBL tombe pendant une écriture VRAM de
+  la boucle principale, B2_VBL saute B2_POS (X/Y de départ du sprite 50). Le haut de l'image prend alors le X de la
+  dernière interruption de ligne, une valeur du bas du sol. Exemple : stage 0x18, image 3415, camion et tente décalés
+  de 95 pixels.
+- **VRAM corrompue** par l'interruption de ligne pendant le VBL : elle écrivait dans le sprite 50 alors que le VBL de
+  WHP avait interrompu la boucle principale au milieu de l'effacement SCB3 (0xBC04). La suite de l'effacement partait
+  dans SCB4, sur les X des sprites 51 et suivants. Six cas en 4 500 images sur l'ancienne version (stades 0x15, 0x16,
+  0x1A, 0x1B).
+
+Corrections (b2code.s) :
+
+1. `rirq` : une interruption tombée dans le VBL de WHP (masque du SR interrompu non nul) n'écrit rien. Le test des lignes
+   du sol visibles reste le même : leur masque était toujours nul dans le relevé.
+2. `rirq`, lignes du VBL (compteur ≥ 0x1F0) quand la boucle principale est libre : X et Y de départ de la couche,
+   comme B2_POS, à la place d'une valeur de la table.
+3. `B2_VBL` : si la boucle principale est au milieu d'écritures VRAM, `rsaddr` cherche son adresse VRAM courante à
+   partir de ses registres. Le VBL de WHP les a sauvés : d0, d2 et d3 se trouvent en 8, 16 et 20. Si l'adresse est
+   connue, B2_VBL écrit B2_POS et FGVBL puis remet l'adresse. Si le genre est « sûr », B2_VBL écrit sans rien remettre.
+   Sinon, comme avant, il n'écrit rien.
+   - Les formules couvrent les routines les plus souvent interrompues : effacement SCB3 0xBBF8, colonnes SCB1 0xC39A et
+     0xC3F0, boucles d'appel 0xC06E/0xC08E, recherche d'objet 0xBBA2 et retour de 0xF9E0.
+   - Elles sont décrites dans `tools/build/dm/rsmap.py` (un quartet par instruction). La construction vérifie la carte
+     assemblée.
+   - `rsck.lua` contrôle chaque reprise de la boucle principale après une écriture faite en interruption.
+
+Mesures (nouvelle / ancienne version, 8 stades) :
+
+| Mesure | Nouvelle version | Ancienne version |
+| --- | --- | --- |
+| VRAM corrompue | 0 | 6 |
+| Adresses remises par B2_VBL | 7, toutes justes | — |
+| Écart du haut de l'image, 7 stades | ≤ 6 px | 89 à 142 px |
+| Écart du haut de l'image, stage 0x16 | 48 px, un cas (routine sans formule) | 89 px |
+| Images perdues, stage 0x18 | 7 / 900 | 7 / 900 |
+
+Les 32 scénarios passent.
+
+**Limite restante, mesurée** : les lignes du sol pendant lesquelles la boucle principale écrit en VRAM sont toujours
+sautées. Elles gardent le X de la dernière ligne écrite, pour une image. Selon le stage, cela touche de 0 à 3 % des
+lignes du sol et de 0 à 50 images sur 900 avec plus de 8 pixels d'écart, au plus 132 pixels en bas du sol. Ce sont
+les images chargées (K.-O., pièges).
+
+Le même calcul d'adresse a été essayé à chaque ligne (interruption en ROM). Il coûtait près de 700 cycles, pour
+768 cycles par ligne. Sur une série de lignes occupées, le VBL ne passait plus et la boucle principale restait bloquée
+(image figée, table du sol lue au-delà de sa fin). Une écriture une ligne sur deux réduisait ce coût sans écarter le
+blocage. Abandonné.
+
+Pistes : formules dans la copie RAM seulement pour la boucle d'effacement (sûre et courte), ou moteur de sprites
+de WHP déplacé hors des lignes du sol. Aucune n'est faite.
 
 Éclair du K.-O. : WHP passe en banque de palettes 1 pendant 0x20 images (0x4D9EA, $30B0). En DM cette banque n'est pas
 préparée → écran entièrement noir ; WH2 n'a pas d'éclair au K.-O. DM → supprimé en DM (relais 0x4D9CC, B2_NOFL).

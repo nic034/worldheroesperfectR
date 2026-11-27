@@ -428,11 +428,33 @@ B2_VBL: tst.b   RASOK
         move.w  #2,0x3c000c             | interruption ligne à ligne en attente : acquittée
         move.l  72(%sp),%d0             | PC interrompu (VBL WHP 0x9240 : 8 + 56 octets empilés, retour du TRAP, SR ci-dessus)
         jsr     0x10ea80+(vrbusy-rirq)  | copie en RAM (même test que l'interruption ligne à ligne)
-        bne.s   2f                      | boucle principale au milieu d'écritures VRAM : rien en VRAM ici (sinon son adresse
-        jsr     B2_POS                  | VRAM serait déplacée) | WH2 0x2097B8 : X/Y de départ de la couche
+        bne.s   3f                      | boucle principale au milieu d'écritures VRAM
+        jsr     B2_POS                  | WH2 0x2097B8 : X/Y de départ de la couche
         jsr     FGVBL                   | premier plan de WH2 : positions recopiées pendant le VBL (fg.s)
 2:      move.w  (%sp)+,%sr
 1:      jmp     0x9caa
+| boucle principale au milieu d'écritures VRAM : si son adresse VRAM se déduit de ses registres (rsaddr ; d0, d2, d3
+| sauvés par le VBL de WHP en 8, 16, 20), écritures puis adresse remise ; sinon rien (l'image garde la position
+| de départ de l'image précédente).
+3:      tst.w   72(%sp)
+        bne.s   2b
+        movem.l %d2-%d3,-(%sp)
+        moveq   #0,%d0
+        move.w  8+74(%sp),%d0
+        move.w  8+8(%sp),%d1
+        move.w  8+16(%sp),%d2
+        move.w  8+20(%sp),%d3
+        bsr.w   rsaddr
+        movem.l (%sp)+,%d2-%d3
+        cmpi.l  #-1,%d0
+        beq.s   2b
+        move.l  %d0,-(%sp)
+        jsr     B2_POS
+        jsr     FGVBL
+        move.l  (%sp)+,%d0
+        bmi.s   2b
+        move.w  %d0,0x3c0000            | adresse de la boucle principale remise
+        bra.s   2b
 | position de la caméra (WHP 0xF3EC) : puis table du sol recalculée (WH2 0x2093F2 après chaque défilement) et recopiée (0x2094B2)
 B2_POSR:
         jsr     B2_POS
@@ -1172,6 +1194,15 @@ bangscr: .word  0x57f4,0x0002,0x0000,0x0001,0x0002,0x0001,0x8000
 | ---- Section .b2x : seconde zone de code commune (cases de palettes 24+ de la seconde moitié de DMPAL, après fg.s,
 | 0x2F8400-0x2F85FF). Ces cases ne sont jamais des palettes affichées en combat DM (voir build_dm.py, XADDR).
         .section .b2x,"ax"
+| plages triées [début, fin) des routines de WHP qui écrivent en VRAM (vrbusy, copie en RAM de l'interruption du sol)
+rtab:   .long   0xead0,0xfb00           | couche, colonnes du décor, crédits
+        .long   0x139b0,0x13a40         | chiffres hexadécimaux FIX
+        .long   0x45c1c,0x45c4a         | lignes FIX du bandeau
+        .long   0x4d7c0,0x4d800         | recopie adresse+donnée (WHP)
+        .long   0x208b00,0x20a600       | routines VRAM de la banque haute WHP
+        .long   0x230000,0x230030
+        .long   0x2f8900,0x2f8de0       | panorama porté dans la banque DM (0x2F8900)
+        .long   0xffffffff
 | son WH2 (WH2 0xAA26) : table de correspondance WH2 puis préfixe 0x04 (banque WH2 du pilote Z80 étendu)
 | Commande de script 0x10 de WH2 (WH2 0xFD54) : son WH2 donné par l'octet bas du paramètre.
 | Reliée à la commande libre 0xF8 de WHP pour les scripts de réaction DM repris de WH2 (flamme, éclair).
@@ -1236,8 +1267,11 @@ sndtab: .incbin "sndtab.bin"
 | VRAM ont lieu pendant le VBL et le haut de l'image ; dans WHP le moteur de sprites (0xBB5E) écrit pendant l'image
 | (jusqu'aux lignes du sol) : une interruption au milieu d'une suite d'écritures envoyait la suite dans SCB4 (X des
 | sprites 51+) -> couche du décor mélangée / bandes noires durables, surtout au K.-O. (images plus chargées).
-| Ici : si le PC interrompu est dans une routine qui écrit en VRAM, la ligne n'est pas écrite (le X de la ligne
-| précédente reste, écart de 0 à 1 pixel) mais le pointeur avance : les lignes suivantes restent justes.
+| Ici : si le PC interrompu est dans une routine qui écrit en VRAM, ou si l'interruption tombe dans le VBL de WHP
+| (masque non nul : la boucle principale dessous est peut-être au milieu d'une suite), la ligne n'est pas écrite mais le
+| pointeur avance : la ligne garde le X de la dernière ligne écrite (mesuré : de 2 à 82 pixels d'écart sur une
+| série de lignes sautées) et la première ligne libre suivante reprend la bonne valeur.
+| Lignes du VBL : X et Y de départ de la couche à la place de la table (voir 6: ci-dessous).
 rinst:  move.w  0x10ea8a,%d1            | adresse VRAM écrite par WH2 0x2092C2 dans le code RAM d'origine
         lea     rirq(%pc),%a0
         lea     0x10ea80,%a1
@@ -1248,21 +1282,32 @@ rinst:  move.w  0x10ea8a,%d1            | adresse VRAM écrite par WH2 0x2092C2 
         rts
 rirq:   move.w  #2,0x3c000c             | acquittement (WH2)
         movem.l %d0/%a0,-(%sp)
+        move.w  8(%sp),%d0              | SR interrompu : masque non nul = dans le VBL de WHP, dont la boucle
+        andi.w  #0x0700,%d0             | principale (dessous) peut être au milieu d'écritures VRAM
+        bne.s   9f
         move.l  10(%sp),%d0             | PC interrompu (cadre : SR, PC)
         bsr.s   vrbusy
-        beq.s   5f
-8:      movem.l (%sp)+,%d0/%a0          | ligne sautée : entrée consommée
-        move.l  %usp,%a6
-        addq.l  #2,%a6
-        move.l  %a6,%usp
-        lea     0x108000,%a6
-        rte
-5:      movem.l (%sp)+,%d0/%a0
+        bne.s   9f
+        cmpi.w  #0xf800,0x3c0006        | compteur de lignes (bits 15-7) : 0x1F0-0x1FF = VBL
+        bcc.s   6f
+        movem.l (%sp)+,%d0/%a0
         .word   0x33fc                  | move.w #adr,0x3c0000
 radr:   .word   0x8432
         .long   0x3c0000
         move.l  %usp,%a6
         move.w  (%a6)+,0x3c0002
+        move.l  %a6,%usp
+        lea     0x108000,%a6
+        rte
+6:      move.w  radr(%pc),%d0           | VBL : X et Y de départ de la couche (B2_POS, a5 = a6+4) à la place de la
+        move.w  %d0,0x3c0000            | table : si B2_VBL doit sauter B2_POS, le haut de l'image garde le X de
+        move.w  0x108232,0x3c0002       | départ et non celui de la dernière ligne du sol
+        subi.w  #0x200,%d0
+        move.w  %d0,0x3c0000
+        move.w  0x108226,0x3c0002
+9:      movem.l (%sp)+,%d0/%a0          | ligne sautée ou VBL : entrée consommée
+        move.l  %usp,%a6
+        addq.l  #2,%a6
         move.l  %a6,%usp
         lea     0x108000,%a6
         rte
@@ -1275,22 +1320,75 @@ vrbusy: cmpi.l  #0xead0,%d0
         bcc.s   8f
 5:      moveq   #0,%d0
         rts
-2:      lea     rtab(%pc),%a0           | plages triées [début, fin) des routines qui écrivent en VRAM
+2:      .word   0x41f9                  | lea rtab,a0 (absolu long) : plages triées [début, fin) des routines qui
+        .long   rtab                    | écrivent en VRAM (ROM, .b2x)
 3:      cmp.l   (%a0)+,%d0
         bcs.s   5b
         cmp.l   (%a0)+,%d0
         bcc.s   3b
 8:      moveq   #1,%d0
         rts
-rtab:   .long   0xead0,0xfb00           | couche, colonnes du décor, crédits
-        .long   0x139b0,0x13a40         | chiffres hexadécimaux FIX
-        .long   0x45c1c,0x45c4a         | lignes FIX du bandeau
-        .long   0x4d7c0,0x4d800         | recopie adresse+donnée (WHP)
-        .long   0x208b00,0x20a600       | routines VRAM de la banque haute WHP
-        .long   0x230000,0x230030
-        .long   0x2f8900,0x2f8de0       | panorama porté dans la banque DM (0x2F8900)
-        .long   0xffffffff
 rend:
         .if     (rend-rirq) > 0xc0              | copie en RAM 0x10EA80-0x10EB3F ; 0x10EB40 : relais de premier plan (fg.s)
         .error  "interruption ligne à ligne trop longue pour la RAM"
         .endif
+| Le registre d'adresse VRAM n'est pas relisible. Quand le VBL de WHP tombe au milieu d'une routine de la boucle
+| principale qui écrit en VRAM, B2_VBL ne peut écrire la position de départ de la couche (B2_POS) que s'il sait remettre
+| ensuite l'adresse de la routine : rsaddr la déduit des registres sauvés pour les routines de WHP les plus souvent
+| interrompues. (Même calcul possible pour chaque ligne du sol, mais trop lent : une interruption par ligne de 768
+| cycles ; essayé le 27/11, le VBL n'arrivait plus à passer.)
+| rsaddr : adresse VRAM courante d'une routine de WHP interrompue, d'après ses registres (tools/build/dm/rsmap.py).
+| Entrée : d0.l = PC (< 0x10000, mot haut nul), d1.w = d0, d2/d3 de la routine. Sortie d0.l : -1 inconnu, -2 sûr (l'accès VRAM
+| suivant de la routine pose l'adresse), sinon l'adresse à remettre. Détruit d1, a0.
+rsaddr: swap    %d1
+        move.w  %d0,%d1                 | d1 = PC : d0 de la routine
+        swap    %d1
+        lea     rsreg(%pc),%a0          | régions : début, longueur, carte (relative)
+1:      sub.w   (%a0)+,%d0
+        bcs.s   2f
+        cmp.w   (%a0)+,%d0
+        bcs.s   4f
+        bra.s   3f
+2:      addq.l  #2,%a0
+3:      addq.l  #2,%a0
+        swap    %d1
+        move.w  %d1,%d0
+        swap    %d1
+        tst.w   (%a0)
+        bne.s   1b
+9:      moveq   #-1,%d0
+        rts
+4:      adda.w  (%a0),%a0               | carte : un quartet par mot ; retenue = quartet bas
+        lsr.w   #2,%d0
+        bcs.s   5f
+        move.b  0(%a0,%d0.w),%d0
+        lsr.b   #4,%d0
+        bra.s   6f
+5:      move.b  0(%a0,%d0.w),%d0
+        andi.b  #15,%d0
+6:      subq.w  #3,%d0
+        bcc.s   7f
+        addq.w  #2,%d0
+        bmi.s   9b                      | 0 : inconnu
+        bne.s   8f
+        moveq   #-2,%d0                 | 1 : sûr
+        rts
+8:      move.w  %d2,%d0                 | 2 : adresse de départ (d0 pas encore chargé) ; mot haut de d0 nul
+        rts
+7:      subq.w  #3,%d0
+        bcc.s   10f
+        addq.w  #3,%d0                  | 3, 4, 5 : colonne SCB1 : d2 + 2*(d3 - d0) + 0, 1, 2
+        add.w   %d3,%d0
+        sub.w   %d1,%d0
+        add.w   %d3,%d0
+        sub.w   %d1,%d0
+        add.w   %d2,%d0
+        rts
+10:     move.w  %d3,%d1                 | 6, 7 : effacement SCB3 0xBBF8 : 0x8200 + d3/2 + 0, 1
+        lsr.w   #1,%d1
+        add.w   %d1,%d0
+        addi.w  #0x8200,%d0
+        rts
+        .include "rsmap.inc"            | régions
+        .include "rsmapd.inc"           | cartes (quartets)
+        .even

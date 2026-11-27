@@ -40,7 +40,7 @@ for c,t in zip(BOTC,FREEA): tab[64+c-0x60]=t&0xff; s1p.append((t,0x300+c))
 open('dm/bartab.bin','wb').write(bytes(tab))
 json.dump(s1p,open('dm/s1patch.json','w'))
 open('dm/sndtab.bin','wb').write(rd.B('wh2',0xaa6c,256))   # WH2 0xAA6C : correspondance des sons
-import wh2port, trapport
+import wh2port, trapport, rsmap
 # arbitre WH2 0x4F8E6-0x4FEBC (+ WH2 0x2B078, suivi horizontal) : relogé à REFA, identique dans toutes les banques
 RA6={0x4137:0x105f06-0x108000, 0x41dc:0x105f0a-0x108000, 0x4146:0x105f07-0x108000, 0x4148:0x105f08-0x108000,
      0x4338:0x105f0c-0x108000, 0x3031:0x3016}
@@ -452,10 +452,14 @@ for b in range(len(GROUPS)):
     assert bblob[bm(0xcd68)-bdst:bm(0xcd68)-bdst+8]==b'NO BONUS'
     put(bdst,bblob); BONW=bm(0xcac0)
     defs=f"--defsym FGALLOC={FGALLOC} --defsym FGVBL={FGVBL} --defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym TH_BARS={TH['th_bars']} --defsym ID0={IDS[GROUPS[b][0]]} --defsym REFE={REFA} --defsym TRAP0={traps[0]} --defsym TRAP1={(traps+[0])[1]} --defsym LIFEA={LIFEA} --defsym RASI={RASA} --defsym RASB={RASA+0x2093f2-0x20924e} --defsym RASC={RASA+0x2094b2-0x20924e} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={(pairs+pairs)[2]} --defsym PA1={(pairs+pairs)[3]} --defsym INTROW={INTROW} --defsym RESTXT={RESTXT} --defsym RESWIN={RESWIN} --defsym BONW={BONW} --defsym THBON={TH['th_bon']} --defsym THCIN={TH['th_cin']} --defsym HRF={PH['h_rf']}"
+    open('dm/rsmap.inc','w').write(rsmap.emit()); open('dm/rsmapd.inc','w').write(rsmap.emit_data())
     subprocess.run(['m68k-linux-gnu-as', '-m68000', *defs.split(), '-o', 'b2code.o', str(source)], cwd='dm', check=True)
     subprocess.run(['m68k-linux-gnu-ld', '-e', '0', f'--section-start=.b2={CODE:#x}', f'--section-start=.b2x={XADDR:#x}', '-o', 'b2code.elf', 'b2code.o'], cwd='dm', check=True)
     subprocess.run(['m68k-linux-gnu-objcopy', '-O', 'binary', '-j', '.b2', 'b2code.elf', 'b2code.bin'], cwd='dm', check=True)
     code=open('dm/b2code.bin','rb').read(); assert len(code)<=REFA-CODE; put(CODE,code)
+    nm={l.split()[2]:int(l.split()[0],16) for l in subprocess.check_output(['m68k-linux-gnu-nm','dm/b2code.elf'],text=True).splitlines() if len(l.split())==3}
+    rsm=rsmap.decode({a:code[nm[f'rsm{a:x}']-CODE:] for a,_ in rsmap.regions()})   # cartes relues dans le binaire = plages de rsmap.py
+    assert all(rsm.get(pc,0)==rsmap.kind(pc) for pc in range(0x9000,0x10000,2))
     subprocess.run(['m68k-linux-gnu-objcopy', '-O', 'binary', '-j', '.b2x', 'b2code.elf', 'b2x.bin'], cwd='dm', check=True)
     codex=open('dm/b2x.bin','rb').read(); assert len(codex)<=XEND-XADDR; put(XADDR,codex)
     syms={}

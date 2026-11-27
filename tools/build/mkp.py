@@ -78,7 +78,7 @@ with zipfile.ZipFile(work / 'whp.zip') as src, zipfile.ZipFile('whpdm.zip','w',z
     for n in src.namelist():
         if n=='090-s1.s1':
             s1=bytearray(src.read(n)); w2s1=(work / 'wh2/057-s1.rom').read_bytes()
-            for t,c in json.load(open('dm/s1patch.json')):
+            for t,c in json.load(open('dm/s1patch.json'))+json.load(open('ms_s1patch.json')):
                 assert s1[t*32:t*32+32]==bytes(32)          # emplacement vide de la S-ROM WHP
                 s1[t*32:t*32+32]=w2s1[c*32:c*32+32]
             z.writestr(n,bytes(s1))

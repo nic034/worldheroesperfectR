@@ -73,5 +73,20 @@ bank1[0x30100:0x30100+len(S)]=S
 o=0xa52; assert bank1[o:o+6]==bytes.fromhex('b02e02b66610'),bank1[o:o+6].hex(); bank1[o:o+6]=bytes.fromhex('4ef900230100')
 E=open('enter.bin','rb').read(); assert len(E)<=len(bank1)-0x31000
 bank1[0x31000:0x31000+len(E)]=E
+# texte du tirage au sort (désaccord à 2 joueurs, WH2 0x4BE6E, imprimé par WH2 0x44A74 en 0xA800 + code) : la police
+# de WH2 (tuiles FIX 0x820-0x87F, fond noir) n'existe pas dans la S-ROM de WHP, dont les tuiles 0x8xx sont une autre
+# police à fond transparent (le décor rouge passait à travers). Les dessins de WH2 des 20 caractères du texte sont
+# recopiés sur des emplacements vides et jamais écrits de la S-ROM de WHP dans 0x800-0x8FF (relevé fixtiles.lua,
+# parcours démo, NORMAL et DM : 27 emplacements libres), et les codes du texte traduits (mkp.py applique la copie).
+import json
+TOSS=0x4be6e; end=bank1.index(0xff,TOSS)
+assert bytes(bank1[TOSS:TOSS+12])==b'IN THE EVENT'
+SLOTS=list(range(0x814,0x820))+list(range(0x8d8,0x8e0))
+chars=sorted(set(bank1[TOSS:end])-{0xfe})
+assert len(chars)<=len(SLOTS) and all(c<0xfb for c in chars)
+tr={c:s&0xff for c,s in zip(chars,SLOTS)}
+for i in range(TOSS,end):
+    if bank1[i]!=0xfe: bank1[i]=tr[bank1[i]]
+json.dump([(s,0x800+c) for c,s in zip(chars,SLOTS)],open('ms_s1patch.json','w'))
 open('bank1.bin','wb').write(bank1)
 open('reloc.log','w').write('\n'.join(map(str,log)))

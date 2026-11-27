@@ -35,6 +35,7 @@ Stub : si un joueur a rejoint pendant l'écran, retour au PLAYER SELECT (comme W
 ## 4. Graphismes
 - Tuiles WH2 à C-ROM +0x2000000 → bit 18 du numéro de tuile ; 61 sites d'écriture (`tools/build/tile_sites.txt`) passent par des trampolines `ori.w #$40` sur le mot d'attribut.
 - Trame du MODE SELECT : tuiles 0xA452+col+8*ligne repeintes (« PERFECT » issu du logo WHP).
+- Message du tirage au sort du MODE SELECT à 2 joueurs (« IN THE EVENT … », chaîne WH2 0x4BE6E, banque 1) : la routine WH2 0x44A74 affiche des tuiles FIX 0x8xx, palette A. Dans la S-ROM de WHP, ces tuiles sont une autre police, transparente : le texte sortait illisible. `build_ms.py` recopie les glyphes WH2 utilisés par la chaîne (22 au plus) dans des tuiles FIX vides et jamais écrites de WHP (0x814-0x81F, 0x8D8-0x8DF, relevé `fixtiles.lua`). Il renumérote la chaîne en conséquence (`ms_s1patch.json`, appliqué par `mkp.py`). Le cadre de la boîte utilise encore les tuiles 0x40D-0x42F de WHP et diffère de WH2.
 - R du titre : tuiles 0x18000-0x18005, sprites 378-379, palette 0x4F (index 13 = rouge pur affiché).
 - C-ROM de WH2 élaguées à la construction (`mkp.py`, liste `tools/build/dm/wh2_tuiles.txt`, outil `tools/analyse/wh2tiles.py`).
 

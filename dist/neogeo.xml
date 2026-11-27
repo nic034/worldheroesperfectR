@@ -12,12 +12,12 @@
 		<sharedfeat name="compatibility" value="MVS,AES" />
 		<part name="cart" interface="neo_cart">
 			<dataarea name="maincpu" width="16" endianness="big" size="0x900000">
-				<rom loadflag="load16_word_swap" name="090-p1.p1" offset="0x100000" size="0x100000" crc="6b1fe21e" sha1="8dc82fa1ff67fff5fb8baa2405e4bacf8e04d61e" />   
+				<rom loadflag="load16_word_swap" name="090-p1.p1" offset="0x100000" size="0x100000" crc="dd063756" sha1="e948733d35231255627c4660d395d35d840eb461" />   
 				<rom size="0x100000" offset="0x000000" loadflag="continue" />
-				<rom loadflag="load16_word_swap" name="dm-p2.p2" offset="0x200000" size="0x700000" crc="276981c7" sha1="cc95d0050089d9df235bd4076ce230f923c78dde" />
+				<rom loadflag="load16_word_swap" name="dm-p2.p2" offset="0x200000" size="0x700000" crc="a8426b4d" sha1="3d16ad52fa45a92b61a2b13dcdfbbcbf43d7cd76" />
 			</dataarea>
 			<dataarea name="fixed" size="0x040000">
-				<rom offset="0x000000" size="0x020000" name="090-s1.s1" crc="457409e6" sha1="c7dbcf926a73d518c7c0bfe30fc6d0623e7f5382" />   
+				<rom offset="0x000000" size="0x020000" name="090-s1.s1" crc="c0352e15" sha1="74067d162411de9bc3dc6a0160883e619312731b" />   
 			</dataarea>
 			<dataarea name="audiocpu" size="0x040000">
 				<rom offset="0x000000" size="0x040000" name="dm-m1.m1" crc="06db8e2c" sha1="42a8f2172a21305480e18186c2da3cc042148747" />   
