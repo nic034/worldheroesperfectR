@@ -139,6 +139,24 @@ python3 tools/mame/test_modes.py --traps
 
 Le scénario dirige le joueur vers les bords et observe les contacts sans déclencher le coup via le point d'essai RAM. Chaque journal indique le joueur touché, l'attaque `0x990–0x993` et les valeurs de vie avant et après. Le banc contrôle le code de réaction et vérifie les dégâts attendus selon l'état du combat. Il exige au moins un transfert hors K.-O. sur chacune des cinq arènes. `--case trap_16` cible la scie de l'usine. Le banc des décors (`--background`) couvre l'interruption ligne à ligne, les emplacements de sprites des objets et le défilement de la cage ; la comparaison image par image avec WH2 se fait avec `tools/analyse/bgcompare.py`.
 
+### Tirage au sort à deux joueurs (`--toss`)
+
+```sh
+python3 tools/mame/test_modes.py --toss
+```
+
+`tools/mame/toss.lua` repère l'entrée du MODE SELECT (écriture de 0x10E204 depuis 0x24220A) et place les entrées à partir de cette image : J1 choisit DEATH MATCH, J2 valide NORMAL GAME avec quatre décalages (0, 7, 13, 29 images), puis un cas où les deux choisissent DEATH MATCH. Le banc vérifie que les deux issues du tirage apparaissent, que le combat suit le mode tiré (banque de stage 2-7 si et seulement si `0x105F00` = 1) et qu'un accord sur DEATH MATCH lance toujours un combat DM. Chaque cas écrit un CSV image par image (empreintes FIX, sprites, palettes, `$4131`, `$4555`).
+
+Comparaison du déroulé avec WH2 d'origine (mêmes entrées, AES) :
+
+```sh
+GAME=wh2 CASE=toss OUT=wh2.csv DRIVE_SCRIPT=tools/mame/toss.lua mame aes -bios unibios40 -cart wh2 -autoboot_script tools/mame/drive.lua ...
+GAME=whp CASE=toss OUT=whp.csv SNAP=snaps DRIVE_SCRIPT=tools/mame/toss.lua mame aes -bios unibios40 -cart whpdm ...
+python3 tools/analyse/tosscmp.py wh2.csv whp.csv
+```
+
+`tosscmp.py` compare la forme de l'animation (suite d'états et instants de changement), pas les empreintes brutes, qui diffèrent volontairement (trame, palettes, tuiles FIX renumérotées). Les instants d'entrée de WH2 sur AES (crédit, choix des personnages) restent à caler au premier essai.
+
 ### Régression complète et inventaire audio
 
 ```sh
