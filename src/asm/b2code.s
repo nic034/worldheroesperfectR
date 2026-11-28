@@ -1,6 +1,24 @@
 | Code d'une banque DM : panorama WH2 (0x20950C-0x2099E1, recopié tel quel, tests de $300F neutralisés)
 | Même disposition dans toutes les banques DM (les aiguillages de la ROM fixe visent des adresses fixes).
         .equ    O,0x20950c
+| variables RAM (regroupées ici : utilisées en d16(a6), a6 = 0x108000)
+        .equ    IFLAG,0x105f70          | WH2 $422F
+        .equ    INTRO,0x105f0c          | WH2 $4338
+        .equ    STRK1,0x105f4f          | séries de victoires (WH2 $6069 du joueur 1 / 2) : octets libres derrière les tampons de barre
+        .equ    STRK2,0x105f6f
+        .equ    RASOK,0x105f0d
+        .equ    TRAPDMG,0x105f09
+        .equ    DM_GLIDE,0x105f7a       | vitesse de glisse, un mot par joueur
+        .equ    DM_REQ,0x10eb64         | vitesse demandée (WH2 $606A), un mot par joueur ; RAM jamais écrite par WHP en combat
+        .equ    DMTIME,0x105f04
+        .equ    BARBUF,0x105f10
+        .equ    BARTOP,0x105f30
+        .equ    BARBOT,0x105f50
+        .equ    CNT,0x105f06            | WH2 $4137 : 0 / FF chute (attente) / FE compte / FD compte fini
+        .equ    C46,0x105f07            | WH2 $4146
+        .equ    C48,0x105f08            | WH2 $4148 : bit du joueur à terre
+        .equ    CTIM,0x105f0a           | WH2 $41DC (mot ; octet fort = chiffre du compte écrit par l'arbitre)
+        .equ    GETUP,0x105f0e          | état WHP de relevé (essai)
         .section .b2,"ax"
 | table du répartiteur TRAP #15 (adresse fixe 0x2F8800 dans toutes les banques DM) : cible WHP -> routine DM
 tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H2L, 0xef9c,B2_H1L, 0xf3ec,B2_POSR
@@ -34,18 +52,18 @@ pano:   .incbin "pano.bin"
         .equ    B2_POS,pano+(0x2097b8-O)
         .even
 B2_INIT:
-        clr.b   0x105f70                | IFLAG (intro DM)
+        clr.b   (0x105f70-0x108000)(%a6)                | IFLAG (intro DM)
 | pool d'emplacements de sprites des objets WHP (jauges HERO, allocateur 0xF5C4) : base 0x48 (ROM 0x170BC, posée par
 | 0xF5A0 juste avant ce crochet) -> 0x52. Les décors WH2 occupent 1-21 et 50-81 ; à partir de 72, les jauges coupaient
 | la chaîne de sprites du sol (zone noire). 82-99 est libre dans WH2 : au-dessus du décor, sous les personnages (100+).
-        move.w  #0x52,0x107204
-        clr.w   0x10eb40                | relais de premier plan (fg.s) : aucun
-        clr.l   DM_REQ                  | vitesses demandées (WH2 $606A) des deux joueurs
-        move.w  #0x8432,0x108504
+        move.w  #0x52,(0x107204-0x108000)(%a6)
+        clr.w   (0x10eb40-0x108000)(%a6)                | relais de premier plan (fg.s) : aucun
+        clr.l   (DM_REQ-0x108000)(%a6)                  | vitesses demandées (WH2 $606A) des deux joueurs
+        move.w  #0x8432,(0x108504-0x108000)(%a6)
         lea     pstruct(%pc),%a0
         jsr     P_SETUP
         moveq   #0,%d0                  | 0 ou 1 : premier ou second stage de la banque
-        cmpi.b  #ID0,0x10b005
+        cmpi.b  #ID0,(0x10b005-0x108000)(%a6)
         beq.s   0f
         moveq   #1,%d0
 0:
@@ -56,7 +74,7 @@ B2_INIT:
         bsr.w   rinst                   | interruption ligne à ligne remplacée (protégée des écritures VRAM de WHP)
         jsr     RASB
         jsr     RASC
-        st      RASOK
+        st      (RASOK-0x108000)(%a6)
         rts
 | VBL (WHP 0x9266 jsr 0x9CAA) : partie VBL du défilement ligne à ligne de WH2 (WH2 0x2000BC jsr 0x10E900)
 | initialisation de la couche (WHP 0x171D8 jsr 0xF4CA = WH2 0x209164) : variante de ciel tirée au hasard
@@ -64,17 +82,17 @@ B2_INIT:
 B2_LAYI:
         movem.l %d6-%d7/%a4,-(%sp)
         moveq   #0,%d6
-        cmpi.b  #0x1c,0x10b005          | WH2 0x1C -> WHP 0x1C
+        cmpi.b  #0x1c,(0x10b005-0x108000)(%a6)          | WH2 0x1C -> WHP 0x1C
         beq.s   1f
         moveq   #4,%d6
-        cmpi.b  #0x18,0x10b005          | WH2 0x16 -> WHP 0x18
+        cmpi.b  #0x18,(0x10b005-0x108000)(%a6)          | WH2 0x16 -> WHP 0x18
         bne.s   9f
 1:      lea     0xc04200,%a4
-        add.b   0x10eb61,%d7            | graine posée à la sortie du sélecteur (enter.s) : WH2 n'y remet pas son compteur
-        add.b   0x108207,%d7
+        add.b   (0x10eb61-0x108000)(%a6),%d7            | graine posée à la sortie du sélecteur (enter.s) : WH2 n'y remet pas son compteur
+        add.b   (0x108207-0x108000)(%a6),%d7
         andi.w  #0xff,%d7
         move.b  (%a4,%d7.w),%d7
-        add.b   0x108206,%d7
+        add.b   (0x108206-0x108000)(%a6),%d7
         move.b  (%a4,%d7.w),%d7
         andi.w  #3,%d7
         lea     vartab(%pc),%a4
@@ -87,21 +105,17 @@ vartab: .byte   1,4,5,4,1,4,1,4
 | intro du combat DM (site WHP 0x1D1BC : « ROUND n » 0x1D3B6 + « FIGHT » 0x1D4EA) -> lettres DEATH MATCH puis FIGHT! de WH2
 | (WH2 0x19F34/0x19F56 -> 0x1A19A). Le contrôleur WHP (0x1D1C6, 0xE0 images) reste ; les lettres WH2 durent 0x78 images et
 | libèrent le combat ($4120) : départ retardé pour finir juste avant le contrôleur WHP (entrées des persos WHP conservées).
-        .equ    IFLAG,0x105f70          | WH2 $422F
-        .equ    INTRO,0x105f0c          | WH2 $4338
-        .equ    STRK1,0x105f4f          | séries de victoires (WH2 $6069 du joueur 1 / 2) : octets libres derrière les tampons de barre
-        .equ    STRK2,0x105f6f
 B2_INTRO:
-        st.b    0x106072                | comme WHP 0x1D3E0 (demande par perso, lue en 0x4648C)
-        st.b    0x106172
-        tst.b   IFLAG
+        st.b    (0x106072-0x108000)(%a6)                | comme WHP 0x1D3E0 (demande par perso, lue en 0x4648C)
+        st.b    (0x106172-0x108000)(%a6)
+        tst.b   (IFLAG-0x108000)(%a6)
         bne.s   9f
         jsr     0xf8c6
         bne.s   9f
         move.l  #I_DLY,4(%a1)
         move.w  #0x60,0x7e(%a1)
-        st.b    IFLAG
-        clr.b   INTRO                   | WH2 0x19F56
+        st.b    (IFLAG-0x108000)(%a6)
+        clr.b   (INTRO-0x108000)(%a6)                   | WH2 0x19F56
 9:      rts
 I_DLY:  subq.w  #1,0x7e(%a5)
         bcc.s   9b
@@ -109,17 +123,17 @@ I_DLY:  subq.w  #1,0x7e(%a5)
 | fin de combat (WHP état 2, 0x11DE2 : jsr 0x120E0 ; bpl -> TRAP #15) : en DM, vainqueur calculé par WHP (copie de 0x12104
 | sans son texte), texte de résultat de WH2 (0xC926 relogé ; sa fin pose $3055 comme le texte WHP), puis la suite WHP
 | (poses de victoire 0x129E6, état 3). Retour avec N = 0 : l'appelant sort.
-B2_RES: move.b  0x105f07,%d0            | WH2 0xC33A : C46 = 2 -> attendre les coins ; >= 3 -> délai puis poses
+B2_RES: move.b  (0x105f07-0x108000)(%a6),%d0            | WH2 0xC33A : C46 = 2 -> attendre les coins ; >= 3 -> délai puis poses
         subq.b  #2,%d0
         beq.w   5f
         bpl.w   6f
         jsr     0x120e0                 | = WH2 0xC852
         bpl.s   9f
-        cmpi.b  #0xff,0x10600c
+        cmpi.b  #0xff,(0x10600c-0x108000)(%a6)
         beq.s   1f
-        cmpi.b  #0xff,0x10610c
+        cmpi.b  #0xff,(0x10610c-0x108000)(%a6)
         beq.s   1f
-        move.b  #2,0x105f07             | temps écoulé sans K.-O. : chacun marche vers son coin (B2_PIN)
+        move.b  #2,(0x105f07-0x108000)(%a6)             | temps écoulé sans K.-O. : chacun marche vers son coin (B2_PIN)
         bra.s   8f
 1:      jsr     RESWIN
         bsr.w   streakup
@@ -137,12 +151,12 @@ B2_RES: move.b  0x105f07,%d0            | WH2 0xC33A : C46 = 2 -> attendre les c
         jsr     0x45fd4
 8:      andi    #0,%ccr
 9:      rts
-5:      move.w  0x100002,%d0            | joueur 1 dans son coin (x <= $4104 + 0x800) ?
+5:      move.w  (0x100002-0x108000)(%a6),%d0            | joueur 1 dans son coin (x <= $4104 + 0x800) ?
         move.w  0x4104(%a6),%d1
         addi.w  #0x800,%d1
         cmp.w   %d1,%d0
         bhi.s   8b
-        move.w  0x100102,%d0            | joueur 2 dans son coin (x >= $4106 - 0x800) ?
+        move.w  (0x100102-0x108000)(%a6),%d0            | joueur 2 dans son coin (x >= $4106 - 0x800) ?
         move.w  0x4106(%a6),%d1
         addi.w  #0xf800,%d1
         cmp.w   %d1,%d0
@@ -150,9 +164,9 @@ B2_RES: move.b  0x105f07,%d0            | WH2 0xC33A : C46 = 2 -> attendre les c
         jsr     RESWIN                  | vainqueur et texte (WH2 0xC876), drapeau de l'arbitre (C46 = 3)
         bsr.w   streakup
         jsr     RESTXT
-        move.b  #3,0x105f07
-        move.w  #0x40,0x105f78
-6:      subq.w  #1,0x105f78
+        move.b  #3,(0x105f07-0x108000)(%a6)
+        move.w  #0x40,(0x105f78-0x108000)(%a6)
+6:      subq.w  #1,(0x105f78-0x108000)(%a6)
         bcc.s   8b
         bra.w   2b
 | séries de victoires (WH2 0xC9F8 / 0xCA48, après le texte de résultat) : le gagnant ajoute 1 (saturé à 0xFF), le perdant
@@ -165,21 +179,21 @@ streakup:
         beq.s   9f
         cmpi.b  #1,%d0
         bne.s   1f
-        clr.b   STRK1
-        addq.b  #1,STRK2
+        clr.b   (STRK1-0x108000)(%a6)
+        addq.b  #1,(STRK2-0x108000)(%a6)
         bcc.s   9f
-        st      STRK2
+        st      (STRK2-0x108000)(%a6)
         rts
-1:      clr.b   STRK2
-        addq.b  #1,STRK1
+1:      clr.b   (STRK2-0x108000)(%a6)
+        addq.b  #1,(STRK1-0x108000)(%a6)
         bcc.s   9f
-        st      STRK1
+        st      (STRK1-0x108000)(%a6)
 9:      rts
 | bonus (WHP état 4, 0x11E3A : clr $3056 ; jsr 0x12ADA -> TRAP #15 th_bon) : en DM, bonus de WH2 (0xCAC0 relogé, appelé à
 | chaque image comme l'état 4 de WH2 ; NO BONUS si l'ordinateur gagne, sinon LIFE/TIME/TOTAL ajoutés au score), puis
 | les 0x80 images de l'état 5 de WH2 ; $3056 posé à la fin (attendu par l'état 5 de WHP).
 B2_BON: clr.b   0x3056(%a6)
-        clr.w   0x105f72                | WH2 $41DC/$41DD (privés)
+        clr.w   (0x105f72-0x108000)(%a6)                | WH2 $41DC/$41DD (privés)
         jsr     0xf8c6
         bne.s   8f
         move.l  #bon_obj,4(%a1)
@@ -292,13 +306,13 @@ B2_PIN: jsr     0x200292
         sub.w   0x64(%a5),%d0           | sinon la pose de victoire n'est jamais lancée (gestionnaire 0x348C4 tant que $4120)
         cmpi.w  #0x17,%d0
         bne.s   0f
-        cmpi.b  #0xfe,0x105f06
+        cmpi.b  #0xfe,(0x105f06-0x108000)(%a6)
         beq.s   0f
         movem.l %d0-%d7/%a0-%a6,-(%sp)
         move.w  #4,0x66(%a5)
         jsr     0x38778
         movem.l (%sp)+,%d0-%d7/%a0-%a6
-0:      move.b  0x105f07,%d0
+0:      move.b  (0x105f07-0x108000)(%a6),%d0
         beq.s   9f
         cmpi.b  #0xff,0x600c(%a5)
         beq.s   9f
@@ -346,7 +360,7 @@ B2_PIN: jsr     0x200292
         cmp.w   2(%a5),%d0
         bcs.s   8f
         rts
-8:      clr.b   0x105f07                | arrivé au coin : WH2 0x1FD6C-0x1FD76 puis 0x2580E (pose 0x12 de WH2 = état WHP 0x17,
+8:      clr.b   (0x105f07-0x108000)(%a6)                | arrivé au coin : WH2 0x1FD6C-0x1FD76 puis 0x2580E (pose 0x12 de WH2 = état WHP 0x17,
         clr.b   0x6000(%a5)             | vitesses et déplacements imposés effacés)
         clr.b   0x6001(%a5)
         clr.l   0xc(%a5)
@@ -408,9 +422,9 @@ B2_H1L: cmpi.b  #0x1c,0x3005(%a6)
         subq.w  #1,0x3010(%a6)
         moveq   #0,%d0
         rts
-B2_CIN: cmpi.b  #1,0x105f07
+B2_CIN: cmpi.b  #1,(0x105f07-0x108000)(%a6)
         beq.s   9f
-        cmpi.b  #2,0x105f07
+        cmpi.b  #2,(0x105f07-0x108000)(%a6)
         beq.s   9f
         tst.b   0x4120(%a6)
 9:      rts
@@ -429,7 +443,7 @@ B2_VBL: tst.b   RASOK
         move.l  72(%sp),%d0             | PC interrompu (VBL WHP 0x9240 : 8 + 56 octets empilés, retour du TRAP, SR ci-dessus)
         jsr     0x10ea80+(vrbusy-rirq)  | copie en RAM (même test que l'interruption ligne à ligne)
         bne.s   3f                      | boucle principale au milieu d'écritures VRAM
-        jsr     B2_POS                  | WH2 0x2097B8 : X/Y de départ de la couche
+        jsr     B2_POS(%pc)                  | WH2 0x2097B8 : X/Y de départ de la couche
         jsr     FGVBL                   | premier plan de WH2 : positions recopiées pendant le VBL (fg.s)
 2:      move.w  (%sp)+,%sr
 1:      jmp     0x9caa
@@ -449,7 +463,7 @@ B2_VBL: tst.b   RASOK
         cmpi.l  #-1,%d0
         beq.s   2b
         move.l  %d0,-(%sp)
-        jsr     B2_POS
+        jsr     B2_POS(%pc)
         jsr     FGVBL
         move.l  (%sp)+,%d0
         bmi.s   2b
@@ -457,7 +471,7 @@ B2_VBL: tst.b   RASOK
         bra.s   2b
 | position de la caméra (WHP 0xF3EC) : puis table du sol recalculée (WH2 0x2093F2 après chaque défilement) et recopiée (0x2094B2)
 B2_POSR:
-        jsr     B2_POS
+        jsr     B2_POS(%pc)
         tst.b   RASOK
         beq.s   1f
         jsr     RASB
@@ -474,16 +488,12 @@ B2_CAGE:
         jsr     0xefa2
         move.b  (%sp)+,0x3024(%a6)
         rts
-        .equ    RASOK,0x105f0d
-        .equ    TRAPDMG,0x105f09
-        .equ    DM_GLIDE,0x105f7a       | vitesse de glisse, un mot par joueur
-        .equ    DM_REQ,0x10eb64         | vitesse demandée (WH2 $606A), un mot par joueur ; RAM jamais écrite par WHP en combat
 | après le chargement du stage (0x10028, à la place des objets de stage WHP) : panorama, puis objets DM (à porter)
-B2_OBJ: clr.l   CNT                     | CNT, C46, C48, (libre)
-        clr.l   CTIM                    | CTIM, INTRO
+B2_OBJ: clr.l   (CNT-0x108000)(%a6)                     | CNT, C46, C48, (libre)
+        clr.l   (CTIM-0x108000)(%a6)                    | CTIM, INTRO
         bsr     B2_INIT
         move.l  trapv(%pc),%d0          | pièges du stage (WH2 0x2A080), gestionnaire relogé dans la banque
-        cmpi.b  #ID0,0x10b005
+        cmpi.b  #ID0,(0x10b005-0x108000)(%a6)
         beq.s   1f
         move.l  trapv+4(%pc),%d0
 1:      tst.l   %d0
@@ -523,9 +533,8 @@ B2_LIFE:
 | Retour : retenue = victime K.-O. (suite WHP 0x4D9DA), sinon suite WHP 0x4DA18.
 | minuterie DM (WH2 : mot BCD 0x0200, 3 chiffres). Mot DM en DMTIME ; l'octet WHP $4109 suit
 | min(temps, 99) pour le code WHP qui le lit (IA, test « moins de 14 s »…).
-        .equ    DMTIME,0x105f04
 B2_TINIT:
-        move.w  #0x0200,DMTIME
+        move.w  #0x0200,(DMTIME-0x108000)(%a6)
         move.b  #0x99,0x4109(%a6)
         movem.l %d0-%d7/%a0-%a2,-(%sp)
         bsr.w   fixpal
@@ -542,18 +551,15 @@ B2_AFTPAL:
 | barre de vie unique (WH2 0x2CAA4) : construction recopiée telle quelle (lit la vie affichée du joueur 1,
 | -$1FF3(a6)), puis impression sur 2 lignes avec traduction des codes de caractères WH2 vers les
 | emplacements de la S-ROM de WHP qui reçoivent les dessins de WH2 (haut : 0x4xx, bas : 0xAxx), palette 1.
-        .equ    BARBUF,0x105f10
-        .equ    BARTOP,0x105f30
-        .equ    BARBOT,0x105f50
 B2_BARS:
         movem.l %d0-%d7/%a0-%a5,-(%sp)
-        lea     BARBUF,%a0
+        lea     (BARBUF-0x108000)(%a6),%a0
         .incbin "barbuild.bin"          | WH2 0x2CAAA-0x2CB41 (fin des branches = étiquette suivante)
 barprint:
         cmpi.b  #2,0x3004(%a6)          | comme les barres de WHP (0x454F2) : affichée seulement en combat ; sinon la
         bne.w   9f                      | barre DM restait sur l'écran de continuation (redessinée après l'effacement)
-        lea     BARBUF,%a0
-        lea     BARTOP,%a1
+        lea     (BARBUF-0x108000)(%a6),%a0
+        lea     (BARTOP-0x108000)(%a6),%a1
         lea     bartab(%pc),%a2
         sf      %d5
         bsr.s   bartr
@@ -561,11 +567,11 @@ barprint:
         tst.b   0x340f(%a6)
         beq.s   1f
         subq.w  #2,%d0
-1:      lea     BARTOP,%a0
+1:      lea     (BARTOP-0x108000)(%a6),%a0
         move.w  #0x1400,%d1
         bsr.s   barrow
-        lea     BARBUF,%a0
-        lea     BARBOT,%a1
+        lea     (BARBUF-0x108000)(%a6),%a0
+        lea     (BARBOT-0x108000)(%a6),%a1
         lea     bartab+64(%pc),%a2
         st      %d5
         bsr.s   bartr
@@ -573,7 +579,7 @@ barprint:
         tst.b   0x340f(%a6)
         beq.s   2f
         subq.w  #2,%d0
-2:      lea     BARBOT,%a0
+2:      lea     (BARBOT-0x108000)(%a6),%a0
         move.w  #0x1a00,%d1
         bsr.s   barrow
 9:      movem.l (%sp)+,%d0-%d7/%a0-%a5
@@ -605,7 +611,7 @@ bartab: .incbin "bartab.bin"            | 64 octets haut + 64 octets bas
 | palette de texte 13 (libre en combat WHP, mesuré) = palette 6 de WH2 (chiffres de la minuterie DM),
 | rangée dans l'emplacement DM 62 du stage ; inscrite dans la table des palettes WHP (0xB5F2) puis copiée (0xB606)
 fixpal: moveq   #0,%d1
-        cmpi.b  #ID0,0x10b005
+        cmpi.b  #ID0,(0x10b005-0x108000)(%a6)
         beq.s   0f
         moveq   #1,%d1
 0:      lsl.w   #6,%d1
@@ -641,21 +647,21 @@ fixpal: moveq   #0,%d1
         moveq   #5,%d2
         jmp     0xb606
 B2_TICK:                                | WH2 0xBAEA : décompte BCD sur 16 bits
-        lea     DMTIME+2,%a0
+        lea     (DMTIME+2-0x108000)(%a6),%a0
         move.w  #1,-(%sp)
         lea     2(%sp),%a1
         andi.b  #0xef,%ccr
         sbcd    -(%a1),-(%a0)
         sbcd    -(%a1),-(%a0)
         addq.l  #2,%sp
-        move.b  DMTIME+1,%d0
-        tst.b   DMTIME
+        move.b  (DMTIME+1-0x108000)(%a6),%d0
+        tst.b   (DMTIME-0x108000)(%a6)
         beq.s   1f
         move.b  #0x99,%d0
 1:      move.b  %d0,0x4109(%a6)
         move.b  0x30c5(%a6),0x3009(%a6)
         bsr.w   disp3
-        tst.w   DMTIME
+        tst.w   (DMTIME-0x108000)(%a6)
         rts
 disp3:                                  | WH2 0xBBD8 : 3 petits chiffres, couche texte 0x7263, palette 6
         move.w  #0x7263,%d0
@@ -663,7 +669,7 @@ disp3:                                  | WH2 0xBBD8 : 3 petits chiffres, couche
         beq.s   1f
         subq.w  #2,%d0
 1:      move.w  %d0,-(%sp)
-        lea     DMTIME,%a0
+        lea     (DMTIME-0x108000)(%a6),%a0
         lea     0x41e0(%a6),%a1
         moveq   #4,%d1
         bsr.s   bcd2asc
@@ -676,9 +682,9 @@ bcd2asc: .incbin "bcd2asc.bin"          | WH2 0xDEAC-0xDEE3 recopié tel quel (a
 B2_DMG: move.b  %d1,0x6a08(%a3)
         move.w  %d2,-(%sp)
         moveq   #0,%d2
-        move.b  TRAPDMG,%d2
+        move.b  (TRAPDMG-0x108000)(%a6),%d2
         beq.s   5f
-        clr.b   TRAPDMG
+        clr.b   (TRAPDMG-0x108000)(%a6)
         tst.b   0x410a(%a6)             | WH2 0x359E4 : pas de transfert en stage bonus
         bne.w   4f
         btst    #7,0x60d6(%a0)           | WH2 0x35852 : priorité aux paliers de vie
@@ -741,38 +747,38 @@ B2_TITLE:
 | personnage sans stage DM dans WH2 (Jack, Ryofu, Zeus, Neo-Dio, Gokuu) -> stage aléatoire (décision de Nicolas).
 | retour d0.w = banque DM du stage
 B2_STAGE:
-        clr.b   RASOK
-        clr.l   DM_GLIDE
+        clr.b   (RASOK-0x108000)(%a6)
+        clr.l   (DM_GLIDE-0x108000)(%a6)
         moveq   #0,%d0                  | (essai) stage DM imposé : 0x105F7E = 0xA5, 0x105F7F = n° de stage WHP
-        cmpi.b  #0xa5,0x105f7e
+        cmpi.b  #0xa5,(0x105f7e-0x108000)(%a6)
         bne.s   0f
-        move.b  0x105f7f,%d0
+        move.b  (0x105f7f-0x108000)(%a6),%d0
         bra.s   2f
-0:      lea     0x106104,%a0            | joueur 2 (personnage + 1 en $6004)
-        move.b  0x10b408,%d0            | joueurs en jeu : bit 0 = joueur 1, bit 1 = joueur 2
+0:      lea     (0x106104-0x108000)(%a6),%a0            | joueur 2 (personnage + 1 en $6004)
+        move.b  (0x10b408-0x108000)(%a6),%d0            | joueurs en jeu : bit 0 = joueur 1, bit 1 = joueur 2
         btst    #0,%d0
         bne.s   6f
-        clr.b   STRK1                   | WH2 0xAC84 : un joueur absent perd sa série
+        clr.b   (STRK1-0x108000)(%a6)                   | WH2 0xAC84 : un joueur absent perd sa série
 6:      btst    #1,%d0
         bne.s   7f
-        clr.b   STRK2
+        clr.b   (STRK2-0x108000)(%a6)
 7:      cmpi.b  #2,%d0                  | seul le joueur 2 en jeu -> adversaire = joueur 1
         bne.s   8f
-        lea     0x106004,%a0
+        lea     (0x106004-0x108000)(%a6),%a0
 8:      cmpi.b  #3,%d0                  | 2 joueurs (WH2 0xAD92) : personnage du joueur sans série de victoires
         bne.s   1f
-        tst.b   STRK1                   | série du joueur 1 (ou deux séries, cas que WH2 laisse sans changement) : joueur 2
+        tst.b   (STRK1-0x108000)(%a6)                   | série du joueur 1 (ou deux séries, cas que WH2 laisse sans changement) : joueur 2
         bne.s   1f
-        tst.b   STRK2
+        tst.b   (STRK2-0x108000)(%a6)
         beq.s   1f                      | aucune série : joueur 2
-        lea     0x106004,%a0            | série du joueur 2 seule : personnage du joueur 1
+        lea     (0x106004-0x108000)(%a6),%a0            | série du joueur 2 seule : personnage du joueur 1
 1:      moveq   #0,%d0
         move.b  (%a0),%d0
         subq.b  #1,%d0
         cmpi.b  #14,%d0
         bcc.s   3f
         move.b  stagetab(%pc,%d0.w),%d0
-2:      move.b  %d0,0x10b005
+2:      move.b  %d0,(0x10b005-0x108000)(%a6)
         subi.b  #0x15,%d0
         ext.w   %d0
         move.b  banktab(%pc,%d0.w),%d0  | banque DM du stage (2 à 7)
@@ -791,20 +797,14 @@ pairs:  .long   PB0,PA0,PB1,PA1
 
 | ===================== Règle du K.-O. du Deathmatch (WH2) =====================
 | WH2 0xC02E (fin de round DM), 0xC268 (chute), 0xC4A0 (compte), 0x2559A (se relever), 0xC570-0xC686 (chiffres, BANG!)
-        .equ    CNT,0x105f06            | WH2 $4137 : 0 / FF chute (attente) / FE compte / FD compte fini
-        .equ    C46,0x105f07            | WH2 $4146
-        .equ    C48,0x105f08            | WH2 $4148 : bit du joueur à terre
-        .equ    CTIM,0x105f0a           | WH2 $41DC (mot ; octet fort = chiffre du compte écrit par l'arbitre)
-        .equ    INTRO,0x105f0c          | WH2 $4338 (présentation DM, pas encore portée)
-        .equ    GETUP,0x105f0e          | état WHP de relevé (essai)
 | appelé à la place de jsr 0x5C4A2 (0x11C96, objet de fin de round WHP) : en DM, pas d'événements de stage WHP
-B2_RE:  tst.b   0x105f0f                | (essai) coup de piège demandé
+B2_RE:  tst.b   (0x105f0f-0x108000)(%a6)                | (essai) coup de piège demandé
         beq.s   0f
-        clr.b   0x105f0f
+        clr.b   (0x105f0f-0x108000)(%a6)
         lea     -0x7f00(%a6),%a0
         move.w  #0x413,%d0
         bsr.w   trap_hit
-0:      tst.b   CNT
+0:      tst.b   (CNT-0x108000)(%a6)
         bne.w   cnt_run
         tst.b   0x41da(%a6)
         beq.s   0f
@@ -819,14 +819,14 @@ B2_RE:  tst.b   0x105f0f                | (essai) coup de piège demandé
         moveq   #1,%d0
         cmpi.b  #0xff,0x600c(%a0)
         bne.s   9f
-1:      clr.b   C46
-        clr.b   C48
-        bset    %d0,C48
+1:      clr.b   (C46-0x108000)(%a6)
+        clr.b   (C48-0x108000)(%a6)
+        bset    %d0,(C48-0x108000)(%a6)
         addq.b  #1,0x6026(%a0)          | chutes
-        st      CNT
+        st      (CNT-0x108000)(%a6)
         st      0x4120(%a6)
         clr.b   0x6027(%a0)
-        move.w  #0x280,CTIM
+        move.w  #0x280,(CTIM-0x108000)(%a6)
         movem.l %d0-%d7/%a0-%a5,-(%sp)
         jsr     0x45fd4                 | WH2 0x2D02C
         movem.l (%sp)+,%d0-%d7/%a0-%a5
@@ -877,11 +877,11 @@ B2_REFR:
         move.l  %d1,-(%sp)
         tst.b   0x6005(%a0)
         bne.s   1f
-        move.w  DM_REQ,%d1
-        move.w  %d1,DM_GLIDE
+        move.w  (DM_REQ-0x108000)(%a6),%d1
+        move.w  %d1,(DM_GLIDE-0x108000)(%a6)
         bra.s   2f
-1:      move.w  DM_REQ+2,%d1
-        move.w  %d1,DM_GLIDE+2
+1:      move.w  (DM_REQ+2-0x108000)(%a6),%d1
+        move.w  %d1,(DM_GLIDE+2-0x108000)(%a6)
 2:      move.l  (%sp)+,%d1
 9:      rts
 
@@ -889,13 +889,13 @@ B2_REFR:
 | WH2 0x05/0x06. Au sol, atteindre la vitesse demandée progressivement.
 dm_glide:
         movem.l %d0-%d2/%a0,-(%sp)
-        lea     DM_REQ,%a0              | WH2 0x2C5F2/0x2C61E : $606A = vitesse à l'entrée (script ou glisse de l'image
+        lea     (DM_REQ-0x108000)(%a6),%a0              | WH2 0x2C5F2/0x2C61E : $606A = vitesse à l'entrée (script ou glisse de l'image
         tst.b   0x6005(%a5)             | précédente), notée avant tout autre test, prise comprise
         beq.s   .Lreq_slot
         addq.l  #2,%a0
 .Lreq_slot:
         move.w  0xe(%a5),(%a0)
-        lea     DM_GLIDE,%a0
+        lea     (DM_GLIDE-0x108000)(%a6),%a0
         tst.b   0x6005(%a5)
         beq.s   .Lglide_slot
         addq.l  #2,%a0
@@ -989,7 +989,7 @@ trap_hit:
         clr.b   0x60e0(%a0)
         move.b  #0xff,0x60c0(%a0)
         clr.b   0x6028(%a0)
-        move.b  #0x0a,TRAPDMG           | WH2 0x34912 : base des quatre attaques
+        move.b  #0x0a,(TRAPDMG-0x108000)(%a6)           | WH2 0x34912 : base des quatre attaques
         btst    #7,0x60d6(%a0)
         beq.s   .Ltrap_regular
         bsr.s   trap_damage_tail
@@ -997,7 +997,7 @@ trap_hit:
 .Ltrap_regular:
         jsr     0x4d534
 .Ltrap_done:
-        clr.b   TRAPDMG
+        clr.b   (TRAPDMG-0x108000)(%a6)
         movem.l (%sp)+,%d0-%d7/%a0-%a6
         rts
 
@@ -1013,16 +1013,16 @@ trap_damage_tail:
         jmp     0x4d9ae
 | WH2 0xC4A0
 cnt_run:
-        cmpi.b  #0xfd,CNT
+        cmpi.b  #0xfd,(CNT-0x108000)(%a6)
         beq.w   cnt_end
-        cmpi.b  #0xfe,CNT
+        cmpi.b  #0xfe,(CNT-0x108000)(%a6)
         beq.w   getup
-        subq.w  #1,CTIM                 | attente : les deux joueurs au sol (WH2 0xC4B4) ou délai écoulé
+        subq.w  #1,(CTIM-0x108000)(%a6)                 | attente : les deux joueurs au sol (WH2 0xC4B4) ou délai écoulé
         bmi.s   2f
         tst.b   0x4140(%a6)
         bne.w   skip
         lea     -0x8000(%a6),%a0        | WH2 attend que les deux joueurs soient au repos (états WH2 < 0x40) ;
-        btst    #0,C48                  | WHP : on attend que le joueur à terre soit dans l'état « K.-O. au sol » (0x140)
+        btst    #0,(C48-0x108000)(%a6)                  | WHP : on attend que le joueur à terre soit dans l'état « K.-O. au sol » (0x140)
         bne.s   1f
         lea     -0x7f00(%a6),%a0
 1:      moveq   #0,%d0
@@ -1032,8 +1032,8 @@ cnt_run:
         addi.w  #0x140,%d0
         cmp.w   0x60da(%a0),%d0
         bne.w   skip
-2:      move.b  #1,C46                  | WH2 0xC50E : début du compte
-        move.b  #0xfe,CNT
+2:      move.b  #1,(C46-0x108000)(%a6)                  | WH2 0xC50E : début du compte
+        move.b  #0xfe,(CNT-0x108000)(%a6)
         movem.l %d0-%d7/%a0-%a5,-(%sp)
         jsr     0xf8c6                  | = WH2 0x20BA48
         bne.s   3f
@@ -1053,25 +1053,25 @@ cnt_run:
         bra.w   skip
 | compte de 10 atteint : fin du combat -> séquence de K.-O. de WHP, match décidé en un seul round (WH2 : un seul round en DM)
 cnt_end:
-        clr.b   CNT
+        clr.b   (CNT-0x108000)(%a6)
         clr.b   0x4120(%a6)
         rts
 | WH2 0x2559A : le joueur à terre se relève (pas à la 3e chute)
 getup:  lea     -0x8000(%a6),%a0
         lea     -0x7f00(%a6),%a1
-        btst    #0,C48
+        btst    #0,(C48-0x108000)(%a6)
         bne.s   1f
         exg     %a0,%a1
 1:      cmpi.b  #3,0x6026(%a0)
         bcc.w   skip
-        cmpi.b  #9,CTIM
+        cmpi.b  #9,(CTIM-0x108000)(%a6)
         bhi.w   skip
         moveq   #0,%d1
         move.b  0x6005(%a0),%d1
         andi.w  #1,%d1
         btst    %d1,0x3408(%a6)
         bne.s   4f
-        cmpi.b  #5,CTIM                 | ordinateur (WH2 0x255BA) : tirage une fois toutes les 64 images, compte 5 à 9
+        cmpi.b  #5,(CTIM-0x108000)(%a6)                 | ordinateur (WH2 0x255BA) : tirage une fois toutes les 64 images, compte 5 à 9
         bcs.w   skip
         move.b  0x207(%a6),%d0
         andi.w  #0x3f,%d0
@@ -1113,7 +1113,7 @@ up:     moveq   #0,%d0                  | WH2 0x2564E
         move.b  lftab+1(%pc,%d0.w),0x600c(%a1)
         st      0x3409(%a6)
         clr.b   0x6027(%a0)
-        clr.b   CNT
+        clr.b   (CNT-0x108000)(%a6)
         clr.b   0x4120(%a6)
         movem.l %d0-%d7/%a0-%a5,-(%sp)
         movea.l %a0,%a5
@@ -1122,7 +1122,7 @@ up:     moveq   #0,%d0                  | WH2 0x2564E
         subq.w  #1,%d0
         mulu.w  #0x180,%d0
         moveq   #0,%d1
-        move.b  GETUP,%d1
+        move.b  (GETUP-0x108000)(%a6),%d1
         bne.s   7f
         move.w  #0xa5,%d1
 7:      add.w   %d1,%d0
@@ -1133,10 +1133,10 @@ up:     moveq   #0,%d0                  | WH2 0x2564E
 gutab:  .byte   0x00,0x64,0x8c,0xb4     | WH2 0x256B6 : actions nécessaires selon la chute
 lftab:  .byte   0x00,0x00,0x3c,0xb2,0x1e,0xd0,0x0f,0xdf    | WH2 0x256BA : vies (à terre, debout) après relevé
 | objets du compte (WH2 0xC570, 0xC5E2, 0xC614, 0xC662)
-ob_dig: cmpi.b  #0xfe,CNT
+ob_dig: cmpi.b  #0xfe,(CNT-0x108000)(%a6)
         bne.w   ob_free
         moveq   #0,%d0
-        move.b  CTIM,%d0
+        move.b  (CTIM-0x108000)(%a6),%d0
         cmpi.b  #10,%d0
         bcs.s   1f
         moveq   #10,%d0
@@ -1148,10 +1148,10 @@ ob_dig: cmpi.b  #0xfe,CNT
 digtab: .word   0x5e48,0x5e4c,0x5e50,0x5e54,0x5e58,0x5e5c,0x5e60,0x5e64,0x5e68,0x5e6c,0x5e4c
 digpos: .long   0x90009000,0x90009000,0x90009000,0x90009000,0x90009000,0x90009000,0x90009000,0x90009000,0x90009000,0x90009000,0x8c009000
 ob_zero:
-        cmpi.b  #0xfe,CNT
+        cmpi.b  #0xfe,(CNT-0x108000)(%a6)
         bne.s   ob_free
         moveq   #0,%d0
-        move.b  CTIM,%d0
+        move.b  (CTIM-0x108000)(%a6),%d0
         subi.b  #10,%d0
         bmi.s   1f
         move.w  #0x5e48,8(%a5)
@@ -1186,7 +1186,7 @@ ob_bangw:                               | « BANG! » au-dessus du joueur humain
 ob_bang:
         lea     bangscr(%pc),%a0
         jsr     0x13102
-        tst.b   CNT
+        tst.b   (CNT-0x108000)(%a6)
         bne.s   1f
         clr.b   0x28(%a5)
 1:      rts
@@ -1218,17 +1218,17 @@ scr_snd:
 snd_wh2:
         andi.w  #0xff,%d0
         move.l  %d1,-(%sp)              | WH2 : la file son ignore une demande identique à la précédente dans la même image ;
-        move.w  0x108206,%d1            | ici chaque son WH2 passe en deux octets (préfixe 0x04) : on retient les deux derniers
-        cmp.w   0x105f74,%d1            | sons de l'image (ex. FIGHT! : 6 lettres demandent 0xFC + 0xDB à la même image)
+        move.w  (0x108206-0x108000)(%a6),%d1            | ici chaque son WH2 passe en deux octets (préfixe 0x04) : on retient les deux derniers
+        cmp.w   (0x105f74-0x108000)(%a6),%d1            | sons de l'image (ex. FIGHT! : 6 lettres demandent 0xFC + 0xDB à la même image)
         beq.s   0f
-        move.w  %d1,0x105f74
-        move.w  #0xffff,0x105f76
-0:      cmp.b   0x105f76,%d0
+        move.w  %d1,(0x105f74-0x108000)(%a6)
+        move.w  #0xffff,(0x105f76-0x108000)(%a6)
+0:      cmp.b   (0x105f76-0x108000)(%a6),%d0
         beq.s   1f
-        cmp.b   0x105f77,%d0
+        cmp.b   (0x105f77-0x108000)(%a6),%d0
         beq.s   1f
-        move.b  0x105f77,0x105f76
-        move.b  %d0,0x105f77
+        move.b  (0x105f77-0x108000)(%a6),(0x105f76-0x108000)(%a6)
+        move.b  %d0,(0x105f77-0x108000)(%a6)
         move.l  (%sp)+,%d1
         bra.s   5f
 1:      move.l  (%sp)+,%d1
@@ -1238,11 +1238,11 @@ snd_wh2:
         beq.s   2f
         cmpi.b  #0xf0,%d0
         bcc.s   2f
-        cmpi.b  #1,0x10fdaf
+        cmpi.b  #1,(0x10fdaf-0x108000)(%a6)
         bne.s   2f
-        tst.b   0x10fd82
+        tst.b   (0x10fd82-0x108000)(%a6)
         beq.s   2f
-        tst.b   0x10fd8b
+        tst.b   (0x10fd8b-0x108000)(%a6)
         bne.s   9f
         tst.b   0xd00046
         bne.s   9f
@@ -1287,7 +1287,7 @@ rirq:   move.w  #2,0x3c000c             | acquittement (WH2)
         bne.s   9f
         move.l  10(%sp),%d0             | PC interrompu (cadre : SR, PC)
         bsr.s   vrbusy
-        bne.s   9f
+        bne.s   7f                      | routine VRAM de WHP en cours : B2_RSLOW si la plage est connue
         cmpi.w  #0xf800,0x3c0006        | compteur de lignes (bits 15-7) : 0x1F0-0x1FF = VBL
         bcc.s   6f
         movem.l (%sp)+,%d0/%a0
@@ -1305,12 +1305,17 @@ radr:   .word   0x8432
         subi.w  #0x200,%d0
         move.w  %d0,0x3c0000
         move.w  0x108226,0x3c0002
+rskip:
 9:      movem.l (%sp)+,%d0/%a0          | ligne sautée ou VBL : entrée consommée
         move.l  %usp,%a6
         addq.l  #2,%a6
         move.l  %a6,%usp
         lea     0x108000,%a6
         rte
+7:      cmpi.w  #0xec60,0x2f8802        | banque DM en place (1re entrée de tbl) : sinon pas de saut en ROM
+        bne.s   9b
+        .word   0x4ef9                  | jmp B2_RSLOW (absolu long : taille fixe pour le test de longueur ci-dessous)
+        .long   B2_RSLOW
 | Z = 0 si d0 (PC) est dans une routine qui écrit en VRAM ; aussi appelé par B2_VBL (copie en RAM)
 vrbusy: cmpi.l  #0xead0,%d0
         bcc.s   2f
@@ -1332,6 +1337,37 @@ rend:
         .if     (rend-rirq) > 0xc0              | copie en RAM 0x10EA80-0x10EB3F ; 0x10EB40 : relais de premier plan (fg.s)
         .error  "interruption ligne à ligne trop longue pour la RAM"
         .endif
+| B2_RSLOW (28/11) : interruption du sol tombée dans le moteur de sprites de WHP 0xBBA2-0xBC0F (cas le plus fréquent
+| de ligne sautée). D'après rsmap.py (vérifié par rsck.lua) : 0xBBA2-0xBBFB = genre 1, l'accès VRAM suivant de WHP pose
+| l'adresse -> la ligne est écrite, rien à remettre ; 0xBBFC-0xBC0F = effacement SCB3 0xBBF8, genres 6/7 -> ligne écrite
+| puis adresse 0x8200 + d3/2 (+1 en 0xBC06-0xBC0B) remise ; d3 est celui de la routine (l'interruption n'y touche pas).
+| Ailleurs : ligne sautée comme avant (rskip). Parcours court, sans la table de rsaddr (trop lente à chaque ligne).
+| Entrée par jmp depuis la copie RAM : pile = d0, a0 sauvés, SR, PC.
+B2_RSLOW:
+        move.l  10(%sp),%d0             | PC interrompu
+        subi.l  #0xbba2,%d0
+        cmpi.l  #0xbc10-0xbba2,%d0
+        bcc.s   9f
+        cmpi.w  #0xf800,0x3c0006        | lignes du VBL : inchangé
+        bcc.s   9f
+        move.w  0x10ea80+(radr-rirq),0x3c0000   | ligne du sol (comme rirq)
+        move.l  %usp,%a0
+        move.w  (%a0)+,0x3c0002
+        move.l  %a0,%usp
+        subi.w  #0xbbfc-0xbba2,%d0
+        bcs.s   8f                      | genre 1 : rien à remettre
+        subi.w  #0xbc06-0xbbfc,%d0
+        cmpi.w  #0xbc0c-0xbc06,%d0
+        scs     %d0                     | genre 7 : +1
+        andi.w  #1,%d0
+        add.w   %d0,%d0
+        add.w   %d3,%d0
+        lsr.w   #1,%d0                  | d3/2 + 0 ou 1 (d3 pair)
+        addi.w  #0x8200,%d0
+        move.w  %d0,0x3c0000            | adresse de WHP remise
+8:      movem.l (%sp)+,%d0/%a0
+        rte
+9:      jmp     0x10ea80+(rskip-rirq)
 | Le registre d'adresse VRAM n'est pas relisible. Quand le VBL de WHP tombe au milieu d'une routine de la boucle
 | principale qui écrit en VRAM, B2_VBL ne peut écrire la position de départ de la couche (B2_POS) que s'il sait remettre
 | ensuite l'adresse de la routine : rsaddr la déduit des registres sauvés pour les routines de WHP les plus souvent
