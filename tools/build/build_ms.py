@@ -87,6 +87,25 @@ assert len(chars)<=len(SLOTS) and all(c<0xfb for c in chars)
 tr={c:s&0xff for c,s in zip(chars,SLOTS)}
 for i in range(TOSS,end):
     if bank1[i]!=0xfe: bank1[i]=tr[bank1[i]]
-json.dump([(s,0x800+c) for c,s in zip(chars,SLOTS)],open('ms_s1patch.json','w'))
+s1p=[(s,0x800+c) for c,s in zip(chars,SLOTS)]
+# Cadre de la boîte (six chaînes 0x44BEA-0x44CFE, imprimeur 0x2007A4 : FC 54 = palette 5, tuiles 0x4xx). Les
+# tuiles 0x40D-0x42F de la S-ROM de WHP ont un autre dessin (et servent au cadre de WHP, 0x99D2) : glyphes de WH2
+# recopiés dans des tuiles de la page 5 vides et jamais écrites (codes ASCII ^ _ ` } ~ DEL de la police, et 0x14,
+# 0x1F, 0x8C ; relevé fixtiles.lua att/normal/dm + MODE SELECT à 2 joueurs, 28/11).
+BOX=[0x40d,0x40e,0x40f,0x41d,0x41e,0x41f,0x42d,0x42e,0x42f]
+BSLOT=[0x55e,0x55f,0x560,0x57d,0x57e,0x57f,0x514,0x51f,0x58c]
+btr={t&0xff:n&0xff for t,n in zip(BOX,BSLOT)}
+nb=0; i=0x44be4
+while True:
+    i=bank1.find(b'\xfc\x54',i,0x44d00)
+    if i<0: break
+    j=bank1.index(0xff,i)
+    assert all(c in btr for c in bank1[i+2:j])
+    bank1[i+1]=0x55
+    for k in range(i+2,j): bank1[k]=btr[bank1[k]]
+    nb+=1; i=j
+assert nb==6, nb
+s1p+=[(n,t) for t,n in zip(BOX,BSLOT)]
+json.dump(s1p,open('ms_s1patch.json','w'))
 open('bank1.bin','wb').write(bank1)
 open('reloc.log','w').write('\n'.join(map(str,log)))
