@@ -41,3 +41,10 @@ Le banc graphique historique ne reconnaissait pas l'écriture du sol depuis B2_R
 **Compilation complète : BLOQUÉE.** Binutils m68k, z80asm et Capstone absents; accès réseau insuffisant pour les installer ou cloner le dépôt dans le banc local. Aucun nouveau whpdm.zip final ni nouvelle softlist avec CRC/SHA1 produits. Les 38 scénarios WHP R n'ont pas été exécutés (0/38), ni rsck et les comparaisons de perspective sur la révision fusionnée, ni le test cartouche.
 
 Après installation de la chaîne de compilation, lancer `bash tools/build/qualify.sh work qualification-20261129`. Le dossier de sortie doit être neuf. Les journaux, l'empreinte du ZIP et la softlist qualifiée restent locaux; le fichier STATUS ne donne PASS qu'après le build et les 38 scénarios automatisés. PASS ne vaut pas validation visuelle ou physique.
+
+## Contrôles des nouveaux outils (29/11, sans ROM WHP R)
+
+- Les 12 empreintes SHA-256 des fichiers C et des relevés musicaux ont été recalculées localement : toutes correspondent. Les deux ZIP de travail passent le contrôle CRC interne (23 et 12 entrées).
+- Le lanceur qualify.sh a été vérifié avec bash -n; le blob local contrôlé est identique au blob Git `7abc4bc48acb549e8147cc2dfb373335a6999fc3`. Banc de orchestration avec commandes factices : échec à chacune des quatre étapes (précontrôle, build, MAME, manifeste) -> code 1 et STATUS FAILED; chemin nominal -> code 0 et PASS; réutilisation d'un répertoire existant rejetée. Ces essais ne sont pas une compilation ni des exécutions MAME du mod.
+- Le lecteur de carte raster a été exercé isolément avec des données factices : carte correcte acceptée; ZIP absent, carte absente, JSON invalide, cinq adresses invalides et empreinte périmée rejetés (9 rejets, 1 succès).
+- Le banc de décor rejette désormais une trace raster vide et affiche séparément le nombre d'écritures via B2_RSLOW. Il n'exige pas que chaque arène déclenche le chemin lent; cette couverture doit être examinée dans les journaux.
