@@ -1352,6 +1352,7 @@ B2_RSLOW:
         bcc.s   9f
         move.w  0x10ea80+(radr-rirq),0x3c0000   | ligne du sol (comme rirq)
         move.l  %usp,%a0
+B2_RSLOW_WRITE:
         move.w  (%a0)+,0x3c0002
         move.l  %a0,%usp
         subi.w  #0xbbfc-0xbba2,%d0
