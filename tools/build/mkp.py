@@ -91,6 +91,13 @@ patch(0x4d9ea,T(0x4d9cc),H('1d7c002030b0'))       # K.-O. : éclair de palette W
 for a,new,old in json.load(open('dm_patches.json'))['patches']:
     patch(a,H(new),H(old) if old else None)
 fix_gokuu_guard(lo)
+# Jack (ID 15), dash LK (state 0x4F / attack 0x072E): add four frames
+# to the last recovery phase, preserving hitbox, active timing and damage.
+assert lo[0x5d500:0x5d504] == H('0005d52c')
+assert lo[0x62a68:0x62a6c] == H('000c4c8a')
+assert lo[0xc4cb6:0xc4cca] == H('646404001801ffdc0011ffe0072effa8ff940000')
+assert lo[0xc4cfa:0xc4d14] == H('646004000001fff80101ffdc0011ffa8ff94ff780001fffcffff')
+patch(0xc4d0e,H('0005'),H('0001'))
 hi=apply_roster(lo,hi)
 zeus_c9,zeus_c10=portrait_bytes(work / "whp.zip")
 p1=word_swap(hi+bytes(lo))

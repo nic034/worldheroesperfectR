@@ -17,7 +17,9 @@
 
 - [x] Fix the blockable final hit of Son Gokuu's normal throw.
 - [ ] Reproduce and fix taunt freeze/invulnerability, wake-up throw loops and autoguard timing.
-- [ ] Reproduce the reported NEO-DIO, Hanzou, Captain Kidd, Muscle Power, Ryoko and Jack infinite loops. Prefer targeted recovery, cancel and pushback corrections over a global combo cap; measure against stock.
+- [x] Reproduce Jack's dash LK corner loop and add four frames of recovery; targeted AES/MVS tests passed. [Report](ANTI_LOOPS_2026-11-29.md).
+- [ ] Expand Jack matchup, side and legitimate combo validation.
+- [ ] Reproduce the reported NEO-DIO, Hanzou, Captain Kidd, Muscle Power and Ryoko infinite loops. Prefer targeted recovery, cancel and pushback corrections over a global combo cap; measure against stock.
 - [ ] Audit boss hitboxes and projectile priority; distinguish intended mechanics from defects.
 - [x] Reject out-of-range MVS round duration before BCD conversion; preserve valid settings (14 comparison sessions, 3 regression tests). See [stock bug audit](KNOWN_BUGS_2026-11-29.md).
 - [ ] Investigate remaining MVS backup RAM symptoms, other invalid soft-DIP values, projectile reflection and introduction tile corruption. CD-specific crashes are reference-only, not cartridge bugs.

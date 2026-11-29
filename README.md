@@ -15,6 +15,7 @@ A modification of **World Heroes Perfect** (ADK, 1995) for Neo Geo AES and MVS, 
 | Deathmatch rules | Single life bar, referee countdown, falls, recovery, 200-count timer, results and bonus |
 | Sound | WH2 mode-select voice and effects, SSG effects, 136 additional samples and four Deathmatch music tracks |
 | CPU opponent | Bounded movement and corner movement based on the WHP AI |
+| Jack dash LK | Four extra recovery frames on attack 0x072E; tested corner loop is guardable |
 | Gokuu throw | Unblockable final impact of the normal throw (attack 0x094D) |
 | Warm reset | Restore bank zero and clear Deathmatch/raster state |
 | MVS timer hardening | Reject invalid BIOS round-duration values above 99 without modifying backup RAM |
@@ -39,6 +40,7 @@ Testing uses MAME 0.276, official Japanese and Asian AES BIOSes, official Europe
 | End-of-match corner fix | Nine successful result scenarios, with accelerated timer/life |
 | Boss progression | Two accelerated campaigns of 12 consecutive victories, Gokuu AES and Zeus MVS, through NEO-DIO |
 | MVS round-duration validation | 14 comparison sessions, 3 regression scenarios and ROM audit passed |
+| Jack anti-loop | AES/MVS NORMAL and DM targeted tests; first-hit damage preserved; 3 regression scenarios passed |
 | Latest ROM audit | 24 components, MAME audit passed |
 
 See [the current boss qualification](docs/BOSS_ENDINGS_2026-11-29.md), [title and reset tests](docs/FULL_TITLE_AES_MVS_2026-11-29.md), [roster and random arenas](docs/ROSTER_RANDOM_2026-11-29.md) and [merge report](docs/MERGE_BRANCHES_2026-11-29.md).
@@ -92,7 +94,7 @@ The obsolete binary patch files have been removed from the current branch. Use t
 
 Python 3.9+ with Tkinter is sufficient; no third-party packages or compiler are needed to apply the patches. The GUI verifies all 24 output components against the manifest and MAME software list, refuses to overwrite existing files and leaves the original archive unchanged. It outputs `whpdm.zip` and `neogeo.xml`.
 
-The current 19-patch bundle was rebuilt and successfully applied to the original archive supplied by the owner. All 24 components match the latest round-time hardening build byte for byte; CLI reconstruction and MAME audit passed (GUI button tested on the previous bundle). The bundle is supplied separately (not uploaded through the connector). Its SHA-256 is `d5be29739feb6cb3cbfca1939ab79ad18cd7fa945dfe01092e527defd14941f6`.
+The current 19-patch bundle was rebuilt and successfully applied to the original archive supplied by the owner. All 24 components match the latest Jack recovery-fix build byte for byte; CLI reconstruction and MAME audit passed (GUI button tested on the previous bundle). The bundle is supplied separately (not uploaded through the connector). Its SHA-256 is `e9455a08a956ceef9e75394628962113305cd7596f2e567ccd9373f075ae6d51`.
 
 To regenerate a pack from your own original WHP and the compiled build:
 
