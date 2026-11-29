@@ -2,6 +2,7 @@
 
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -17,6 +18,7 @@ SCENARIOS = {
     "timeout": "vt1.lua",
     "join": "vt2.lua",
 }
+NORMAL_MATCH = "normal_match"
 
 # Contrat des six banques DM (docs/DEATHMATCH_COMBAT.md), indépendant du générateur.
 STAGE_BANKS = {
@@ -44,7 +46,9 @@ BACKGROUND_CASES = tuple(f"decor_{stage:02x}" for stage in range(0x15, 0x1d))
 
 def run_scenario(name, executable, rompath, output, timeout):
     stage_case = TRAP_CASES.get(name, name)
-    if name in TOSS_CASES:
+    if name == NORMAL_MATCH:
+        env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_normal.lua"), WHPR_REFERENCE="0")
+    elif name in TOSS_CASES:
         kind, delay = TOSS_CASES[name]
         env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "toss.lua"), GAME="whp", CASE=kind,
                    D=str(delay), TAG=name, OUT=str(output / f"{name}.csv"))
@@ -68,7 +72,7 @@ def run_scenario(name, executable, rompath, output, timeout):
         executable, "aes", "-bios", "unibios40", "-cart", "whpdm",
         "-hashpath", str(ROOT / "hash"), "-rompath", rompath,
         "-noreadconfig", "-noautosave", "-skip_gameinfo", "-video", "none",
-        "-sound", "none", "-nothrottle", "-seconds_to_run", "75",
+        "-sound", "none", "-nothrottle", "-seconds_to_run", "135" if name == NORMAL_MATCH else "75",
         "-autoboot_script", str(MAME_SCRIPTS / "drive.lua"),
     ]
     log_path = output / f"{name}.log"
@@ -86,6 +90,8 @@ def run_scenario(name, executable, rompath, output, timeout):
         return f"MAME a quitté avec le code {result.returncode}"
 
     lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
+    if any(line.startswith("[LUA ERROR]") for line in lines):
+        return "erreur d’exécution Lua"
     markers = [line.strip() for line in lines if line.startswith("WHPR_RESULT ")]
     if markers == [f"WHPR_RESULT {name} PASS"]:
         return None
@@ -101,7 +107,9 @@ def main():
                         help="répertoires MAME séparés par des points-virgules")
     parser.add_argument("--output", type=Path, default=ROOT / "build" / "mame-tests")
     parser.add_argument("--timeout", type=float, default=120, help="délai réel par scénario (secondes)")
-    parser.add_argument("--case", choices=(*SCENARIOS, *STAGE_BANKS, *TRAP_CASES, *SERIES_CASES, *MUSIC_CASES, *BACKGROUND_CASES, *TOSS_CASES), action="append", dest="cases")
+    parser.add_argument("--case", choices=(*SCENARIOS, NORMAL_MATCH, *STAGE_BANKS, *TRAP_CASES, *SERIES_CASES,
+                                           *MUSIC_CASES, *BACKGROUND_CASES, *TOSS_CASES),
+                        action="append", dest="cases")
     parser.add_argument("--stages", action="store_true", help="tester les huit stages Deathmatch")
     parser.add_argument("--traps", action="store_true", help="tester les collisions des cinq stages à pièges offensifs")
     parser.add_argument("--series", action="store_true", help="tester les séries de victoires à deux joueurs")
@@ -111,7 +119,7 @@ def main():
     parser.add_argument("--toss", action="store_true",
                         help="tester le tirage au sort à deux joueurs et l'accord sur DEATH MATCH (toss.lua)")
     parser.add_argument("--all", action="store_true",
-                        help="tester le sélecteur, les huit stages, les cinq pièges, les séries, la musique et les décors")
+                        help="tester aussi le combat NORMAL, les stages, les pièges, les séries, la musique, les décors et le tirage")
     args = parser.parse_args()
 
     executable = shutil.which(args.mame)
@@ -121,12 +129,14 @@ def main():
         parser.error("--timeout doit être positif et fini")
     paths = [Path(path).expanduser().resolve() for path in args.rompath.split(";")]
 
-    args.output.mkdir(parents=True, exist_ok=True)
+    output = args.output.expanduser().resolve()
+    output.mkdir(parents=True, exist_ok=True)
     rompath = ";".join(map(str, paths))
     failed = False
     selected = list(args.cases or [])
     if args.all:
         selected.extend(SCENARIOS)
+        selected.append(NORMAL_MATCH)
         selected.extend(STAGE_BANKS)
         selected.extend(TRAP_CASES)
         selected.extend(SERIES_CASES)
@@ -145,18 +155,21 @@ def main():
         selected.extend(SERIES_CASES)
     if args.music:
         selected.extend(MUSIC_CASES)
+    selected = list(dict.fromkeys(selected or SCENARIOS))
     outcomes = set()
-    for name in dict.fromkeys(selected or SCENARIOS):
-        error = run_scenario(name, str(Path(executable).resolve()), rompath, args.output, args.timeout)
+    for name in selected:
+        log = output / f"{name}.log"
+        error = run_scenario(name, str(Path(executable).resolve()), rompath, output, args.timeout)
+        if error is None and name in TOSS_CASES and TOSS_CASES[name][0] == "toss":
+            modes = re.findall(r"^SORTIE f[0-9]+ DMFLAG=([01]) ", log.read_text(errors="replace"), re.MULTILINE)
+            if len(modes) == 1:
+                outcomes.add(modes[0])
+            else:
+                error = "issue du tirage absente ou incohérente"
         status = f"ÉCHEC ({error})" if error else "OK"
-        print(f"{name} : {status} [{args.output / (name + '.log')}]", flush=True)
+        print(f"{name} : {status} [{log}]", flush=True)
         failed |= error is not None
-        if name in TOSS_CASES and TOSS_CASES[name][0] == "toss":
-            for line in (args.output / f"{name}.log").read_text(errors="replace").splitlines():
-                if line.startswith("SORTIE "):
-                    outcomes.add(line.split("DMFLAG=")[1].split()[0])
-    tossed = [n for n in selected if n in TOSS_CASES and TOSS_CASES[n][0] == "toss"]
-    if len(tossed) >= 2:
+    if args.all or args.toss:
         both = {"0", "1"} <= outcomes
         print(f"tirage : issues observées {sorted(outcomes)} : {'OK' if both else 'ÉCHEC (une seule issue)'}")
         failed |= not both

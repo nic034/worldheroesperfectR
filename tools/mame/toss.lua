@@ -19,10 +19,13 @@ return function(h)
   local tag = os.getenv("TAG") or ("toss_" .. game .. "_" .. case)
   local out = os.getenv("OUT")
   local snapdir = os.getenv("SNAP")
-  local entry_pc = game == "wh2" and 0x4220a or 0x24220a
+  local reference = game == "wh2"
+  local code_base = reference and 0 or 0x200000
+  local entry_pc = code_base + 0x4220a
   local WINDOW = 900
   local mem = h.mem
-  local entry, exit_frame, combat_bank, dmflag_exit
+  local entry, exit_frame, players, selected_mode, choices, dmflag_exit, choice_exit
+  local intro, combat, combat_bank
   local rows = {}
   local errors = {}
   local function expect(v, msg) if not v then errors[#errors + 1] = msg end end
@@ -57,29 +60,59 @@ return function(h)
   end
 
   h.at(5, function()
-    vram = emu.item(assert(h.m.devices[":spritegen"].items["0/m_videoram"], "VRAM LSPC indisponible"))
+    local index = assert(h.m.devices[":spritegen"].items["0/m_videoram"], "VRAM LSPC indisponible")
+    vram = emu.item(index)
     _G.toss_entry = mem:install_write_tap(0x10e204, 0x10e205, "toss_entry", function()
-      if not entry and h.cpu.state["CURPC"].value == entry_pc then
+      if not entry and (h.cpu.state["CURPC"].value & 0xffffff) == entry_pc then
         entry = h.frame()
+        players = mem:read_u8(0x10b408)
         print(string.format("ENTREE f%d", entry))
         schedule(entry)
       end
     end)
-    if game == "whp" then
-      _G.toss_bank = mem:install_write_tap(0x2ffff0, 0x2ffff1, "toss_bank", function(off, data, mask)
-        if not entry or mask ~= 0xffff then return end
-        if data == 0 and not exit_frame then
+    _G.toss_mode = mem:install_write_tap(0x10c130, 0x10c131, "toss_mode", function(_, data, mask)
+      if not entry or exit_frame or mask & 0x00ff == 0 then return end
+      local pc = (h.cpu.state["CURPC"].value & 0xffffff) - code_base
+      if pc == 0x42a8a or pc == 0x42b38 then
+        selected_mode = data & 0xff
+        choices = mem:read_u8(0x10c555)
+        print(string.format("CHOIX f%d mode=%d joueurs=%02x", h.frame(), selected_mode, choices))
+      end
+    end)
+    if reference then
+      _G.toss_return = mem:install_write_tap(0x10b004, 0x10b005, "toss_return", function()
+        if selected_mode and not exit_frame and (h.cpu.state["CURPC"].value & 0xffffff) == 0xadbc then
           exit_frame = h.frame()
-        elseif data >= 2 and data <= 7 and exit_frame and not combat_bank then
-          combat_bank = data
+          dmflag_exit, choice_exit = selected_mode, choices
+        end
+      end)
+    else
+      _G.toss_return = mem:install_write_tap(0x2ffff0, 0x2ffff1, "toss_return", function(_, data, mask)
+        if not entry or exit_frame or mask ~= 0xffff or data ~= 0 then return end
+        local pc = h.cpu.state["CURPC"].value & 0xffffff
+        if pc >= 0x4d76c and pc < 0x4d7a6 then
+          exit_frame = h.frame()
           dmflag_exit = mem:read_u8(0x105f00)
+          choice_exit = mem:read_u8(0x105f01)
         end
       end)
     end
   end)
 
   emu.register_frame_done(function()
-    if not entry or not vram then return end
+    if exit_frame and not combat and mem:read_u8(0x10b408) == 3 then
+      local phase = mem:read_u8(0x10b004)
+      local lock = mem:read_u8(0x10c120)
+      local timer = mem:read_u8(0x10c109)
+      if not reference and dmflag_exit == 1 then timer = mem:read_u16(0x105f04) end
+      -- WH2 encode aussi le stage dans $3004. Dans WHP, 2 est la phase de combat.
+      if (reference or phase == 2) and lock ~= 0 then intro = true end
+      if intro and lock == 0 and timer ~= 0 and (reference or phase == 2) then
+        combat = h.frame()
+        combat_bank = not reference and mem:read_u8(0x105f02) or nil
+      end
+    end
+    if not entry or not vram or not (out or snapdir) then return end
     local rel = h.frame() - entry
     if rel < 0 or rel > WINDOW then return end
     rows[#rows + 1] = string.format("%d,%08x,%08x,%08x,%02x,%02x,%d", rel,
@@ -92,7 +125,7 @@ return function(h)
     end
   end)
 
-  local stop = game == "whp" and 4200 or 3400
+  local stop = reference and 3400 or 4200
   h.at(stop - 1, function()
     if out then
       local f = assert(io.open(out, "w"))
@@ -100,27 +133,22 @@ return function(h)
       for _, r in ipairs(rows) do f:write(r, "\n") end
       f:close()
     end
-    expect(entry, "sélecteur jamais ouvert")
-    if entry then
-      -- Le dernier état de $4131 dans la fenêtre est le mode tiré (ou choisi).
-      local last = rows[#rows]
-      print(string.format("FENETRE %d images, dernier $4131=%s $4555=%s", #rows,
-        last and last:match("^[^,]*,[^,]*,[^,]*,[^,]*,(%x+)") or "?",
-        last and last:match(",(%x+),%d$") or "?"))
+    print(string.format("SORTIE f%s DMFLAG=%s COMBAT f%s banque=%s", tostring(exit_frame),
+      tostring(dmflag_exit), tostring(combat), tostring(combat_bank)))
+    expect(players == 3, "sélecteur à deux joueurs jamais ouvert")
+    expect(exit_frame, "sortie du sélecteur absente")
+    expect(dmflag_exit == 0 or dmflag_exit == 1, "mode validé hors de 0/1")
+    expect(selected_mode == dmflag_exit, "mode différent de la décision du sélecteur")
+    local expected_choices = case == "both_dm" and 3 or 1
+    expect(choices == expected_choices and choice_exit == expected_choices, "choix des joueurs inattendus")
+    if case == "both_dm" then
+      expect(dmflag_exit == 1, "accord sur DEATH MATCH non respecté")
     end
-    if game == "whp" then
-      print(string.format("SORTIE f%s DMFLAG=%s COMBAT banque=%s", tostring(exit_frame),
-        tostring(dmflag_exit), tostring(combat_bank)))
-      expect(exit_frame, "retour en banque 0 absent")
-      if case == "both_dm" then
-        expect(dmflag_exit == 1, "les deux joueurs ont choisi DEATH MATCH mais le mode validé n'est pas DM")
-        expect(combat_bank, "combat Deathmatch non lancé (aucune banque de stage 2-7)")
-      else
-        -- Après un tirage, le combat doit suivre le mode tiré : banque DM si et seulement si DMFLAG = 1.
-        local dm = mem:read_u8(0x105f00)
-        expect(dm == 0 or dm == 1, "DMFLAG hors de 0/1")
-        expect((dm == 1) == (combat_bank ~= nil), "combat incohérent avec le mode tiré")
-      end
+    expect(combat, "premier combat à deux joueurs absent")
+    if not reference and combat then
+      local wanted = dmflag_exit == 1 and combat_bank >= 2 and combat_bank <= 7
+        or dmflag_exit == 0 and combat_bank == 0
+      expect(wanted, "banque de combat incohérente avec le mode validé")
     end
     for _, e in ipairs(errors) do print("ECHEC " .. e) end
     print("WHPR_RESULT " .. tag .. " " .. (#errors == 0 and "PASS" or "FAIL"))
