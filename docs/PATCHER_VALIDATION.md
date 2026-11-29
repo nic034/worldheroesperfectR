@@ -1,4 +1,8 @@
-# Stock-ROM patcher update
+# Stock-ROM patcher validation history
+
+For the current patcher, compatible bundle hashes and stock-ROM checks with `WHPR.ips`, see [release restoration](RELEASE_RESTORATION.md). Obtain the full `WHPR_IPS.zip` bundle separately. See the [installation guide](../patches/README.md).
+
+## Initial stock-ROM patcher tests
 
 The release GUI and CLI now accept WHP.zip exclusively and write whpdm.zip, neogeo.xml and WHPR.neo to OUT beside the script. Two internal patch stages are used. The final-stage 29-byte P1 update and existing eight-byte P2 MODE SELECT correction preserve the previously delivered final ROM exactly.
 
@@ -7,7 +11,3 @@ A comparison of every verified prior stage output with the final set passed; all
 ## Follow-up stock-ROM verification
 
 The exact owner-supplied stock WHP.zip (SHA-256 `31bb8485e4827cfb2f8cef37408fb2ddfa81e3241d30358020affa3be0d419d2`) has now been tested from a different working directory. All 24 intermediate and 24 final components passed verification, all final ROM members and XML match the release byte for byte, the generated NEO SHA-256 is `d652bf829dcc2e1f0be6058e6b36df7b5b6d355cd210e8d5d3d218683c448514`, and MAME 0.276 reports the software set is good. Native Windows UAC remains untested.
-
-## Current release
-
-The full stock IPS archive is now hosted. Earlier hashes and test results above describe the preceding revision. See [release restoration](RELEASE_RESTORATION.md) for the seven restored fixes and current verification.

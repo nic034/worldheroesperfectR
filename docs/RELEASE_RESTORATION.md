@@ -1,7 +1,25 @@
 # Release restoration
 
-The previous distributed P1 omitted seven source-level fixes (five were reverted by the second IPS stage; two were absent from the first). Reintegrating the guarded source bytes changes 31 bytes of P1; all other 23 ROMs, including the corrected P2 selector, are unchanged. The current patcher automatically applies WHPR_Update.ips to the exact older bundle and accepts a corrected bundle without applying it twice.
+The original full bundle produced a P1 that omitted seven source-level fixes. The second IPS stage reverted five fixes, and the first stage lacked the other two. The P1 update restores 31 bytes. See the [seven corrections and ROM maps](../README.md#restored-corrections).
 
-Corrected P1 CRC32 1c179c73, SHA-1 0c60aa6a477567903a8ee5aaac3483377d5791f5; NEO SHA-256 b13404f33d57010e0d5f7d99f53cfa37c36cc6ca87c6451ba76bd007968162d9. The two routes were reconstructed from the genuine stock WHP archive and compared byte for byte. MAME 0.276 software audit passed. Timer comparison: six values (0,30,70,99,100,255) before and after; valid settings unchanged; out-of-range values clamp to 99. All 11 selector trials passed including both players and lost-edge fixtures. New exhaustive anti-loop behaviour, full source rebuild, Windows UAC, final Geolith confirmation and physical hardware remain pending. See [README](../README.md) for the seven changes and ROM maps. The earlier reports record earlier binary revisions and must not be represented as fresh tests.
+## Patch files
 
-Distribution note: the full IPS ZIP was removed from main at the owner's request. Obtain it separately. The patcher, XML and small corrective IPS remain available.
+Both revisions of the full `WHPR_IPS.zip` bundle are distributed separately. With the original bundle, the current patcher verifies its SHA-256 and checks the intermediate P1 identity before restoring the seven fixes. It uses [WHPR.ips](../patches/WHPR.ips) beside the bundle when present, checks it against the built-in bytes and falls back to those bytes when the file is absent. The corrected bundle already produces the target P1. See the [installation guide](../patches/README.md).
+
+## Checksums
+
+| File or component | Algorithm | Digest |
+|---|---|---|
+| Original full `WHPR_IPS.zip` | SHA-256 | `373c9566272a2957ae13693fd3ea3290ff608e0c487354943dee01f1a72180ca` |
+| Corrected full `WHPR_IPS.zip` | SHA-256 | `b44c701438879ab8a648771cff6dfb2478042d569aa2f3403c5e005820a8b2f9` |
+| `WHPR.ips` | SHA-256 | `34ad2c8648bcca65899a09490c66b29e340f0197cce6daf8d586040c2774f353` |
+| Original-bundle P1 before the update | CRC32 / SHA-1 | `c238e2cf` / `f6fc2dd9e98cafe3759770242c53351464aa9eed` |
+| Corrected P1 | CRC32 / SHA-1 | `1c179c73` / `0c60aa6a477567903a8ee5aaac3483377d5791f5` |
+| P2 with the MODE SELECT fix | CRC32 / SHA-1 | `627a80ca` / `3d67d32c7e222480e18bd33f6fe61b45c95fbf7c` |
+| `WHPR.neo` | SHA-256 | `b13404f33d57010e0d5f7d99f53cfa37c36cc6ca87c6451ba76bd007968162d9` |
+
+## Validation
+
+- Linux CLI reconstructions from stock `WHP.zip` passed with the original bundle plus `WHPR.ips`, the original bundle plus the built-in update, and the corrected bundle. All three produced identical content for all 24 ROMs, identical XML and the expected NEO digest. An invalid external IPS was rejected without publishing output on the original-bundle path.
+- The earlier corrected-release qualification passed the MAME 0.276 software audit, both players' 11 selector trials and the timer comparison at 0, 30, 70, 99, 100 and 255. The timer preserves values in range and clamps higher values to 99. See the [mode-select test details](MODE_SELECT_INPUT.md).
+- Full anti-loop replays, a complete source rebuild, native Windows UAC testing, final Geolith input confirmation and physical hardware qualification are open. The individual gameplay reports identify the binaries they tested.

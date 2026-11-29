@@ -4,9 +4,9 @@ A modification of World Heroes Perfect (ADK, 1995) for Neo Geo AES and MVS. WHP 
 
 ## Release
 
-**[Download Python patcher](patches/WHPR_Patcher.py)** · **[Patch instructions](patches/README.md)** · **[MAME XML](patches/neogeo.xml)**
+**[Download Python patcher](patches/WHPR_Patcher.py)** · **[Patch instructions](patches/README.md)** · **[MAME XML](patches/neogeo.xml)** · **[P1 update](patches/WHPR.ips)**
 
-**Always use the current patcher.** The full IPS ZIP is distributed separately and is no longer stored in the repository. The previous two-stage ZIP remains supported with an automatic embedded 31-byte P1 update. The rebuilt corrected bundle is also accepted. Both generate the same corrected output. See [release restoration](docs/RELEASE_RESTORATION.md).
+Stock-ROM installation requires `WHP.zip` and the full `WHPR_IPS.zip` bundle, which is distributed separately. The current patcher accepts both published bundle revisions. For the older revision, it can use the optional `WHPR.ips` file or its identical built-in copy to restore seven P1 corrections. Both routes produce the same ROM components, MAME XML and NEO image. See [release restoration and checksums](docs/RELEASE_RESTORATION.md).
 
 The supported distribution consists of a 24-component MAME ZIP and a TerraOnion NEO container derived from the same ROM data. Original game ROMs and BIOSes are not included.
 
@@ -55,11 +55,11 @@ The timer and selector have been retested on the restored release. Anti-loop rep
 
 The release patcher accepts the original **WHP.zip**, not a previously patched WHPR archive. It automatically applies the stock-base IPS stage and the final layout/controller update; no intermediate ROM file is required.
 
-1. Download [WHPR_Patcher.py](patches/WHPR_Patcher.py). Obtain the matching full WHPR_IPS.zip separately and place it beside the patcher. It is not included in this repository.
-2. Put both files in a writable user directory. Install Python 3.9+ with Tkinter.
-3. Place your original WHP.zip beside the script or select it with **Browse**. The archive name is case-insensitive; source components are identified by CRC and verified against the patch manifest. Repacked matching ROMs are accepted.
-4. Double-click WHPR_Patcher.py and click **PATCH & VERIFY ROM**.
-5. On PASS, the script creates the three files in OUT beside the Python script:
+1. Install Python 3.9 or later. The graphical interface requires Tkinter.
+2. Put `WHPR_Patcher.py` and the separately obtained `WHPR_IPS.zip` in the same writable directory. To use the separate P1 update, place `WHPR.ips` there as well.
+3. Place your original `WHP.zip` beside the script or select it with **Browse**. The filename is case-insensitive. A repacked archive works if its ROM components match the manifest.
+4. Double-click `WHPR_Patcher.py` and click **PATCH & VERIFY ROM**.
+5. On PASS, find the three verified files in `OUT` beside the script.
 
 ```text
 OUT/
@@ -74,7 +74,7 @@ The script validates the 24 intermediate components, 24 final components, MAME X
 python patches/WHPR_Patcher.py --apply /path/to/WHP.zip
 ```
 
-See [patch instructions and bundle generation](patches/README.md).
+See [patch instructions and troubleshooting](patches/README.md).
 
 ## IPS source and target structure
 
@@ -97,7 +97,7 @@ The verified original WHP.zip contains 14 ROM members. The source is matched by 
 | `090-c7.rom` | 2,097,152 | `59d97215` |
 | `090-c8.rom` | 2,097,152 | `fc092367` |
 
-The patch ZIP contains base.zip (19 IPS files plus manifest, XML and empty base), final.zip (16 IPS files plus manifest, XML and empty base), and release.json with SHA-256 hashes. The first stage reconstructs 24 intermediate components. The second reorders the two P1 halves, assembles sprite slices, pads to 64 MiB and applies program deltas. The current patcher applies the embedded update only when the old archive is identified by its exact SHA-256. All final members, XML and complete NEO are verified.
+The full patch ZIP contains `base.zip` (19 IPS files plus manifest, XML and empty base), `final.zip` (16 IPS files plus manifest, XML and empty base), and `release.json` with SHA-256 hashes for the two stages. The first stage reconstructs 24 intermediate components. The second reorders the two P1 halves, assembles sprite slices, pads the C region to 64 MiB and applies program deltas. When the original bundle matches its exact SHA-256, the patcher can then apply the standalone P1 delta `WHPR.ips` or its built-in copy.
 
 | Final ROM | Bytes | Offset in region | CRC32 | Load |
 | --- | --- | --- | --- | --- |
@@ -165,7 +165,7 @@ mame neogeo -bios unibios40 whpdm -hashpath OUT -rompath 'OUT;bios'
 
 The patcher automatically creates `OUT/WHPR.neo`. To export a separately compiled set, use `tools/build/export_rom.py`.
 
-Use `OUT/WHPR.neo`. The NEO v1 header is 4096 bytes, followed by P, S, M, V1, V2 and C, with declared sizes 0x900000, 0x20000, 0x40000, 0x800000, 0 and 0x4000000. Total: 85,331,968 bytes. For MiSTer, a suitable 128 MiB SDRAM configuration is recommended. Container layout and payload are verified; Geolith execution and NeoSD/MiSTer hardware remain unqualified.
+The NEO v1 header is 4096 bytes, followed by P, S, M, V1, V2 and C, with declared sizes 0x900000, 0x20000, 0x40000, 0x800000, 0 and 0x4000000. The complete file is 85,331,968 bytes. For MiSTer, a suitable 128 MiB SDRAM configuration is recommended. Container layout and payload are verified. The final Geolith selector and NeoSD/MiSTer hardware are still awaiting runtime qualification.
 
 ## Build from source
 
@@ -188,33 +188,15 @@ Distribute only the normalized output. The intermediate build directory and its 
 
 | Check | Status |
 |---|---|
-| Updated patcher | 11 automated tests passed; verified intermediate-to-final reconstruction matches all 24 ROMs, XML and NEO exactly. Stock-WHP end-to-end reconstruction and MAME 0.276 audit passed. |
-| MAME 0.276 audit and AES/MVS startup | PASS |
-| Program banking | All eight 1 MiB windows verified |
-| Deathmatch arenas | Eight stage IDs, forced selection; comparative snapshots identical |
-| Match outcomes | Eight targeted scenarios, including RAM fixtures |
-| Fighter matchups | 16 targeted two-player comparisons; 722 ordered scenarios are required for full coverage |
-| Audio | One run-to-run discrepancy reproduced on both builds; not universally bit-deterministic |
+| Stock-ROM reconstruction | The external `WHPR.ips`, built-in update and corrected-bundle paths produce identical content for all 24 ROMs, identical XML and identical NEO images. An invalid external IPS is rejected on the original-bundle path. |
+| Corrected release in MAME 0.276 | The software audit passed in the release qualification. Six timer values and 11 mode-select scenarios were tested. |
+| Historical normalization comparison | All eight bank windows, eight forced Deathmatch arenas, eight targeted match outcomes and 16 two-player scenarios were checked. One audio comparison varied between repeated runs on both builds. |
 | Special moves, transformations, infinite loops | Exhaustive qualification remains open |
-| Mode-select input regression | 11 MAME scenarios passed, including 10 simulated missing BIOS edge cases and staggered P1/P2 confirmation |
-| NeoSD / Geolith / MiSTer runtime | User verified the direction-only Geolith fix; final ABCD correction and physical hardware still require confirmation |
+| NeoSD / Geolith / MiSTer runtime | The direction-only Geolith change was confirmed. The final A/B/C/D correction and physical hardware still require confirmation. |
 
-See the [normalization validation report](docs/NORMALIZATION_VALIDATION_2026-11-29.md). Retain original dumps and BIOSes privately. Historical reports are retained for traceability, not as guarantees about the current release.
+See the [release restoration report](docs/RELEASE_RESTORATION.md), [patcher validation history](docs/PATCHER_VALIDATION.md) and [normalization validation report](docs/NORMALIZATION_VALIDATION_2026-11-29.md).
 
 ### Release integrity
 
-- P2 CRC32: `627a80ca`; SHA-1: `3d67d32c7e222480e18bd33f6fe61b45c95fbf7c`.
-- NEO payload file SHA-256: `b13404f33d57010e0d5f7d99f53cfa37c36cc6ca87c6451ba76bd007968162d9`.
-- See [mode-select input qualification](docs/MODE_SELECT_INPUT.md). Keep `neogeo.xml` and `whpdm.zip` unchanged for the MAME software list. Internal build templates remain separate from the release XML.
-
-## Historical stock-ROM reconstruction confirmation
-
-The earlier release used the exact owner-supplied stock WHP.zip (SHA-256 `31bb8485e4827cfb2f8cef37408fb2ddfa81e3241d30358020affa3be0d419d2`) has now been tested from a different working directory. All 24 intermediate and 24 final components passed verification, all final ROM members and XML match the release byte for byte, the previous generated NEO SHA-256 was `d652bf829dcc2e1f0be6058e6b36df7b5b6d355cd210e8d5d3d218683c448514`, and MAME 0.276 reports the software set is good. Native Windows UAC remains untested.
-
-## Restored release integrity
-
-- P1 CRC32: `1c179c73`; SHA-1: `0c60aa6a477567903a8ee5aaac3483377d5791f5`.
-- Corrected NEO SHA-256: `b13404f33d57010e0d5f7d99f53cfa37c36cc6ca87c6451ba76bd007968162d9`.
-- Previous original bundle SHA-256: `373c9566272a2957ae13693fd3ea3290ff608e0c487354943dee01f1a72180ca` (use updated patcher).
-- Rebuilt corrected bundle SHA-256: `b44c701438879ab8a648771cff6dfb2478042d569aa2f3403c5e005820a8b2f9`.
-- Genuine WHP reconstruction: both routes produce identical 24 ROMs, XML and NEO. MAME audit passed; 12 timer comparison sessions and 11 selector scenarios passed. See [release restoration](docs/RELEASE_RESTORATION.md).
+- SHA-256 of `WHPR.neo` — `b13404f33d57010e0d5f7d99f53cfa37c36cc6ca87c6451ba76bd007968162d9`.
+- See the [checksum table](docs/RELEASE_RESTORATION.md#checksums) for both full IPS bundles, the optional `WHPR.ips` and the P1/P2 ROMs.

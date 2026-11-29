@@ -17,6 +17,7 @@ from zlib import crc32
 ROOT = Path(__file__).resolve().parent
 PACK = ROOT / 'WHPR_IPS.zip'
 OUT = ROOT / 'OUT'
+P1_UPDATE_NAME = 'WHPR.ips'
 LIMIT = 1 << 24
 M = 1 << 20
 NAMES = ('whpdm.zip', 'neogeo.xml', 'WHPR.neo')
@@ -168,7 +169,7 @@ def make_neo(path, result, ordered, expected_hash):
 
 
 # Release guard: the original published bundle omitted seven source-level fixes.
-# Accept that exact bundle and apply the audited 31-byte P1 IPS in memory.
+# Accept that exact bundle and apply the audited 31-byte P1 update.
 # A rebuilt corrected bundle already contains the fixes and needs no overlay.
 OLD_PACK_SHA256 = '373c9566272a2957ae13693fd3ea3290ff608e0c487354943dee01f1a72180ca'
 OLD_P1 = (2097152, 'c238e2cf', 'f6fc2dd9e98cafe3759770242c53351464aa9eed')
@@ -182,9 +183,20 @@ def enforce_release(pack, result, xml, metadata, report):
     if identity(p1) == OLD_P1:
         require(hashlib.sha256(pack.read_bytes()).hexdigest() == OLD_PACK_SHA256,
                 'Obsolete or unknown IPS bundle; download the matching WHPR release')
-        result['whpr-p1.p1'] = apply_ips(p1, RELEASE_P1_IPS)
+        update = pack.with_name(P1_UPDATE_NAME)
+        try:
+            with update.open('rb') as f:
+                patch = f.read(len(RELEASE_P1_IPS) + 1)
+        except FileNotFoundError:
+            patch = RELEASE_P1_IPS
+            patch_source = f'embedded {P1_UPDATE_NAME}'
+        else:
+            require(patch == RELEASE_P1_IPS,
+                    f'{P1_UPDATE_NAME} does not match this release. Restore or remove it to continue.')
+            patch_source = P1_UPDATE_NAME
+        result['whpr-p1.p1'] = apply_ips(p1, patch)
         xml = xml.replace(OLD_P1[1].encode(), NEW_P1[1].encode()).replace(OLD_P1[2].encode(), NEW_P1[2].encode())
-        report('Release update: seven P1 corrections restored (31 bytes).')
+        report(f'Release update: seven P1 corrections restored (31 bytes, {patch_source}).')
     else:
         require(metadata['neo_sha256'] == NEW_NEO_SHA256, 'Incorrect release NEO hash')
     require(identity(result['whpr-p1.p1']) == NEW_P1, 'Release P1 verification failed')
