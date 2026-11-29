@@ -13,7 +13,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from zlib import crc32
 
 LIMIT = 1 << 24
-PACK_NAME = 'WHPR_IPS.zip'
+PACK_NAME = 'WHPR_IPS_normalized.zip'
 
 
 def identity(data):
@@ -78,6 +78,13 @@ def patch_rom(original, pack, output, report=print):
             name = node.get('name')
             if name:
                 expected[name] = (node.get('crc'), node.get('sha1'))
+        recipe = json.loads(bundle.read('source.json')) if 'source.json' in names else None
+        if recipe is not None:
+            if recipe.get('format') != 'whpr-source-parts-v1':
+                raise ValueError('Unsupported source recipe')
+            digest = hashlib.sha256(original.read_bytes()).hexdigest()
+            if digest != recipe['sha256']:
+                raise ValueError('Source ZIP SHA-256 mismatch. Use the exact WHP R source revision.')
         targets = [e['cible'] for e in manifest]
         if len(targets) != 24 or len(set(targets)) != 24 or set(targets) != set(expected):
             raise ValueError('Manifest and software list do not describe the same 24 ROMs')
@@ -96,7 +103,27 @@ def patch_rom(original, pack, output, report=print):
                     wanted = (entry['cible_taille'], entry['cible_crc32'], entry['cible_sha1'])
                     if expected[name] != wanted[1:]:
                         raise ValueError(f'{name}: manifest/XML hash mismatch')
-                    if entry['source'] == '(fichier vide)':
+                    if 'source_parts' in entry:
+                        if recipe is None:
+                            raise ValueError('Source-parts recipe missing')
+                        pieces = []
+                        total = 0
+                        for part_name, offset, length in entry['source_parts']:
+                            if type(offset) is not int or type(length) is not int or offset < 0 or length < 0 or total + length > wanted[0]:
+                                raise ValueError('Invalid source slice')
+                            if part_name is None:
+                                if offset != 0:
+                                    raise ValueError('Invalid zero-fill offset')
+                                piece = bytes(length)
+                            else:
+                                raw = src.read(part_name)
+                                if offset + length > len(raw):
+                                    raise ValueError('Source slice out of range')
+                                piece = raw[offset:offset+length]
+                            pieces.append(piece)
+                            total += length
+                        data = b''.join(pieces)
+                    elif entry['source'] == '(fichier vide)':
                         data = b''
                     else:
                         crc = entry.get('source_crc32', wanted[1])
@@ -168,7 +195,7 @@ def gui():
         nonlocal running
         paths = tuple(v.get().strip() for v in (original, pack, output))
         if not all(paths):
-            messagebox.showerror('Missing input', 'Select the original ROM, IPS bundle and output folder.'); return
+            messagebox.showerror('Missing input', 'Select the matching source ROM, IPS bundle and output folder.'); return
         running = True; button.configure(state='disabled'); progress['value'] = 0; status.set('Patching…')
         def work():
             try: messages.put(('done', str(patch_rom(*paths, report=lambda s: messages.put(('log', s))))))
