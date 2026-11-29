@@ -23,7 +23,7 @@ fi
 export WHPR_WORK_DIR
 WHPR_WORK_DIR=$(realpath -m -- "${1:-$root/work}")
 output=$(realpath -m -- "${2:-$root/build}")
-export PYTHONPATH="$root/tools/analyse:$build/dm"
+export PYTHONPATH="$root/tools/analyse:$build/dm${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONDONTWRITEBYTECODE=1
 export PYTHONOPTIMIZE=0
 
