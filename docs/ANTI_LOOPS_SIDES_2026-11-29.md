@@ -22,9 +22,11 @@ Use forward ABC to short-hop, then HK five frames after the first hop starts and
 
 The reference repeats weak Lariat `0x0110`, crouching LK `0x010E` and crouching MK `0x011D`. Ryofu uses down-back. After the first hit at frame 341 he remains in the `0xB0`–`0xB2` reaction states until KO. One of the 17 flags is a post-KO event. On the current build the attempted crouching LK is guarded at frame 388.
 
-The separate Dropkick loop in KYSG's PlayStation 2 recording shows repeated whiffed crossovers over crouching Ryofu around 4:19–4:23. In the cartridge tests the initial jump crossed over, but the subsequent tested Dropkick inputs either hit, were guarded, or failed to produce the required whiff. The cartridge sequence is still open.
+The separate Dropkick loop in KYSG's PlayStation 2 recording shows repeated whiffed crossovers over crouching Ryofu around 4:19–4:23. The [cartridge follow-up](ANTI_LOOPS_DROPKICK_2026-11-29.md) verifies the known sweep-to-crossover sequence and reports which opponent states allowed a crossover without contact.
 
 ## Ryoko
+
+The pulsed MP replay in the [follow-up report](ANTI_LOOPS_RYOKO_2026-11-29.md) reproduces the infinite on the cartridge and verifies the recovery fix. The held-button tests below are preserved as non-regression controls.
 
 The tournament recording shows Sekido using repeated crouching MP against Kidd in the corner. The MVS Europe reference uses the same stage and characters when testing Ryoko in P2. In the paired tests the reference dash attack hits at frames 199 and 221. Kidd leaves hit reaction at frame 242 and guards the second dash at 246, or 250 on the current build. The separate ordinary crouching MP `0x04A5` still links at frame 238. The reference and current build both retain the resulting 17 damage. The stock MVS game also permits guard on the tested follow-up. The four-frame adjustment remains provisional pending a working replay of the documented infinite.
 

@@ -26,10 +26,9 @@
 - [ ] Expand Hanzou validation (Dash HP, legitimate ABC links, both sides and matchups).
 - [x] Reproduce Muscle Power weak Lariat loop and add four frames before the cancel window; AES/MVS NORMAL/DM targeted tests passed. [Report](ANTI_LOOPS_RECOVERY_2026-11-29.md).
 - [x] Break NEO-DIO's short-hop aerial HK loop and preserve the four-hit first hop. The reference reaches KO without a gap in MVS NORMAL from both player sides. [J1/J2 report](ANTI_LOOPS_SIDES_2026-11-29.md).
-- [x] Add provisional four-frame Ryoko dash crouching MP recovery adjustment, preserving the tested ordinary crouching MP link.
-- [ ] Reproduce the exact Ryoko infinite and qualify the provisional adjustment; verify Dash HK if needed.
+- [x] Reproduce Ryoko's dash crouching MP infinite to KO on the stock cartridge and qualify the four-frame recovery fix. The tested ordinary crouching MP link still combos. [Ryoko report](ANTI_LOOPS_RYOKO_2026-11-29.md).
 - [x] Verify the Muscle Power weak Lariat fix in MVS NORMAL from both player sides. [J1/J2 report](ANTI_LOOPS_SIDES_2026-11-29.md).
-- [ ] Reproduce Muscle Power's separate documented whiff Dropkick loop in the cartridge build.
+- [ ] Reproduce Muscle Power's separate documented whiff Dropkick loop against a crouching Ryofu on cartridge. [Cartridge test results](ANTI_LOOPS_DROPKICK_2026-11-29.md).
 - [ ] Expand Muscle and NEO-DIO matchup and legitimate combo validation, including alternate hops and the throw-to-Super route.
 - [ ] Audit boss hitboxes and projectile priority; distinguish intended mechanics from defects.
 - [x] Reject out-of-range MVS round duration before BCD conversion; preserve valid settings (14 comparison sessions, 3 regression tests). See [stock bug audit](KNOWN_BUGS_2026-11-29.md).

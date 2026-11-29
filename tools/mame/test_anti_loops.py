@@ -13,6 +13,8 @@ CASES = {
                 WHPR_DUCK="0", HOP_DELAY="5", NEXT_DELAY="1", PULSE="3"),
     "muscle": dict(WHPR_CHAR="3", WHPR_TARGET="16", WHPR_STYLE="muscle_chain",
                    WHPR_DUCK="1", BACK_TIME="142", RECHARGE="12", BUFFER_CHARGE="1"),
+    "ryoko_loop": dict(WHPR_CHAR="10", WHPR_TARGET="11", WHPR_STYLE="ryoko_loop",
+                       WHPR_DUCK="1", WHPR_FRAMES="1601"),
     "ryoko": dict(WHPR_CHAR="10", WHPR_TARGET="11", WHPR_STYLE="ryoko_timed",
                   WHPR_DUCK="1", BUFFER="0", DASH_WAIT="0"),
     "ryoko_link": dict(WHPR_CHAR="10", WHPR_TARGET="11", WHPR_STYLE="ryoko_tuned",
@@ -25,11 +27,11 @@ def run_case(args, name, side, label, rom_dir):
     command = [
         args.mame, "neogeo", "-bios", "euro", "whpdm",
         "-hashpath", str(rom_dir), "-rompath", rom_path, "-noreadconfig",
-        "-skip_gameinfo", "-noautosave", "-video", "none", "-sound", "none",
+        "-skip_gameinfo", "-noautosave", "-frameskip", "10", "-video", "none", "-sound", "none",
         "-nothrottle", "-autoboot_script", str(SCRIPTS / "drive.lua"),
         "-seconds_to_run", "115",
     ]
-    for attempt in (1, 2):
+    for attempt, boot_offset in enumerate((0, 48, 96), start=1):
         output = args.output / f"{name}-p{side}-{label}-{attempt}"
         output.mkdir()
         env = {
@@ -43,7 +45,8 @@ def run_case(args, name, side, label, rom_dir):
             }
         }
         env.update(CASES[name], OUT=str(output), WHPR_SIDE=str(side), WHPR_PERIOD="20",
-                   DRIVE_SCRIPT=str(SCRIPTS / "frame_probe.lua"), ESCAPE="1")
+                   WHPR_BOOT_OFFSET=str(boot_offset), DRIVE_SCRIPT=str(SCRIPTS / "frame_probe.lua"),
+                   ESCAPE="1")
         with (output / "mame.log").open("w", encoding="utf-8") as log:
             subprocess.run(command, cwd=output, env=env, stdout=log,
                            stderr=subprocess.STDOUT, timeout=args.timeout, check=True)
@@ -55,10 +58,11 @@ def run_case(args, name, side, label, rom_dir):
             continue
         with (output / "frames.csv").open(newline="", encoding="utf-8") as trace:
             rows = [{key: int(value) for key, value in row.items()} for row in csv.DictReader(trace)]
-        if len(rows) != 899:
-            raise ValueError(f"{output}: expected 899 combat frames, got {len(rows)}")
+        expected_frames = int(env.get("WHPR_FRAMES", "900")) - 1
+        if len(rows) != expected_frames:
+            raise ValueError(f"{output}: expected {expected_frames} combat frames, got {len(rows)}")
         return rows
-    raise ValueError(f"{name} P{side} {label}: fight did not start on either attempt")
+    raise ValueError(f"{name} P{side} {label}: fight did not start after three attempts")
 
 
 def impacts(rows, flag):
@@ -91,6 +95,22 @@ def check_route(name, side, reference, candidate):
         if ([event(hit) for hit in new_hits] != [event(old_hits[0])]
                 or new_guards[0]["atk1"] != 0x010E or new_guards[0]["st2"] != 0x38):
             raise ValueError("candidate did not preserve first hit and permit the crouching guard")
+    elif name == "ryoko_loop":
+        knockout = next((hit for hit in old_hits if hit["life2"] == 0xFF), None)
+        expected = [0x04BD, 0x04BE] * (len(old_hits) // 2)
+        if (knockout is None or len(old_hits) < 8 or old_guards
+                or [hit["atk1"] for hit in old_hits] != expected):
+            raise ValueError("reference did not repeat Ryoko's two-hit dash crouching MP to KO")
+        first = old_hits[0]["t"]
+        reaction = [row for row in reference if first < row["t"] <= knockout["t"]]
+        down_back = 0x0A if side == 1 else 0x06
+        if any(row["st2"] not in {0xA1, 0xA5} or row["input2"] != down_back
+               for row in reaction):
+            raise ValueError("reference Ryoko loop left hitstun before KO")
+        if ([event(hit) for hit in new_hits] != [event(hit) for hit in old_hits[:2]]
+                or new_guards[0]["atk1"] != 0x04BD or new_guards[0]["st2"] != 0x38
+                or new_guards[0]["t"] != old_hits[2]["t"] + 4):
+            raise ValueError("candidate did not preserve both hits and open the next dash to guard")
     else:
         expected = [0x04BD, 0x04BE] + ([0x04A5] if name == "ryoko_link" else [])
         if [row["atk1"] for row in old_hits] != expected:

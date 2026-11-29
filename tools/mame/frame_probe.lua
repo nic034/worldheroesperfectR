@@ -17,6 +17,7 @@ return function(h)
  local dm = os.getenv('WHPR_MODE') == 'dm'
  local style = os.getenv('WHPR_STYLE') or 'ryoko'
  local period = tonumber(os.getenv('WHPR_PERIOD') or '28')
+ local frames = tonumber(os.getenv('WHPR_FRAMES') or '900')
  local selector, start
  local j1, j2 = h.J1(), h.J2()
  if attacker == 2 then j1, j2 = j2, j1 end
@@ -36,9 +37,18 @@ return function(h)
   end)
  end
  if not ref then taps[#taps+1]=m:install_write_tap(0x10e204,0x10e205,'select',function()if not selector and pc()==0x24220a then selector=h.frame();if dm and os.getenv('STAGE') then m:write_u8(0x105f7e,0xa5);m:write_u8(0x105f7f,tonumber(os.getenv('STAGE'),16));print('FIXTURE_STAGE',os.getenv('STAGE'))end;if dm then h.p1(selector+60,'Right',8);h.p2(selector+70,'Right',8)end;h.p1(selector+100,'A',8);h.p2(selector+120,'A',8)end end)end
- if not h.aes then h.coin(480);h.coin(520);h.coin(560);h.coin(600) end
- for k=0,8 do h.start1(500+k*60,8)end;h.start2(1000,8);h.start2(1060,8)
- for k=0,30 do local f=1100+k*40;h.at(f,function()if not selector and not start then h.p1(f+1,'A',8)end end);h.at(f+20,function()if not selector and not start then h.p2(f+21,'A',8)end end)end
+ local boot_offset = tonumber(os.getenv('WHPR_BOOT_OFFSET') or '0')
+ if not h.aes then
+  for _, f in ipairs({480, 520, 560, 600}) do h.coin(f + boot_offset) end
+ end
+ for k = 0, 8 do h.start1(500 + k * 60 + boot_offset, 8) end
+ h.start2(1000 + boot_offset, 8)
+ h.start2(1060 + boot_offset, 8)
+ for k = 0, 30 do
+  local f = 1100 + k * 40 + boot_offset
+  h.at(f, function() if not selector and not start then h.p1(f + 1, 'A', 8) end end)
+  h.at(f + 20, function() if not selector and not start then h.p2(f + 21, 'A', 8) end end)
+ end
  local function set(fields, role, control, down)
   local side = role == 1 and attacker or defender
   fields['P' .. side .. ' ' .. control]:set_value(down and 1 or 0)
@@ -65,7 +75,7 @@ return function(h)
  out:write('t,st1,st2,atk1,atk2,life1,life2,stun1,stun2,hitstop1,hitstop2,flags1,flags2,x1,x2,y1,y2,input1,input2,hero1,dizzy2\n')
  emu.register_frame_done(function()
  local f = h.frame()
- if f >= 6500 or (start and f - start >= 900) then
+ if f >= 6500 or (start and f - start >= frames) then
   out:close()
   print('LOOP_RESULT', start or 0, char, style, period, hits, guards)
   h.m:exit()
@@ -110,7 +120,14 @@ return function(h)
   set(j1, 1, key, false)
   set(j2, 2, key, false)
  end
- if t < 160 then
+ if style == 'ryoko_loop' then
+  -- Give the defender a head start into the corner, then approach into MP range.
+  if t < 191 then
+   set(j2, 2, corner, t ~= 100)
+   set(j1, 1, corner, t >= 101 and t < 187)
+   return
+  end
+ elseif t < 160 then
   set(j1, 1, corner, t >= tonumber(os.getenv('APPROACH_DELAY') or '0'))
   set(j2, 2, corner, true)
   return
@@ -274,6 +291,13 @@ return function(h)
    set(j1,1,'Down',r<5);set(j1,1,fwd,r>=3 and r<10);set(j1,1,os.getenv('BUTTON') or 'A',r>=6 and r<8)
   end
   prevstate=s1
+ elseif style == 'ryoko_loop' then
+  set(j1, 1, fwd, s1 == 0x0c or (t - afterhit) % 2 == 0)
+  if s1 == 0x0c then
+   set(j1, 1, 'Down', true)
+   -- A new B edge during early dash releases the crouching attack immediately.
+   set(j1, 1, 'B', (t - 101) % 2 == 0)
+  end
  elseif style=='ryoko_timed' then
   local q=tonumber(os.getenv('BUFFER') or '0'); local dw=tonumber(os.getenv('DASH_WAIT') or '0')
   if s1==95 then

@@ -34,6 +34,8 @@ First three impacts retain 23+7+11 NORMAL, 14+4+7 DM. Single-hop four-hit sequen
 
 ## Ryoko (ID 10) — provisional recovery adjustment
 
+The [follow-up validation](ANTI_LOOPS_RYOKO_2026-11-29.md) reproduces the infinite to KO and confirms the adjustment described here.
+
 Community sources explicitly describe a repeated dashing crouching MP infinite. Despite buffered trials, varying approach distance, dash timing and targets (Kidd, Ryofu, Jack, Muscle Power), the exact infinite was not reproduced in this bank of tests. The confirmed script state 0x5F has two impacts 0x04BD and 0x04BE. The last animation phase at 0xA93BE has duration 0; set it to 4. No damage, hitstun, hitbox, dash HK or global mechanic changes. This is a requested, provisional targeted balance adjustment included in the default build, not a verified elimination of the infinite.
 
 Reference vs crouching Kidd: t=199/221 hits (10+4 NORMAL), victim leaves stun at t=242; next attempted dash MP at t=246 is guarded. Candidate: same t=199/221 hits, next dash hit at t=250 is guarded. Thus four additional recovery frames increase the observed defensive gap from four to eight frames. All four AES/MVS mode tests preserve both initial impacts (6+2 DM). Early attack buffering additionally links ordinary crouching MP 0x04A5 at t=238 for three total damage events on both reference and candidate; its timing and damage are unchanged. This demonstrates that this particular legitimate link survives, not that all combos survive. Ryoko dash HK trials remained defendable without changes. Further input/spacing search and exact reproduction are mandatory before marking this bug fixed.
