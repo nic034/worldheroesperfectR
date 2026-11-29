@@ -1,6 +1,6 @@
 # Stock-ROM patcher validation history
 
-For the current patcher, compatible bundle hashes and stock-ROM checks with `WHPR.ips`, see [release restoration](RELEASE_RESTORATION.md). Obtain the full `WHPR_IPS.zip` bundle separately. See the [installation guide](../patches/README.md).
+For the current patcher, compatible bundle hashes and stock-ROM checks with `WHPR_IPS.ips`, see [release restoration](RELEASE_RESTORATION.md). Obtain the full `WHPR_IPS.zip` bundle separately. See the [installation guide](../patches/README.md).
 
 ## Initial stock-ROM patcher tests
 

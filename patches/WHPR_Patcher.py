@@ -17,7 +17,7 @@ from zlib import crc32
 ROOT = Path(__file__).resolve().parent
 PACK = ROOT / 'WHPR_IPS.zip'
 OUT = ROOT / 'OUT'
-P1_UPDATE_NAME = 'WHPR.ips'
+P1_UPDATE_NAME = 'WHPR_IPS.ips'
 LIMIT = 1 << 24
 M = 1 << 20
 NAMES = ('whpdm.zip', 'neogeo.xml', 'WHPR.neo')
