@@ -32,6 +32,10 @@ Voir [le rapport de qualification graphique](docs/BUGFIX_VISUAL_2026-11-29.md). 
 
 [Rapport du lot](docs/BUGFIX_CONTOUR_RASTER_2026-11-29.md) : liseré gris/blanc complet (122 pixels), ROM recompilée, XML audité. Seules deux C-ROM changent. Le correctif expérimental de deux retours sûrs VRAM n'est pas intégré à la version stable car le maximum d'écart du sol du ring augmente dans un scénario. Les clignotements des scies et le clipping du ring restent à résoudre.
 
+## Nouveau logo intégral (29/11/2026)
+
+[Rapport AES/MVS et reboots](docs/FULL_TITLE_AES_MVS_2026-11-29.md) : visuel approuvé, palette dédiée, scintillement, nettoyage des sprites à la sortie du titre. Audit ROM positif, quatre démarrages NORMAL/DEATHMATCH, six régressions et quatre resets à chaud validés. L'ancien petit R est remplacé. Pour reconstruire, placer l'image approuvée fournie avec le lot sources dans `assets/approved_title.png` ou définir `WHPR_TITLE_PNG` avant `prepare_captures.sh`. Les anciens rapports sont historiques. Le ZIP ROM et le PNG source sont des livrables locaux, non téléversés dans GitHub.
+
 ## État du portage
 
 | Élément | État |
