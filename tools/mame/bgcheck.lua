@@ -40,6 +40,7 @@ return function(h)
   local t0=0; local lineT=1/59.185/264
   emu.register_frame_done(function() t0=m.time:as_double() end)
   local addr=0; local lastbase=nil; local defA=0; local nline=0; local nbase=0
+  local nslow=0
   local rasx={}                                  -- sprites dont le X est réécrit ligne à ligne (exclus du défaut C)
   local fl=0
   local modv=1; local defD=0; local defE=0
@@ -86,6 +87,7 @@ return function(h)
       isline=(pc>=0x10ea80 and pc<0x10eb40) or (slowpc~=nil and pc==slowpc and addr==0x8432)
     end
     if isline then
+      if g~="wh2" and pc==slowpc and addr==0x8432 then nslow=nslow+1 end
       nline=nline+1; rasx[addr-0x8400]=true
       if lastbase and lastbase[1]==addr and (now-lastbase[2])/lineT<120 then
         defA=defA+1; log:write(string.format("A f%d a=%04x x=%d %.0f lignes après la base\n",f,addr,data>>7,(now-lastbase[2])/lineT))
@@ -140,8 +142,9 @@ return function(h)
     log:close()
     local TAG=os.getenv("TAG")
     if TAG and g~="wh2" then
-      local ok=defA==0 and defD==0 and defE==0 and poolmax<=100 and (S~=0x1c or y8n>=C3-T-60)
+      local ok=nline>0 and defA==0 and defD==0 and defE==0 and poolmax<=100 and (S~=0x1c or y8n>=C3-T-60)
       print(string.format("défauts A %d, D %d, E %d, pool < %d, couche a6+8 : %d changements",defA,defD,defE,poolmax,y8n))
+      print(string.format("raster : %d lignes, %d via B2_RSLOW",nline,nslow))
       print("WHPR_RESULT "..TAG..(ok and " PASS" or " FAIL"))
     end
     m:exit()
