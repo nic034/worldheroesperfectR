@@ -4,9 +4,9 @@ A modification of World Heroes Perfect (ADK, 1995) for Neo Geo AES and MVS. WHP 
 
 ## Release
 
-**[Download Python patcher](patches/WHPR_Patcher.py)** · **[Patch instructions](patches/README.md)** · **[MAME XML](patches/neogeo.xml)** · **[P1 update](patches/WHPR_IPS.ips)**
+**[Download the full IPS kit](patches/WHPR_IPS.zip)** · **[Download Python patcher](patches/WHPR_Patcher.py)** · **[Patch instructions](patches/README.md)** · **[MAME XML](patches/neogeo.xml)** · **[P1 update](patches/WHPR_IPS.ips)**
 
-Stock-ROM installation requires `WHP.zip` and the full `WHPR_IPS.zip` bundle, which is distributed separately. The current patcher accepts both published bundle revisions. For the older revision, it can use the optional `WHPR_IPS.ips` file or its identical built-in copy to restore seven P1 corrections. Both routes produce the same ROM components, MAME XML and NEO image. See [release restoration and checksums](docs/RELEASE_RESTORATION.md).
+Stock-ROM installation requires your original `WHP.zip` and the [full IPS kit](patches/WHPR_IPS.zip). The kit includes both corrected IPS stages, the Python patcher, the MAME XML and installation instructions. The current patcher accepts both published bundle revisions. For the older revision, it can use the optional `WHPR_IPS.ips` file or its identical built-in copy to restore seven P1 corrections. Both routes produce the same ROM components, MAME XML and NEO image. See [release restoration and checksums](docs/RELEASE_RESTORATION.md).
 
 The supported distribution consists of a 24-component MAME ZIP and a TerraOnion NEO container derived from the same ROM data. Original game ROMs and BIOSes are not included.
 
@@ -56,7 +56,7 @@ The timer and selector have been retested on the restored release. Anti-loop rep
 The release patcher accepts the original **WHP.zip**, not a previously patched WHPR archive. It automatically applies the stock-base IPS stage and the final layout/controller update; no intermediate ROM file is required.
 
 1. Install Python 3.9 or later. The graphical interface requires Tkinter.
-2. Put `WHPR_Patcher.py` and the separately obtained `WHPR_IPS.zip` in the same writable directory. To use the separate P1 update, place `WHPR_IPS.ips` there as well.
+2. Download [`WHPR_IPS.zip`](patches/WHPR_IPS.zip) and extract `WHPR_Patcher.py` beside the ZIP in a writable directory. Leave the two IPS stages and manifest inside the ZIP.
 3. Place your original `WHP.zip` beside the script or select it with **Browse**. The filename is case-insensitive. A repacked archive works if its ROM components match the manifest.
 4. Double-click `WHPR_Patcher.py` and click **PATCH & VERIFY ROM**.
 5. On PASS, find the three verified files in `OUT` beside the script.

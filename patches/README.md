@@ -4,16 +4,17 @@
 
 | File | Purpose |
 |---|---|
+| [WHPR_IPS.zip](WHPR_IPS.zip) | Complete kit with the corrected IPS stages, Python patcher, MAME XML, optional P1 update and installation instructions |
 | [WHPR_Patcher.py](WHPR_Patcher.py) | Standalone Python GUI and CLI patcher |
 | [neogeo.xml](neogeo.xml) | MAME software list for the corrected release |
 | [WHPR_IPS.ips](WHPR_IPS.ips) | Optional 31-byte correction to the `whpr-p1.p1` produced by the original full bundle |
 
-Stock-ROM installation requires the full `WHPR_IPS.zip` archive, distributed separately. `WHPR_IPS.ips` applies to the preceding release's P1 with CRC32 `c238e2cf`.
+The kit contains `base.zip`, `final.zip` and `release.json` for patching, plus `WHPR_Patcher.py`, `neogeo.xml`, `WHPR_IPS.ips` and `README.txt`. Both IPS stages together produce the corrected release. The standalone `WHPR_IPS.ips` applies to the older bundle's P1 with CRC32 `c238e2cf`. Supply your own original `WHP.zip`.
 
 ## Installation
 
 1. Install Python 3.9 or later. The graphical interface requires Tkinter.
-2. Put `WHPR_Patcher.py` and the separately obtained `WHPR_IPS.zip` in the same writable folder. Place `WHPR_IPS.ips` in that folder if you want to use the separate P1 update.
+2. Download [`WHPR_IPS.zip`](WHPR_IPS.zip) and extract `WHPR_Patcher.py` beside the ZIP in a writable folder. Keep the original ZIP filename and leave `base.zip`, `final.zip` and `release.json` inside it.
 3. Run `WHPR_Patcher.py`, select your original `WHP.zip` with **Browse** and click **PATCH & VERIFY ROM**. The CLI accepts the same input.
 4. After PASS, open `OUT` beside the script to find `whpdm.zip`, `neogeo.xml` and `WHPR.neo`.
 
