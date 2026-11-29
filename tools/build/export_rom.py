@@ -99,7 +99,7 @@ def normalize(rom, xml, out, reference=None):
     header=bytearray(4096); header[:4]=b'NEO\x01'
     struct.pack_into('<10I',header,4,len(p),len(s),len(m),len(v),0,len(c64),1995,2,0,0x90)
     header[44:44+len(b'World Heroes Perfect Deathmatch')]=b'World Heroes Perfect Deathmatch'
-    header[76:76+len(b'ADK / SNK')]=b'ADK / SNK'
+    header[77:77+len(b'ADK / SNK')]=b'ADK / SNK'
     if reference:
         with zipfile.ZipFile(reference) as z:
             names=[n for n in z.namelist() if n.lower().endswith('.neo')]

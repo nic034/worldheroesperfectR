@@ -1,31 +1,33 @@
-# WHP R — Normalized IPS patcher
+# WHPR IPS Patcher
 
-## Apply the patch
+## Apply the full release bundle
 
-1. Download [WHPR_IPS.zip](WHPR_IPS.zip) and [whpr_patcher.py](whpr_patcher.py) to the same folder. Keep the patch ZIP intact.
-2. Install Python 3.9+ with Tkinter (standard Windows installer; Linux may need python3-tk).
-3. Double-click whpr_patcher.py or run `python whpr_patcher.py`. Select the exact compiled WHP R source ZIP, the IPS bundle and a fresh output folder.
-4. Click **PATCH & VERIFY ROM**. A successful run displays `PASS: 24/24 ROM components verified`.
-5. Use the generated `whpdm.zip` and `neogeo.xml` with the [main README](../README.md) instructions. The source ZIP is never modified.
+Place **WHPR_Patcher.py**, **WHPR_IPS.zip** and your original **WHP.zip** in a writable user folder. The full IPS bundle is a separately supplied private file; the public GitHub repository contains the source, release XML and bundle generator, but not game-derived IPS payloads.
 
-CLI:
+Install Python 3.9+ with Tkinter, double-click WHPR_Patcher.py, select WHP.zip, and press **PATCH & VERIFY ROM**. WHP.zip is never modified. On success, OUT beside the script contains whpdm.zip, neogeo.xml and WHPR.neo (85,331,968 bytes). Existing files are refused. The output location is fixed in both GUI and CLI.
+
 ```sh
-python whpr_patcher.py --apply /path/to/source/whpdm.zip WHPR_IPS.zip /path/to/output
+python WHPR_Patcher.py --apply /path/to/WHP.zip
 ```
 
-## Source and integrity
+No administrator access is normally required. A permission failure is reported and the user should move the tool and archives to a writable folder such as Documents. The script does not elevate itself or disable Windows UAC.
 
-The public pack migrates the exact compiled WHP R source revision identified by ZIP SHA-256 `b801cdb6532dfdb288198789feb647f8d85bc59196d20fcd676edcdeb96c1f4b`. It is not a patch for stock commercial WHP. A different revision or repacked ZIP is rejected. Owners of other builds can use the normalizer instead.
+## Private bundle
 
-Patch ZIP SHA-256: `09ecc0aac3deeb5d5501e32877eaba33835818fa4f5165c993a173b2f01047c9`.
+The new full WHPR_IPS.zip contains two internal patch stages and integrity metadata. The first stage uses the previous stock-base IPS archive from WHPR_Patcher_Kit_Ryoko.zip; the second applies the final program adjustments, P1 layout, C padding, and both-player MODE SELECT fix. Users do not select a WHPR intermediate archive.
 
-The archive contains 14 standard IPS zero-extension files and one program IPS containing eight changed bytes, a 24-component manifest, a source-slice recipe, the MAME software list and an empty base. It distributes no original game ROM bytes. The supplied patcher is required to assemble the source slices before applying IPS; standalone IPS utilities alone are insufficient.
+- Stock-base IPS archive SHA-256: `073e06cef9055be58427e12468ebf06a8b6e27af064a5235316ada67148d1cf6`.
+- Delivered full private bundle SHA-256: `373c9566272a2957ae13693fd3ea3290ff608e0c487354943dee01f1a72180ca`.
+- Expected NEO SHA-256: `d652bf829dcc2e1f0be6058e6b36df7b5b6d355cd210e8d5d3d218683c448514`.
 
-Reconstruction was verified against all 24 normalized ROM components and the matching XML. The MAME 0.276 audit passed. Final Geolith button confirmation, physical hardware and native Windows GUI operation are not certified by this CLI test.
+To regenerate a private pack, extract the older base IPS ZIP from the separately supplied kit, name it WHPR_Base_IPS.zip, and run from the patches directory:
 
-Regenerate the public pack (choose a new output filename):
 ```sh
-python ../tools/build/create_public_ips.py neogeo.xml WHPR_IPS_new.zip
+python ../tools/build/create_stock_bundle.py WHPR_Base_IPS.zip neogeo.xml WHPR_IPS.zip
 ```
 
-To normalize a different verified personal build, use `tools/build/export_rom.py`. `tools/build/create_local_ips.py` can generate a local patch bundle from both source and target; keep bundles containing game data private.
+ZIP metadata may differ when regenerated. Do not publish the private bundle or original dumps. The obsolete public migration archive is retained only in Git history.
+
+## Qualification
+
+The final stage was applied to all 24 verified base-stage outputs and compared against the final delivered ROM set: 24/24 identical components, identical XML, and byte-identical NEO. Eleven automated tests passed, including full-pipeline fixture, wrong source, malformed IPS, XML region/size/offset, corrupt bundle, overwrite prevention, and simulated permission denial. The original commercial WHP archive could not be read in the current test environment; the full pipeline test used an explicitly identified intermediate-derived fixture, not a new genuine-stock reconstruction. Actual Windows UAC and final Geolith/hardware runs are pending. See [main README](../README.md).

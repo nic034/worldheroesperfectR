@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+"""WHPR stock-ROM patcher. Python 3.9+, standard library / Tkinter."""
+import argparse
+import hashlib
+import io
+import json
+import os
+import queue
+import struct
+import tempfile
+import threading
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from zipfile import ZipFile, ZIP_DEFLATED
+from zlib import crc32
+
+ROOT = Path(__file__).resolve().parent
+PACK = ROOT / 'WHPR_IPS.zip'
+OUT = ROOT / 'OUT'
+LIMIT = 1 << 24
+M = 1 << 20
+NAMES = ('whpdm.zip', 'neogeo.xml', 'WHPR.neo')
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def identity(data):
+    return len(data), f'{crc32(data):08x}', hashlib.sha1(data).hexdigest()
+
+
+def apply_ips(source, patch):
+    require(len(source) <= LIMIT and patch.startswith(b'PATCH'), 'Invalid IPS header/source')
+    out = bytearray(source); pos = 5
+    while True:
+        require(pos + 3 <= len(patch), 'Missing IPS EOF')
+        field = patch[pos:pos+3]; pos += 3
+        if field == b'EOF':
+            tail = patch[pos:]
+            require(len(tail) in (0, 3), 'Invalid IPS EOF trailer')
+            if tail:
+                size = int.from_bytes(tail, 'big')
+                out = out[:size] + bytes(max(0, size-len(out)))
+            return bytes(out)
+        offset = int.from_bytes(field, 'big')
+        require(pos+2 <= len(patch), 'Truncated IPS record')
+        size = int.from_bytes(patch[pos:pos+2], 'big'); pos += 2
+        if size:
+            require(pos+size <= len(patch), 'Truncated IPS literal')
+            data = patch[pos:pos+size]; pos += size
+        else:
+            require(pos+3 <= len(patch), 'Truncated IPS RLE')
+            size = int.from_bytes(patch[pos:pos+2], 'big')
+            require(size > 0, 'Empty IPS RLE')
+            data = patch[pos+2:pos+3]*size; pos += 3
+        end = offset+size
+        require(end <= LIMIT, 'IPS record exceeds 16 MiB')
+        if end > len(out): out.extend(bytes(end-len(out)))
+        out[offset:end] = data
+
+
+def unique(z):
+    names = z.namelist()
+    require(len(names) == len(set(names)), 'Duplicate ZIP entry')
+    return set(names)
+
+
+def wanted(e):
+    size = e['cible_taille']
+    require(type(size) is int and 0 < size <= LIMIT, 'Invalid target size')
+    return size, e['cible_crc32'], e['cible_sha1']
+
+
+def verify_patch(bundle, e, data):
+    if e['ips'] is not None:
+        raw = bundle.read(e['ips'])
+        require(len(raw) == e['ips_taille'], 'IPS size mismatch: '+e['ips'])
+        data = apply_ips(data, raw)
+    require(identity(data) == wanted(e), 'Size/CRC32/SHA-1 mismatch: '+e['cible'])
+    return data
+
+
+def stock_stage(src, base, report=print):
+    unique(src); unique(base)
+    entries = json.loads(base.read('manifeste.json'))
+    require(len(entries) == 24 and len({e['cible'] for e in entries}) == 24, 'Invalid stock-stage manifest')
+    by_crc = {}
+    for info in src.infolist():
+        if not info.is_dir() and info.file_size <= LIMIT:
+            by_crc.setdefault(f'{info.CRC:08x}', []).append(info)
+    result = {}
+    for i, e in enumerate(entries, 1):
+        if e['source'] == '(fichier vide)':
+            data = b''
+        else:
+            crc = e.get('source_crc32', e['cible_crc32'])
+            candidates = by_crc.get(crc, [])
+            require(len(candidates) == 1, f'WHP.zip: expected one source CRC {crc} for {e["cible"]}; found {len(candidates)}')
+            data = src.read(candidates[0])
+        result[e['cible']] = verify_patch(base, e, data)
+        report(f'[{i:02d}/48] Base: {e["cible"]} verified')
+    return result
+
+
+def layout(xml):
+    root = ET.fromstring(xml)
+    software = root.findall('software')
+    require(root.tag == 'softwarelist' and root.get('name') == 'neogeo' and len(software) == 1 and software[0].get('name') == 'whpdm', 'Invalid MAME software list')
+    parts = software[0].findall('part')
+    require(len(parts)==1 and parts[0].get('interface')=='neo_cart', 'Invalid cart part')
+    areas = parts[0].findall('dataarea')
+    specs = [('maincpu',9*M,[(2*M,0,'load16_word_swap'),(7*M,2*M,'load16_word_swap')]),('fixed',0x20000,[(0x20000,0,None)]),('audiocpu',0x40000,[(0x40000,0,None)]),('ymsnd:adpcma',8*M,[(2*M,i*2*M,None) for i in range(4)]),('sprites',64*M,[(4*M,(i//2)*8*M+i%2,'load16_byte') for i in range(16)])]
+    require(len(areas)==len(specs),'Unexpected XML regions')
+    expected = {}; ordered = []
+    for area,(region,size,records) in zip(areas,specs):
+        require(area.get('name')==region and int(area.get('size'),0)==size,'Invalid XML region '+region)
+        roms=area.findall('rom'); require(len(roms)==len(records) and len(area)==len(roms),'Invalid XML ROM count')
+        names=[]
+        for node,(length,offset,flag) in zip(roms,records):
+            n=node.get('name','')
+            require(n.startswith('whpr-') and Path(n).name==n and '/' not in n and '\\' not in n and n not in expected,'Invalid XML filename')
+            require(int(node.get('size'),0)==length and int(node.get('offset'),0)==offset and node.get('loadflag')==flag,'Invalid XML layout: '+n)
+            expected[n]=(length,node.get('crc'),node.get('sha1')); names.append(n)
+        ordered.append(names)
+    return expected,ordered
+
+
+def final_stage(intermediate, final, report=print):
+    unique(final)
+    xml=final.read('neogeo.xml'); expected,ordered=layout(xml)
+    entries=json.loads(final.read('manifeste.json'))
+    require(len(entries)==24 and len({e['cible'] for e in entries})==24 and {e['cible'] for e in entries}==set(expected),'Final manifest/XML mismatch')
+    result={}
+    for i,e in enumerate(entries,25):
+        name=e['cible']; require(wanted(e)==expected[name],'Manifest/XML mismatch: '+name)
+        pieces=[]; total=0
+        for part,offset,length in e['source_parts']:
+            require(type(offset) is int and type(length) is int and offset>=0 and length>=0 and total+length<=wanted(e)[0],'Invalid source slice')
+            if part is None:
+                require(offset==0,'Invalid zero-fill offset'); piece=bytes(length)
+            else:
+                raw=intermediate[part]; require(offset+length<=len(raw),'Source slice out of range');piece=raw[offset:offset+length]
+            pieces.append(piece);total+=length
+        result[name]=verify_patch(final,e,b''.join(pieces))
+        report(f'[{i:02d}/48] WHPR: {name} verified')
+    return result,xml,ordered
+
+
+def make_neo(path, result, ordered, expected_hash):
+    header=bytearray(4096);header[:4]=b'NEO\x01'
+    struct.pack_into('<10I',header,4,9*M,0x20000,0x40000,8*M,0,64*M,1995,2,0,0x90)
+    name=b'World Heroes Perfect Deathmatch'; manufacturer=b'ADK / SNK'
+    header[44:44+len(name)]=name;header[77:77+len(manufacturer)]=manufacturer
+    digest=hashlib.sha256()
+    with path.open('xb') as f:
+        def write(b):
+            f.write(b);digest.update(b)
+        write(header)
+        for names in ordered[:4]:
+            for n in names:write(result[n])
+        cs=ordered[4]
+        for i in range(0,16,2):
+            pair=bytearray(8*M);pair[::2]=result[cs[i]];pair[1::2]=result[cs[i+1]];write(pair)
+    require(path.stat().st_size==85331968 and digest.hexdigest()==expected_hash,'NEO size/SHA-256 mismatch')
+
+
+def patch_rom(source, pack=PACK, output=OUT, report=print):
+    source,pack,output=map(Path,(source,pack,output))
+    require(source.name.lower()=='whp.zip','Select the original WHP.zip (rename an authentic repacked copy if necessary).')
+    require(source.is_file(),'WHP.zip not found');require(pack.is_file(),'WHPR_IPS.zip not found beside the script')
+    if output.is_symlink():raise ValueError('OUT must not be a symbolic link')
+    try:
+        output.mkdir(parents=True,exist_ok=True)
+        if any((output/n).exists() or (output/n).is_symlink() for n in NAMES):raise FileExistsError('OUT already contains a release file; move it before patching.')
+        with tempfile.TemporaryDirectory(prefix='.whpr-',dir=output) as tmp:
+            temp=Path(tmp)
+            with ZipFile(source) as src, ZipFile(pack) as bundle:
+                unique(bundle); meta=json.loads(bundle.read('release.json'))
+                require(meta.get('format')=='whpr-stock-v1','Wrong IPS pack: use the full WHP.zip release bundle')
+                base_data=bundle.read('base.zip');final_data=bundle.read('final.zip')
+                require(hashlib.sha256(base_data).hexdigest()==meta['base_sha256'] and hashlib.sha256(final_data).hexdigest()==meta['final_sha256'],'IPS bundle integrity failure')
+                with ZipFile(io.BytesIO(base_data)) as base, ZipFile(io.BytesIO(final_data)) as final:
+                    intermediate=stock_stage(src,base,report)
+                    result,xml,ordered=final_stage(intermediate,final,report)
+                with ZipFile(temp/'whpdm.zip','x',ZIP_DEFLATED) as z:
+                    for n,b in result.items():z.writestr(n,b)
+                with ZipFile(temp/'whpdm.zip') as z:
+                    require(z.testzip() is None and all(z.read(n)==b for n,b in result.items()),'ZIP round-trip failed')
+                (temp/'neogeo.xml').write_bytes(xml)
+                make_neo(temp/'WHPR.neo',result,ordered,meta['neo_sha256'])
+            created=[]
+            try:
+                for n in NAMES:
+                    target=output/n
+                    with target.open('xb') as dst, (temp/n).open('rb') as f:
+                        created.append(target)
+                        while True:
+                            block=f.read(M)
+                            if not block:break
+                            dst.write(block)
+            except BaseException:
+                for target in created:target.unlink(missing_ok=True)
+                raise
+    except PermissionError as exc:
+        raise PermissionError('Cannot write OUT or read input. Move the script, IPS and WHP.zip to a writable user folder (e.g. Documents). Administrator rights are not normally needed; no automatic UAC elevation is performed.') from exc
+    report('PASS: 24 final ROM components, XML and NEO verified. WHP.zip unchanged.')
+    return output
+
+
+def gui():
+    import tkinter as tk
+    from tkinter import ttk,filedialog,messagebox
+    root=tk.Tk();root.title('WHPR | ROM Patcher');root.geometry('760x460');root.resizable(False,False)
+    frame=ttk.Frame(root,padding=18);frame.pack(fill='both',expand=True)
+    ttk.Label(frame,text='WORLD HEROES PERFECT R',font=('Segoe UI',19,'bold')).pack(anchor='w')
+    ttk.Label(frame,text='WHP.zip → MAME + NeoSD / Geolith / MiSTer').pack(anchor='w',pady=(0,12))
+    row=ttk.Frame(frame);row.pack(fill='x');row.columnconfigure(1,weight=1)
+    source=tk.StringVar(value=str(ROOT/'WHP.zip') if (ROOT/'WHP.zip').is_file() else '')
+    ttk.Label(row,text='Original WHP.zip').grid(row=0,column=0,padx=(0,8));ttk.Entry(row,textvariable=source).grid(row=0,column=1,sticky='ew')
+    def browse():
+        value=filedialog.askopenfilename(filetypes=[('ZIP archives','*.zip')]);
+        if value:source.set(value)
+    ttk.Button(row,text='Browse…',command=browse).grid(row=0,column=2,padx=(8,0))
+    ttk.Label(frame,text='Output: '+str(OUT),wraplength=710).pack(anchor='w',pady=(10,0))
+    ttk.Label(frame,text='IPS: '+str(PACK),wraplength=710).pack(anchor='w')
+    progress=ttk.Progressbar(frame,maximum=48);progress.pack(fill='x',pady=8)
+    log=tk.Text(frame,height=9,state='disabled');log.pack(fill='both',expand=True)
+    status=tk.StringVar(value='Ready' if PACK.is_file() else 'Missing WHPR_IPS.zip');ttk.Label(frame,textvariable=status,wraplength=710).pack(anchor='w')
+    messages=queue.Queue();running=False
+    def append(s):
+        log.configure(state='normal');log.insert('end',s+'\n');log.see('end');log.configure(state='disabled')
+    def start():
+        nonlocal running
+        if running:return
+        path=source.get().strip()
+        if not path:messagebox.showerror('Missing input','Select WHP.zip.');return
+        running=True;button.configure(state='disabled');progress['value']=0;status.set('Patching and verifying…')
+        def work():
+            try:messages.put(('done',str(patch_rom(path,report=lambda s:messages.put(('log',s))))))
+            except Exception as exc:messages.put(('error',str(exc)))
+        threading.Thread(target=work,daemon=True).start()
+    def poll():
+        nonlocal running
+        while True:
+            try:kind,value=messages.get_nowait()
+            except queue.Empty:break
+            append(value)
+            if kind=='log' and value.startswith('['):progress['value']=int(value[1:3])
+            elif kind in ('done','error'):
+                running=False;button.configure(state='normal');status.set('PASS — three files created in OUT.' if kind=='done' else 'FAILED — see log.')
+                if kind=='error':messagebox.showerror('Patch failed',value)
+        root.after(100,poll)
+    def close():
+        if running:messagebox.showinfo('Patching','Please allow verification to finish.')
+        else:root.destroy()
+    button=ttk.Button(frame,text='PATCH & VERIFY ROM',command=start);button.pack(anchor='e',pady=6)
+    root.protocol('WM_DELETE_WINDOW',close);root.after(100,poll);root.mainloop()
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--apply',metavar='WHP.zip');args=parser.parse_args()
+    if args.apply:patch_rom(args.apply)
+    else:gui()

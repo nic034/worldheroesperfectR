@@ -4,7 +4,7 @@ A modification of World Heroes Perfect (ADK, 1995) for Neo Geo AES and MVS. WHP 
 
 ## Release
 
-**[Download IPS patch](patches/WHPR_IPS.zip)** · **[Python GUI patcher](patches/whpr_patcher.py)** · **[MAME XML](patches/neogeo.xml)**
+**[Download Python patcher](patches/WHPR_Patcher.py)** · **[Patch instructions](patches/README.md)** · **[MAME XML](patches/neogeo.xml)**
 
 The supported distribution consists of a 24-component MAME ZIP and a TerraOnion NEO container derived from the same ROM data. Original game ROMs and BIOSes are not included.
 
@@ -24,25 +24,28 @@ See the [gameplay reports](docs/ANTI_LOOPS_RYOKO_2026-11-29.md) and [roadmap](do
 
 ## IPS installation — Windows / Linux
 
-1. Download the [IPS ZIP](patches/WHPR_IPS.zip) and [patcher](patches/whpr_patcher.py) into the same directory. Do not extract the patch ZIP.
-2. Install Python 3.9+ with Tkinter. No third-party Python modules are required.
-3. Double-click `whpr_patcher.py`. Select the matching compiled WHP R source ZIP, the IPS bundle and a fresh output directory.
-4. Click **PATCH & VERIFY ROM**. The patcher validates the source SHA-256 and the reconstructed components against the manifest and MAME XML.
-5. On PASS, use the generated `whpdm.zip` and `neogeo.xml`. The source ZIP remains unchanged.
+The release patcher accepts the original **WHP.zip**, not a previously patched WHPR archive. It automatically applies the private stock-base IPS stage and the final layout/controller update; no intermediate ROM file is required.
 
-Required exact compiled WHP R source ZIP SHA-256:
+1. Download [WHPR_Patcher.py](patches/WHPR_Patcher.py). Obtain the matching full **WHPR_IPS.zip** separately from the release package. The full pack includes game-derived data and is not stored in this public repository.
+2. Put both files in a writable user directory. Install Python 3.9+ with Tkinter.
+3. Place your original WHP.zip beside the script or select it with **Browse**. The archive name is case-insensitive; source components are identified by CRC and verified against the patch manifest. Repacked matching ROMs are accepted.
+4. Double-click WHPR_Patcher.py and click **PATCH & VERIFY ROM**.
+5. On PASS, the script creates the three files in OUT beside the Python script:
 
-`b801cdb6532dfdb288198789feb647f8d85bc59196d20fcd676edcdeb96c1f4b`
+```text
+OUT/
+  whpdm.zip
+  neogeo.xml
+  WHPR.neo
+```
 
-Patch ZIP SHA-256:
-
-`09ecc0aac3deeb5d5501e32877eaba33835818fa4f5165c993a173b2f01047c9`
-
-The patch is a source-dependent normalization migration, not a stock WHP-to-WHP R gameplay patch. The public bundle contains 14 zero-extension IPS files, one eight-byte program IPS and a 24-file source-slice recipe. The supplied patcher assembles each source before applying IPS. No commercial ROM payload is included. A different source revision or repacked ZIP is rejected. See [detailed patch instructions](patches/README.md).
+The script validates the 24 intermediate components, 24 final components, MAME XML sizes, offsets, load flags, CRC32 and SHA-1, and the entire NEO SHA-256. It never overwrites existing output or modifies WHP.zip. No administrator rights are normally required; permission errors are reported with instructions to move the tool to a writable directory. Windows UAC is not automatically invoked.
 
 ```sh
-python "patches/whpr_patcher.py" --apply /path/to/source/whpdm.zip "patches/WHPR_IPS.zip" normalized
+python patches/WHPR_Patcher.py --apply /path/to/WHP.zip
 ```
+
+See [patch instructions and private bundle generation](patches/README.md).
 
 ## ROM architecture
 
@@ -71,23 +74,19 @@ Each odd lane starts at base + 1. All sprite addresses remain unchanged; unoccup
 
 ### MAME
 
-Keep the normalized ZIP and XML together in a separate directory. Supply your own matching BIOS archive. Do not overwrite the installed MAME software list.
+Keep the generated ZIP and XML together in a separate directory. Supply your own matching BIOS archive. Do not overwrite the installed MAME software list.
 
 ```sh
-mame -hashpath normalized -rompath 'normalized;bios' -verifysoftware neogeo
-mame aes -bios unibios40 -cart whpdm -hashpath normalized -rompath 'normalized;bios'
-mame neogeo -bios unibios40 whpdm -hashpath normalized -rompath 'normalized;bios'
+mame -hashpath OUT -rompath 'OUT;bios' -verifysoftware neogeo
+mame aes -bios unibios40 -cart whpdm -hashpath OUT -rompath 'OUT;bios'
+mame neogeo -bios unibios40 whpdm -hashpath OUT -rompath 'OUT;bios'
 ```
 
 ### NeoSD / Geolith / MiSTer
 
-Create the `.neo` file from the verified MAME output:
+The patcher automatically creates `OUT/WHPR.neo`. To export a separately compiled set, use `tools/build/export_rom.py`.
 
-```sh
-python tools/build/export_rom.py normalized/whpdm.zip normalized/neogeo.xml neo-export
-```
-
-Use `neo-export/WHPR.neo`. The NEO v1 header is 4096 bytes, followed by P, S, M, V1, V2 and C, with declared sizes 0x900000, 0x20000, 0x40000, 0x800000, 0 and 0x4000000. Total: 85,331,968 bytes. For MiSTer, a suitable 128 MiB SDRAM configuration is recommended. Container layout and payload are verified; Geolith execution and NeoSD/MiSTer hardware remain unqualified.
+Use `OUT/WHPR.neo`. The NEO v1 header is 4096 bytes, followed by P, S, M, V1, V2 and C, with declared sizes 0x900000, 0x20000, 0x40000, 0x800000, 0 and 0x4000000. Total: 85,331,968 bytes. For MiSTer, a suitable 128 MiB SDRAM configuration is recommended. Container layout and payload are verified; Geolith execution and NeoSD/MiSTer hardware remain unqualified.
 
 ## Build from source
 
@@ -110,7 +109,7 @@ Distribute only the normalized output. The intermediate build directory and its 
 
 | Check | Status |
 |---|---|
-| IPS reconstruction | 24/24 components byte-identical, XML identical |
+| Updated patcher | 11 automated tests passed; verified intermediate-to-final reconstruction matches all 24 ROMs, XML and NEO exactly. New stock-WHP end-to-end test remains pending access to original archive. |
 | MAME 0.276 audit and AES/MVS startup | PASS |
 | Program banking | All eight 1 MiB windows verified |
 | Deathmatch arenas | Eight stage IDs, forced selection; comparative snapshots identical |
