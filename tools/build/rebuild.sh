@@ -94,5 +94,21 @@ assemble stg --defsym FIGHTRET=0x10028 "${symbols[@]}"
 section stg .c7 c7.bin
 python3 "$build/mkp.py"
 python3 "$build/check_build.py" archive "$root/hash/neogeo.xml" whpdm.zip
+# Le banc graphique doit reconnaître l'écriture du sol déplacée en ROM.
+# L'empreinte lie la carte de symboles au ZIP exact, même après une reconstruction.
+python3 - <<'PYMAP'
+import hashlib
+import json
+from pathlib import Path
+symbols = dict(token.split("=", 1) for token in Path("dm/b2syms.txt").read_text().split()
+               if "=" in token)
+pc = int(symbols["B2_RSLOW_WRITE"], 0)
+assert 0x2f8800 <= pc < 0x2fa000 and pc % 2 == 0
+Path("whpdm-raster.json").write_text(json.dumps({
+    "sha256": hashlib.sha256(Path("whpdm.zip").read_bytes()).hexdigest(),
+    "B2_RSLOW_WRITE": pc,
+}, indent=2) + "\n")
+PYMAP
+mv -fT -- whpdm-raster.json "$output/whpdm-raster.json"
 mv -fT -- whpdm.zip "$output/whpdm.zip"
 printf 'Construit : %s\n' "$output/whpdm.zip"
