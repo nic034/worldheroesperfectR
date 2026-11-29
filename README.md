@@ -15,7 +15,7 @@ A modification of **World Heroes Perfect** (ADK, 1995) for Neo Geo AES and MVS, 
 | Deathmatch rules | Single life bar, referee countdown, falls, recovery, 200-count timer, results and bonus |
 | Sound | WH2 mode-select voice and effects, SSG effects, 136 additional samples and four Deathmatch music tracks |
 | CPU opponent | Bounded movement and corner movement based on the WHP AI |
-| Captain Kidd hop | Five extra landing recovery frames; tested crouching HP loop is guardable |
+| Captain Kidd hop | Five extra landing recovery frames; tested crouching HP and standing HK loops are broken |
 | Jack dash LK | Four extra recovery frames on attack 0x072E; tested corner loop is guardable |
 | Gokuu throw | Unblockable final impact of the normal throw (attack 0x094D) |
 | Warm reset | Restore bank zero and clear Deathmatch/raster state |
@@ -42,7 +42,7 @@ Testing uses MAME 0.276, official Japanese and Asian AES BIOSes, official Europe
 | Boss progression | Two accelerated campaigns of 12 consecutive victories, Gokuu AES and Zeus MVS, through NEO-DIO |
 | MVS round-duration validation | 14 comparison sessions, 3 regression scenarios and ROM audit passed |
 | Jack anti-loop | AES/MVS NORMAL and DM targeted tests; first-hit damage preserved; 3 regression scenarios passed |
-| Kidd anti-loop | Seven targeted AES/MVS NORMAL/DM candidate sessions; first-hit damage preserved |
+| Kidd anti-loop | Crouching HP and standing HK targeted AES/MVS NORMAL/DM tests; first-hit damage preserved; jump escape verified |
 | Latest ROM audit | 24 components, MAME audit passed |
 
 See [the current boss qualification](docs/BOSS_ENDINGS_2026-11-29.md), [title and reset tests](docs/FULL_TITLE_AES_MVS_2026-11-29.md), [roster and random arenas](docs/ROSTER_RANDOM_2026-11-29.md) and [merge report](docs/MERGE_BRANCHES_2026-11-29.md).

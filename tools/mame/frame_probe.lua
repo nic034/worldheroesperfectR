@@ -24,7 +24,7 @@ return function(h)
  if os.getenv('WHPR_DUCK')=='1' then set(j2,2,'Down',true)end
  local r=(t-185)%period
  local fwd=right and 'Right' or 'Left';local back=right and 'Left' or 'Right'
- if os.getenv('ESCAPE')=='1' and hits>0 then set(j2,2,right and 'Right' or 'Left',true);set(j2,2,'Down',true) end
+ if os.getenv('ESCAPE')=='1' and hits>0 then if os.getenv('ESCAPE_JUMP')=='1' then set(j2,2,'Up',true);set(j2,2,'Down',false) else set(j2,2,right and 'Right' or 'Left',true);set(j2,2,'Down',os.getenv('WHPR_DUCK')=='1') end end
  if style=='ryoko' or style=='jack' then
   set(j1,1,fwd,r<2 or (r>=4 and r<12));set(j1,1,'Down',style=='ryoko' and r>=8 and r<12);set(j1,1,style=='ryoko' and 'B' or 'C',r>=8 and r<10)
  elseif style=='hanzou' then
@@ -37,7 +37,7 @@ return function(h)
   if s1==12 then set(j1,1,'A',true);set(j1,1,'B',true);phase=0
   elseif s1>=0x40 and s1<=0x8f then
    phase=0
-   if t-afterhit>=tonumber(os.getenv('ABC_DELAY') or '1') and t-afterhit<40 then set(j1,1,fwd,true);for _,k in ipairs({'A','B','C'})do set(j1,1,k,true)end end
+   if t-afterhit>=tonumber(os.getenv('ABC_DELAY') or '1') and t-afterhit<40 then set(j1,1,fwd,os.getenv('NEUTRAL')~='1');for _,k in ipairs({'A','B','C'})do set(j1,1,k,true)end end
   elseif s1==0x93 or s1==0x90 then
    if prevstate~=s1 then posef=t end;local dt=t-posef;local q=tonumber(os.getenv('BUFFER') or '5');set(j1,1,fwd,(dt>=q and dt<q+2) or dt>=q+4);phase=0
   elseif s1==5 or s1==9 or s1==7 or s1==4 then
@@ -46,7 +46,7 @@ return function(h)
   else phase=0 end
   prevstate=s1
  elseif style=='ryoko_fast' then
-  if s1==12 then set(j1,1,fwd,true);set(j1,1,'Down',true);set(j1,1,'B',true);phase=0
+  if s1==12 then set(j1,1,fwd,os.getenv('NEUTRAL')~='1');set(j1,1,'Down',true);set(j1,1,'B',true);phase=0
   elseif s1==0x5f then phase=0
   elseif s1==5 or s1==9 or s1==7 or s1==4 then
    if phase==0 then phase=1;phasef=t end
@@ -54,6 +54,17 @@ return function(h)
    set(j1,1,fwd,dt<2 or dt>=4)
    if dt>12 then phase=0 end
   else phase=0 end
+ elseif style=='kidd_hk' then
+  if s1>=0x40 and s1<0x90 then
+   local dt=t-afterhit;if dt>=0 then set(j1,1,'Down',true);set(j1,1,back,true)end;local q=tonumber(os.getenv('ABC_DELAY') or '16')
+   if dt>=q and dt<40 and (dt-q)%4<2 then set(j1,1,'Down',true);if os.getenv('HOP_BACK')=='1' then set(j1,1,back,true) end;for _,k in ipairs({'A','B','C'})do set(j1,1,k,true)end end
+  elseif s1>=0x90 and s1<0xa0 then
+   if prevstate~=s1 then posef=t end
+   if t-posef>=4 and (t-posef)%4<2 then set(j1,1,'C',true);set(j1,1,'D',true)end
+  else
+   if t%6<2 then set(j1,1,'C',true);set(j1,1,'D',true)end
+  end
+  prevstate=s1
  elseif style=='kidd_pulse' then
   set(j1,1,'Down',true)
   if s1>=0x40 and s1<0x90 then
@@ -83,6 +94,15 @@ return function(h)
    if t-posef>=tonumber(os.getenv('HOP_DELAY') or '5') then set(j1,1,'Down',true);set(j1,1,'A',true);set(j1,1,'B',true) end
   else set(j1,1,'Down',true);set(j1,1,'A',true);set(j1,1,'B',true) end
   prevstate=s1
+ elseif style=='muscle_charge' then
+  local dt=(t-185)%period
+  if dt<period-5 then
+   set(j1,1,back,true);set(j1,1,'Down',true)
+   if dt>=8 and dt<12 then set(j1,1,'C',true) end
+   if dt>=24 and dt<28 then set(j1,1,'D',true) end
+  else
+   set(j1,1,fwd,true);set(j1,1,'C',dt>=period-3)
+  end
  elseif style=='muscle' then
   -- Charge back, then forward+C. Follow with crouching weak/medium kicks.
   set(j1,1,back,r<period-4 and r>=20);set(j1,1,fwd,r>=period-4);set(j1,1,'Down',r<period-4);set(j1,1,'C',r==2 or r==period-3);set(j1,1,'D',r==10)

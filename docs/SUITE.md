@@ -20,7 +20,8 @@
 - [x] Reproduce Jack's dash LK corner loop and add four frames of recovery; targeted AES/MVS tests passed. [Report](ANTI_LOOPS_2026-11-29.md).
 - [ ] Expand Jack matchup, side and legitimate combo validation.
 - [x] Reproduce Captain Kidd's crouching HP hop loop and add five landing recovery frames; seven selected AES/MVS scenarios passed. [Report](ANTI_LOOPS_KIDD_2026-11-29.md).
-- [ ] Expand Kidd validation (standing HK, opponents, side, legitimate combo links).
+- [x] Reproduce standing HK hop loop and verify existing five-frame fix, including actual jump escape. [Report](ANTI_LOOPS_KIDD_HK_2026-11-29.md).
+- [ ] Expand Kidd validation (other opponents, side, legitimate combo links).
 - [ ] Reproduce the reported NEO-DIO, Hanzou, Muscle Power and Ryoko infinite loops. Prefer targeted recovery, cancel and pushback corrections over a global combo cap; measure against stock.
 - [ ] Audit boss hitboxes and projectile priority; distinguish intended mechanics from defects.
 - [x] Reject out-of-range MVS round duration before BCD conversion; preserve valid settings (14 comparison sessions, 3 regression tests). See [stock bug audit](KNOWN_BUGS_2026-11-29.md).
