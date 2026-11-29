@@ -2,6 +2,10 @@
 
 Le titre, le MODE SELECT et ses sons sont intégrés. Place réduite le 27/11 (archive 24,2 → 19,8 Mo, voir [DEATHMATCH_COMBAT.md](DEATHMATCH_COMBAT.md#place-2711)). Le combat dispose des huit stages, des pièges, de la perspective du sol, de la barre de vie unique, du compte de l'arbitre, du relevé, de l'intro, du bonus et de la musique de WH2. Les mesures et les essais précédents sont consignés dans [DEATHMATCH_COMBAT.md](DEATHMATCH_COMBAT.md).
 
+## Derniers retours utilisateur
+
+[Correctifs et résultats](BUGFIX_TITLE_2026-11-29.md) : reset, compte de dix secondes, titre animé. Le public du ring, le clignotement en combat et la validation de toutes les bulles de victoire restent ouverts.
+
 ## Qualification du main fusionné (29/11)
 
 [Build complet et résultats](BUILD_2026-11-29.md) : 38/38 scénarios MAME 0.276, audit ROM positif, 10 191 écritures B2_RSLOW et zéro corruption sur 10 363 reprises VRAM surveillées. La perspective reste perfectible : 2 414 lignes en écart de plus de 2 px sur 307 919, avec un maximum de 105 px en haut de l'image (stage 0x18). Priorités : comparer avant/après et WH2 aux mêmes positions, mesurer la charge raster et A6, tester visuellement puis sur cartouche. La softlist de distribution est actualisée.
