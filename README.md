@@ -84,16 +84,23 @@ python3 tools/mame/test_modes.py --background --rompath 'build;work'
 
 The qualification launcher requires a new output directory and produces logs, a status file and checksums. The 38-scenario suite does not cover every visual defect or every boss ending. The additional Lua drivers include `test_title.lua`, `test_start.lua`, `test_reboot.lua`, `random_stage.lua`, `fine_visual.lua` and `solo_visual.lua`. Use the exact BIOS and ROM revision described in each report.
 
-### IPS patches
+### IPS patcher (Windows / Linux)
 
-The existing binary patch directory predates the current build and must not be used for this revision. Generate a new local pack using the original WHP archive (not the normalized work archive unless the manifest matches):
+The obsolete binary patch files have been removed from the current branch. Use the [English GUI patcher](patch%20ips/whpr_patcher.py) and the matching local `WHPR_IPS.zip` pack instead. Keep both files in the same folder, double-click the Python script, select the original WHP ZIP and a fresh output directory, then click **PATCH & VERIFY ROM**.
+
+Python 3.9+ with Tkinter is sufficient; no third-party packages or compiler are needed to apply the patches. The GUI verifies all 24 output components against the manifest and MAME software list, refuses to overwrite existing files and leaves the original archive unchanged. It outputs `whpdm.zip` and `neogeo.xml`.
+
+The current 19-patch bundle was rebuilt and successfully applied to the original archive supplied by the owner. All 24 components match the latest corner-fix build byte for byte; the GUI button test and MAME audit passed. The bundle is supplied separately (not uploaded through the connector). Its SHA-256 is `feceea902bed6c8d2996276c22ea1034a53a654a20f4ad26d50dd268118666d1`.
+
+To regenerate a pack from your own original WHP and the compiled build:
 
 ```sh
 python3 tools/build/mkips.py creer /path/whp.zip build/whpdm.zip ips-new
-python3 tools/build/mkips.py appliquer /path/whp.zip ips-new rebuilt/whpdm.zip
+python3 -m zipfile -c WHPR_IPS.zip ips-new/*.ips ips-new/manifeste.json ips-new/neogeo.xml ips-new/vide.bin
+python3 "patch ips/whpr_patcher.py" --apply /path/whp.zip WHPR_IPS.zip rebuilt
 ```
 
-Create the output parent directory first. The patch manifest checks every reconstructed component's size, CRC32 and SHA-1. New files are patched from an empty file. Patches may contain original game data, so use them with your own ROMs. The new GUI patcher and refreshed pack are described separately when published.
+Use the exact original archive variant matching the manifest CRCs. The normalized work ZIP is not necessarily interchangeable. Patches contain game data: keep them for personal use with your own ROMs. See the [patcher instructions](patch%20ips/README.md).
 
 ## Technical overview
 

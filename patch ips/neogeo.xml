@@ -12,15 +12,15 @@
 		<sharedfeat name="compatibility" value="MVS,AES" />
 		<part name="cart" interface="neo_cart">
 			<dataarea name="maincpu" width="16" endianness="big" size="0x900000">
-				<rom loadflag="load16_word_swap" name="090-p1.p1" offset="0x100000" size="0x100000" crc="6b1fe21e" sha1="8dc82fa1ff67fff5fb8baa2405e4bacf8e04d61e" />   
+				<rom loadflag="load16_word_swap" name="090-p1.p1" offset="0x100000" size="0x100000" crc="b09d3f89" sha1="6576d588f289124590cb67f09f47e0e3a44c0390" />   
 				<rom size="0x100000" offset="0x000000" loadflag="continue" />
-				<rom loadflag="load16_word_swap" name="dm-p2.p2" offset="0x200000" size="0x700000" crc="276981c7" sha1="cc95d0050089d9df235bd4076ce230f923c78dde" />
+				<rom loadflag="load16_word_swap" name="dm-p2.p2" offset="0x200000" size="0x700000" crc="09584b2c" sha1="2eb8767cf0327dfc2c3755005bb65bd8cdd156ce" />
 			</dataarea>
 			<dataarea name="fixed" size="0x040000">
-				<rom offset="0x000000" size="0x020000" name="090-s1.s1" crc="457409e6" sha1="c7dbcf926a73d518c7c0bfe30fc6d0623e7f5382" />   
+				<rom offset="0x000000" size="0x020000" name="090-s1.s1" crc="4a2b507a" sha1="e139c1c28baa3c021e136f9eea07f24b6804c64f" />   
 			</dataarea>
 			<dataarea name="audiocpu" size="0x040000">
-				<rom offset="0x000000" size="0x040000" name="dm-m1.m1" crc="06db8e2c" sha1="42a8f2172a21305480e18186c2da3cc042148747" />   
+				<rom offset="0x000000" size="0x040000" name="dm-m1.m1" crc="01b86a05" sha1="aa31aa5059d0a9f83ab8b98a6360430f9dea0bcd" />   
 			</dataarea>
 			<dataarea name="ymsnd:adpcma" size="0x800000">
 				<rom name="090-v1.v1" offset="0x000000" size="0x200000" crc="30cf2709" sha1="d1845033f16de2470afd3858ee0efb45176d9ed7" />   
@@ -34,8 +34,8 @@
 				<rom loadflag="load16_byte" name="064-c3.c3" offset="0x800000" size="0x200000" crc="436d1b31" sha1="059776d77b91377ed0bcfc278802d659c917fc0f" />    
 				<rom loadflag="load16_byte" name="064-c4.c4" offset="0x800001" size="0x200000" crc="f9c8dd26" sha1="25a9eea1d49b21b4a988beb32c25bf2f7796f227" />    
 				
-				<rom loadflag="load16_byte" name="dm-c9.c9" offset="0xc00000" size="0x1000" crc="57c9b43a" sha1="2aafc37658987fa4744b3ff4f77be7260e5ac5c3" />
-				<rom loadflag="load16_byte" name="dm-c10.c10" offset="0xc00001" size="0x1000" crc="1bfdc10d" sha1="6a494660d74c323a47cd373d509dfd7c3aaef360" />
+				<rom loadflag="load16_byte" name="dm-c9.c9" offset="0xc00000" size="0x8d00" crc="46bbeb00" sha1="210245e4c570365bcd9d6c37f073638eb20684bb" />
+				<rom loadflag="load16_byte" name="dm-c10.c10" offset="0xc00001" size="0x8d00" crc="1410720a" sha1="dc5af3e54a01517454d2a2538f7683f4ad42d07d" />
 				<rom loadflag="load16_byte" name="064-c5.c5" offset="0x1000000" size="0x200000" crc="8e34a9f4" sha1="67b839b426ef3fad0a85d951fdd44c0a45c55226" />   
 				<rom loadflag="load16_byte" name="064-c6.c6" offset="0x1000001" size="0x200000" crc="a43e4766" sha1="54f282f2b1ff2934cca7acbb4386a2b99a29df3a" />   
 				
