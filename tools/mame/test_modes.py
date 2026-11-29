@@ -1,6 +1,8 @@
 """Teste le MODE SELECT, les stages et les pièges Deathmatch sous MAME AES."""
 
 import argparse
+import hashlib
+import json
 import os
 import re
 import shutil
@@ -44,7 +46,22 @@ TOSS_CASES = {"toss_d0": ("toss", 0), "toss_d7": ("toss", 7), "toss_d13": ("toss
 BACKGROUND_CASES = tuple(f"decor_{stage:02x}" for stage in range(0x15, 0x1d))
 
 
-def run_scenario(name, executable, rompath, output, timeout):
+def raster_write_pc(paths):
+    """Ne jamais utiliser un symbole d'une autre construction."""
+    for directory in paths:
+        for archive in (directory / "whpdm.zip", directory / "neogeo" / "whpdm.zip"):
+            if archive.is_file():
+                metadata = json.loads(archive.with_name("whpdm-raster.json").read_text())
+                if metadata["sha256"] != hashlib.sha256(archive.read_bytes()).hexdigest():
+                    raise ValueError("empreinte ZIP différente de whpdm-raster.json")
+                pc = metadata["B2_RSLOW_WRITE"]
+                if type(pc) is not int or not 0x2f8800 <= pc < 0x2fa000 or pc % 2:
+                    raise ValueError("adresse B2_RSLOW_WRITE invalide")
+                return pc
+    raise ValueError("whpdm.zip introuvable dans --rompath")
+
+
+def run_scenario(name, executable, rompath, output, timeout, raster_pc=None):
     stage_case = TRAP_CASES.get(name, name)
     if name == NORMAL_MATCH:
         env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_normal.lua"), WHPR_REFERENCE="0")
@@ -54,7 +71,8 @@ def run_scenario(name, executable, rompath, output, timeout):
                    D=str(delay), TAG=name, OUT=str(output / f"{name}.csv"))
     elif name in BACKGROUND_CASES:
         env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "bgcheck.lua"), GAME="whp",
-                   S=name.removeprefix("decor_"), OUT="decor", TAG=name)
+                   S=name.removeprefix("decor_"), OUT=str(output / f"{name}-details"), TAG=name,
+                   WHPR_RSLOW_PC=f"{raster_pc:x}")
     elif name in SERIES_CASES:
         env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_series.lua"), WHPR_SERIES_CASE=name)
     elif name in MUSIC_CASES:
@@ -156,10 +174,16 @@ def main():
     if args.music:
         selected.extend(MUSIC_CASES)
     selected = list(dict.fromkeys(selected or SCENARIOS))
+    raster_pc = None
+    if any(name in BACKGROUND_CASES for name in selected):
+        try:
+            raster_pc = raster_write_pc(paths)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            parser.error(f"reconstruire le set et sa carte raster : {exc}")
     outcomes = set()
     for name in selected:
         log = output / f"{name}.log"
-        error = run_scenario(name, str(Path(executable).resolve()), rompath, output, args.timeout)
+        error = run_scenario(name, str(Path(executable).resolve()), rompath, output, args.timeout, raster_pc)
         if error is None and name in TOSS_CASES and TOSS_CASES[name][0] == "toss":
             modes = re.findall(r"^SORTIE f[0-9]+ DMFLAG=([01]) ", log.read_text(errors="replace"), re.MULTILINE)
             if len(modes) == 1:
