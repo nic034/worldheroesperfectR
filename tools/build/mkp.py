@@ -104,6 +104,15 @@ assert lo[0x5d500:0x5d504] == H('0005d52c')
 assert lo[0x5d52c+4*(10*0x180+0x92):0x5d52c+4*(10*0x180+0x93)] == H('000af878')
 assert lo[0xaf8d2:0xaf8f8] == H('382002200001ffdc00110000fffe0705382002200001fff80101fff401010000fffcffffffff')
 patch(0xaf8e0,H('0c05'),H('0705'))
+# Hanzou (ID 2): four grounded ABC pose scripts share the short first
+# phase. Delay the first available dash cancel by four frames in each
+# direction; leave normal attacks, damage, hitstun and aerial ABC unchanged.
+assert lo[0x5d500:0x5d504] == H('0005d52c')
+assert lo[0x5d52c+4*(0x180+0x8f):0x5d52c+4*(0x180+0x95)] == H('00079440000794400007947000079470000794a0000794d2')
+for pose in (0x79440,0x79470,0x794a0,0x794d2):
+    assert lo[pose:pose+2] in (H('a110'),H('a130'))
+    assert lo[pose+6:pose+18] == H('fff0fca9fff80101fff40101')
+    patch(pose+18,H('000c'),H('0008'))
 hi=apply_roster(lo,hi)
 zeus_c9,zeus_c10=portrait_bytes(work / "whp.zip")
 p1=word_swap(hi+bytes(lo))

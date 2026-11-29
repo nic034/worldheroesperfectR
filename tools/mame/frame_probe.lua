@@ -19,7 +19,7 @@ return function(h)
  out:write(table.concat({t,s1,s2,m:read_u16(0x1060f8),m:read_u16(0x1061f8),m:read_u8(0x10600c),m:read_u8(0x10610c),m:read_u16(0x106068),m:read_u16(0x106168),m:read_u8(0x106045)&127,m:read_u8(0x106145)&127,m:read_u8(0x1060d6),m:read_u8(0x1061d6),x1,x2,m:read_u16(0x100000),m:read_u16(0x100100),m:read_u8(0x106000),m:read_u8(0x106100),m:read_u8(0x106a18),m:read_u8(0x106135)},',')..'\n')
  -- Move both right to a corner before executing a scripted loop.
  for _,k in ipairs({'Left','Right','Up','Down','A','B','C','D'})do set(j1,1,k,false);set(j2,2,k,false)end
- if t<160 then set(j1,1,'Right',true);set(j2,2,'Right',true);return end
+ if t<160 then set(j1,1,'Right',t>=tonumber(os.getenv('APPROACH_DELAY') or '0'));set(j2,2,'Right',true);return end
  if t<185 then return end
  if os.getenv('WHPR_DUCK')=='1' then set(j2,2,'Down',true)end
  local r=(t-185)%period
@@ -94,6 +94,35 @@ return function(h)
    if t-posef>=tonumber(os.getenv('HOP_DELAY') or '5') then set(j1,1,'Down',true);set(j1,1,'A',true);set(j1,1,'B',true) end
   else set(j1,1,'Down',true);set(j1,1,'A',true);set(j1,1,'B',true) end
   prevstate=s1
+ elseif style=='hanzou_buffer' then
+  local hk=os.getenv('HK')=='1'; local a,b=hk and 'C' or 'A',hk and 'D' or 'B'
+  if s1==12 then
+   if prevstate~=12 then phasef=t end
+   set(j1,1,fwd,true)
+   if t-phasef>=tonumber(os.getenv('DASH_WAIT') or '0') then set(j1,1,a,true);set(j1,1,b,true)end
+  elseif s1>=0x40 and s1<=0x8f then
+   local dt=t-afterhit
+   if dt>=tonumber(os.getenv('ABC_DELAY') or '1') and dt<32 then
+    local dir=os.getenv('ABC_DIR') or (os.getenv('NEUTRAL')=='1' and 'neutral' or 'forward');set(j1,1,fwd,dir=='forward' or dir=='downforward');set(j1,1,back,dir=='back' or dir=='downback');set(j1,1,'Down',dir=='down' or dir=='downback' or dir=='downforward');for _,k in ipairs({'A','B','C'})do set(j1,1,k,true)end
+   end
+  else
+   set(j1,1,fwd,(t%4)<2)
+  end
+  prevstate=s1
+ elseif style=='ryoko_buffer' then
+  local q=tonumber(os.getenv('BUFFER') or '10')
+  if s1==95 then
+   local dt=t-afterhit
+   if hitcode==0x04be and dt>=q then set(j1,1,fwd,(dt-q)%4<2) end
+  elseif s1==12 then
+   set(j1,1,fwd,true);set(j1,1,'Down',true);set(j1,1,'B',true)
+  else
+   set(j1,1,fwd,(t%4)<2)
+  end
+ elseif style=='muscle_isolate' then
+  local dt=(t-185)%period
+  if dt<period-8 then set(j1,1,back,true);set(j1,1,'Down',os.getenv('CHARGE_STAND')~='1')
+  else set(j1,1,fwd,true);set(j1,1,os.getenv('BUTTON') or 'C',dt>=period-6) end
  elseif style=='muscle_charge' then
   local dt=(t-185)%period
   if dt<period-5 then

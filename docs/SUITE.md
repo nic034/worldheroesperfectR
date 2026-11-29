@@ -22,7 +22,9 @@
 - [x] Reproduce Captain Kidd's crouching HP hop loop and add five landing recovery frames; seven selected AES/MVS scenarios passed. [Report](ANTI_LOOPS_KIDD_2026-11-29.md).
 - [x] Reproduce standing HK hop loop and verify existing five-frame fix, including actual jump escape. [Report](ANTI_LOOPS_KIDD_HK_2026-11-29.md).
 - [ ] Expand Kidd validation (other opponents, side, legitimate combo links).
-- [ ] Reproduce the reported NEO-DIO, Hanzou, Muscle Power and Ryoko infinite loops. Prefer targeted recovery, cancel and pushback corrections over a global combo cap; measure against stock.
+- [x] Reproduce Hanzou Dash HK ABC dizzy loop and add four frames to each grounded ABC pose; targeted AES/MVS NORMAL/DM scenarios passed. [Report](ANTI_LOOPS_HANZOU_2026-11-29.md).
+- [ ] Expand Hanzou validation (Dash HP, legitimate ABC links, both sides and matchups).
+- [ ] Reproduce the reported NEO-DIO, Muscle Power and Ryoko infinite loops. Muscle Bomber attack 0x0110 confirmed; buffered Ryoko trials remain defendable. Prefer targeted recovery, cancel and pushback corrections over a global combo cap; measure against stock.
 - [ ] Audit boss hitboxes and projectile priority; distinguish intended mechanics from defects.
 - [x] Reject out-of-range MVS round duration before BCD conversion; preserve valid settings (14 comparison sessions, 3 regression tests). See [stock bug audit](KNOWN_BUGS_2026-11-29.md).
 - [ ] Investigate remaining MVS backup RAM symptoms, other invalid soft-DIP values, projectile reflection and introduction tile corruption. CD-specific crashes are reference-only, not cartridge bugs.

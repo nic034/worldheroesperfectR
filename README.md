@@ -15,6 +15,7 @@ A modification of **World Heroes Perfect** (ADK, 1995) for Neo Geo AES and MVS, 
 | Deathmatch rules | Single life bar, referee countdown, falls, recovery, 200-count timer, results and bonus |
 | Sound | WH2 mode-select voice and effects, SSG effects, 136 additional samples and four Deathmatch music tracks |
 | CPU opponent | Bounded movement and corner movement based on the WHP AI |
+| Hanzou grounded ABC | Four extra first-phase recovery frames on all four pose scripts; tested Dash HK dizzy loop broken |
 | Captain Kidd hop | Five extra landing recovery frames; tested crouching HP and standing HK loops are broken |
 | Jack dash LK | Four extra recovery frames on attack 0x072E; tested corner loop is guardable |
 | Gokuu throw | Unblockable final impact of the normal throw (attack 0x094D) |
@@ -43,6 +44,7 @@ Testing uses MAME 0.276, official Japanese and Asian AES BIOSes, official Europe
 | MVS round-duration validation | 14 comparison sessions, 3 regression scenarios and ROM audit passed |
 | Jack anti-loop | AES/MVS NORMAL and DM targeted tests; first-hit damage preserved; 3 regression scenarios passed |
 | Kidd anti-loop | Crouching HP and standing HK targeted AES/MVS NORMAL/DM tests; first-hit damage preserved; jump escape verified |
+| Hanzou anti-loop | Targeted AES/MVS NORMAL/DM, four ABC directions; initial damage unchanged; 3/3 regression tests |
 | Latest ROM audit | 24 components, MAME audit passed |
 
 See [the current boss qualification](docs/BOSS_ENDINGS_2026-11-29.md), [title and reset tests](docs/FULL_TITLE_AES_MVS_2026-11-29.md), [roster and random arenas](docs/ROSTER_RANDOM_2026-11-29.md) and [merge report](docs/MERGE_BRANCHES_2026-11-29.md).
@@ -96,7 +98,7 @@ The obsolete binary patch files have been removed from the current branch. Use t
 
 Python 3.9+ with Tkinter is sufficient; no third-party packages or compiler are needed to apply the patches. The GUI verifies all 24 output components against the manifest and MAME software list, refuses to overwrite existing files and leaves the original archive unchanged. It outputs `whpdm.zip` and `neogeo.xml`.
 
-The current 19-patch bundle was rebuilt and successfully applied to the original archive supplied by the owner. All 24 components match the latest Captain Kidd recovery-fix build byte for byte; CLI reconstruction and MAME audit passed (GUI button tested on the previous bundle). The bundle is supplied separately (not uploaded through the connector). Its SHA-256 is `f7408ed69ffefa0233a9296637473b023476e8a86ed106a44e9008450abe09ee`.
+The current 19-patch bundle was rebuilt and successfully applied to the original archive supplied by the owner. All 24 components match the latest Hanzou ABC recovery-fix build byte for byte; CLI reconstruction and MAME audit passed (GUI button tested on the previous bundle). The bundle is supplied separately (not uploaded through the connector). Its SHA-256 is `1771ff71d163a962e05d3e9ef74bb9666e5eb65df83235131f31fdf4b3eddcf5`.
 
 To regenerate a pack from your own original WHP and the compiled build:
 
