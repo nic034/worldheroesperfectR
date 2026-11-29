@@ -12,9 +12,9 @@
 		<sharedfeat name="compatibility" value="MVS,AES" />
 		<part name="cart" interface="neo_cart">
 			<dataarea name="maincpu" width="16" endianness="big" size="0x900000">
-				<rom loadflag="load16_word_swap" name="090-p1.p1" offset="0x100000" size="0x100000" crc="7e5e7c90" sha1="50248d48b665e936302c8680771fe445f7147b1f" />   
+				<rom loadflag="load16_word_swap" name="090-p1.p1" offset="0x100000" size="0x100000" crc="b09d3f89" sha1="6576d588f289124590cb67f09f47e0e3a44c0390" />   
 				<rom size="0x100000" offset="0x000000" loadflag="continue" />
-				<rom loadflag="load16_word_swap" name="dm-p2.p2" offset="0x200000" size="0x700000" crc="283bf946" sha1="caaa4aa53af8a654afca4ace538f0003dadec116" />
+				<rom loadflag="load16_word_swap" name="dm-p2.p2" offset="0x200000" size="0x700000" crc="09584b2c" sha1="2eb8767cf0327dfc2c3755005bb65bd8cdd156ce" />
 			</dataarea>
 			<dataarea name="fixed" size="0x040000">
 				<rom offset="0x000000" size="0x020000" name="090-s1.s1" crc="4a2b507a" sha1="e139c1c28baa3c021e136f9eea07f24b6804c64f" />   

@@ -151,12 +151,22 @@ B2_RES: move.b  (0x105f07-0x108000)(%a6),%d0            | WH2 0xC33A : C46 = 2 -
         jsr     0x45fd4
 8:      andi    #0,%ccr
 9:      rts
-5:      move.w  (0x100002-0x108000)(%a6),%d0            | joueur 1 dans son coin (x <= $4104 + 0x800) ?
+| Time Over: assign corners by actual spatial order, not player identity.
+| Crossed fighters otherwise push against each other indefinitely.
+5:      move.w  (0x100002-0x108000)(%a6),%d0
+        cmp.w   (0x100102-0x108000)(%a6),%d0
+        bls.s   .Lres_left
+        move.w  (0x100102-0x108000)(%a6),%d0
+.Lres_left:
         move.w  0x4104(%a6),%d1
         addi.w  #0x800,%d1
         cmp.w   %d1,%d0
         bhi.s   8b
-        move.w  (0x100102-0x108000)(%a6),%d0            | joueur 2 dans son coin (x >= $4106 - 0x800) ?
+        move.w  (0x100102-0x108000)(%a6),%d0
+        cmp.w   (0x100002-0x108000)(%a6),%d0
+        bcc.s   .Lres_right
+        move.w  (0x100002-0x108000)(%a6),%d0
+.Lres_right:
         move.w  0x4106(%a6),%d1
         addi.w  #0xf800,%d1
         cmp.w   %d1,%d0
@@ -322,8 +332,16 @@ B2_PIN: jsr     0x200292
         move.w  0(%a5),%d0              | C46 = 2 : au sol, marcher vers son coin
         cmp.w   0x4102(%a6),%d0
         bhi.s   9f
+        move.w  2(%a5),%d0              | nearest outer corner; tie: P1 left
         tst.b   0x6005(%a5)
-        bne.s   1f
+        bne.s   .Lpin_p2
+        cmp.w   (0x100102-0x108000)(%a6),%d0
+        bhi.s   1f
+        bra.s   .Lpin_left
+.Lpin_p2:
+        cmp.w   (0x100002-0x108000)(%a6),%d0
+        bcc.s   1f
+.Lpin_left:
         move.w  0x4104(%a6),%d0
         addi.w  #0x480,%d0
         cmp.w   2(%a5),%d0
