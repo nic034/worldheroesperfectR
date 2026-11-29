@@ -16,6 +16,10 @@ bash tools/build/qualify.sh work qualification-20261129
 
 Utiliser un dossier de sortie neuf. `candidate/whpdm.zip` est un candidat tant que `STATUS` n'indique pas PASS. Le fichier `whpdm-raster.json` généré avec le ZIP doit rester à côté de celui-ci pour les essais de décor; son SHA-256 empêche de mélanger les symboles de deux builds. Les détails et captures de décor sont conservés sous `logs/mame-tests`. Aucun binaire ou patch issu des ROM n'est ajouté au dépôt. `dist/neogeo.xml` correspond au build qualifié du 29/11 (audit MAME réussi).
 
+## Dernière ROM : correctifs et titre animé (29/11/2026)
+
+[Rapport du build](docs/BUGFIX_TITLE_2026-11-29.md) : reset P2 et position du chiffre 1 corrigés; R de 16 × 38 pixels avec reflet blanc. Le XML de distribution correspond au ZIP compilé. Audit MAME, six scénarios ciblés et reset passent sur le nouveau build; le candidat gameplay précédent passe les 38 scénarios. Les anomalies du public, du clignotement et des bulles de victoire restent en diagnostic.
+
 ## État du portage
 
 | Élément | État |
@@ -39,7 +43,7 @@ WHP est construit sur **le même moteur que WH2** (mêmes routines d'objets, mê
 - **Changement de contexte** : la RAM touchée par l'écran WH2 (~1,1 Ko, mesurée sous MAME) est sauvegardée en 0x105000 puis rendue à WHP ; l'état vivant de WHP est conservé (joueurs en jeu $3408, langue $3006, minuterie $422C).
 - **Résultat** : `0x105F00` = 0 NORMAL GAME / 1 DEATH MATCH ; `0x105F01` = choix par joueur.
 - **Tuiles WH2** dans la C-ROM à +0x2000000 ; 61 points d'écriture de tuiles du moteur WH2 passent par des trampolines (bit 18 du numéro de tuile).
-- **R du titre** : 2 sprites (378-379) écrits à chaque image de la boucle titre (crochet 0x1AE24), tuiles 0x18000-0x18005 (C-ROM 0xC00000).
+- **R du titre** : 1 sprite (378) écrit à chaque image de la boucle titre (crochet 0x1AE24), tuiles 0x18000-0x18005 (C-ROM 0xC00000).
 
 Détails : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
