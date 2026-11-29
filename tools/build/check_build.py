@@ -91,7 +91,7 @@ def input_errors(work, sizes):
         if name.startswith("wh2-c"):
             required[f"c/{name}"] = 0x200000       # entrées complètes ; l'archive reçoit des fichiers élagués (mkp.py)
         elif name.startswith("dm-c"):
-            required[f"c/{name}"] = size
+            required[f"c/{name}"] = size - 0x100  # four Zeus tiles added at final packaging
         else:
             original[name] = size
 

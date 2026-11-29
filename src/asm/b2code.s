@@ -772,7 +772,13 @@ B2_STAGE:
         tst.b   (STRK2-0x108000)(%a6)
         beq.s   1f                      | aucune série : joueur 2
         lea     (0x106004-0x108000)(%a6),%a0            | série du joueur 2 seule : personnage du joueur 1
-1:      moveq   #0,%d0
+1:      | Les trois combattants debloques n'ont pas de decor DM attitre.
+        | Tirage natif si l'un des deux participe, en solo comme en versus.
+        cmpi.b  #17,(0x106004-0x108000)(%a6)
+        bcc.s   3f
+        cmpi.b  #17,(0x106104-0x108000)(%a6)
+        bcc.s   3f
+        moveq   #0,%d0
         move.b  (%a0),%d0
         subq.b  #1,%d0
         cmpi.b  #14,%d0

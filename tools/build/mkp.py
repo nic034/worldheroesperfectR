@@ -4,6 +4,10 @@ import zipfile
 from pathlib import Path
 
 from rd import images, word_swap
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"art"))
+from roster import apply_roster, portrait_bytes
+from apply_gokuu import apply as fix_gokuu_guard
 
 work = Path(os.environ['WHPR_WORK_DIR'])
 whp_low, hi = images('whp')
@@ -80,6 +84,9 @@ patch(0x4d9c2,T(SW['th_dmg'])+H('6510604c')+H('1d7c002030b04e75')+H('4e71')*3,H(
 patch(0x4d9ea,T(0x4d9cc),H('1d7c002030b0'))       # K.-O. : éclair de palette WHP ($30B0 = 0x20) ; relais 0x4D9CC (nops morts) ; en DM : aucun (WH2)
 for a,new,old in json.load(open('dm_patches.json'))['patches']:
     patch(a,H(new),H(old) if old else None)
+fix_gokuu_guard(lo)
+hi=apply_roster(lo,hi)
+zeus_c9,zeus_c10=portrait_bytes(work / "whp.zip")
 p1=word_swap(hi+bytes(lo))
 bank1=open('bank1.bin','rb').read()
 banks=b''.join(open(f'bank{n}.bin','rb').read() for n in range(2,8))
@@ -112,7 +119,7 @@ with zipfile.ZipFile(work / 'whp.zip') as src, zipfile.ZipFile('whpdm.zip','w',z
                 o0,o1=(a-0x8000*k)*64,(b-0x8000*k+1)*64; assert o1<=n,('plage gardée au-delà de la taille',hex(a),hex(b))
                 out[o0:o1]=cdat[o0:o1]
             z.writestr(f'wh2-c{c}.c{c}',bytes(out))
-    z.writestr('dm-c9.c9',(work / 'c/dm-c9.c9').read_bytes()); z.writestr('dm-c10.c10',(work / 'c/dm-c10.c10').read_bytes())
+    z.writestr('dm-c9.c9',(work / 'c/dm-c9.c9').read_bytes()+zeus_c9); z.writestr('dm-c10.c10',(work / 'c/dm-c10.c10').read_bytes()+zeus_c10)
     z.writestr('dm-m1.m1',open('c/dm-m1.m1','rb').read()); z.writestr('dm-v4.v4',open('c/dm-v4.v4','rb').read())
     z.writestr('090-p1.p1',p1); z.writestr('dm-p2.p2',p2)
 print('ok')

@@ -34,8 +34,8 @@
 				<rom loadflag="load16_byte" name="064-c3.c3" offset="0x800000" size="0x200000" />    <!-- mask rom TC5316200 -->
 				<rom loadflag="load16_byte" name="064-c4.c4" offset="0x800001" size="0x200000" />    <!-- mask rom TC5316200 -->
 				<!-- 0c00000-0ffffff empty -->
-				<rom loadflag="load16_byte" name="dm-c9.c9" offset="0xc00000" size="0x8c00" />
-				<rom loadflag="load16_byte" name="dm-c10.c10" offset="0xc00001" size="0x8c00" />
+				<rom loadflag="load16_byte" name="dm-c9.c9" offset="0xc00000" size="0x8d00" />
+				<rom loadflag="load16_byte" name="dm-c10.c10" offset="0xc00001" size="0x8d00" />
 				<rom loadflag="load16_byte" name="064-c5.c5" offset="0x1000000" size="0x200000" />   <!-- mask rom TC5316200 -->
 				<rom loadflag="load16_byte" name="064-c6.c6" offset="0x1000001" size="0x200000" />   <!-- mask rom TC5316200 -->
 				<!-- 1400000-17fffff empty -->
