@@ -110,12 +110,12 @@ def normalize(rom, xml, out, reference=None):
     neo=bytes(header)+p+s+m+v+c64
     ET.indent(root); text='<?xml version="1.0"?>\n<!DOCTYPE softwarelist SYSTEM "softwarelist.dtd">\n'+ET.tostring(root,encoding='unicode')+'\n'
     out=Path(out);out.mkdir(parents=True,exist_ok=True)
-    names=('whpdm.zip','neogeo.xml','WHPDM_normalized.neo')
+    names=('whpdm.zip','neogeo.xml','WHPR.neo')
     require(not any((out/n).exists() for n in names),'Refusing to overwrite output')
     with zipfile.ZipFile(out/'whpdm.zip','x',zipfile.ZIP_DEFLATED) as z:
         for n,b in new.items():z.writestr(n,b)
     (out/'neogeo.xml').write_text(text,encoding='utf-8')
-    with (out/'WHPDM_normalized.neo').open('xb') as f:f.write(neo)
+    with (out/'WHPR.neo').open('xb') as f:f.write(neo)
     read_set(out/'whpdm.zip',out/'neogeo.xml')
     print('PASS: 24 verified components; NEO SHA256',hashlib.sha256(neo).hexdigest())
 

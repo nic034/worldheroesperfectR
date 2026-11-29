@@ -18,3 +18,7 @@ Retain the original sparse set and existing build XML as the reference. No ROM o
 ## Public migration pack
 
 The published `patch ips/WHPR_IPS_normalized.zip` contains only source recipes, checksums, XML and 14 zero-extension IPS records, not ROM data. The current GUI/CLI patcher reconstructs the normalized set from the exact compiled source ZIP. A fresh local CLI run reproduced all 24 components and the XML byte for byte. The earlier local 15-patch pack described above is not the public download.
+
+## Release update
+
+The current release supersedes the original normalization candidate with the eight-byte mode-select correction. See [MODE_SELECT_INPUT.md](MODE_SELECT_INPUT.md). The current files are in `patches/`.

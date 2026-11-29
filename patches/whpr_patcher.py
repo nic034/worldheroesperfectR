@@ -13,7 +13,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from zlib import crc32
 
 LIMIT = 1 << 24
-PACK_NAME = 'WHPR_IPS_normalized.zip'
+PACK_NAME = 'WHPR_IPS.zip'
 
 
 def identity(data):

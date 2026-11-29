@@ -27,7 +27,13 @@ def build(xml, output):
         name=r.get('name'); key=name.split('.')[1]; size=int(r.get('size'),0); slices=parts[key]; n=sum(p[2] for p in slices)
         e={'cible':name,'cible_taille':size,'cible_crc32':r.get('crc'),'cible_sha1':r.get('sha1'),'source':'source-parts','ips':None,'source_parts':slices}
         if n>size:raise ValueError('Source too long')
-        if n<size:
+        if key == "p2":
+            if r.get("sha1") != "3d67d32c7e222480e18bd33f6fe61b45c95fbf7c":
+                raise ValueError("Expected corrected P2 XML")
+            changes = [(0x42b70,0x96),(0x42b88,0x96),(0x42bbe,0x96),(0x42bc2,0xf0),(0x42c52,0x9c),(0x42c6a,0x9c),(0x42ca0,0x9c),(0x42ca4,0xf0)]
+            patch = b"PATCH" + b"".join(o.to_bytes(3,"big") + b"\x00\x01" + bytes([v]) for o,v in changes) + b"EOF"
+            e.update(ips=name+".ips",ips_taille=len(patch));files.append((e["ips"],patch))
+        elif n<size:
             # A normal IPS literal at the final byte causes zero-filled expansion.
             patch=b'PATCH'+(size-1).to_bytes(3,'big')+b'\x00\x01\x00EOF'
             e.update(ips=name+'.ips',ips_taille=len(patch));files.append((e['ips'],patch))

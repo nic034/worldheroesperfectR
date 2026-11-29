@@ -110,5 +110,24 @@ while True:
 assert nb==6, nb
 s1p+=[(n,t) for t,n in zip(BOX,BSLOT)]
 json.dump(s1p,open('ms_s1patch.json','w'))
+
+# MODE SELECT input compatibility: use the current BIOS input state for both
+# players, not the transient change bits (SYSTEM_IO may run more than once).
+# Keep this local to the imported selector. All four buttons confirm.
+for addr, old, new, bit in ((0x242b6a,0x97,0x96,2),
+                           (0x242b82,0x97,0x96,3),
+                           (0x242c4c,0x9d,0x9c,2),
+                           (0x242c64,0x9d,0x9c,3)):
+    o = addr - 0x200000
+    expected = bytes.fromhex("083900") + bytes([bit]) + bytes.fromhex("0010fd") + bytes([old])
+    assert bank1[o:o+8] == expected, (hex(addr), bank1[o:o+8].hex())
+    bank1[o+7] = new
+for addr, old, new in ((0x242bba,0x97,0x96), (0x242c9c,0x9d,0x9c)):
+    o = addr - 0x200000
+    expected = bytes.fromhex("10390010fd") + bytes([old]) + bytes.fromhex("02400070")
+    assert bank1[o:o+10] == expected, (hex(addr), bank1[o:o+10].hex())
+    bank1[o+5] = new
+    bank1[o+9] = 0xf0
+
 open('bank1.bin','wb').write(bank1)
 open('reloc.log','w').write('\n'.join(map(str,log)))
