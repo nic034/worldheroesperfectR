@@ -1,7 +1,7 @@
 """Construit les banques DM (bank2.bin .. bank7.bin) et la liste des patchs P1 (dm_patches.json).
 Chaque banque = copie de la zone haute WHP ; zone des décors WHP 0x2F7800-0x2FFFFF remplacée par un ou deux stages DM.
 Disposition commune : 0x2F7800 palettes (2 x 64), 0x2F8800 code, puis données."""
-import json,struct,subprocess
+import json,struct,subprocess,os
 from pathlib import Path
 import rd, wh2stage as W
 R0,R1=0x2f7800,0x300000
@@ -283,6 +283,10 @@ for (ch,st),a in PROJ_ADDR.items():
     p1(0x59c84+i,bytes([rd.B('whp',0x59c84+ch*0x180+0xb8,1)[0]])); p1(SCRT+4*i,struct.pack('>I',a))
 print('projections WH2 (scie, pointes) :',sum(len(v) for v in PROJS[0x13].values()),'+',sum(len(v) for v in PROJS[0x17].values()),'octets ; zone de données utilisée',PROJ_DATA)
 source = Path(__file__).resolve().parents[3] / 'src/asm/b2code.s'
+raster_safe_returns = os.environ.get('WHPR_RASTER_SAFE_RETURNS', '0')
+if raster_safe_returns not in ('0', '1'):
+    raise ValueError('WHPR_RASTER_SAFE_RETURNS must be 0 or 1')
+raster_defs = ['--defsym', 'RASTER_SAFE_RETURNS=1'] if raster_safe_returns == '1' else []
 TH = {l.split()[2]:int(l.split()[0],16) for l in open('dmsw.sym') if len(l.split())==3}
 PH = {l.split()[2]:int(l.split()[0],16) for l in open('palhelp.sym') if len(l.split())==3}
 for b in range(len(GROUPS)):
@@ -453,7 +457,7 @@ for b in range(len(GROUPS)):
     put(bdst,bblob); BONW=bm(0xcac0)
     defs=f"--defsym FGALLOC={FGALLOC} --defsym FGVBL={FGVBL} --defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym TH_BARS={TH['th_bars']} --defsym ID0={IDS[GROUPS[b][0]]} --defsym REFE={REFA} --defsym TRAP0={traps[0]} --defsym TRAP1={(traps+[0])[1]} --defsym LIFEA={LIFEA} --defsym RASI={RASA} --defsym RASB={RASA+0x2093f2-0x20924e} --defsym RASC={RASA+0x2094b2-0x20924e} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={(pairs+pairs)[2]} --defsym PA1={(pairs+pairs)[3]} --defsym INTROW={INTROW} --defsym RESTXT={RESTXT} --defsym RESWIN={RESWIN} --defsym BONW={BONW} --defsym THBON={TH['th_bon']} --defsym THCIN={TH['th_cin']} --defsym HRF={PH['h_rf']}"
     open('dm/rsmap.inc','w').write(rsmap.emit()); open('dm/rsmapd.inc','w').write(rsmap.emit_data())
-    subprocess.run(['m68k-linux-gnu-as', '-m68000', *defs.split(), '-o', 'b2code.o', str(source)], cwd='dm', check=True)
+    subprocess.run(['m68k-linux-gnu-as', '-m68000', *defs.split(), *raster_defs, '-o', 'b2code.o', str(source)], cwd='dm', check=True)
     subprocess.run(['m68k-linux-gnu-ld', '-e', '0', f'--section-start=.b2={CODE:#x}', f'--section-start=.b2x={XADDR:#x}', '-o', 'b2code.elf', 'b2code.o'], cwd='dm', check=True)
     subprocess.run(['m68k-linux-gnu-objcopy', '-O', 'binary', '-j', '.b2', 'b2code.elf', 'b2code.bin'], cwd='dm', check=True)
     code=open('dm/b2code.bin','rb').read(); assert len(code)<=REFA-CODE; put(CODE,code)

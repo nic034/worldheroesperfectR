@@ -772,7 +772,13 @@ B2_STAGE:
         tst.b   (STRK2-0x108000)(%a6)
         beq.s   1f                      | aucune série : joueur 2
         lea     (0x106004-0x108000)(%a6),%a0            | série du joueur 2 seule : personnage du joueur 1
-1:      moveq   #0,%d0
+1:      | Les trois combattants debloques n'ont pas de decor DM attitre.
+        | Tirage natif si l'un des deux participe, en solo comme en versus.
+        cmpi.b  #17,(0x106004-0x108000)(%a6)
+        bcc.s   3f
+        cmpi.b  #17,(0x106104-0x108000)(%a6)
+        bcc.s   3f
+        moveq   #0,%d0
         move.b  (%a0),%d0
         subq.b  #1,%d0
         cmpi.b  #14,%d0
@@ -1195,7 +1201,18 @@ bangscr: .word  0x57f4,0x0002,0x0000,0x0001,0x0002,0x0001,0x8000
 | 0x2F8400-0x2F85FF). Ces cases ne sont jamais des palettes affichées en combat DM (voir build_dm.py, XADDR).
         .section .b2x,"ax"
 | plages triées [début, fin) des routines de WHP qui écrivent en VRAM (vrbusy, copie en RAM de l'interruption du sol)
-rtab:   .long   0xead0,0xfb00           | couche, colonnes du décor, crédits
+| Experimental safe-return classification, opt-in until ring peak is resolved.
+rtab:
+        .ifdef  RASTER_SAFE_RETURNS
+        | F9E0 : les deux RTS (FA06 et FA14) ont restauré le SR ou n'ont pas
+        | accédé à VRAM. rsmap.py les classe déjà 1 (prochain accès = adresse).
+        | Exclusion dans la table plutôt qu'un test de PC par IRQ lente.
+        .long   0xead0,0xfa06
+        .long   0xfa08,0xfa14
+        .long   0xfa16,0xfb00
+        .else
+        .long   0xead0,0xfb00           | couche, colonnes du décor, crédits
+        .endif
         .long   0x139b0,0x13a40         | chiffres hexadécimaux FIX
         .long   0x45c1c,0x45c4a         | lignes FIX du bandeau
         .long   0x4d7c0,0x4d800         | recopie adresse+donnée (WHP)

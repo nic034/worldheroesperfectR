@@ -36,11 +36,15 @@ Voir [le rapport de qualification graphique](docs/BUGFIX_VISUAL_2026-11-29.md). 
 
 [Rapport AES/MVS et reboots](docs/FULL_TITLE_AES_MVS_2026-11-29.md) : visuel approuvé, palette dédiée, scintillement, nettoyage des sprites à la sortie du titre. Audit ROM positif, quatre démarrages NORMAL/DEATHMATCH, six régressions et quatre resets à chaud validés. L'ancien petit R est remplacé. Pour reconstruire, placer l'image approuvée fournie avec le lot sources dans `assets/approved_title.png` ou définir `WHPR_TITLE_PNG` avant `prepare_captures.sh`. Les anciens rapports sont historiques. Le ZIP ROM et le PNG source sont des livrables locaux, non téléversés dans GitHub.
 
+## Branches consolidées (29/11/2026)
+
+[Rapport de fusion](docs/MERGE_BRANCHES_2026-11-29.md) : les 19 combattants, la projection de Gokuu corrigée et le tirage Deathmatch sont intégrés par défaut. La construction complète a donné 24 composants identiques au candidat roster testé, audit MAME positif. Le correctif raster expérimental est intégré en option `WHPR_RASTER_SAFE_RETURNS=1` (désactivé par défaut en raison du pic de clipping connu). Les limites du roster et du raster restent ouvertes, voir rapports associés.
+
 ## État du portage
 
 | Élément | État |
 |---|---|
-| Écran titre « World Heroes Perfect R » (R rouge sous le TM) | ✅ fait, testé MAME (AES + UniBIOS 4.0) |
+| Écran titre « World Heroes Perfect R » (nouveau logo intégral) | ✅ fait, testé MAME (AES + UniBIOS 4.0) |
 | Écran MODE SELECT de WH2 (NORMAL GAME / DEATH MATCH) | ✅ fonctionnel : 1 joueur, 2 joueurs, désaccord → tirage au sort, temps écoulé, joueur qui rejoint pendant l'écran |
 | Trame de fond « WORLD HEROES PERFECT » sur le MODE SELECT | ✅ fait |
 | Sons de WH2 du MODE SELECT (voix « DEATH MATCH », effets) | ✅ portés : commandes WH2 jouées depuis les tables WH2 (pilote Z80 étendu), 136 échantillons WH2 ajoutés en V4. Effets SSG du MODE SELECT joués avec les séquences de WH2 (27/11). Écart : musique WH2 du MODE SELECT non portée |
