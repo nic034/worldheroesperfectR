@@ -16,6 +16,7 @@
 --             personnages) ; cage 0x1C : la couche a6+8 défile d'une ligne par image (effet WH2 n° 1).
 return function(h)
   local g=os.getenv("GAME"); local S=tonumber(os.getenv("S") or "0",16); local OUT=assert(os.getenv("OUT"))
+  local slowpc=tonumber(os.getenv("WHPR_RSLOW_PC") or "",16)
   local T
   if g=="wh2" then
     h.hold(700,":AUDIO_COIN","Coin 1",30); h.hold(780,":AUDIO_COIN","Coin 1",30)
@@ -77,7 +78,13 @@ return function(h)
     if addr<0x8400 or addr>=0x8600 then addr=nexta; return end
     local pc=h.cpu.state["CURPC"].value
     local now=m.time:as_double()
-    local isline=(pc>=0x10ea00 and pc<0x10eb00) or (pc>=0x2093c6 and pc<0x2093ea)   -- RAM : WH2 0x10EA00, WHP R 0x10EA80
+    local isline
+    if g=="wh2" then
+      isline=(pc>=0x10ea00 and pc<0x10eb00) or (pc>=0x2093c6 and pc<0x2093ea)
+    else
+      -- Copie RAM complète (0xC0 octets) et écriture de B2_RSLOW en ROM.
+      isline=(pc>=0x10ea80 and pc<0x10eb40) or (slowpc~=nil and pc==slowpc and addr==0x8432)
+    end
     if isline then
       nline=nline+1; rasx[addr-0x8400]=true
       if lastbase and lastbase[1]==addr and (now-lastbase[2])/lineT<120 then
