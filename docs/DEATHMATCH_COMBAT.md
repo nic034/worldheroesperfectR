@@ -782,3 +782,7 @@ comportement précédent. Copie RAM : saut ajouté derrière vrbusy, gardé par 
 sautée, et ~700 pour l'essai abandonné du 27/11 ; le chemin du VBL est inchangé. Risque à mesurer : sur ces lignes, la
 boucle principale de WHP n'a plus que ~200 cycles par ligne au lieu de ~450 (ralentissement possible des images
 chargées). Effet attendu d'après la mesure du 28/11 : 25 à 50 % des lignes sautées récupérées.
+
+## Validation de B2_RSLOW (29/11)
+
+Build complet réussi sous MAME 0.276 : 38/38 scénarios. B2_RSLOW est exercé dans les huit arènes (10 191 écritures sur 353 506 écritures raster relevées). rsck.lua : zéro corruption sur 10 363 reprises; des écarts temporaires de perspective subsistent, notamment au stage 0x18. Les mesures détaillées et les limites figurent dans [BUILD_2026-11-29.md](BUILD_2026-11-29.md). Les sections antérieures restent historiques.
