@@ -1,0 +1,13 @@
+# Correctifs utilisateur et titre animé — 29/11/2026
+
+ZIP compilé : 19 645 143 octets; SHA-256 `1c881d8c90ca06ba8f690761459abc6cc87256e013d8dc857634b41336ef7566`. Sources et XML : commit d4fe03dcc7931e7fb0ab7d481340ab3419c6a7cf. MAME 0.276 AES / UniBIOS 4.0 : romset neogeo:whpdm is good.
+
+- Reset : le crochet USER à 0xD8DE masque les IRQ, efface les premiers octets DM, rétablit la banque 0 et désactive le timer. 22/22 captures de difficulté après reset au ring identiques au démarrage à froid.
+- Décompte : coordonnée du chiffre 1 corrigée (digpos 0x8C009000 -> 0x90008C00), vérifiée par capture sur le candidat avant modification du titre.
+- Titre : 19x45 -> 16x38 px, un sprite (378) au lieu de deux. Deux motifs de trois tuiles, gris clair puis blanc sur le bord haut/gauche, sans écriture de palette. Compteur $206, période 296 images (~5,001 s), reflet 12 images (~203 ms), phase décalée de 104 images. Sections .c5 = 58/58 octets et .c6 = 58/60 octets.
+- Banc titre : 8000 images émulées, 528 images R normal, 24 R reflet, 0 incohérence; éclats f2679–2690 et f6190–6201 sur deux passages de l'écran titre (le compteur redémarre avec le jeu).
+- 38/38 scénarios du candidat gameplay avant le titre (SHA-256 49fdfefa29baf0bd7a9b86954b04e35c25bfebfd940a994770ee1afd75e7cc8a). Deux arrêts système -9 sur des essais décor parallèles, relances réussies. Build titre : six scénarios rejoués avec succès (normal, deathmatch, normal_match, decor_1b, stage_1b, trap_18) et reset retesté. Seuls P1 (103 octets dans les blocs titre), dm-c9 et dm-c10 diffèrent du candidat gameplay. Le reste est identique octet pour octet. La campagne de 38 n'a pas été rejouée intégralement après le titre.
+
+Banc solo sur les huit arènes : séquences accélérées de fin de combat et séquence sans injection de vie sur le ring. Contrôles fins : 10 sessions de 1200 images actives, pas de dépassement estimé du budget statique des 96 sprites par ligne, ni disparition massive des sprites de décor. Des modifications VRAM pendant le balayage persistent. Les clignotements et les sprites du public restent à isoler; aucun correctif spécifique encore validé. Bulle de Hanzou capturée intégralement sur ring/jungle; aucun correctif supplémentaire du texte, autres personnages et langues à vérifier. Validation matérielle ouverte.
+
+Scénarios : tools/mame/title_shine.lua, solo_visual.lua, fine_visual.lua. OUT et DRIVE_SCRIPT doivent être des chemins absolus; créer OUT avant exécution. title_shine.lua observe sans écrire en RAM. solo_visual.lua : S=1b, ACCEL=0 pour un solo sans injection de vie; ACCEL=1 pour accélérer les résultats. fine_visual.lua : DEEP=1 pour surveiller les écritures LSPC. Les verdicts visuels restent à examiner.
