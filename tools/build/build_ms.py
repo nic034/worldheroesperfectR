@@ -68,8 +68,11 @@ def site(a,old,tramp,pad):
     assert len(new)==len(old); bank1[o:o+len(new)]=new
 for l in Path(__file__).with_name('tile_sites.txt').read_text().splitlines():
     a,n,nm,p=l.split(); n=int(n); site(int(a,16),p,nm,(n-6)//2)
-S=open('snd68.bin','rb').read(); assert len(S)<=0xf00
+S=open('snd68.bin','rb').read(); assert len(S)<=0x100
 bank1[0x30100:0x30100+len(S)]=S
+# Logo routine shares the existing reserved 0x230100-0x230FFF area.
+R=open('title_logo.bin','rb').read(); assert len(R)<=0xe00
+bank1[0x30200:0x30200+len(R)]=R
 o=0xa52; assert bank1[o:o+6]==bytes.fromhex('b02e02b66610'),bank1[o:o+6].hex(); bank1[o:o+6]=bytes.fromhex('4ef900230100')
 E=open('enter.bin','rb').read(); assert len(E)<=len(bank1)-0x31000
 bank1[0x31000:0x31000+len(E)]=E

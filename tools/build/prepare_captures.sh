@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Produit sous MAME les entrées capturées de WHP R à partir des archives originales préparées par prepare_inputs.py :
 #   wh2_ms_ram.bin, wh2_ms_pal.bin, wh2_ms_vram.bin  (entrée du MODE SELECT de WH2, tools/mame/w6.lua)
-#   c/wh2-c1..c6, c/dm-c9, c/dm-c10                   (trame « WORLD HEROES PERFECT » et R du titre)
+#   c/wh2-c1..c6, c/dm-c9, c/dm-c10, c/title_palette.bin (trame et nouveau titre)
 #   music/wh2_trk_1d|28|50|16.txt                     (musique des stages DM de WH2, tools/mame/wh2_music.lua)
 # Usage : bash tools/build/prepare_captures.sh DOSSIER_DE_TRAVAIL [mame]
 # Les listes logicielles de MAME (wh2, whp) doivent être trouvées : WHPR_HASHPATH=dossier « hash » de MAME si besoin.
@@ -10,6 +10,8 @@ set -euo pipefail
 work=$(cd "${1:?dossier de travail}" && pwd)
 mame=${2:-mame}
 root=$(cd "$(dirname "$0")/../.." && pwd)
+title_png=$(realpath -m -- "${WHPR_TITLE_PNG:-$root/assets/approved_title.png}")
+[[ -s "$title_png" ]] || { printf 'Visuel approuvé manquant : %s (WHPR_TITLE_PNG)\n' "$title_png" >&2; exit 1; }
 hashpath=${WHPR_HASHPATH:-}
 if [[ -z "$hashpath" && -d /usr/share/games/mame/hash ]]; then hashpath=/usr/share/games/mame/hash; fi
 hashopt=(); [[ -n "$hashpath" ]] && hashopt=(-hashpath "$hashpath")
@@ -48,5 +50,5 @@ done
 printf 'Tuiles C…\n'
 mkdir -p "$work/c"
 python3 "$root/tools/art/pattern_perfect.py" "$work/wh2/" "$tmp/art/logo_iso.png" "$work/c/"
-python3 "$root/tools/art/r_titre.py" "$tmp/art/logo_can.json" "$work/c/"
+python3 "$root/tools/art/full_title.py" "$title_png" "$work/c/"
 printf 'Captures prêtes dans %s\n' "$work"

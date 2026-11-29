@@ -81,6 +81,7 @@ def input_errors(work, sizes):
         "wh2/057-v2.rom": 0x200000,
         "wh2_ms_pal.bin": 0x2000,
         "wh2_ms_ram.bin": 0x10000,
+        "c/title_palette.bin": 32,
     }
     generated = {"dm-p2.p2", "dm-m1.m1", "dm-v4.v4"}
     original = {"090-m1.m1": 0x20000}

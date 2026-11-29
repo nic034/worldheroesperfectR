@@ -71,9 +71,10 @@ ms_enter=$(awk '$3 == "ms_enter" {print "0x" $1; found = 1} END {if (!found) exi
 ms_exit=$(awk '$3 == "ms_exit" {print "0x" $1; found = 1} END {if (!found) exit 1}' enter.sym)
 assemble stub --defsym "MS_ENTER=$ms_enter" --defsym "MS_EXIT=$ms_exit"
 section stub .c4 c4.bin
-assemble title
+assemble title -I "$WHPR_WORK_DIR/c"
 section title .c5 c5.bin
 section title .c6 c6.bin
+section title .logo title_logo.bin
 assemble tiles
 section tiles .t tiles.bin
 python3 "$build/build_ms.py"
