@@ -12,6 +12,14 @@ H=bytes.fromhex
 def patch(a,new,old=None):
     if old is not None: assert lo[a:a+len(old)]==old,(hex(a),lo[a:a+len(old)].hex())
     lo[a:a+len(new)]=new
+# USER (BIOS) warm reset: bank latch survives a soft reset. Disable IRQs and clear DM
+# before returning to the original startup, which sets SR=0x2000 at 0xD8FE.
+# 0x91E0..0x91FF is the zero-filled gap after the fixed jump table, before reset code.
+assert lo[0x91da:0x91e0]==H('4ef900010992') and lo[0x9200:0x9204]==H('4e704e70')
+reset_hook=H('007c0700 42b900105f00 33fc0000002ffff0 33fc0000003c0006 4e75')
+assert len(reset_hook)<=0x20
+patch(0x91e0,reset_hook+b'\0'*(0x20-len(reset_hook)),bytes(0x20))
+patch(0xd8de,H('4eb9000091e04e71'),H('33fc0000003c0006'))
 patch(0x48aee,H('4e714e714e71'),H('086e000030cd'))
 c4=open('c4.bin','rb').read(); assert len(c4)<=58 and lo[0x4d766:0x4d76a]==H('4a2e30cd')
 patch(0x4d76c,c4)

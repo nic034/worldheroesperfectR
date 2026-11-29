@@ -2,7 +2,7 @@
 # Forme : le R de « PERFECT » du logo WHP (palette 0x4F), extrait de la VRAM du titre (logo_can.json,
 #         produit par capture MAME). Contour = index 2, relief bas = index 4 (bleu, 7 px),
 #         intérieur = index 13 = rouge pur affiché (0xE90000 à l'écran), sans la texture du logo.
-# Sortie : dm-c9 / dm-c10 (4 Ko chacune) = tuiles 0x18000-0x18005 (C-ROM 0xC00000), 2 colonnes x 3 tuiles.
+# Sortie : dm-c9 / dm-c10 (4 Ko chacune), 3 tuiles normales + 3 tuiles reflet.
 import json, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 from tiles import encode_tile
@@ -47,11 +47,36 @@ for y in range(OH):                          # intérieur en rouge plein
     for x in range(OW):
         if out[y][x] not in (0, 2, 4): out[y][x] = 13
 
-buf = bytearray(0x2000)                     # 2 x 4 Ko : les 6 tuiles tiennent dans les 512 premiers octets
-for col in range(2):
+# Réduction de la silhouette (boîte utile, ~15 %) par échantillonnage au plus proche.
+# Une seule colonne de 16 pixels au lieu de deux. Index 8 = gris clair, 2 = blanc
+# (palette 0x4F existante); on anime uniquement les pixels de contour.
+xs = [x for y in range(OH) for x in range(OW) if out[y][x]]
+ys = [y for y in range(OH) for x in range(OW) if out[y][x]]
+x0,x1,y0,y1 = min(xs),max(xs)+1,min(ys),max(ys)+1
+sw,sh = x1-x0,y1-y0
+nw,nh = min(16,round(sw*0.85)),round(sh*0.85)
+assert 0 < nw <= 16 and 0 < nh <= 48
+normal = [[0]*16 for _ in range(48)]
+for y in range(nh):
+    for x in range(nw):
+        v = out[y0+min(sh-1,int((y+0.5)*sh/nh))][x0+min(sw-1,int((x+0.5)*sw/nw))]
+        normal[y][x+(16-nw)//2] = 8 if v==2 else v
+# Reflet bref sur les contours gris et l'intérieur rouge adjacent au bord haut/gauche.
+shine = [row[:] for row in normal]
+for y in range(nh):
+    for x in range(16):
+        v = normal[y][x]
+        if v==8 and (y < nh*0.75 or x < 4):
+            shine[y][x] = 2
+        elif v==13 and y < nh*0.65 and (y==0 or normal[y-1][x]==0 or x==0 or normal[y][x-1]==0):
+            shine[y][x] = 2
+assert normal != shine
+assert all((a==0)==(b==0) for ar,br in zip(normal,shine) for a,b in zip(ar,br))
+buf = bytearray(0x2000)
+for phase,pixels in enumerate((normal,shine)):
     for row in range(3):
-        encode_tile(buf, col*3+row, [[out[row*16+y][col*16+x] for x in range(16)] for y in range(16)])
+        encode_tile(buf, phase*3+row, pixels[row*16:(row+1)*16])
 os.makedirs(OUT, exist_ok=True)
 open(OUT+'dm-c9.c9', 'wb').write(bytes(buf[0::2]))
 open(OUT+'dm-c10.c10', 'wb').write(bytes(buf[1::2]))
-print('R écrit dans', OUT)
+print(f'R : {sw}x{sh} -> {nw}x{nh}, 2 motifs, écrit dans {OUT}')
