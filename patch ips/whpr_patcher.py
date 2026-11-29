@@ -102,7 +102,7 @@ def patch_rom(original, pack, output, report=print):
                         crc = entry.get('source_crc32', wanted[1])
                         candidates = source.get(crc, [])
                         if len(candidates) != 1:
-                            raise ValueError(f'{name}: expected one original component CRC {crc}; found {len(candidates)}. Use the matching unmodified original archive.')
+                            raise ValueError(f'{name}: expected one original component CRC {crc}; found {len(candidates)}. Use the source ZIP matching this bundle.')
                         data = src.read(candidates[0])
                     if ips is not None:
                         raw = bundle.read(ips)
@@ -149,7 +149,7 @@ def gui():
     adjacent = Path(__file__).resolve().with_name(PACK_NAME)
     original = tk.StringVar(); pack = tk.StringVar(value=str(adjacent) if adjacent.is_file() else '')
     output = tk.StringVar(value=str(Path.home()/'WHP_R'))
-    for row, (label, var, folder) in enumerate([('Original WHP ZIP', original, False), ('IPS bundle ZIP', pack, False), ('Output folder', output, True)]):
+    for row, (label, var, folder) in enumerate([('Source WHP / WHPDM ZIP', original, False), ('IPS bundle ZIP', pack, False), ('Output folder', output, True)]):
         ttk.Label(fields, text=label).grid(row=row, column=0, sticky='w', padx=(0, 10), pady=5)
         ttk.Entry(fields, textvariable=var).grid(row=row, column=1, sticky='ew', pady=5)
         def browse(v=var, directory=folder):
@@ -159,7 +159,7 @@ def gui():
     progress = ttk.Progressbar(frame, maximum=24); progress.pack(fill='x', pady=(14, 8))
     log = tk.Text(frame, height=9, font=('Consolas', 10), background='white', foreground='#17263b', relief='solid', borderwidth=1, state='disabled')
     log.pack(fill='both', expand=True)
-    status = tk.StringVar(value='Select your original WHP archive to begin.')
+    status = tk.StringVar(value='Select the source ZIP matching the IPS bundle.')
     ttk.Label(frame, textvariable=status).pack(anchor='w', pady=(7, 0))
     messages = queue.Queue(); running = False
     def append(line):

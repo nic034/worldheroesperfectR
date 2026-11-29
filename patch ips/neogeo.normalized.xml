@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<!DOCTYPE softwarelist SYSTEM "softwarelist.dtd">
+<softwarelist name="neogeo" description="SNK Neo-Geo cartridges">
+  <software name="whpdm">
+    <description>World Heroes Perfect Deathmatch (hack)</description>
+    <year>1995</year>
+    <publisher>ADK / SNK</publisher>
+    <info name="serial" value="NGM-090 (MVS), NGH-090 (AES)" />
+    <info name="release" value="19950525 (MVS), 19950630 (AES)" />
+    <info name="alt_title" value="ワールドヒーローズ パーフェクト" />
+    <sharedfeat name="release" value="MVS,AES" />
+    <sharedfeat name="compatibility" value="MVS,AES" />
+    <part name="cart" interface="neo_cart">
+      <dataarea name="maincpu" width="16" endianness="big" size="0x900000">
+        <rom name="whpr-p1.p1" offset="0x0" size="0x200000" crc="c238e2cf" sha1="f6fc2dd9e98cafe3759770242c53351464aa9eed" loadflag="load16_word_swap" />
+        <rom name="whpr-p2.p2" offset="0x200000" size="0x700000" crc="09584b2c" sha1="2eb8767cf0327dfc2c3755005bb65bd8cdd156ce" loadflag="load16_word_swap" />
+      </dataarea>
+      <dataarea name="fixed" size="0x20000">
+        <rom name="whpr-s1.s1" offset="0x0" size="0x20000" crc="4a2b507a" sha1="e139c1c28baa3c021e136f9eea07f24b6804c64f" />
+      </dataarea>
+      <dataarea name="audiocpu" size="0x40000">
+        <rom name="whpr-m1.m1" offset="0x0" size="0x40000" crc="01b86a05" sha1="aa31aa5059d0a9f83ab8b98a6360430f9dea0bcd" />
+      </dataarea>
+      <dataarea name="ymsnd:adpcma" size="0x800000">
+        <rom name="whpr-v1.v1" offset="0x0" size="0x200000" crc="30cf2709" sha1="d1845033f16de2470afd3858ee0efb45176d9ed7" />
+        <rom name="whpr-v2.v2" offset="0x200000" size="0x200000" crc="b6527edd" sha1="2bcf5bfa6e117cf4a3728a5e5f5771313c93f22a" />
+        <rom name="whpr-v3.v3" offset="0x400000" size="0x200000" crc="1908a7ce" sha1="78f31bcfea33eb94752bbf5226c481baec1af5ac" />
+        <rom name="whpr-v4.v4" offset="0x600000" size="0x200000" crc="c3492a4a" sha1="7771f3debc6aa29ab0f90fccedefee791354ee66" />
+      </dataarea>
+      <dataarea name="sprites" size="0x4000000">
+        <rom name="whpr-c1.c1" offset="0x0" size="0x400000" crc="cd30ed9b" sha1="839c20f7ff31251acc875ae402b5d267e55510c7" loadflag="load16_byte" />
+        <rom name="whpr-c2.c2" offset="0x1" size="0x400000" crc="10eed5ee" sha1="12131b1c8c017ea77a98c044b392a5db6aad0143" loadflag="load16_byte" />
+        <rom name="whpr-c3.c3" offset="0x800000" size="0x400000" crc="d5d5d9b8" sha1="3473afe4a1c31b7a01d3e8f462dc449d6a2d7c3d" loadflag="load16_byte" />
+        <rom name="whpr-c4.c4" offset="0x800001" size="0x400000" crc="742a649a" sha1="9eff5d76e8cad281edadc7a674b7a3f0253f3740" loadflag="load16_byte" />
+        <rom name="whpr-c5.c5" offset="0x1000000" size="0x400000" crc="b009bbbf" sha1="6d5b9f3d145969a5e6e30d52942b9918aff638ac" loadflag="load16_byte" />
+        <rom name="whpr-c6.c6" offset="0x1000001" size="0x400000" crc="1fb8f781" sha1="21c8f686ea94b682404f4523a40b66b99226a361" loadflag="load16_byte" />
+        <rom name="whpr-c7.c7" offset="0x1800000" size="0x400000" crc="26749767" sha1="329c45e6ff7e05db233632c885b948504a70ede1" loadflag="load16_byte" />
+        <rom name="whpr-c8.c8" offset="0x1800001" size="0x400000" crc="4dc96b24" sha1="5a776b8895b8d4013459b4101959f126d972fd96" loadflag="load16_byte" />
+        <rom name="whpr-c9.c9" offset="0x2000000" size="0x400000" crc="88e6c759" sha1="d4911c18fc75ba42b337d1cad612d05fdccfa671" loadflag="load16_byte" />
+        <rom name="whpr-c10.c10" offset="0x2000001" size="0x400000" crc="d463be19" sha1="51fe67d564e9ed7756766dec2c5d4c24e50a6e61" loadflag="load16_byte" />
+        <rom name="whpr-c11.c11" offset="0x2800000" size="0x400000" crc="438ff3bd" sha1="506d0de27358eb71dfaa02c87d3af43a13c61175" loadflag="load16_byte" />
+        <rom name="whpr-c12.c12" offset="0x2800001" size="0x400000" crc="e69bf203" sha1="1b9e824ad0365e1a8a440c649b22ce2df708f469" loadflag="load16_byte" />
+        <rom name="whpr-c13.c13" offset="0x3000000" size="0x400000" crc="1147406a" sha1="2bccbd2f38f15c13eb7d5a89fd9d85f595e23bc3" loadflag="load16_byte" />
+        <rom name="whpr-c14.c14" offset="0x3000001" size="0x400000" crc="1147406a" sha1="2bccbd2f38f15c13eb7d5a89fd9d85f595e23bc3" loadflag="load16_byte" />
+        <rom name="whpr-c15.c15" offset="0x3800000" size="0x400000" crc="1147406a" sha1="2bccbd2f38f15c13eb7d5a89fd9d85f595e23bc3" loadflag="load16_byte" />
+        <rom name="whpr-c16.c16" offset="0x3800001" size="0x400000" crc="1147406a" sha1="2bccbd2f38f15c13eb7d5a89fd9d85f595e23bc3" loadflag="load16_byte" />
+      </dataarea>
+    </part>
+  </software>
+</softwarelist>

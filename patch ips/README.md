@@ -34,3 +34,18 @@ python3 -m zipfile -c WHPR_IPS.zip ips-new/*.ips ips-new/manifeste.json ips-new/
 ```
 
 The generator retains the historical manifest field names for compatibility. The GUI is English. The old binary IPS directory contents are removed from main to prevent accidental use of mismatched revisions; they remain in Git history. The refreshed pack and compiled ROM are local deliverables, not committed binaries.
+
+## Normalized ROM export (review candidate)
+
+Generate a portable 24-component MAME set and TerraOnion NEO container after building the original sparse set. This is a lossless layout migration, not a gameplay patch.
+
+```sh
+python3 tools/build/normalize_whpr.py build/whpdm.zip build/neogeo.xml normalized
+python3 tools/build/mk_normalized_ips.py build/whpdm.zip normalized/whpdm.zip normalized/neogeo.xml WHPR_IPS_normalization.zip
+python3 "patch ips/whpr_patcher.py" --apply build/whpdm.zip WHPR_IPS_normalization.zip rebuilt
+```
+
+Keep the sparse build and its XML as inputs to the existing build tools. The normalized XML is generated for each build; do not substitute a different revision's hashes. C1–C16 are 4 MiB each, paired and interleaved across 64 MiB, preserving all existing tile addresses. P1 is reordered into linear chip order with MAME word swap; P2 stays 7 MiB, giving 9 MiB of total program data. Fixed ROM is 128 KiB; M and V are unchanged. The normalized output is intended for explicit qualification on Geolith, NeoSD and MiSTer, not certified on these targets.
+
+The migration IPS ZIP is local-only and uses the exact preceding WHPDM ZIP as the source, not stock WHP. A stock-source pack can be generated using the same generator with a verified original WHP ZIP, but must be separately qualified. See [normalization validation](../docs/NORMALIZATION_VALIDATION_2026-11-29.md).
+
