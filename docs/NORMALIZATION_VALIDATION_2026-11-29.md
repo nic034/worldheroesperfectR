@@ -22,3 +22,5 @@ The published `patch ips/WHPR_IPS_normalized.zip` contains only source recipes, 
 ## Release update
 
 The current release supersedes the original normalization candidate with the eight-byte mode-select correction. See [MODE_SELECT_INPUT.md](MODE_SELECT_INPUT.md). The current files are in `patches/`.
+
+The migration pack descriptions above are historical. The current stock-source package and restored P1 are documented in [release restoration](RELEASE_RESTORATION.md).

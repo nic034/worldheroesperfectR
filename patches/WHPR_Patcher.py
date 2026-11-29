@@ -166,6 +166,34 @@ def make_neo(path, result, ordered, expected_hash):
     require(path.stat().st_size==85331968 and digest.hexdigest()==expected_hash,'NEO size/SHA-256 mismatch')
 
 
+
+# Release guard: the original published bundle omitted seven source-level fixes.
+# Accept that exact bundle and apply the audited 31-byte P1 IPS in memory.
+# A rebuilt corrected bundle already contains the fixes and needs no overlay.
+OLD_PACK_SHA256 = '373c9566272a2957ae13693fd3ea3290ff608e0c487354943dee01f1a72180ca'
+OLD_P1 = (2097152, 'c238e2cf', 'f6fc2dd9e98cafe3759770242c53351464aa9eed')
+NEW_P1 = (2097152, '1c179c73', '0c60aa6a477567903a8ee5aaac3483377d5791f5')
+NEW_NEO_SHA256 = 'b13404f33d57010e0d5f7d99f53cfa37c36cc6ca87c6451ba76bd007968162d9'
+RELEASE_P1_IPS = bytes.fromhex('5041544348010c000001b9010c0100014e010c02000104010c040001de010c050001d704d7de00013904d7df00011004d7e000011004d7e100010004d7e200018804d7e30001fd04d7e500010c04d7e600016304d7e700010004d7e800010404d7e900016304d7ea00013c04d7eb00011004d7ec00016304d7ed00010004d7ee00017504d7ef00014e07945200010c07948200010c0794b200010c0794e400010c0829160001090a93be0001040af8e100010c0c4d0e0001050d5e5c00011a454f46')
+
+
+def enforce_release(pack, result, xml, metadata, report):
+    p1 = result['whpr-p1.p1']
+    if identity(p1) == OLD_P1:
+        require(hashlib.sha256(pack.read_bytes()).hexdigest() == OLD_PACK_SHA256,
+                'Obsolete or unknown IPS bundle; download the matching WHPR release')
+        result['whpr-p1.p1'] = apply_ips(p1, RELEASE_P1_IPS)
+        xml = xml.replace(OLD_P1[1].encode(), NEW_P1[1].encode()).replace(OLD_P1[2].encode(), NEW_P1[2].encode())
+        report('Release update: seven P1 corrections restored (31 bytes).')
+    else:
+        require(metadata['neo_sha256'] == NEW_NEO_SHA256, 'Incorrect release NEO hash')
+    require(identity(result['whpr-p1.p1']) == NEW_P1, 'Release P1 verification failed')
+    expected, ordered = layout(xml)
+    require(set(result) == set(expected) and all(identity(b) == expected[n] for n,b in result.items()),
+            'Release XML/component mismatch')
+    return result, xml, ordered
+
+
 def patch_rom(source, pack=PACK, output=OUT, report=print):
     source,pack,output=map(Path,(source,pack,output))
     require(source.name.lower()=='whp.zip','Select the original WHP.zip (rename an authentic repacked copy if necessary).')
@@ -184,12 +212,13 @@ def patch_rom(source, pack=PACK, output=OUT, report=print):
                 with ZipFile(io.BytesIO(base_data)) as base, ZipFile(io.BytesIO(final_data)) as final:
                     intermediate=stock_stage(src,base,report)
                     result,xml,ordered=final_stage(intermediate,final,report)
+                result,xml,ordered=enforce_release(pack,result,xml,meta,report)
                 with ZipFile(temp/'whpdm.zip','x',ZIP_DEFLATED) as z:
                     for n,b in result.items():z.writestr(n,b)
                 with ZipFile(temp/'whpdm.zip') as z:
                     require(z.testzip() is None and all(z.read(n)==b for n,b in result.items()),'ZIP round-trip failed')
                 (temp/'neogeo.xml').write_bytes(xml)
-                make_neo(temp/'WHPR.neo',result,ordered,meta['neo_sha256'])
+                make_neo(temp/'WHPR.neo',result,ordered,NEW_NEO_SHA256)
             created=[]
             try:
                 for n in NAMES:

@@ -17,3 +17,5 @@ The 11 tests were performed on MVS with UniBIOS 4.0. The fixture masks the lower
 
 Final program CRC32 627a80ca; SHA-1 3d67d32c7e222480e18bd33f6fe61b45c95fbf7c.
 Public IPS SHA-256 09ecc0aac3deeb5d5501e32877eaba33835818fa4f5165c993a173b2f01047c9.
+
+The P1 restoration does not change P2. All 11 selector tests passed again; the older IPS hash above is historical. See [release restoration](RELEASE_RESTORATION.md).

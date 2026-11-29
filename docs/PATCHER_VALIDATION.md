@@ -7,3 +7,7 @@ A comparison of every verified prior stage output with the final set passed; all
 ## Follow-up stock-ROM verification
 
 The exact owner-supplied stock WHP.zip (SHA-256 `31bb8485e4827cfb2f8cef37408fb2ddfa81e3241d30358020affa3be0d419d2`) has now been tested from a different working directory. All 24 intermediate and 24 final components passed verification, all final ROM members and XML match the release byte for byte, the generated NEO SHA-256 is `d652bf829dcc2e1f0be6058e6b36df7b5b6d355cd210e8d5d3d218683c448514`, and MAME 0.276 reports the software set is good. Native Windows UAC remains untested.
+
+## Current release
+
+The full stock IPS archive is now hosted. Earlier hashes and test results above describe the preceding revision. See [release restoration](RELEASE_RESTORATION.md) for the seven restored fixes and current verification.

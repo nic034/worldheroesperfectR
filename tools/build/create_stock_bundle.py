@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the full private WHPR IPS bundle from the separately supplied stock-base IPS pack."""
+"""Build the corrected WHPR IPS bundle from the verified stock-base IPS pack."""
 import hashlib
 import json
 import xml.etree.ElementTree as ET
@@ -10,8 +10,8 @@ import io
 
 M=1<<20
 BASE_SHA='073e06cef9055be58427e12468ebf06a8b6e27af064a5235316ada67148d1cf6'
-NEO_SHA='d652bf829dcc2e1f0be6058e6b36df7b5b6d355cd210e8d5d3d218683c448514'
-P1_CHANGES=[(68608,57),(68609,16),(68610,16),(68612,136),(68613,253),(317406,22),(317407,116),(317408,4),(317409,114),(317410,60),(317411,52),(317413,101),(317414,185),(317415,78),(317416,0),(317417,0),(317418,212),(317419,210),(317420,31),(317421,36),(317422,223),(317423,76),(496722,8),(496770,8),(496818,8),(496868,8),(693182,0),(719073,7),(806158,1)]
+NEO_SHA='b13404f33d57010e0d5f7d99f53cfa37c36cc6ca87c6451ba76bd007968162d9'
+P1_CHANGES=[(534806,9),(876124,26)]
 
 def recipe_parts():
     parts={'p1':[['090-p1.p1',M,M],['090-p1.p1',0,M]], 'p2':[['dm-p2.p2',0,7*M]], 's1':[['090-s1.s1',0,0x20000]], 'm1':[['dm-m1.m1',0,0x40000]]}
@@ -34,7 +34,7 @@ def build(base, xml, output):
         e={'cible':name,'cible_taille':size,'cible_crc32':r.get('crc'),'cible_sha1':r.get('sha1'),'source':'source-parts','ips':None,'source_parts':slices}
         if n>size:raise ValueError('Source too long')
         if key == "p1":
-            if r.get("sha1") != "f6fc2dd9e98cafe3759770242c53351464aa9eed":
+            if r.get("sha1") != "0c60aa6a477567903a8ee5aaac3483377d5791f5":
                 raise ValueError("Expected release P1 XML")
             patch = b"PATCH" + b"".join(o.to_bytes(3,"big") + b"\x00\x01" + bytes([v]) for o,v in P1_CHANGES) + b"EOF"
             e.update(ips=name+".ips",ips_taille=len(patch));files.append((e["ips"],patch))

@@ -53,3 +53,7 @@
 [Architecture](ARCHITECTURE.md) · [Deathmatch implementation](DEATHMATCH_COMBAT.md) · [Historical 38-scenario run](BUILD_2026-11-29.md) · [Full title and reboot tests](FULL_TITLE_AES_MVS_2026-11-29.md) · [Roster tests](ROSTER_RANDOM_2026-11-29.md) · [Merge](MERGE_BRANCHES_2026-11-29.md) · [Boss results](BOSS_ENDINGS_2026-11-29.md)
 
 Do not mark a scenario complete based solely on a successful build or an accelerated partial campaign.
+
+## Release follow-up
+
+Seven previously omitted fixes restored in P1. Fresh timer and selector tests passed; replay every anti-loop scenario on the corrected release. See [release restoration](RELEASE_RESTORATION.md).
