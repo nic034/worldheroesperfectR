@@ -211,3 +211,8 @@ python3 tools/build/prepare_inputs.py "/chemin/wh2.zip" "/chemin/whp.zip" "/chem
 Le dossier de sortie doit être nouveau. Le programme vérifie taille et CRC des ROMs, normalise les noms, inverse les moitiés C1/C2 WHP si nécessaire et réduit C3–C6 uniquement si les deux moitiés sont identiques. Il produit les sets originaux MAME WH2/WHP, les sets BIOS MVS/AES et les dumps WH2 requis par le constructeur. Le manifeste SHA1/CRC est local. Il ne crée ni données MODE SELECT ni graphismes de remplacement.
 
 Essai sur les trois archives fournies le 24/11/2026 : 11 ROMs WH2, 14 ROMs WHP et 5 composants BIOS uniques acceptés. UniBIOS 4.0 confirmé par CRC32 A7AAB458 et SHA1 938a0bda7d9a357240718c2cec319878d36b8f72. Renormalisation des deux sets identique ; rejet d'une moitié C3 modifiée et d'un dossier de sortie déjà existant vérifiés. Les commandes MAME et les assembleurs restent indisponibles dans le banc de cette session ; aucune validation dynamique revendiquée.
+
+
+## Qualification visuelle — lot 3
+
+[Résultats du banc approfondi et limites](docs/QUALIFICATION_VISUELLE_LOT3.md) : dernier build stable 38/38, diagnostic des listes actives LSPC, des objets attaquants, du public et du raster; variante expérimentale rejetée, aucun changement moteur sur main.
