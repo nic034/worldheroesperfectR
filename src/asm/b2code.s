@@ -1195,7 +1195,12 @@ bangscr: .word  0x57f4,0x0002,0x0000,0x0001,0x0002,0x0001,0x8000
 | 0x2F8400-0x2F85FF). Ces cases ne sont jamais des palettes affichées en combat DM (voir build_dm.py, XADDR).
         .section .b2x,"ax"
 | plages triées [début, fin) des routines de WHP qui écrivent en VRAM (vrbusy, copie en RAM de l'interruption du sol)
-rtab:   .long   0xead0,0xfb00           | couche, colonnes du décor, crédits
+| F9E0 : les deux RTS (FA06 et FA14) ont restauré le SR ou n'ont pas
+| accédé à VRAM. rsmap.py les classe déjà 1 (prochain accès = adresse).
+| Exclusion dans la table plutôt qu'un test de PC par IRQ lente.
+rtab:   .long   0xead0,0xfa06          | couche, colonnes du décor, crédits
+        .long   0xfa08,0xfa14
+        .long   0xfa16,0xfb00
         .long   0x139b0,0x13a40         | chiffres hexadécimaux FIX
         .long   0x45c1c,0x45c4a         | lignes FIX du bandeau
         .long   0x4d7c0,0x4d800         | recopie adresse+donnée (WHP)
