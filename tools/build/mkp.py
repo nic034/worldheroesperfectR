@@ -98,6 +98,12 @@ assert lo[0x62a68:0x62a6c] == H('000c4c8a')
 assert lo[0xc4cb6:0xc4cca] == H('646404001801ffdc0011ffe0072effa8ff940000')
 assert lo[0xc4cfa:0xc4d14] == H('646004000001fff80101ffdc0011ffa8ff94ff780001fffcffff')
 patch(0xc4d0e,H('0005'),H('0001'))
+# Captain Kidd (ID 11): forward hop landing, state 0x93. Extend the
+# finite animation repeat count by five frames; keep takeoff and attacks intact.
+assert lo[0x5d500:0x5d504] == H('0005d52c')
+assert lo[0x5d52c+4*(10*0x180+0x92):0x5d52c+4*(10*0x180+0x93)] == H('000af878')
+assert lo[0xaf8d2:0xaf8f8] == H('382002200001ffdc00110000fffe0705382002200001fff80101fff401010000fffcffffffff')
+patch(0xaf8e0,H('0c05'),H('0705'))
 hi=apply_roster(lo,hi)
 zeus_c9,zeus_c10=portrait_bytes(work / "whp.zip")
 p1=word_swap(hi+bytes(lo))
