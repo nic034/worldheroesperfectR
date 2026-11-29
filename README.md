@@ -20,6 +20,10 @@ Utiliser un dossier de sortie neuf. `candidate/whpdm.zip` est un candidat tant q
 
 [Rapport du build](docs/BUGFIX_TITLE_2026-11-29.md) : reset P2 et position du chiffre 1 corrigés; R de 16 × 38 pixels avec reflet blanc. Le XML de distribution correspond au ZIP compilé. Audit MAME, six scénarios ciblés et reset passent sur le nouveau build; le candidat gameplay précédent passe les 38 scénarios. Les anomalies du public, du clignotement et des bulles de victoire restent en diagnostic.
 
+## Correctifs visuels et nouveau R (29/11, lot 2)
+
+Voir [le rapport de qualification graphique](docs/BUGFIX_VISUAL_2026-11-29.md). Reset à chaud et position du « 10 » corrigés; R réduit avec reflet blanc. Build et XML régénérés. Banc fine LSPC/collisions et banc multi-match solo ajoutés. Les 38 scénarios passent sur le build avant modification du R; audit ROM, six essais ciblés, titre et reset passent sur le build livré. Public du ring, clignotements intra-image, hitboxes réelles et texte de victoire restent à qualifier.
+
 ## État du portage
 
 | Élément | État |
