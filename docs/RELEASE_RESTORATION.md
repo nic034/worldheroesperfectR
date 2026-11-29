@@ -4,7 +4,7 @@ The original full bundle produced a P1 that omitted seven source-level fixes. Th
 
 ## Patch files
 
-The [complete IPS kit](../patches/WHPR_IPS.zip) contains the corrected IPS stages and the accompanying patcher and instructions. With the original bundle, the current patcher verifies its SHA-256 and checks the intermediate P1 identity before restoring the seven fixes. It uses [WHPR_IPS.ips](../patches/WHPR_IPS.ips) beside the bundle when present, checks it against the built-in bytes and falls back to those bytes when the file is absent. The corrected bundle already produces the target P1. See the [installation guide](../patches/README.md).
+The [complete IPS kit](../patches/WHPR_IPS.zip) contains the corrected IPS stages and the accompanying patcher and instructions. With the original bundle, the current patcher verifies its SHA-256 and checks the intermediate P1 identity before restoring the seven fixes. The patcher checks an external `WHPR_IPS.ips` against its built-in copy and uses the built-in copy by default. The optional external file is included in the complete kit. The corrected bundle already produces the target P1. See the [installation guide](../patches/README.md).
 
 ## Checksums
 

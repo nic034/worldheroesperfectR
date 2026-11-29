@@ -4,7 +4,7 @@ A modification of World Heroes Perfect (ADK, 1995) for Neo Geo AES and MVS. WHP 
 
 ## Release
 
-**[Download the full IPS kit](patches/WHPR_IPS.zip)** · **[Download Python patcher](patches/WHPR_Patcher.py)** · **[Patch instructions](patches/README.md)** · **[MAME XML](patches/neogeo.xml)** · **[P1 update](patches/WHPR_IPS.ips)**
+**[Download the full IPS kit](patches/WHPR_IPS.zip)** · **[Download Python patcher](patches/WHPR_Patcher.py)** · **[Patch instructions](patches/README.md)** · **[MAME XML](patches/neogeo.xml)**
 
 Stock-ROM installation requires your original `WHP.zip` and the [full IPS kit](patches/WHPR_IPS.zip). The kit includes both corrected IPS stages, the Python patcher, the MAME XML and installation instructions. The current patcher accepts both published bundle revisions. For the older revision, it can use the optional `WHPR_IPS.ips` file or its identical built-in copy to restore seven P1 corrections. Both routes produce the same ROM components, MAME XML and NEO image. See [release restoration and checksums](docs/RELEASE_RESTORATION.md).
 
