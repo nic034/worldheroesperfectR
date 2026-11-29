@@ -24,6 +24,10 @@ Utiliser un dossier de sortie neuf. `candidate/whpdm.zip` est un candidat tant q
 
 Voir [le rapport de qualification graphique](docs/BUGFIX_VISUAL_2026-11-29.md). Reset à chaud et position du « 10 » corrigés; R réduit avec reflet blanc. Build et XML régénérés. Banc fine LSPC/collisions et banc multi-match solo ajoutés. Les 38 scénarios passent sur le build avant modification du R; audit ROM, six essais ciblés, titre et reset passent sur le build livré. Public du ring, clignotements intra-image, hitboxes réelles et texte de victoire restent à qualifier.
 
+## Recompilation de distribution (29/11)
+
+[Rapport de recompilation](docs/REBUILD_2026-11-29.md) : build complet réussi, audit MAME positif, NORMAL et DEATHMATCH rejoués avec succès. Les 24 composants sont identiques à la version titre animée précédente. L'extension raster expérimentale qui échoue sur deux décors est exclue. Le XML de distribution demeure valide. ZIP compilé disponible localement, pas encore téléversé dans le dépôt privé.
+
 ## État du portage
 
 | Élément | État |
