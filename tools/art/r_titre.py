@@ -61,17 +61,29 @@ for y in range(nh):
     for x in range(nw):
         v = out[y0+min(sh-1,int((y+0.5)*sh/nh))][x0+min(sw-1,int((x+0.5)*sw/nw))]
         normal[y][x+(16-nw)//2] = 8 if v==2 else v
-# Reflet bref sur les contours gris et l'intérieur rouge adjacent au bord haut/gauche.
-shine = [row[:] for row in normal]
-for y in range(nh):
+# Liseré complet : contour intérieur d'un pixel, sur tout le périmètre
+# de la silhouette, y compris le relief et le trou du R. Les pixels
+# à l'intérieur du contour gardent leur couleur (rouge ou bleu).
+mask = [[v != 0 for v in row] for row in normal]
+edge = {(x, y) for y in range(48) for x in range(16) if mask[y][x]
+        and any(not (0 <= x+dx < 16 and 0 <= y+dy < 48) or not mask[y+dy][x+dx]
+                for dx, dy in ((-1,0),(1,0),(0,-1),(0,1)))}
+assert edge
+for y in range(48):
     for x in range(16):
-        v = normal[y][x]
-        if v==8 and (y < nh*0.75 or x < 4):
-            shine[y][x] = 2
-        elif v==13 and y < nh*0.65 and (y==0 or normal[y-1][x]==0 or x==0 or normal[y][x-1]==0):
-            shine[y][x] = 2
-assert normal != shine
+        if (x,y) in edge:
+            normal[y][x] = 8
+        elif normal[y][x] == 8:
+            normal[y][x] = 13
+shine = [row[:] for row in normal]
+for x,y in edge:
+    shine[y][x] = 2
+assert all(shine[y][x] == 2 and normal[y][x] == 8 for x,y in edge)
+assert all((normal[y][x] == shine[y][x]) == ((x,y) not in edge)
+           for y in range(48) for x in range(16))
+assert any(13 in row for row in shine)
 assert all((a==0)==(b==0) for ar,br in zip(normal,shine) for a,b in zip(ar,br))
+print(f'Liseré complet : {len(edge)} pixels, phases grise et blanche')
 buf = bytearray(0x2000)
 for phase,pixels in enumerate((normal,shine)):
     for row in range(3):

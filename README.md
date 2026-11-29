@@ -28,6 +28,10 @@ Voir [le rapport de qualification graphique](docs/BUGFIX_VISUAL_2026-11-29.md). 
 
 [Rapport de recompilation](docs/REBUILD_2026-11-29.md) : build complet réussi, audit MAME positif, NORMAL et DEATHMATCH rejoués avec succès. Les 24 composants sont identiques à la version titre animée précédente. L'extension raster expérimentale qui échoue sur deux décors est exclue. Le XML de distribution demeure valide. ZIP compilé disponible localement, pas encore téléversé dans le dépôt privé.
 
+## Liseré du titre et diagnostic raster (29/11, lot 4)
+
+[Rapport du lot](docs/BUGFIX_CONTOUR_RASTER_2026-11-29.md) : liseré gris/blanc complet (122 pixels), ROM recompilée, XML audité. Seules deux C-ROM changent. Le correctif expérimental de deux retours sûrs VRAM n'est pas intégré à la version stable car le maximum d'écart du sol du ring augmente dans un scénario. Les clignotements des scies et le clipping du ring restent à résoudre.
+
 ## État du portage
 
 | Élément | État |

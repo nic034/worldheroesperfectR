@@ -34,8 +34,8 @@
 				<rom loadflag="load16_byte" name="064-c3.c3" offset="0x800000" size="0x200000" crc="436d1b31" sha1="059776d77b91377ed0bcfc278802d659c917fc0f" />    
 				<rom loadflag="load16_byte" name="064-c4.c4" offset="0x800001" size="0x200000" crc="f9c8dd26" sha1="25a9eea1d49b21b4a988beb32c25bf2f7796f227" />    
 				
-				<rom loadflag="load16_byte" name="dm-c9.c9" offset="0xc00000" size="0x1000" crc="989a4d53" sha1="425e983b8c84b54761af19feece88df547563472" />
-				<rom loadflag="load16_byte" name="dm-c10.c10" offset="0xc00001" size="0x1000" crc="550e8743" sha1="32e42eb30a374f9f17d4537c7786aff74e0edf66" />
+				<rom loadflag="load16_byte" name="dm-c9.c9" offset="0xc00000" size="0x1000" crc="02d80223" sha1="64d33a175456bb0d1879482e8057f560b58a7cf3" />
+				<rom loadflag="load16_byte" name="dm-c10.c10" offset="0xc00001" size="0x1000" crc="11a6bbc4" sha1="b486796750f6ef182535b6768d201b77fa53ae93" />
 				<rom loadflag="load16_byte" name="064-c5.c5" offset="0x1000000" size="0x200000" crc="8e34a9f4" sha1="67b839b426ef3fad0a85d951fdd44c0a45c55226" />   
 				<rom loadflag="load16_byte" name="064-c6.c6" offset="0x1000001" size="0x200000" crc="a43e4766" sha1="54f282f2b1ff2934cca7acbb4386a2b99a29df3a" />   
 				
