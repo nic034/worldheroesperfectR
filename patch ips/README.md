@@ -16,12 +16,12 @@ CLI: `python whpr_patcher.py --apply ORIGINAL.zip WHPR_IPS.zip OUTPUT_DIR`.
 
 ## Current patch bundle
 
-19 patches, 24 reconstructed components. The pack corresponds to the Deathmatch corner-deadlock fix.
+19 patches, 24 reconstructed components. The pack corresponds to the Deathmatch corner-deadlock fix and MVS round-duration hardening.
 
-- Patch ZIP SHA-256: `feceea902bed6c8d2996276c22ea1034a53a654a20f4ad26d50dd268118666d1`.
-- Reference compiled ROM ZIP SHA-256: `7690401f4fca8e32aea32cbf350126663d1cfe38ac936c37281e2a71e555801f`.
+- Patch ZIP SHA-256: `d5be29739feb6cb3cbfca1939ab79ad18cd7fa945dfe01092e527defd14941f6`.
+- Reference compiled ROM ZIP SHA-256: `8af9336d35d617e6d21ac162317206b4d0fe3ac6a0c7429c2f0572c7c4768260`.
 - ZIP metadata can differ on reconstruction; all 24 decompressed components must match exactly.
-- Validation: CLI reconstruction, real Tkinter button invocation under Xvfb, 24/24 byte-identical components, source SHA-256 unchanged, incorrect original and existing-output rejection, malformed IPS rejection, MAME 0.276 software audit PASS.
+- Validation of this pack: CLI reconstruction, 24/24 byte-identical components, MAME 0.276 software audit PASS. Previous GUI version was also exercised under Xvfb with wrong-source and existing-output rejection.
 - Native Windows GUI execution and physical AES/MVS gameplay are not part of this patcher test.
 
 ## Regenerate locally

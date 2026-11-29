@@ -19,7 +19,8 @@
 - [ ] Reproduce and fix taunt freeze/invulnerability, wake-up throw loops and autoguard timing.
 - [ ] Reproduce the reported NEO-DIO, Hanzou, Captain Kidd, Muscle Power, Ryoko and Jack infinite loops. Prefer targeted recovery, cancel and pushback corrections over a global combo cap; measure against stock.
 - [ ] Audit boss hitboxes and projectile priority; distinguish intended mechanics from defects.
-- [ ] Investigate projectile reflection, introduction tile corruption and MVS backup RAM validation. CD-specific crashes are reference-only, not cartridge bugs.
+- [x] Reject out-of-range MVS round duration before BCD conversion; preserve valid settings (14 comparison sessions, 3 regression tests). See [stock bug audit](KNOWN_BUGS_2026-11-29.md).
+- [ ] Investigate remaining MVS backup RAM symptoms, other invalid soft-DIP values, projectile reflection and introduction tile corruption. CD-specific crashes are reference-only, not cartridge bugs.
 
 ## P1 — Graphics and audio
 

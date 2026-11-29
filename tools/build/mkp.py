@@ -30,6 +30,12 @@ patch(0x4d76c,c4)
 c5=open('c5.bin','rb').read(); c6=open('c6.bin','rb').read()
 assert len(c5)<=58 and len(c6)<=60 and lo[0x4d7b2:0x4d7b6]==H('4a2e30cd') and lo[0x4d7fc:0x4d800]==H('4a2e30cd')
 patch(0x4d7b8,c5); patch(0x4d802,c6)
+# MVS soft-DIP round time is binary 0..99. Reject out-of-range bytes before
+# the stock DIVU/ABCD conversion (0xff would become 0x96). No SRAM writes.
+# The title trampoline ends at 0x4d7de; its guarded dead debug tail is 20 bytes.
+assert len(c5)==0x26 and lo[0x4d7dc:0x4d7de]==H('4e75')
+patch(0x4d7de,H('10390010fd880c0000636304103c00634e75'),H('74167204343c65004eb90000d2d4241f4cdf'))
+patch(0x10c00,H('4eb90004d7de'),H('10390010fd88'))
 patch(0x1ae24,H('4eb90004d7b8'),H('4eb90000e7aa'))
 # Preserve both title exits and explicitly release overlay sprite heights.
 patch(0x1ae2e,H('6616'),H('6628'))
