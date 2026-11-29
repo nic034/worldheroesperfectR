@@ -16,10 +16,10 @@ CLI: `python whpr_patcher.py --apply ORIGINAL.zip WHPR_IPS.zip OUTPUT_DIR`.
 
 ## Current patch bundle
 
-19 patches, 24 reconstructed components. The pack corresponds to the Deathmatch corner-deadlock fix, MVS round-duration hardening and Jack dash LK, Captain Kidd hop and Hanzou grounded ABC recovery fixes.
+19 patches, 24 reconstructed components. The pack corresponds to the Deathmatch corner-deadlock fix, MVS round-duration hardening and Jack dash LK, Captain Kidd hop, Hanzou grounded ABC, Muscle Power Lariat and NEO-DIO aerial HK recovery fixes, and the provisional Ryoko recovery adjustment.
 
-- Patch ZIP SHA-256: `1771ff71d163a962e05d3e9ef74bb9666e5eb65df83235131f31fdf4b3eddcf5`.
-- Reference compiled ROM ZIP SHA-256: `9bffd7d94cfe47356e1c0a20fc5c230b6e8daeb12af8593feb47cc5b1c012b2a`.
+- Patch ZIP SHA-256: `e61a496946f733af87e4685f433173e786152aec658fc6214fd8f8f67863175d`.
+- Reference compiled ROM ZIP SHA-256: `eed534050114d972df838ac982aa46bb1fa00f4e86fcd3f2ce51f0fa1f471bc3`.
 - ZIP metadata can differ on reconstruction; all 24 decompressed components must match exactly.
 - Validation of this pack: CLI reconstruction, 24/24 byte-identical components, MAME 0.276 software audit PASS. Previous GUI version was also exercised under Xvfb with wrong-source and existing-output rejection.
 - Native Windows GUI execution and physical AES/MVS gameplay are not part of this patcher test.

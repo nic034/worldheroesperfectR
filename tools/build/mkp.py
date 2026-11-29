@@ -113,6 +113,25 @@ for pose in (0x79440,0x79470,0x794a0,0x794d2):
     assert lo[pose:pose+2] in (H('a110'),H('a130'))
     assert lo[pose+6:pose+18] == H('fff0fca9fff80101fff40101')
     patch(pose+18,H('000c'),H('0008'))
+# Muscle Power (ID 3), weak Muscle Bomber (state 0x100 / attack 0x0110).
+# Extend the first post-hit phase, before cancel eligibility, by four frames.
+assert lo[0x5d500:0x5d504] == H('0005d52c')
+assert lo[0x5d52c+4*(2*0x180+0x100):0x5d52c+4*(2*0x180+0x101)] == H('000828c8')
+assert lo[0x828f8:0x82918] == H('559c10081801ffe00110ffdc0011000155a010080001ff84ffa0ffdc00110005')
+patch(0x82916,H('0009'),H('0005'))
+# NEO-DIO (ID 18), aerial HK (state 0x8E): use the existing longer
+# landing recovery state 0x1A instead of 0x19; preserve all active hits.
+assert lo[0x5d52c+4*(17*0x180+0x8e):0x5d52c+4*(17*0x180+0x8f)] == H('000d5e4c')
+assert lo[0x5d52c+4*(17*0x180+0x19):0x5d52c+4*(17*0x180+0x1b)] == H('000d44b2000d44ee')
+assert lo[0xd5e4c:0xd5e62] == H('b23c08010001fff00035fff000c1ffa0001900000000')
+patch(0xd5e5c,H('001a'),H('0019'))
+# Ryoko (ID 10), dash crouching MP (state 0x5F / attacks 0x04BD/0x04BE).
+# Provisional balance adjustment: four more recovery frames on the last
+# phase. The tested dash link is delayed; the regular crouching MP link
+# remains possible. The documented infinite itself is not reproduced yet.
+assert lo[0x5d52c+4*(9*0x180+0x5f):0x5d52c+4*(9*0x180+0x60)] == H('000a9362')
+assert lo[0xa939e:0xa93c2] == H('90f48c001801ffdc0011ffe004be000130cc8c000001fff80101ffdc0011ff980000fffc')
+patch(0xa93be,H('0004'),H('0000'))
 hi=apply_roster(lo,hi)
 zeus_c9,zeus_c10=portrait_bytes(work / "whp.zip")
 p1=word_swap(hi+bytes(lo))

@@ -109,6 +109,81 @@ return function(h)
    set(j1,1,fwd,(t%4)<2)
   end
   prevstate=s1
+ elseif style=='ryoko_hk_timed' then
+  local q=tonumber(os.getenv('BUFFER') or '0');local dw=tonumber(os.getenv('DASH_WAIT') or '0')
+  if s1==0x57 then
+   local dt=t-afterhit
+   if hitcode==0x04ba or hitcode==0x04bb then if dt>=q then set(j1,1,fwd,(dt-q)%4<2)end end
+  elseif s1==12 then
+   if prevstate~=12 then phasef=t end
+   set(j1,1,fwd,true)
+   if t-phasef>=dw then set(j1,1,'C',true);set(j1,1,'D',true) end
+  else set(j1,1,fwd,(t%4)<2)end
+  prevstate=s1
+ elseif style=='ryoko_tuned' then
+  local q=tonumber(os.getenv('BUFFER') or '0');local dw=tonumber(os.getenv('DASH_WAIT') or '0');local pulse=tonumber(os.getenv('PULSE') or '4');local hold=tonumber(os.getenv('HOLD') or '2')
+  if s1==95 then
+   local dt=t-afterhit
+   if (hitcode==0x04be or os.getenv('FIRST')=='1' and hitcode==0x04bd) and dt>=q then
+    set(j1,1,fwd,(dt-q)%pulse<hold)
+    if os.getenv('EARLY_ATTACK')=='1' then set(j1,1,'Down',true);set(j1,1,'B',(dt-q)%pulse<hold)end
+   end
+  elseif s1==12 then
+   if prevstate~=12 then phasef=t end
+   set(j1,1,fwd,os.getenv('RELEASE_DASH')~='1')
+   if t-phasef>=dw then set(j1,1,'Down',true);set(j1,1,'B',true) end
+  else set(j1,1,fwd,(t%pulse)<hold) end
+  prevstate=s1
+ elseif style=='dio_hop_loop' then
+  if prevstate~=s1 then phasef=t;if s1==0x92 or s1==0x93 or s1==0x90 or s1==0x91 then phase=phase+1 end end
+  local dt=t-phasef;local pulse=tonumber(os.getenv('PULSE') or '4');local delay=tonumber(os.getenv('HOP_DELAY') or '0')
+  if phase>1 and os.getenv('NEXT_DELAY') then delay=tonumber(os.getenv('NEXT_DELAY')) end
+  if phase%2==0 and os.getenv('EVEN_DELAY') then delay=tonumber(os.getenv('EVEN_DELAY')) end
+  if s1==0x92 or s1==0x93 or s1==0x90 or s1==0x91 then
+   if dt>=delay then set(j1,1,'C',true);set(j1,1,'D',true)end
+  elseif s1==0x8e then
+   set(j1,1,fwd,true)
+   if os.getenv('AIR_BUFFER')=='1' then set(j1,1,'Down',true);if t%pulse<2 then for _,k in ipairs({'A','B','C'})do set(j1,1,k,true)end end end
+  else
+   set(j1,1,'Down',true);set(j1,1,os.getenv('HOP_BACK')=='1' and back or fwd,true)
+   if dt>=tonumber(os.getenv('LAND_DELAY') or '0') and t%pulse<2 then for _,k in ipairs({'A','B','C'})do set(j1,1,k,true)end end
+  end
+  prevstate=s1
+ elseif style=='dio_hop' then
+  if prevstate~=s1 then phasef=t end
+  local dt=t-phasef
+  if s1>=0x90 and s1<=0x9f or s1>=0x10 and s1<=0x1f then
+   if dt>=tonumber(os.getenv('HOP_DELAY') or '0') then set(j1,1,'C',true);set(j1,1,'D',true)end
+  elseif s1>=0x40 and s1<=0x8f then
+   if t-afterhit>=tonumber(os.getenv('ABC_DELAY') or '0') then set(j1,1,'Down',true);set(j1,1,os.getenv('HOP_BACK')=='1' and back or fwd,true);if t%4<2 then for _,k in ipairs({'A','B','C'})do set(j1,1,k,true)end end end
+  else
+   set(j1,1,'Down',true);set(j1,1,os.getenv('HOP_BACK')=='1' and back or fwd,true)
+   if t%6>=2 and t%6<4 then for _,k in ipairs({'A','B','C'})do set(j1,1,k,true)end end
+  end
+  prevstate=s1
+ elseif style=='dio_saver' then
+  if s1>=0x100 and s1<=0x106 then
+   if prevstate~=s1 then phasef=t end
+   local dt=t-phasef;local q=tonumber(os.getenv('BUFFER') or '10');local r=(dt-q)%12
+   if dt>=q then set(j1,1,'Down',r<5);set(j1,1,fwd,r>=3 and r<10);set(j1,1,os.getenv('BUTTON') or 'A',r>=6 and r<8) end
+  else
+   local r=(t-185)%12
+   set(j1,1,'Down',r<5);set(j1,1,fwd,r>=3 and r<10);set(j1,1,os.getenv('BUTTON') or 'A',r>=6 and r<8)
+  end
+  prevstate=s1
+ elseif style=='ryoko_timed' then
+  local q=tonumber(os.getenv('BUFFER') or '0'); local dw=tonumber(os.getenv('DASH_WAIT') or '0')
+  if s1==95 then
+   local dt=t-afterhit
+   if hitcode==0x04be and dt>=q then
+    set(j1,1,fwd,(dt-q)%4<2)
+   end
+  elseif s1==12 then
+   if prevstate~=12 then phasef=t end
+   set(j1,1,fwd,true)
+   if t-phasef>=dw then set(j1,1,'Down',true);set(j1,1,'B',true) end
+  else set(j1,1,fwd,(t%4)<2) end
+  prevstate=s1
  elseif style=='ryoko_buffer' then
   local q=tonumber(os.getenv('BUFFER') or '10')
   if s1==95 then
@@ -119,6 +194,36 @@ return function(h)
   else
    set(j1,1,fwd,(t%4)<2)
   end
+ elseif style=='dio_dash' then
+  if s1==12 then
+   if prevstate~=12 then phasef=t end
+   set(j1,1,fwd,true)
+   if t-phasef>=tonumber(os.getenv('DASH_WAIT') or '0') then
+    set(j1,1,'Down',os.getenv('ATTACK_DOWN')=='1')
+    for k in (os.getenv('BUTTON') or 'C'):gmatch('.') do set(j1,1,k,true) end
+   end
+  else set(j1,1,fwd,(t%4)<2) end
+  prevstate=s1
+ elseif style=='muscle_chain' then
+  -- Initial short back/forward motion, then crouching kick links.
+  if phase==0 then
+   if t-185<tonumber(os.getenv('BACK_TIME') or '12') then set(j1,1,back,true);set(j1,1,'Down',true)
+   else set(j1,1,fwd,true);set(j1,1,'C',t-185>=tonumber(os.getenv('BACK_TIME') or '12')+2 and (t-185-tonumber(os.getenv('BACK_TIME') or '12')-2)%4<2) end
+   if s1==0x100 then phase=1;phasef=t end
+  elseif phase==1 then
+   set(j1,1,'Down',true);set(j1,1,back,os.getenv('BUFFER_CHARGE')=='1')
+   if s1<0x40 or s1==0x100 and t-afterhit>=tonumber(os.getenv('LINK_DELAY') or '30') then set(j1,1,'C',(t%4)<2) end
+   if s1>=0x40 and s1<0x90 then phase=2;phasef=t end
+  elseif phase==2 then
+   set(j1,1,'Down',true);set(j1,1,back,os.getenv('BUFFER_CHARGE')=='1');set(j1,1,'D',t-phasef>=tonumber(os.getenv('MK_DELAY') or '6') and t%4<2)
+   if s1~=prevstate and s1>=0x40 and s1<0x90 then phase=3;phasef=t end
+  elseif phase==3 then
+   local dt=t-phasef; local rc=tonumber(os.getenv('RECHARGE') or os.getenv('BACK_TIME') or '12')
+   set(j1,1,'Down',dt<rc);set(j1,1,back,dt<rc)
+   if dt>=rc then set(j1,1,fwd,true);set(j1,1,'C',(dt-rc)%4<2)end
+   if s1==0x100 then phase=1;phasef=t end
+  end
+  prevstate=s1
  elseif style=='muscle_isolate' then
   local dt=(t-185)%period
   if dt<period-8 then set(j1,1,back,true);set(j1,1,'Down',os.getenv('CHARGE_STAND')~='1')
