@@ -2,6 +2,10 @@
 
 Le titre, le MODE SELECT et ses sons sont intégrés. Place réduite le 27/11 (archive 24,2 → 19,8 Mo, voir [DEATHMATCH_COMBAT.md](DEATHMATCH_COMBAT.md#place-2711)). Le combat dispose des huit stages, des pièges, de la perspective du sol, de la barre de vie unique, du compte de l'arbitre, du relevé, de l'intro, du bonus et de la musique de WH2. Les mesures et les essais précédents sont consignés dans [DEATHMATCH_COMBAT.md](DEATHMATCH_COMBAT.md).
 
+## Qualification prioritaire du main fusionné (29/11)
+
+Voir [résultats et empreintes](VALIDATION_2026-11-29.md). Préparation des entrées et référence WHP NORMAL : réalisées. Le build complet reste bloqué par les dépendances de compilation; 0/38 scénarios de la nouvelle révision ont été exécutés. Relancer `tools/build/qualify.sh work <nouveau-dossier>`. Le banc graphique reconnaît maintenant B2_RSLOW via le symbole assemblé et la carte liée au ZIP, mais cette correction d'instrumentation n'a pas encore tourné sur WHP R. Vérifier ensuite `rsck.lua` (corruption VRAM nulle, couverture des lignes et timing), `bgsig.lua`/ `bgsig.py` et la constance de A6 dans les routines modifiées. Ne régénérer les empreintes de distribution qu'avec le ZIP effectivement compilé.
+
 ## Validation depuis un checkout propre
 
 Le [README](../README.md#construire-sous-linux-ou-wsl) liste les entrées de construction. Le banc `test_modes.py --all` compte 38 scénarios, dont cinq pour le tirage au sort et un pour un premier round NORMAL à deux joueurs jusqu'à son résultat. Ces nouveaux essais ont été étalonnés sur WH2 et WHP d'origine sous MAME 0.276. Leur exécution sur WHP R nécessite le `whpdm.zip` compilé de la révision à qualifier.
