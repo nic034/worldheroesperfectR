@@ -2,7 +2,7 @@
 
 ## Apply the full release bundle
 
-Place **WHPR_Patcher.py**, **WHPR_IPS.zip** and your original **WHP.zip** in a writable user folder. The full IPS bundle is a separately supplied private file; the public GitHub repository contains the source, release XML and bundle generator, but not game-derived IPS payloads.
+Place **WHPR_Patcher.py**, **WHPR_IPS.zip** and your original **WHP.zip** in a writable user folder. The expected bundle path in the repository checkout is `patches/WHPR_IPS.zip`. The full IPS bundle is supplied separately; it has not been uploaded to this repository.
 
 Install Python 3.9+ with Tkinter, double-click WHPR_Patcher.py, select WHP.zip, and press **PATCH & VERIFY ROM**. WHP.zip is never modified. On success, OUT beside the script contains whpdm.zip, neogeo.xml and WHPR.neo (85,331,968 bytes). Existing files are refused. The output location is fixed in both GUI and CLI.
 
@@ -30,4 +30,8 @@ ZIP metadata may differ when regenerated. Do not publish the private bundle or o
 
 ## Qualification
 
-The final stage was applied to all 24 verified base-stage outputs and compared against the final delivered ROM set: 24/24 identical components, identical XML, and byte-identical NEO. Eleven automated tests passed, including full-pipeline fixture, wrong source, malformed IPS, XML region/size/offset, corrupt bundle, overwrite prevention, and simulated permission denial. The original commercial WHP archive could not be read in the current test environment; the full pipeline test used an explicitly identified intermediate-derived fixture, not a new genuine-stock reconstruction. Actual Windows UAC and final Geolith/hardware runs are pending. See [main README](../README.md).
+The final stage was applied to all 24 verified base-stage outputs and compared against the final delivered ROM set: 24/24 identical components, identical XML, and byte-identical NEO. Eleven automated tests passed, including full-pipeline fixture, wrong source, malformed IPS, XML region/size/offset, corrupt bundle, overwrite prevention, and simulated permission denial. The original fixture test was subsequently repeated successfully with the genuine stock archive supplied by the owner. Actual Windows UAC and final Geolith/hardware runs are pending. See [main README](../README.md).
+
+## Genuine stock input verification
+
+The exact owner-supplied stock WHP.zip (SHA-256 `31bb8485e4827cfb2f8cef37408fb2ddfa81e3241d30358020affa3be0d419d2`) has now been tested from a different working directory. All 24 intermediate and 24 final components passed verification, all final ROM members and XML match the release byte for byte, the generated NEO SHA-256 is `d652bf829dcc2e1f0be6058e6b36df7b5b6d355cd210e8d5d3d218683c448514`, and MAME 0.276 reports the software set is good. Native Windows UAC remains untested.

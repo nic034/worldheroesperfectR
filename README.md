@@ -26,7 +26,7 @@ See the [gameplay reports](docs/ANTI_LOOPS_RYOKO_2026-11-29.md) and [roadmap](do
 
 The release patcher accepts the original **WHP.zip**, not a previously patched WHPR archive. It automatically applies the private stock-base IPS stage and the final layout/controller update; no intermediate ROM file is required.
 
-1. Download [WHPR_Patcher.py](patches/WHPR_Patcher.py). Obtain the matching full **WHPR_IPS.zip** separately from the release package. The full pack includes game-derived data and is not stored in this public repository.
+1. Download [WHPR_Patcher.py](patches/WHPR_Patcher.py). Obtain the matching full **WHPR_IPS.zip** from the separately supplied release package and place it at `patches/WHPR_IPS.zip` beside the patcher. The full archive has not been uploaded to this public repository.
 2. Put both files in a writable user directory. Install Python 3.9+ with Tkinter.
 3. Place your original WHP.zip beside the script or select it with **Browse**. The archive name is case-insensitive; source components are identified by CRC and verified against the patch manifest. Repacked matching ROMs are accepted.
 4. Double-click WHPR_Patcher.py and click **PATCH & VERIFY ROM**.
@@ -109,7 +109,7 @@ Distribute only the normalized output. The intermediate build directory and its 
 
 | Check | Status |
 |---|---|
-| Updated patcher | 11 automated tests passed; verified intermediate-to-final reconstruction matches all 24 ROMs, XML and NEO exactly. New stock-WHP end-to-end test remains pending access to original archive. |
+| Updated patcher | 11 automated tests passed; verified intermediate-to-final reconstruction matches all 24 ROMs, XML and NEO exactly. Stock-WHP end-to-end reconstruction and MAME 0.276 audit passed. |
 | MAME 0.276 audit and AES/MVS startup | PASS |
 | Program banking | All eight 1 MiB windows verified |
 | Deathmatch arenas | Eight stage IDs, forced selection; comparative snapshots identical |
@@ -127,3 +127,7 @@ See the [normalization validation report](docs/NORMALIZATION_VALIDATION_2026-11-
 - P2 CRC32: `627a80ca`; SHA-1: `3d67d32c7e222480e18bd33f6fe61b45c95fbf7c`.
 - NEO payload file SHA-256: `d652bf829dcc2e1f0be6058e6b36df7b5b6d355cd210e8d5d3d218683c448514`.
 - See [mode-select input qualification](docs/MODE_SELECT_INPUT.md). Keep `neogeo.xml` and `whpdm.zip` unchanged for the MAME software list. Internal build templates remain separate from the release XML.
+
+## Stock-ROM reconstruction confirmation
+
+The exact owner-supplied stock WHP.zip (SHA-256 `31bb8485e4827cfb2f8cef37408fb2ddfa81e3241d30358020affa3be0d419d2`) has now been tested from a different working directory. All 24 intermediate and 24 final components passed verification, all final ROM members and XML match the release byte for byte, the generated NEO SHA-256 is `d652bf829dcc2e1f0be6058e6b36df7b5b6d355cd210e8d5d3d218683c448514`, and MAME 0.276 reports the software set is good. Native Windows UAC remains untested.
