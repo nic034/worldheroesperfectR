@@ -145,17 +145,27 @@ Le scénario dirige le joueur vers les bords et observe les contacts sans décle
 python3 tools/mame/test_modes.py --toss
 ```
 
-`tools/mame/toss.lua` repère l'entrée du MODE SELECT (écriture de 0x10E204 depuis 0x24220A) et place les entrées à partir de cette image : J1 choisit DEATH MATCH, J2 valide NORMAL GAME avec quatre décalages (0, 7, 13, 29 images), puis un cas où les deux choisissent DEATH MATCH. Le banc vérifie que les deux issues du tirage apparaissent, que le combat suit le mode tiré (banque de stage 2-7 si et seulement si `0x105F00` = 1) et qu'un accord sur DEATH MATCH lance toujours un combat DM. Chaque cas écrit un CSV image par image (empreintes FIX, sprites, palettes, `$4131`, `$4555`).
+`tools/mame/toss.lua` repère l'entrée du MODE SELECT (écriture de 0x10E204 depuis 0x24220A) et place les entrées à partir de cette image. J1 choisit DEATH MATCH et J2 valide NORMAL GAME avec quatre décalages (0, 7, 13, 29 images). Dans le cinquième cas, les deux choisissent DEATH MATCH. Le banc vérifie les choix effectivement lus par le jeu, le mode validé à la sortie et le démarrage du combat à deux joueurs avec la banque attendue. `--toss` et `--all` exigent les deux issues parmi les quatre essais en désaccord. Chaque cas écrit un CSV image par image (empreintes FIX, sprites, palettes, `$4131`, `$4555`).
 
 Comparaison du déroulé avec WH2 d'origine (mêmes entrées, AES) :
 
 ```sh
-GAME=wh2 CASE=toss OUT=wh2.csv DRIVE_SCRIPT=tools/mame/toss.lua mame aes -bios unibios40 -cart wh2 -autoboot_script tools/mame/drive.lua ...
-GAME=whp CASE=toss OUT=whp.csv SNAP=snaps DRIVE_SCRIPT=tools/mame/toss.lua mame aes -bios unibios40 -cart whpdm ...
-python3 tools/analyse/tosscmp.py wh2.csv whp.csv
+GAME=wh2 CASE=toss D=0 OUT=wh2.csv DRIVE_SCRIPT=tools/mame/toss.lua \
+  mame aes -bios unibios40 -cart wh2 -rompath work -noreadconfig -video none -sound none \
+  -nothrottle -autoboot_script tools/mame/drive.lua
+python3 tools/mame/test_modes.py --case toss_d0
+python3 tools/analyse/tosscmp.py wh2.csv build/mame-tests/toss_d0.csv
 ```
 
-`tosscmp.py` compare la forme de l'animation (suite d'états et instants de changement), pas les empreintes brutes, qui diffèrent volontairement (trame, palettes, tuiles FIX renumérotées). Les instants d'entrée de WH2 sur AES (crédit, choix des personnages) restent à caler au premier essai.
+`tosscmp.py` compare la suite d'états et les instants de changement jusqu'à la sortie du sélecteur. Il rejette un CSV incomplet. Utiliser les mêmes délais de validation du J2 dans les deux relevés. Si nécessaire, fournir à MAME le `-hashpath` de sa liste logicielle officielle pour l'essai WH2.
+
+### Premier round NORMAL au temps écoulé
+
+```sh
+python3 tools/mame/test_modes.py --case normal_match
+```
+
+Le banc lance un round NORMAL à deux joueurs par les commandes AES. Il observe un impact de J1 sur J2, le passage de la minuterie de 99 à 98 puis à zéro et le résultat en faveur de J1, sans écrire dans la RAM du jeu.
 
 ### Régression complète et inventaire audio
 
@@ -164,7 +174,9 @@ python3 tools/mame/test_modes.py --all
 python3 tools/analyse/sound_commands.py work/wh2.zip --music-only
 ```
 
-`--all` sélectionne les 32 scénarios existants (5 sélecteur, 8 stages, 5 pièges, 3 séries de victoires à deux joueurs, 3 musique, 8 décors ; `--series`, `--music` et `--background` lancent ces groupes). Ce n'est pas une validation visuelle ni un test de combat NORMAL complet. Le second outil recense les entrées 0x40 ignorées par l'extension Z80 pour les commandes préfixées par `snd68`, dans les deux tables WH2. La musique DM est rejouée à partir de relevés (voir `docs/DEATHMATCH_COMBAT.md`). Test de l'inventaire sur données synthétiques : 512 entrées, routage, lecture ZIP/brute, taille invalide et filtrage CSV. Validation du build et des combats réels non exécutée pour cette révision : dumps locaux et MAME non accessibles dans le banc courant.
+`--all` sélectionne 38 scénarios (5 sélecteur, 1 round NORMAL, 8 stages, 5 pièges, 3 séries, 3 musique, 8 décors, 5 tirage). Les mesures Lua couvrent les transitions et les états en RAM. Le contrôle visuel reste à faire sur le build à qualifier. Le second outil recense les entrées 0x40 ignorées par l'extension Z80 pour les commandes préfixées par `snd68`, dans les deux tables WH2. La musique DM est rejouée à partir de relevés (voir `docs/DEATHMATCH_COMBAT.md`).
+
+Sous MAME 0.276, les cinq scénarios ont été rejoués sur WH2 d'origine avec les deux issues du tirage, et le round NORMAL de référence sur WHP d'origine a donné la victoire à J1 au temps écoulé. La validation des 38 scénarios sur le build WHP R reste en attente d'un `whpdm.zip` compilé pour la révision à qualifier.
 
 ### Préparer les archives originales directement (sans mkset.py)
 
