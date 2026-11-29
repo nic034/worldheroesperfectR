@@ -759,3 +759,26 @@ selon la construction). Résultat : 5 modes, 8 stages, 5 pièges OK.
   0x4740-0x4748, hors des plages testées) : la condition est toujours fausse dans WHP R, et le `rts` actuel donne
   exactement le comportement de WH2.
 - Limites : MAME, binutils m68k, z80asm et Capstone indisponibles dans le banc local ; le téléchargement réseau des outils n'a pas pu être réalisé. Captures MODE SELECT et ressources graphiques générées toujours absentes. Aucun build complet, aucune validation de combat ni test physique réalisé dans cette session. Les quatre points de la feuille de route restent ouverts.
+
+## Lignes du sol sautées : place et B2_RSLOW (28/11, branche `essai-sol`, NON MESURÉ)
+
+Écrit sans les ROM dans la session : rien de ce qui suit n'a tourné sous MAME. À valider par `test_modes.py --all` et
+`bgsig.lua`/`bgsig.py` avant de fusionner dans `main`.
+
+**Place.** Accès RAM absolus (0x100000-0x10FFFF) du code commun passés en `d16(a6)` : 115 opérandes, 2 octets chacun.
+Hypothèse déjà présente dans le code : l'interruption du sol de WH2 fait `lea 0x108000,a6` puis `rte` à chaque ligne,
+sans sauvegarde ; le combat DM repose donc déjà sur a6 = 0x108000 dans toute la boucle principale. Par prudence, rien
+n'est changé dans B2_VBL, B2_POSR, la copie RAM de l'interruption, vrbusy et rsaddr. Les trois `jsr B2_POS` passent en
+relatif au PC. Vérifié hors MAME : chaque ligne modifiée, assemblée seule avant et après, désassemble vers la même
+adresse effective (114 lignes, 0 écart) ; symboles `B2_` et entrées fixes 0x2F88E0-0x2F88F4 inchangés ; aucun banc ne
+vise une adresse interne du code commun. Gain (assemblage avec données vides) : `.b2` 4486 → 4274 octets (212),
+`.b2x` 238 → 214 (24). Libre : environ 274 octets dans `.b2`, 42 dans `.b2x`.
+
+**B2_RSLOW.** Quand l'interruption du sol tombe dans le moteur de sprites de WHP (0xBBA2-0xBC0F, plage la plus
+fréquente des lignes sautées), la ligne est écrite au lieu d'être sautée, d'après `rsmap.py` (vérifié par `rsck.lua`) :
+0xBBA2-0xBBFB, genre 1, rien à remettre ; 0xBBFC-0xBC0F, genres 6/7, adresse 0x8200 + d3/2 (+1) remise. Ailleurs,
+comportement précédent. Copie RAM : saut ajouté derrière vrbusy, gardé par un test de la banque DM (mot 0xEC60 en
+0x2F8802), 190 octets sur 192. Coût estimé (tables 68000) : 568 cycles par ligne écrite contre 320 pour une ligne
+sautée, et ~700 pour l'essai abandonné du 27/11 ; le chemin du VBL est inchangé. Risque à mesurer : sur ces lignes, la
+boucle principale de WHP n'a plus que ~200 cycles par ligne au lieu de ~450 (ralentissement possible des images
+chargées). Effet attendu d'après la mesure du 28/11 : 25 à 50 % des lignes sautées récupérées.
