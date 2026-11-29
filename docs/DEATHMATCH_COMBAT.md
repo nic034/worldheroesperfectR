@@ -762,8 +762,8 @@ selon la construction). Résultat : 5 modes, 8 stages, 5 pièges OK.
 
 ## Lignes du sol sautées : place et B2_RSLOW (28/11, branche `essai-sol`, NON MESURÉ)
 
-Écrit sans les ROM dans la session : rien de ce qui suit n'a tourné sous MAME. À valider par `test_modes.py --all` et
-`bgsig.lua`/`bgsig.py` avant de fusionner dans `main`.
+Écrit sans les ROM dans la session : rien de ce qui suit n'a tourné sous MAME. Fusionné dans `main` le 29/11 à la demande de l'utilisateur, sans validation MAME de cette révision. À valider par `test_modes.py --all`, `rsck.lua` et
+`bgsig.lua`/`bgsig.py`. Voir [le relevé de qualification](VALIDATION_2026-11-29.md).
 
 **Place.** Accès RAM absolus (0x100000-0x10FFFF) du code commun passés en `d16(a6)` : 115 opérandes, 2 octets chacun.
 Hypothèse déjà présente dans le code : l'interruption du sol de WH2 fait `lea 0x108000,a6` puis `rte` à chaque ligne,
