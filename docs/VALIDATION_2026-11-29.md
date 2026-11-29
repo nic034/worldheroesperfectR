@@ -1,5 +1,7 @@
 # Qualification WHP R — 29/11/2026
 
+> Historique des blocages résolus : voir [le rapport de build final](BUILD_2026-11-29.md) pour la compilation réussie et les 38/38 tests du mod.
+
 Révision des sources examinée : `9b5efce89e5241c4190c79c534ea4fbe278c8a3c` (fusion de validation-finale et essai-sol).
 Les résultats ci-dessous sont ceux des archives utilisateur préparées et des jeux originaux, **pas** un verdict sur le ZIP WHP R fusionné.
 
