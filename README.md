@@ -4,9 +4,9 @@ A modification of World Heroes Perfect (ADK, 1995) for Neo Geo AES and MVS. WHP 
 
 ## Release
 
-**[Download WHPR_IPS.zip](patches/WHPR_IPS.zip)** · **[Download Python patcher](patches/WHPR_Patcher.py)** · **[Patch instructions](patches/README.md)** · **[MAME XML](patches/neogeo.xml)**
+**[Download Python patcher](patches/WHPR_Patcher.py)** · **[Patch instructions](patches/README.md)** · **[MAME XML](patches/neogeo.xml)**
 
-**Always use the current patcher.** The hosted two-stage ZIP is supported with an automatic embedded 31-byte P1 update. The rebuilt corrected bundle is also accepted. Both generate the same corrected output. See [release restoration](docs/RELEASE_RESTORATION.md).
+**Always use the current patcher.** The full IPS ZIP is distributed separately and is no longer stored in the repository. The previous two-stage ZIP remains supported with an automatic embedded 31-byte P1 update. The rebuilt corrected bundle is also accepted. Both generate the same corrected output. See [release restoration](docs/RELEASE_RESTORATION.md).
 
 The supported distribution consists of a 24-component MAME ZIP and a TerraOnion NEO container derived from the same ROM data. Original game ROMs and BIOSes are not included.
 
@@ -55,7 +55,7 @@ The timer and selector have been retested on the restored release. Anti-loop rep
 
 The release patcher accepts the original **WHP.zip**, not a previously patched WHPR archive. It automatically applies the stock-base IPS stage and the final layout/controller update; no intermediate ROM file is required.
 
-1. Download [WHPR_Patcher.py](patches/WHPR_Patcher.py). Download [WHPR_IPS.zip](patches/WHPR_IPS.zip) from the same folder and keep it beside the patcher.
+1. Download [WHPR_Patcher.py](patches/WHPR_Patcher.py). Obtain the matching full WHPR_IPS.zip separately and place it beside the patcher. It is not included in this repository.
 2. Put both files in a writable user directory. Install Python 3.9+ with Tkinter.
 3. Place your original WHP.zip beside the script or select it with **Browse**. The archive name is case-insensitive; source components are identified by CRC and verified against the patch manifest. Repacked matching ROMs are accepted.
 4. Double-click WHPR_Patcher.py and click **PATCH & VERIFY ROM**.
@@ -215,6 +215,6 @@ The earlier release used the exact owner-supplied stock WHP.zip (SHA-256 `31bb84
 
 - P1 CRC32: `1c179c73`; SHA-1: `0c60aa6a477567903a8ee5aaac3483377d5791f5`.
 - Corrected NEO SHA-256: `b13404f33d57010e0d5f7d99f53cfa37c36cc6ca87c6451ba76bd007968162d9`.
-- Hosted original bundle SHA-256: `373c9566272a2957ae13693fd3ea3290ff608e0c487354943dee01f1a72180ca` (use updated patcher).
+- Previous original bundle SHA-256: `373c9566272a2957ae13693fd3ea3290ff608e0c487354943dee01f1a72180ca` (use updated patcher).
 - Rebuilt corrected bundle SHA-256: `b44c701438879ab8a648771cff6dfb2478042d569aa2f3403c5e005820a8b2f9`.
 - Genuine WHP reconstruction: both routes produce identical 24 ROMs, XML and NEO. MAME audit passed; 12 timer comparison sessions and 11 selector scenarios passed. See [release restoration](docs/RELEASE_RESTORATION.md).

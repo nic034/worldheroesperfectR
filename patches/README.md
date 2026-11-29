@@ -1,11 +1,24 @@
 # WHPR IPS Patcher
 
-Download [WHPR_Patcher.py](WHPR_Patcher.py) and [WHPR_IPS.zip](WHPR_IPS.zip), put beside original WHP.zip in a writable directory, install Python 3.9+ with Tkinter, and click **PATCH & VERIFY ROM**. OUT beside the script contains whpdm.zip, neogeo.xml and WHPR.neo. Existing outputs are refused. No automatic UAC elevation.
+## Files in this directory
+
+| File | Purpose |
+|---|---|
+| [WHPR_Patcher.py](WHPR_Patcher.py) | Standalone Python GUI and CLI patcher |
+| [neogeo.xml](neogeo.xml) | MAME software list for the corrected release |
+| [WHPR_Update.ips](WHPR_Update.ips) | Targeted 31-byte P1 correction; automatically included by the current patcher when needed |
+
+The full **WHPR_IPS.zip** archive is distributed separately and is intentionally not included in this directory. The small update IPS alone cannot reconstruct WHPR from the original game.
+
+## Installation
+
+1. Install Python 3.9+ with Tkinter.
+2. Place WHPR_Patcher.py, the separately obtained WHPR_IPS.zip and your original WHP.zip in the same writable folder.
+3. Run WHPR_Patcher.py and click **PATCH & VERIFY ROM**.
+4. The verified outputs are created in OUT beside the script: whpdm.zip, neogeo.xml and WHPR.neo.
+
+The current patcher accepts the previous full bundle and automatically restores the seven P1 corrections, or accepts the corrected bundle without applying the update twice. Existing outputs are never overwritten and administrator privileges are not normally required.
 
 CLI: `python WHPR_Patcher.py --apply /path/to/WHP.zip`.
 
-The current patcher supports the hosted original archive with an automatic embedded 31-byte P1 correction, or the rebuilt corrected archive without an additional overlay. [WHPR_Update.ips](WHPR_Update.ips) is the same correction for the exact previous P1 only; no manual application is needed when using the patcher.
-
-To rebuild the corrected bundle, extract base.zip from the hosted WHPR_IPS.zip and run `python ../tools/build/create_stock_bundle.py base.zip neogeo.xml WHPR_IPS_new.zip`. ZIP metadata can differ; output ROM identities must match.
-
-See [main README](../README.md) for the stock/target ROM tables and [release restoration](../docs/RELEASE_RESTORATION.md) for hashes and test scope.
+See the [main README](../README.md) for the source and target ROM maps and [release restoration](../docs/RELEASE_RESTORATION.md) for the corrections, checksums and test scope.
