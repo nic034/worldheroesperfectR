@@ -6,7 +6,7 @@ Hack de **World Heroes Perfect** (Neo Geo, ADK 1995) : ajout du **mode Deathmatc
 
 ## Qualification de la révision fusionnée (29/11/2026)
 
-Voir [le relevé de validation](docs/VALIDATION_2026-11-29.md) : les entrées originales et les captures sont disponibles localement, le scénario NORMAL sur WHP d'origine passe. Les branches `validation-finale` et `essai-sol` sont intégrées. **La ROM WHP R de cette révision n'a pas encore été compilée et les 38 scénarios restent à exécuter.**
+Voir [le relevé de validation](docs/VALIDATION_2026-11-29.md) : les entrées originales et les captures sont disponibles localement, le scénario NORMAL sur WHP d'origine passe. Les branches `validation-finale` et `essai-sol` sont intégrées. **Build complet réussi et 38/38 scénarios MAME 0.276 réussis.** Voir le [rapport du build](docs/BUILD_2026-11-29.md) pour les empreintes et les limites raster restantes. La validation visuelle exhaustive et sur cartouche reste ouverte.
 
 Après préparation de `work` et installation des dépendances, le lanceur unique effectue le contrôle des entrées, la compilation, les 38 tests MAME et génère le XML avec empreintes :
 
@@ -14,7 +14,7 @@ Après préparation de `work` et installation des dépendances, le lanceur uniqu
 bash tools/build/qualify.sh work qualification-20261129
 ```
 
-Utiliser un dossier de sortie neuf. `candidate/whpdm.zip` est un candidat tant que `STATUS` n'indique pas PASS. Le fichier `whpdm-raster.json` généré avec le ZIP doit rester à côté de celui-ci pour les essais de décor; son SHA-256 empêche de mélanger les symboles de deux builds. Les détails et captures de décor sont conservés sous `logs/mame-tests`. Aucun binaire ou patch issu des ROM n'est ajouté au dépôt. `dist/neogeo.xml` reste historique jusqu'à un nouveau build qualifié.
+Utiliser un dossier de sortie neuf. `candidate/whpdm.zip` est un candidat tant que `STATUS` n'indique pas PASS. Le fichier `whpdm-raster.json` généré avec le ZIP doit rester à côté de celui-ci pour les essais de décor; son SHA-256 empêche de mélanger les symboles de deux builds. Les détails et captures de décor sont conservés sous `logs/mame-tests`. Aucun binaire ou patch issu des ROM n'est ajouté au dépôt. `dist/neogeo.xml` correspond au build qualifié du 29/11 (audit MAME réussi).
 
 ## État du portage
 
@@ -188,7 +188,7 @@ python3 tools/analyse/sound_commands.py work/wh2.zip --music-only
 
 `--all` sélectionne 38 scénarios (5 sélecteur, 1 round NORMAL, 8 stages, 5 pièges, 3 séries, 3 musique, 8 décors, 5 tirage). Les mesures Lua couvrent les transitions et les états en RAM. Le contrôle visuel reste à faire sur le build à qualifier. Le second outil recense les entrées 0x40 ignorées par l'extension Z80 pour les commandes préfixées par `snd68`, dans les deux tables WH2. La musique DM est rejouée à partir de relevés (voir `docs/DEATHMATCH_COMBAT.md`).
 
-Sous MAME 0.276, les cinq scénarios ont été rejoués sur WH2 d'origine avec les deux issues du tirage, et le round NORMAL de référence sur WHP d'origine a donné la victoire à J1 au temps écoulé. La validation des 38 scénarios sur le build WHP R reste en attente d'un `whpdm.zip` compilé pour la révision à qualifier.
+Sous MAME 0.276, les cinq scénarios ont été rejoués sur WH2 d'origine avec les deux issues du tirage, et le round NORMAL de référence sur WHP d'origine a donné la victoire à J1 au temps écoulé. Les 38 scénarios passent sur le build WHP R du 29/11; voir le rapport de build.
 
 ### Préparer les archives originales directement (sans mkset.py)
 
