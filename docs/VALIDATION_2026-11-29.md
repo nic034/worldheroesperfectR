@@ -48,3 +48,15 @@ Après installation de la chaîne de compilation, lancer `bash tools/build/quali
 - Le lanceur qualify.sh a été vérifié avec bash -n; le blob local contrôlé est identique au blob Git `7abc4bc48acb549e8147cc2dfb373335a6999fc3`. Banc de orchestration avec commandes factices : échec à chacune des quatre étapes (précontrôle, build, MAME, manifeste) -> code 1 et STATUS FAILED; chemin nominal -> code 0 et PASS; réutilisation d'un répertoire existant rejetée. Ces essais ne sont pas une compilation ni des exécutions MAME du mod.
 - Le lecteur de carte raster a été exercé isolément avec des données factices : carte correcte acceptée; ZIP absent, carte absente, JSON invalide, cinq adresses invalides et empreinte périmée rejetés (9 rejets, 1 succès).
 - Le banc de décor rejette désormais une trace raster vide et affiche séparément le nombre d'écritures via B2_RSLOW. Il n'exige pas que chaque arène déclenche le chemin lent; cette couverture doit être examinée dans les journaux.
+
+## Reprise après fourniture des dépendances (29/11)
+
+Révision de référence : `fafeb078da59ae0f82ceed23aebd14470c7ff023`.
+
+- Binutils m68k 2.44 : extraction du paquet Debian fourni et mise en place de LD_LIBRARY_PATH; as, ld, objcopy et nm fonctionnels.
+- Capstone 5.0.7 : construit depuis l'archive source fournie, import Python et désassemblage M68000 testés.
+- MAME 0.276 : exécutable fonctionnel, version confirmée.
+- Assemblage et édition de liens **réels mais isolés** de l'extrait rinst/rirq/vrbusy/B2_RSLOW de b2code.s : copie RAM 190 octets sur 192, B2_RSLOW 96 octets. Le symbole externe rtab est fixé à une valeur de test et la section est liée à une adresse de test. Aucun de ces octets n'est injecté dans une ROM.
+- Deux blocages subsistent : z80asm absent (paquet Debian trixie amd64 z80asm_1.8-2_amd64.deb), et checkout complet absent du conteneur (échec de résolution DNS lors de git ls-remote). Le connecteur GitHub permet de consulter l'arbre et les fichiers texte, mais ne fournit pas l'archive du dépôt au système de compilation. Les archives originales et les captures préparées sont toujours présentes localement.
+
+**Statut actuel :** prérequis 68000 et Capstone résolus; aucun whpdm.zip final construit, 0/38 scénarios MAME du mod exécutés. Ne pas publier de binaire de test ni modifier les CRC/SHA1 de distribution avant une construction effective.
