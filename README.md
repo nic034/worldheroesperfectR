@@ -4,6 +4,18 @@ Hack de **World Heroes Perfect** (Neo Geo, ADK 1995) : ajout du **mode Deathmatc
 
 > Ce dépôt ne contient **aucune ROM ni aucune donnée extraite des ROM**. Il contient le code 68000 ajouté, les outils d'analyse et de construction, et la documentation. La construction utilise des dumps et des captures préparés localement. Le BIOS est nécessaire pour lancer le set sous MAME.
 
+## Qualification de la révision fusionnée (29/11/2026)
+
+Voir [le relevé de validation](docs/VALIDATION_2026-11-29.md) : les entrées originales et les captures sont disponibles localement, le scénario NORMAL sur WHP d'origine passe. Les branches `validation-finale` et `essai-sol` sont intégrées. **La ROM WHP R de cette révision n'a pas encore été compilée et les 38 scénarios restent à exécuter.**
+
+Après préparation de `work` et installation des dépendances, le lanceur unique effectue le contrôle des entrées, la compilation, les 38 tests MAME et génère le XML avec empreintes :
+
+```sh
+bash tools/build/qualify.sh work qualification-20261129
+```
+
+Utiliser un dossier de sortie neuf. `candidate/whpdm.zip` est un candidat tant que `STATUS` n'indique pas PASS. Le fichier `whpdm-raster.json` généré avec le ZIP doit rester à côté de celui-ci pour les essais de décor; son SHA-256 empêche de mélanger les symboles de deux builds. Les détails et captures de décor sont conservés sous `logs/mame-tests`. Aucun binaire ou patch issu des ROM n'est ajouté au dépôt. `dist/neogeo.xml` reste historique jusqu'à un nouveau build qualifié.
+
 ## État du portage
 
 | Élément | État |
@@ -137,7 +149,7 @@ Pour les collisions, la suite dédiée couvre les cinq stages dont les pièges i
 python3 tools/mame/test_modes.py --traps
 ```
 
-Le scénario dirige le joueur vers les bords et observe les contacts sans déclencher le coup via le point d'essai RAM. Chaque journal indique le joueur touché, l'attaque `0x990–0x993` et les valeurs de vie avant et après. Le banc contrôle le code de réaction et vérifie les dégâts attendus selon l'état du combat. Il exige au moins un transfert hors K.-O. sur chacune des cinq arènes. `--case trap_16` cible la scie de l'usine. Le banc des décors (`--background`) couvre l'interruption ligne à ligne, les emplacements de sprites des objets et le défilement de la cage ; la comparaison image par image avec WH2 se fait avec `tools/analyse/bgcompare.py`.
+Le scénario dirige le joueur vers les bords et observe les contacts sans déclencher le coup via le point d'essai RAM. Chaque journal indique le joueur touché, l'attaque `0x990–0x993` et les valeurs de vie avant et après. Le banc contrôle le code de réaction et vérifie les dégâts attendus selon l'état du combat. Il exige au moins un transfert hors K.-O. sur chacune des cinq arènes. `--case trap_16` cible la scie de l'usine. Le banc des décors (`--background`, avec le fichier `whpdm-raster.json` de la même compilation) couvre l'interruption ligne à ligne, les emplacements de sprites des objets et le défilement de la cage ; la comparaison image par image avec WH2 se fait avec `tools/analyse/bgcompare.py`.
 
 ### Tirage au sort à deux joueurs (`--toss`)
 
