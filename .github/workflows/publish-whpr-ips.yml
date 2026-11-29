@@ -12,12 +12,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.13.5'
       - name: Repackage and verify exact release
         run: |
-          python tools/build/repack_release_ips.py patches/WHPR_IPS.zip patches/neogeo.xml /tmp/WHPR_IPS.zip
+          python3 tools/build/repack_release_ips.py patches/WHPR_IPS.zip patches/neogeo.xml /tmp/WHPR_IPS.zip
           cp /tmp/WHPR_IPS.zip patches/WHPR_IPS.zip
           echo 'b44c701438879ab8a648771cff6dfb2478042d569aa2f3403c5e005820a8b2f9  patches/WHPR_IPS.zip' | sha256sum -c -
       - name: Publish corrected archive
