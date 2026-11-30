@@ -6,7 +6,7 @@ A modification of World Heroes Perfect (ADK, 1995) for Neo Geo AES and MVS. WHP 
 
 **[Download the full IPS kit](patches/WHPR_IPS.zip)** · **[Download Python patcher](patches/WHPR_Patcher.py)** · **[Patch instructions](patches/README.md)** · **[MAME XML](patches/neogeo.xml)**
 
-Stock-ROM installation requires your original `WHP.zip` and the [full IPS kit](patches/WHPR_IPS.zip). The kit includes both corrected IPS stages, the Python patcher, the MAME XML and installation instructions. The current patcher accepts both published bundle revisions. For the older revision, it can use the optional `WHPR_IPS.ips` file or its identical built-in copy to restore seven P1 corrections. Both routes produce the same ROM components, MAME XML and NEO image. See [release restoration and checksums](docs/RELEASE_RESTORATION.md).
+Stock-ROM installation requires your original `WHP.zip` and the [full IPS kit](patches/WHPR_IPS.zip). The latest kit includes the title reveal, both IPS stages, the Python patcher and the matching MAME XML. The current patcher also accepts earlier bundles and identifies the revision it produces. See [release checksums and patch history](docs/RELEASE_RESTORATION.md).
 
 The supported distribution consists of a 24-component MAME ZIP and a TerraOnion NEO container derived from the same ROM data. Original game ROMs and BIOSes are not included.
 
@@ -26,7 +26,7 @@ See the [gameplay reports](docs/ANTI_LOOPS_RYOKO_2026-11-29.md) and [roadmap](do
 
 ### Additions in detail
 
-- Animated replacement title, dedicated sprite/palette handling and cleanup, 296-frame cycle with 12-frame shine.
+- The title reveals the logo from left to right in 63 frames. A diagonal highlight then sweeps across it every 128 frames.
 - Native WH2 MODE SELECT port: solo and versus selection, disagreement roulette, timeout and late join.
 - 19 fighters including Zeus, NEO-DIO and Son Gokuu, extended portraits and cursor navigation.
 - Eight WH2 Deathmatch arenas (IDs 0x15–0x1C; banks 2,3,4,5,6,7,6,2). Shared life bar, life transfer, timer 200, referee, falls, recovery and bonuses. Saw, spikes, explosions, electricity, boundary movement and water-stage sliding.
@@ -97,12 +97,12 @@ The verified original WHP.zip contains 14 ROM members. The source is matched by 
 | `090-c7.rom` | 2,097,152 | `59d97215` |
 | `090-c8.rom` | 2,097,152 | `fc092367` |
 
-The full patch ZIP contains `base.zip` (19 IPS files plus manifest, XML and empty base), `final.zip` (16 IPS files plus manifest, XML and empty base), and `release.json` with SHA-256 hashes for the two stages. The first stage reconstructs 24 intermediate components. The second reorders the two P1 halves, assembles sprite slices, pads the C region to 64 MiB and applies program deltas. When the original bundle matches its exact SHA-256, the patcher can then apply the standalone P1 delta `WHPR_IPS.ips` or its built-in copy.
+The full patch ZIP contains `base.zip` (19 IPS files plus manifest, XML and empty base), `final.zip` (16 IPS files plus manifest, XML and empty base), and `release.json` with SHA-256 hashes for the two stages. The first stage reconstructs 24 intermediate components. The second reorders the two P1 halves, assembles sprite slices, pads the C region to 64 MiB and applies the P1 and P2 program deltas.
 
 | Final ROM | Bytes | Offset in region | CRC32 | Load |
 | --- | --- | --- | --- | --- |
-| `whpr-p1.p1` | 2,097,152 | `0x0` | `1c179c73` | load16_word_swap |
-| `whpr-p2.p2` | 7,340,032 | `0x200000` | `627a80ca` | load16_word_swap |
+| `whpr-p1.p1` | 2,097,152 | `0x0` | `3888aaa5` | load16_word_swap |
+| `whpr-p2.p2` | 7,340,032 | `0x200000` | `f47fae4b` | load16_word_swap |
 | `whpr-s1.s1` | 131,072 | `0x0` | `4a2b507a` | linear |
 | `whpr-m1.m1` | 262,144 | `0x0` | `01b86a05` | linear |
 | `whpr-v1.v1` | 2,097,152 | `0x0` | `30cf2709` | linear |
@@ -188,8 +188,9 @@ Distribute only the normalized output. The intermediate build directory and its 
 
 | Check | Status |
 |---|---|
-| Stock-ROM reconstruction | The external `WHPR_IPS.ips`, built-in update and corrected-bundle paths produce identical content for all 24 ROMs, identical XML and identical NEO images. An invalid external IPS is rejected on the original-bundle path. |
-| Corrected release in MAME 0.276 | The software audit passed in the release qualification. Six timer values and 11 mode-select scenarios were tested. |
+| Stock-ROM reconstruction | All 24 ROM members of the title-reveal kit match the validated build byte for byte. The patcher verifies the matching MAME XML and NEO SHA-256. |
+| Title-reveal release in MAME 0.276 | Software audit, two title appearances per platform, title sprite cleanup, START, Normal Game and Death Match passed on AES and MVS. |
+| Prior restored release in MAME 0.276 | Six timer values and 11 mode-select scenarios passed in the earlier release qualification. |
 | Historical normalization comparison | All eight bank windows, eight forced Deathmatch arenas, eight targeted match outcomes and 16 two-player scenarios were checked. One audio comparison varied between repeated runs on both builds. |
 | Special moves, transformations, infinite loops | Exhaustive qualification remains open |
 | NeoSD / Geolith / MiSTer runtime | The direction-only Geolith change was confirmed. The final A/B/C/D correction and physical hardware still require confirmation. |
@@ -198,5 +199,5 @@ See the [release restoration report](docs/RELEASE_RESTORATION.md), [patcher vali
 
 ### Release integrity
 
-- SHA-256 of `WHPR.neo` — `b13404f33d57010e0d5f7d99f53cfa37c36cc6ca87c6451ba76bd007968162d9`.
-- See the [checksum table](docs/RELEASE_RESTORATION.md#checksums) for both full IPS bundles, the optional `WHPR_IPS.ips` and the P1/P2 ROMs.
+- SHA-256 of `WHPR.neo` — `82745505375928419d6ed211a8f50d26b07090869999b8add2f2656e9626eca5`.
+- See the [current kit and component checksums](docs/RELEASE_RESTORATION.md#title-reveal-release).

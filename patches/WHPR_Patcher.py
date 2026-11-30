@@ -128,6 +128,24 @@ def layout(xml):
     return expected,ordered
 
 
+def source_from_parts(intermediate, parts, target_size):
+    pieces = []
+    total = 0
+    for part, offset, length in parts:
+        require(type(offset) is int and type(length) is int and offset >= 0 and length >= 0
+                and total + length <= target_size, 'Invalid source slice')
+        if part is None:
+            require(offset == 0, 'Invalid zero-fill offset')
+            piece = bytes(length)
+        else:
+            raw = intermediate[part]
+            require(offset + length <= len(raw), 'Source slice out of range')
+            piece = raw[offset:offset+length]
+        pieces.append(piece)
+        total += length
+    return b''.join(pieces)
+
+
 def final_stage(intermediate, final, report=print):
     unique(final)
     xml=final.read('neogeo.xml'); expected,ordered=layout(xml)
@@ -136,15 +154,8 @@ def final_stage(intermediate, final, report=print):
     result={}
     for i,e in enumerate(entries,25):
         name=e['cible']; require(wanted(e)==expected[name],'Manifest/XML mismatch: '+name)
-        pieces=[]; total=0
-        for part,offset,length in e['source_parts']:
-            require(type(offset) is int and type(length) is int and offset>=0 and length>=0 and total+length<=wanted(e)[0],'Invalid source slice')
-            if part is None:
-                require(offset==0,'Invalid zero-fill offset'); piece=bytes(length)
-            else:
-                raw=intermediate[part]; require(offset+length<=len(raw),'Source slice out of range');piece=raw[offset:offset+length]
-            pieces.append(piece);total+=length
-        result[name]=verify_patch(final,e,b''.join(pieces))
+        source=source_from_parts(intermediate,e['source_parts'],expected[name][0])
+        result[name]=verify_patch(final,e,source)
         report(f'[{i:02d}/48] WHPR: {name} verified')
     return result,xml,ordered
 
@@ -164,7 +175,11 @@ def make_neo(path, result, ordered, expected_hash):
         cs=ordered[4]
         for i in range(0,16,2):
             pair=bytearray(8*M);pair[::2]=result[cs[i]];pair[1::2]=result[cs[i+1]];write(pair)
-    require(path.stat().st_size==85331968 and digest.hexdigest()==expected_hash,'NEO size/SHA-256 mismatch')
+    neo_hash = digest.hexdigest()
+    require(path.stat().st_size == 85331968, 'NEO size mismatch')
+    if expected_hash is not None:
+        require(neo_hash == expected_hash, 'NEO SHA-256 mismatch')
+    return neo_hash
 
 
 
@@ -173,14 +188,17 @@ def make_neo(path, result, ordered, expected_hash):
 # A rebuilt corrected bundle already contains the fixes and needs no overlay.
 OLD_PACK_SHA256 = '373c9566272a2957ae13693fd3ea3290ff608e0c487354943dee01f1a72180ca'
 OLD_P1 = (2097152, 'c238e2cf', 'f6fc2dd9e98cafe3759770242c53351464aa9eed')
-NEW_P1 = (2097152, '1c179c73', '0c60aa6a477567903a8ee5aaac3483377d5791f5')
-NEW_NEO_SHA256 = 'b13404f33d57010e0d5f7d99f53cfa37c36cc6ca87c6451ba76bd007968162d9'
+RESTORED_P1 = (2097152, '1c179c73', '0c60aa6a477567903a8ee5aaac3483377d5791f5')
+RESTORED_NEO_SHA256 = 'b13404f33d57010e0d5f7d99f53cfa37c36cc6ca87c6451ba76bd007968162d9'
+TITLE_REVEAL_P1 = (2097152, '3888aaa5', 'fce61442522b445615accabea47cf1bd60b3426b')
+TITLE_REVEAL_NEO_SHA256 = '82745505375928419d6ed211a8f50d26b07090869999b8add2f2656e9626eca5'
 RELEASE_P1_IPS = bytes.fromhex('5041544348010c000001b9010c0100014e010c02000104010c040001de010c050001d704d7de00013904d7df00011004d7e000011004d7e100010004d7e200018804d7e30001fd04d7e500010c04d7e600016304d7e700010004d7e800010404d7e900016304d7ea00013c04d7eb00011004d7ec00016304d7ed00010004d7ee00017504d7ef00014e07945200010c07948200010c0794b200010c0794e400010c0829160001090a93be0001040af8e100010c0c4d0e0001050d5e5c00011a454f46')
 
 
 def enforce_release(pack, result, xml, metadata, report):
     p1 = result['whpr-p1.p1']
-    if identity(p1) == OLD_P1:
+    legacy = identity(p1) == OLD_P1
+    if legacy:
         require(hashlib.sha256(pack.read_bytes()).hexdigest() == OLD_PACK_SHA256,
                 'Obsolete or unknown IPS bundle; download the matching WHPR release')
         update = pack.with_name(P1_UPDATE_NAME)
@@ -195,15 +213,21 @@ def enforce_release(pack, result, xml, metadata, report):
                     f'{P1_UPDATE_NAME} does not match this release. Restore or remove it to continue.')
             patch_source = P1_UPDATE_NAME
         result['whpr-p1.p1'] = apply_ips(p1, patch)
-        xml = xml.replace(OLD_P1[1].encode(), NEW_P1[1].encode()).replace(OLD_P1[2].encode(), NEW_P1[2].encode())
+        xml = xml.replace(OLD_P1[1].encode(), RESTORED_P1[1].encode()).replace(OLD_P1[2].encode(), RESTORED_P1[2].encode())
+        require(identity(result['whpr-p1.p1']) == RESTORED_P1, 'Release P1 verification failed')
         report(f'Release update: seven P1 corrections restored (31 bytes, {patch_source}).')
+    if identity(result['whpr-p1.p1']) == TITLE_REVEAL_P1:
+        revision, neo_hash = 'animated title reveal', TITLE_REVEAL_NEO_SHA256
     else:
-        require(metadata['neo_sha256'] == NEW_NEO_SHA256, 'Incorrect release NEO hash')
-    require(identity(result['whpr-p1.p1']) == NEW_P1, 'Release P1 verification failed')
+        require(identity(result['whpr-p1.p1']) == RESTORED_P1, 'Release P1 verification failed')
+        revision, neo_hash = 'previous restored release', RESTORED_NEO_SHA256
+    if not legacy:
+        require(metadata['neo_sha256'] == neo_hash, 'Incorrect release NEO hash')
     expected, ordered = layout(xml)
     require(set(result) == set(expected) and all(identity(b) == expected[n] for n,b in result.items()),
             'Release XML/component mismatch')
-    return result, xml, ordered
+    report(f'Release: {revision}.')
+    return result, xml, ordered, neo_hash
 
 
 def patch_rom(source, pack=PACK, output=OUT, report=print):
@@ -224,13 +248,13 @@ def patch_rom(source, pack=PACK, output=OUT, report=print):
                 with ZipFile(io.BytesIO(base_data)) as base, ZipFile(io.BytesIO(final_data)) as final:
                     intermediate=stock_stage(src,base,report)
                     result,xml,ordered=final_stage(intermediate,final,report)
-                result,xml,ordered=enforce_release(pack,result,xml,meta,report)
+                result,xml,ordered,neo_hash=enforce_release(pack,result,xml,meta,report)
                 with ZipFile(temp/'whpdm.zip','x',ZIP_DEFLATED) as z:
                     for n,b in result.items():z.writestr(n,b)
                 with ZipFile(temp/'whpdm.zip') as z:
                     require(z.testzip() is None and all(z.read(n)==b for n,b in result.items()),'ZIP round-trip failed')
                 (temp/'neogeo.xml').write_bytes(xml)
-                make_neo(temp/'WHPR.neo',result,ordered,NEW_NEO_SHA256)
+                make_neo(temp/'WHPR.neo',result,ordered,neo_hash)
             created=[]
             try:
                 for n in NAMES:

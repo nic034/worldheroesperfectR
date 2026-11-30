@@ -1,10 +1,34 @@
 # Release restoration
 
+## Title reveal release
+
+The logo appears from left to right on entry. The diagonal highlight continues on a 128-frame cycle. The release changes two bytes in P1 at `0x4D82A–0x4D82B` and 372 bytes in the title routine and palettes in P2 at `0x3020C–0x303A7` in chip order. The other 22 ROM members match the previous restored release byte for byte.
+
+| File or component | Algorithm | Digest |
+|---|---|---|
+| Complete `WHPR_IPS.zip` kit | SHA-256 | `50799c97c72125224cb7cca6db19af170bcd9d71bdf142c57ceaa65ce167c408` |
+| `whpr-p1.p1` | CRC32 / SHA-1 | `3888aaa5` / `fce61442522b445615accabea47cf1bd60b3426b` |
+| `whpr-p2.p2` | CRC32 / SHA-1 | `f47fae4b` / `45c91bec957b357a44719382b8d6eb10af9b4853` |
+| `WHPR.neo` | SHA-256 | `82745505375928419d6ed211a8f50d26b07090869999b8add2f2656e9626eca5` |
+
+The bundled patcher reconstructed all 24 ROMs, XML and NEO from original WHP.zip. MAME 0.276 accepted the resulting software set. The title test checked two appearances each on AES and MVS with zero errors and zero sprite leaks. Both platforms reached a stable match through START and each of Normal Game and Death Match.
+
+On AES and MVS, a warm reset from the title returned to the first reveal frame and a subsequent Normal Game completed the startup checks. On AES, all eight Death Match arenas (`0x15–0x1C`) passed the stage and bank checks, raster initialization and the first timer decrement from 200 to 199.
+
+To repackage this release from the verified stock-base IPS and a normalized target build:
+
+```sh
+python3 tools/build/create_stock_bundle.py previous/WHPR_IPS.zip normalized/neogeo.xml WHPR_IPS.zip \
+  --stock /path/WHP.zip --target normalized/whpdm.zip
+```
+
+## Previous restored release
+
 The original full bundle produced a P1 that omitted seven source-level fixes. The second IPS stage reverted five fixes, and the first stage lacked the other two. The P1 update restores 31 bytes. See the [seven corrections and ROM maps](../README.md#restored-corrections).
 
 ## Patch files
 
-The [complete IPS kit](../patches/WHPR_IPS.zip) contains the corrected IPS stages and the accompanying patcher and instructions. With the original bundle, the current patcher verifies its SHA-256 and checks the intermediate P1 identity before restoring the seven fixes. The patcher checks an external `WHPR_IPS.ips` against its built-in copy and uses the built-in copy by default. The optional external file is included in the complete kit. The corrected bundle already produces the target P1. See the [installation guide](../patches/README.md).
+With the original bundle, the current patcher verifies its SHA-256 and checks the intermediate P1 identity before restoring the seven fixes. It checks an external `WHPR_IPS.ips` against its built-in copy and uses the built-in copy when the external file is absent. The previous corrected bundle already produces the restored P1. See the [installation guide](../patches/README.md).
 
 ## Checksums
 

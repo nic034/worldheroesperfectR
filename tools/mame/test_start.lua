@@ -13,7 +13,13 @@ return function(h)
  end)
  local function overlay()
   local n=0
-  for s=355,374 do local t=v:read(s*64);local a=v:read(s*64+1);if (v:read(0x8200+s)&63)>0 and a==0xfa10 and t>=0x8000 and t<0x8230 then n=n+1 end end
+  for s=355,374 do
+   local t=v:read(s*64)
+   local attr=v:read(s*64+1)
+   if (v:read(0x8200+s)&63)>0 and (attr==0xf810 or attr==0xf910 or attr==0xfa10) and t>=0x8000 and t<0x8230 then
+    n=n+1
+   end
+  end
   return n
  end
  emu.register_frame_done(function()
