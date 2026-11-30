@@ -1,13 +1,28 @@
 # Stock-ROM patcher validation history
 
-For the current patcher, compatible bundle hashes and stock-ROM checks with `WHPR_IPS.ips`, see [release restoration](RELEASE_RESTORATION.md). Download the [complete IPS kit](../patches/WHPR_IPS.zip). See the [installation guide](../patches/README.md).
+Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [installation guide](../patches/README.md). Current and historical fingerprints are recorded in [release restoration](RELEASE_RESTORATION.md).
+
+## Title-reveal kit verification
+
+The published kit at `f15ae0d` passed these checks on 30 November 2026.
+
+| Check | Result |
+|---|---|
+| ZIP integrity and manifests | Both internal stage hashes match `release.json`. All 19 base IPS files and 16 final IPS files are present and match the sizes declared in their manifests. |
+| Published copies | The standalone patcher matches the copy in the kit byte for byte. The standalone MAME XML matches both the top-level kit XML and the copy in `final.zip`. |
+| Stock-ROM reconstruction | The extracted patcher installed from the original `WHP.zip` on Linux. All 24 output ROM members and the generated XML and NEO match the MAME-qualified build byte for byte. |
+| MAME software audit | MAME 0.276 reports `romset neogeo:whpdm is good` for the newly generated files. |
+| Existing output | A second application is rejected and all three existing files retain their SHA-256. |
+| Damaged stage | A modified `final.zip` fails the bundle integrity check before any ROM output is written. |
+
+GUI and CLI call the same patch function. The checks above used the Linux CLI. See the [title-reveal release tests](RELEASE_RESTORATION.md#title-reveal-release) for AES and MVS runtime coverage.
 
 ## Initial stock-ROM patcher tests
 
-The release GUI and CLI now accept WHP.zip exclusively and write whpdm.zip, neogeo.xml and WHPR.neo to OUT beside the script. Two internal patch stages are used. The final-stage 29-byte P1 update and existing eight-byte P2 MODE SELECT correction preserve the previously delivered final ROM exactly.
+The initial patcher used two stages and wrote `whpdm.zip`, `neogeo.xml` and `WHPR.neo` to `OUT`. Its 29-byte P1 update and eight-byte P2 SELECT correction reproduced the build distributed at that time. The 24 ROMs and NEO matched byte for byte. The NEO manufacturer field starts at offset 77.
 
-A comparison of every verified prior stage output with the final set passed; all 24 ROMs and the NEO file are byte-identical. The NEO manufacturer field starts at offset 77, which is required to reproduce the delivered header. Eleven tests passed on Linux using an explicitly labeled fixture; the original stock archive was listed in the owner's library but raw access was denied, so no fresh stock-ROM end-to-end test was performed at that stage. Permission denial was simulated, not tested under Windows UAC. GUI and CLI share the same patch function. The full pack includes game-derived IPS data and is delivered privately, not added to this public repository.
+The first Linux run passed 11 tests with a fixture and simulated permission denial. The source archive was unavailable for that run.
 
 ## Follow-up stock-ROM verification
 
-The exact owner-supplied stock WHP.zip (SHA-256 `31bb8485e4827cfb2f8cef37408fb2ddfa81e3241d30358020affa3be0d419d2`) has now been tested from a different working directory. All 24 intermediate and 24 final components passed verification, all final ROM members and XML match the release byte for byte, the generated NEO SHA-256 is `d652bf829dcc2e1f0be6058e6b36df7b5b6d355cd210e8d5d3d218683c448514`, and MAME 0.276 reports the software set is good. Native Windows UAC remains untested.
+A later Linux run used the original `WHP.zip` with SHA-256 `31bb8485e4827cfb2f8cef37408fb2ddfa81e3241d30358020affa3be0d419d2` and launched the patcher from a different working directory. All 24 intermediate and 24 final components passed verification. The generated NEO SHA-256 for that earlier build was `d652bf829dcc2e1f0be6058e6b36df7b5b6d355cd210e8d5d3d218683c448514`. MAME 0.276 accepted the software set. Native Windows UAC testing remains open.

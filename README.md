@@ -6,7 +6,7 @@ A modification of World Heroes Perfect (ADK, 1995) for Neo Geo AES and MVS. WHP 
 
 **[Download the full IPS kit](patches/WHPR_IPS.zip)** · **[Download Python patcher](patches/WHPR_Patcher.py)** · **[Patch instructions](patches/README.md)** · **[MAME XML](patches/neogeo.xml)**
 
-Stock-ROM installation requires your original `WHP.zip` and the [full IPS kit](patches/WHPR_IPS.zip). The latest kit includes the title reveal, both IPS stages, the Python patcher and the matching MAME XML. The current patcher also accepts earlier bundles and identifies the revision it produces. See [release checksums and patch history](docs/RELEASE_RESTORATION.md).
+The current release adds the left-to-right title reveal and repeating diagonal highlight. Install it with your original `WHP.zip` and the [full IPS kit](patches/WHPR_IPS.zip). The kit includes both IPS stages, the Python patcher and its matching MAME software list. The patcher logs the installed revision. See the [current release checksums](docs/RELEASE_RESTORATION.md#title-reveal-release).
 
 The supported distribution consists of a 24-component MAME ZIP and a TerraOnion NEO container derived from the same ROM data. Original game ROMs and BIOSes are not included.
 
@@ -33,11 +33,11 @@ See the [gameplay reports](docs/ANTI_LOOPS_RYOKO_2026-11-29.md) and [roadmap](do
 - WHP AI with Deathmatch-specific movement restrictions; native PRNG arena selection for unlocked fighters.
 - Expanded Z80 sound engine, WH2 voices and SSG effects, additional V4 samples and Deathmatch music. WHP selection music remains.
 - Warm-reset bank restoration, Gokuu throw guard correction, title/FIX text improvements, countdown alignment and crossed-fighter corner handling. Prior tests are revision-specific; visual clipping remains open.
-- Geolith input fix for both players: BIOS current-state bytes 0x10FD96/0x10FD9C, all four buttons validate; P2 remains unchanged by the current update.
+- The mode selector reads both players' current BIOS state at 0x10FD96 and 0x10FD9C and accepts A, B, C or D. Tests exercised both players in MAME. Final confirmation in Geolith is pending. [Input compatibility tests](docs/MODE_SELECT_INPUT.md).
 
 ### Restored corrections
 
-Seven source-level fixes were missing from the previous distribution; they are now verified present in reconstructed P1 (31 changed bytes, other 23 ROMs unchanged).
+The P1 restoration reinstated seven source-level fixes in 31 bytes. All seven fixes are included in the title-reveal release.
 
 | Correction | CPU address | Change | Historical test |
 | --- | --- | --- | --- |
@@ -53,13 +53,13 @@ The timer and selector have been retested on the restored release. Anti-loop rep
 
 ## IPS installation — Windows / Linux
 
-The release patcher accepts the original **WHP.zip**, not a previously patched WHPR archive. It automatically applies the stock-base IPS stage and the final layout/controller update; no intermediate ROM file is required.
+Use your original **WHP.zip**. The patcher applies both IPS stages automatically.
 
 1. Install Python 3.9 or later. The graphical interface requires Tkinter.
 2. Download [`WHPR_IPS.zip`](patches/WHPR_IPS.zip) and extract `WHPR_Patcher.py` beside the ZIP in a writable directory. Leave the two IPS stages and manifest inside the ZIP.
 3. Place your original `WHP.zip` beside the script or select it with **Browse**. The filename is case-insensitive. A repacked archive works if its ROM components match the manifest.
-4. Double-click `WHPR_Patcher.py` and click **PATCH & VERIFY ROM**.
-5. On PASS, find the three verified files in `OUT` beside the script.
+4. Open `WHPR_Patcher.py`, select your archive and click **PATCH & VERIFY ROM**.
+5. Check for `Release: animated title reveal.` and PASS. Open `OUT` beside the script for the verified output.
 
 ```text
 OUT/
@@ -68,17 +68,17 @@ OUT/
   WHPR.neo
 ```
 
-The script validates the 24 intermediate components, 24 final components, MAME XML sizes, offsets, load flags, CRC32 and SHA-1, and the entire NEO SHA-256. It never overwrites existing output or modifies WHP.zip. No administrator rights are normally required; permission errors are reported with instructions to move the tool to a writable directory. Windows UAC is not automatically invoked.
+The patcher verifies all 24 intermediate and 24 final components, the XML layout and the NEO SHA-256. Keep a writable folder and move any prior `OUT` before rebuilding. See the [installation layout and troubleshooting](patches/README.md).
+
+From the installation folder, the CLI runs the same patch operation.
 
 ```sh
-python patches/WHPR_Patcher.py --apply /path/to/WHP.zip
+python WHPR_Patcher.py --apply WHP.zip
 ```
-
-See [patch instructions and troubleshooting](patches/README.md).
 
 ## IPS source and target structure
 
-The verified original WHP.zip contains 14 ROM members. The source is matched by component CRC32, not ZIP metadata.
+The verified original WHP.zip contains 14 ROM members. The patcher selects source components by CRC32.
 
 | Stock WHP.zip member | Bytes | CRC32 |
 | --- | --- | --- |
@@ -189,7 +189,7 @@ Distribute only the normalized output. The intermediate build directory and its 
 | Check | Status |
 |---|---|
 | Stock-ROM reconstruction | All 24 ROM members of the title-reveal kit match the validated build byte for byte. The patcher verifies the matching MAME XML and NEO SHA-256. |
-| Title-reveal release in MAME 0.276 | Software audit, two title appearances per platform, title sprite cleanup, START, Normal Game and Death Match passed on AES and MVS. |
+| Title-reveal release in MAME 0.276 | Software audit passed. Title entry and cleanup, warm reset, START, Normal Game and Death Match passed on AES and MVS. All eight Death Match arenas passed the loading, bank, raster and timer checks on AES. |
 | Prior restored release in MAME 0.276 | Six timer values and 11 mode-select scenarios passed in the earlier release qualification. |
 | Historical normalization comparison | All eight bank windows, eight forced Deathmatch arenas, eight targeted match outcomes and 16 two-player scenarios were checked. One audio comparison varied between repeated runs on both builds. |
 | Special moves, transformations, infinite loops | Exhaustive qualification remains open |

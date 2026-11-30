@@ -11,7 +11,8 @@
 - [ ] Test natural consecutive matches, boss mirrors, complete endings, music, credits, continue, Game Over and return to title.
 - [ ] Audit every character-indexed table for IDs 17–19, including both player sides, CPU AI and ending dispatch.
 - [ ] Fix Japanese victory dialogue corruption and verify portraits, VS screens and all languages.
-- [ ] Re-run all 38 regression scenarios, cold starts and warm resets on the exact latest build.
+- [x] Verify title entry, warm reset and both game modes on AES and MVS using the published kit. Check all eight Death Match arenas on AES. [Release tests](RELEASE_RESTORATION.md#title-reveal-release).
+- [ ] Re-run the complete 38-scenario regression suite against the current release.
 
 ## P1 — Gameplay corrections
 
@@ -44,8 +45,8 @@
 ## P2 — Distribution and hardware
 
 - [ ] Qualify every arena and boss on physical AES and MVS, including resets and cartridge banking.
-- [ ] Publish the approved title source and reproducible patch distribution when transfer is available.
-- [ ] Keep the patch manifest and MAME software list synchronized with the exact build.
+- [x] Publish the reproducible IPS kit with the matching patcher, manifest and MAME software list. [Published-file audit](PATCHER_VALIDATION.md#title-reveal-kit-verification).
+- [ ] Publish the approved title artwork used by the source build.
 - [ ] Translate remaining historical reports and user-facing documentation into English without changing recorded results.
 
 ## Historical references
@@ -56,4 +57,4 @@ Do not mark a scenario complete based solely on a successful build or an acceler
 
 ## Release follow-up
 
-Seven previously omitted fixes restored in P1. Fresh timer and selector tests passed; replay every anti-loop scenario on the corrected release. See [release restoration](RELEASE_RESTORATION.md).
+The title-reveal kit includes the seven restored P1 fixes. The timer and full selector results are recorded against the previous restored build. Replay every anti-loop scenario against the current release. [Release history](RELEASE_RESTORATION.md).
