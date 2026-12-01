@@ -1,6 +1,6 @@
 # Nouveau titre complet — qualification AES / MVS (29/11/2026)
 
-Ce rapport décrit le build du 29 novembre. L'animation et les tests du kit actuel figurent dans le [dossier de version](RELEASE_RESTORATION.md#title-reveal-release).
+Ce rapport décrit le build du 29 novembre. L'animation et les tests du kit de révélation du titre figurent dans le [dossier de version](RELEASE_RESTORATION.md#title-reveal-release).
 
 Build : whpdm.zip, 19 652 880 octets, 24 composants, 46 602 240 octets décompressés. SHA-256 du ZIP : `65b64feef5784e0de3eef7df96a4d4a8d01ed2eb4bf647ed0cf5b62d20ac8400`. Les 24 CRC32 et SHA-1 correspondent au XML, contrôle ZIP positif. Audit MAME 0.276 : romset neogeo:whpdm is good. Source de construction : a2ca9724021469ae26d72119e2420b167a6eb54c; scripts de test : 8c16cf50e78729225c8c920ebb120ab7dd43b37f.
 

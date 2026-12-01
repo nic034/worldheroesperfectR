@@ -6,11 +6,11 @@ A modification of World Heroes Perfect (ADK, 1995) for Neo Geo AES and MVS. WHP 
 
 **[Download the full IPS kit](patches/WHPR_IPS.zip)** · **[Download Python patcher](patches/WHPR_Patcher.py)** · **[Patch instructions](patches/README.md)** · **[MAME XML](patches/neogeo.xml)**
 
-The current release adds the left-to-right title reveal and repeating diagonal highlight. Install it with your original `WHP.zip` and the [full IPS kit](patches/WHPR_IPS.zip). The kit includes both IPS stages, the Python patcher and its matching MAME software list. The patcher logs the installed revision. See the [current release checksums](docs/RELEASE_RESTORATION.md#title-reveal-release).
+The current kit includes the animated title reveal and the SCB1 v2 Death Match raster correction. Use the [full IPS kit](patches/WHPR_IPS.zip) with your original `WHP.zip`. One run of the included patcher generates `whpdm.zip`, `neogeo.xml` and `WHPR.neo` from the same verified ROM data. See the [current release checksums](docs/RELEASE_RESTORATION.md#scb1-v2-raster-release).
 
 The supported distribution consists of a 24-component MAME ZIP and a TerraOnion NEO container derived from the same ROM data. Original game ROMs and BIOSes are not included.
 
-The [SCB1 v2 MiSTer test patch](patches/README.md#mister-scb1-v2-test-patch) applies to the title-reveal `WHPR.neo`. It reduces Death Match floor raster errors. The MiSTer loading and address checks pass on the 128 MiB bench. Physical render and audio qualification are pending.
+SCB1 v2 reduces Death Match floor raster errors. MiSTer loader conversion and SDRAM addressing pass on the 128 MiB bench. Physical render and audio qualification are pending. [SCB1 v2 test scope](patches/README.md#scb1-v2-validation).
 
 ## Features
 
@@ -61,7 +61,7 @@ Use your original **WHP.zip**. The patcher applies both IPS stages automatically
 2. Download [`WHPR_IPS.zip`](patches/WHPR_IPS.zip) and extract `WHPR_Patcher.py` beside the ZIP in a writable directory. Leave the two IPS stages and manifest inside the ZIP.
 3. Place your original `WHP.zip` beside the script or select it with **Browse**. The filename is case-insensitive. A repacked archive works if its ROM components match the manifest.
 4. Open `WHPR_Patcher.py`, select your archive and click **PATCH & VERIFY ROM**.
-5. Check for `Release: animated title reveal.` and PASS. Open `OUT` beside the script for the verified output.
+5. Check for `Release: animated title reveal + SCB1 v2 raster.` and PASS. Open `OUT` beside the script for the verified output.
 
 ```text
 OUT/
@@ -104,7 +104,7 @@ The full patch ZIP contains `base.zip` (19 IPS files plus manifest, XML and empt
 | Final ROM | Bytes | Offset in region | CRC32 | Load |
 | --- | --- | --- | --- | --- |
 | `whpr-p1.p1` | 2,097,152 | `0x0` | `3888aaa5` | load16_word_swap |
-| `whpr-p2.p2` | 7,340,032 | `0x200000` | `f47fae4b` | load16_word_swap |
+| `whpr-p2.p2` | 7,340,032 | `0x200000` | `54ff9741` | load16_word_swap |
 | `whpr-s1.s1` | 131,072 | `0x0` | `4a2b507a` | linear |
 | `whpr-m1.m1` | 262,144 | `0x0` | `01b86a05` | linear |
 | `whpr-v1.v1` | 2,097,152 | `0x0` | `30cf2709` | linear |
@@ -190,7 +190,7 @@ Distribute only the normalized output. The intermediate build directory and its 
 
 | Check | Status |
 |---|---|
-| Stock-ROM reconstruction | All 24 ROM members of the title-reveal kit match the validated build byte for byte. The patcher verifies the matching MAME XML and NEO SHA-256. |
+| Stock-ROM reconstruction | All 24 ROM members of the SCB1 v2 kit match the tested build byte for byte. The patcher verifies the matching MAME XML and NEO SHA-256. |
 | Title-reveal release in MAME 0.276 | Software audit passed. Title entry and cleanup, warm reset, START, Normal Game and Death Match passed on AES and MVS. All eight Death Match arenas passed the loading, bank, raster and timer checks on AES. |
 | Prior restored release in MAME 0.276 | Six timer values and 11 mode-select scenarios passed in the earlier release qualification. |
 | Historical normalization comparison | All eight bank windows, eight forced Deathmatch arenas, eight targeted match outcomes and 16 two-player scenarios were checked. One audio comparison varied between repeated runs on both builds. |
@@ -201,5 +201,5 @@ See the [release restoration report](docs/RELEASE_RESTORATION.md), [patcher vali
 
 ### Release integrity
 
-- SHA-256 of `WHPR.neo` — `82745505375928419d6ed211a8f50d26b07090869999b8add2f2656e9626eca5`.
-- See the [current kit and component checksums](docs/RELEASE_RESTORATION.md#title-reveal-release).
+- SHA-256 of `WHPR.neo` — `524e783a8bef748f0fb6909051fbc26241826bc01907503c0b7504228d99f4dd`.
+- See the [current kit and component checksums](docs/RELEASE_RESTORATION.md#scb1-v2-raster-release).

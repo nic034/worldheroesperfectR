@@ -1,5 +1,22 @@
 # Release restoration
 
+## SCB1 v2 raster release
+
+The current kit integrates SCB1 v2 into the P2 delta in `final.zip`. The regular stock-ROM patcher generates the matching MAME software set and the same NEO checked on the MiSTer loader and RTL bench.
+
+| File or component | Algorithm | Digest |
+|---|---|---|
+| Complete `WHPR_IPS.zip` kit | SHA-256 | `6fefb09b3bf07b1959e414e21030a805aa6582a643711ccdd56e829e75e36739` |
+| `base.zip` inside the kit | SHA-256 | `073e06cef9055be58427e12468ebf06a8b6e27af064a5235316ada67148d1cf6` |
+| `final.zip` inside the kit | SHA-256 | `ae884b0a02dc36885dffee5e258ec94869fb80d71c91bbdcf8dbe1e11ebd95de` |
+| `WHPR_Patcher.py` | SHA-256 | `becd4ef1d96654319e0fcfa35c2aa642acfa378f55258a08423d2bd9c2e770c3` |
+| Release `neogeo.xml` | SHA-256 | `e5629eb7ad16061edaf9d5167b43e3bf1b0d616fa819408e8e08f7582b9f6ce1` |
+| `whpr-p1.p1` | CRC32 / SHA-1 | `3888aaa5` / `fce61442522b445615accabea47cf1bd60b3426b` |
+| `whpr-p2.p2` | CRC32 / SHA-1 | `54ff9741` / `659537af6a112ab390a0c2d91504e8e94c2de7c5` |
+| `WHPR.neo` | SHA-256 | `524e783a8bef748f0fb6909051fbc26241826bc01907503c0b7504228d99f4dd` |
+
+See the [installation and hardware test scope](../patches/README.md#scb1-v2-validation) and [unified-kit verification](PATCHER_VALIDATION.md#scb1-v2-kit-verification).
+
 ## Title reveal release
 
 The logo appears from left to right on entry. The diagonal highlight continues on a 128-frame cycle. The release changes two bytes in P1 at `0x4D82A–0x4D82B` and 372 bytes in the title routine and palettes in P2 at `0x3020C–0x303A7` in chip order. The other 22 ROM members match the previous restored release byte for byte.

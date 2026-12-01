@@ -2,6 +2,19 @@
 
 Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [installation guide](../patches/README.md). Current and historical fingerprints are recorded in [release restoration](RELEASE_RESTORATION.md).
 
+## SCB1 v2 kit verification
+
+| Check | Result |
+|---|---|
+| Kit contents | Both IPS stages, the release manifest, the patcher, the MAME XML and the installation instructions are present. The staged IPS sizes and SHA-256 values match their manifests. |
+| Stock ROM, command line | `WHPR_Patcher.py --apply` reconstructed all 24 ROM members from original `WHP.zip`. Each member matched the tested SCB1 v2 build. The generated NEO and XML matched byte for byte. |
+| Stock ROM, graphical interface | In Tk on Linux with a virtual display, **PATCH & VERIFY ROM** reported PASS. The same 24 MAME components, matching XML and verified NEO appeared in `OUT`. |
+| Output protection | A second application left the three existing outputs intact. A modified second IPS archive failed the integrity check and produced no ROM files. |
+| MAME software audit | MAME 0.276 accepted the newly generated software set. |
+| Historical compatibility | The updated patcher applied the earlier title-reveal ZIP and reproduced its recorded NEO SHA-256. |
+
+The kit's patcher and software list match the separate copies in `patches/`. The directory contains the ZIP, one patcher, the MAME XML and its README. See the [SCB1 v2 checksums and test scope](RELEASE_RESTORATION.md#scb1-v2-raster-release).
+
 ## Title-reveal kit verification
 
 The published kit at `f15ae0d` passed these checks on 30 November 2026.

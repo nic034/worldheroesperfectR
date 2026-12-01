@@ -192,6 +192,8 @@ RESTORED_P1 = (2097152, '1c179c73', '0c60aa6a477567903a8ee5aaac3483377d5791f5')
 RESTORED_NEO_SHA256 = 'b13404f33d57010e0d5f7d99f53cfa37c36cc6ca87c6451ba76bd007968162d9'
 TITLE_REVEAL_P1 = (2097152, '3888aaa5', 'fce61442522b445615accabea47cf1bd60b3426b')
 TITLE_REVEAL_NEO_SHA256 = '82745505375928419d6ed211a8f50d26b07090869999b8add2f2656e9626eca5'
+SCB1_V2_P2 = (7340032, '54ff9741', '659537af6a112ab390a0c2d91504e8e94c2de7c5')
+SCB1_V2_NEO_SHA256 = '524e783a8bef748f0fb6909051fbc26241826bc01907503c0b7504228d99f4dd'
 RELEASE_P1_IPS = bytes.fromhex('5041544348010c000001b9010c0100014e010c02000104010c040001de010c050001d704d7de00013904d7df00011004d7e000011004d7e100010004d7e200018804d7e30001fd04d7e500010c04d7e600016304d7e700010004d7e800010404d7e900016304d7ea00013c04d7eb00011004d7ec00016304d7ed00010004d7ee00017504d7ef00014e07945200010c07948200010c0794b200010c0794e400010c0829160001090a93be0001040af8e100010c0c4d0e0001050d5e5c00011a454f46')
 
 
@@ -217,7 +219,10 @@ def enforce_release(pack, result, xml, metadata, report):
         require(identity(result['whpr-p1.p1']) == RESTORED_P1, 'Release P1 verification failed')
         report(f'Release update: seven P1 corrections restored (31 bytes, {patch_source}).')
     if identity(result['whpr-p1.p1']) == TITLE_REVEAL_P1:
-        revision, neo_hash = 'animated title reveal', TITLE_REVEAL_NEO_SHA256
+        if identity(result['whpr-p2.p2']) == SCB1_V2_P2:
+            revision, neo_hash = 'animated title reveal + SCB1 v2 raster', SCB1_V2_NEO_SHA256
+        else:
+            revision, neo_hash = 'animated title reveal', TITLE_REVEAL_NEO_SHA256
     else:
         require(identity(result['whpr-p1.p1']) == RESTORED_P1, 'Release P1 verification failed')
         revision, neo_hash = 'previous restored release', RESTORED_NEO_SHA256
