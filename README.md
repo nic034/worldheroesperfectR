@@ -10,6 +10,8 @@ The current release adds the left-to-right title reveal and repeating diagonal h
 
 The supported distribution consists of a 24-component MAME ZIP and a TerraOnion NEO container derived from the same ROM data. Original game ROMs and BIOSes are not included.
 
+The [SCB1 v2 MiSTer test patch](patches/README.md#mister-scb1-v2-test-patch) applies to the title-reveal `WHPR.neo`. It reduces Death Match floor raster errors. The MiSTer loading and address checks pass on the 128 MiB bench. Physical render and audio qualification are pending.
+
 ## Features
 
 | Area | Implementation |
@@ -165,7 +167,7 @@ mame neogeo -bios unibios40 whpdm -hashpath OUT -rompath 'OUT;bios'
 
 The patcher automatically creates `OUT/WHPR.neo`. To export a separately compiled set, use `tools/build/export_rom.py`.
 
-The NEO v1 header is 4096 bytes, followed by P, S, M, V1, V2 and C, with declared sizes 0x900000, 0x20000, 0x40000, 0x800000, 0 and 0x4000000. The complete file is 85,331,968 bytes. For MiSTer, a suitable 128 MiB SDRAM configuration is recommended. Container layout and payload are verified. The final Geolith selector and NeoSD/MiSTer hardware are still awaiting runtime qualification.
+The NEO v1 header is 4096 bytes, followed by P, S, M, V1, V2 and C, with declared sizes 0x900000, 0x20000, 0x40000, 0x800000, 0 and 0x4000000. The complete file is 85,331,968 bytes. The MiSTer loader places the 64 MiB C region at an 11 MiB offset, so a single-module setup requires 128 MiB SDRAM. Container layout and payload are verified. The final Geolith selector and NeoSD/MiSTer hardware are still awaiting runtime qualification.
 
 ## Build from source
 

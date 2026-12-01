@@ -9,6 +9,8 @@ Use the complete kit with your original `WHP.zip` to install the animated title 
 | [WHPR_IPS.zip](WHPR_IPS.zip) | Complete kit with both IPS stages, release manifest, patcher, MAME software list and `README.txt` |
 | [WHPR_Patcher.py](WHPR_Patcher.py) | Python GUI and CLI patcher. Use it with the complete ZIP alongside it. |
 | [neogeo.xml](neogeo.xml) | MAME software list for this release. The patcher writes the matching copy to `OUT`. |
+| [WHPR_Raster_MiSTer.ips](WHPR_Raster_MiSTer.ips) | SCB1 v2 test delta for the title-reveal `WHPR.neo` |
+| [WHPR_Raster_Patcher.py](WHPR_Raster_Patcher.py) | Applies the test delta and verifies the input, patch and output hashes |
 | `README.md` | This installation and troubleshooting guide |
 
 The patcher reads `base.zip` (19 IPS files), `final.zip` (16 IPS files) and `release.json` directly from `WHPR_IPS.zip`. The P1 and P2 deltas are `whpr-p1.p1.ips` and `whpr-p2.p2.ips` inside `final.zip`. Both are applied automatically. Use the complete ZIP as downloaded. [Release checksums](../docs/RELEASE_RESTORATION.md#title-reveal-release).
@@ -39,6 +41,24 @@ python WHPR_Patcher.py --apply WHP.zip
 
 Keep `OUT/whpdm.zip` and `OUT/neogeo.xml` together for [MAME](../README.md#mame). Supply your own BIOS. For a [NEO container](../README.md#neosd--geolith--mister), use `OUT/WHPR.neo`.
 
+## MiSTer SCB1 v2 test patch
+
+Run the full IPS kit first to create `OUT/WHPR.neo`. Keep `WHPR_Raster_Patcher.py` and `WHPR_Raster_MiSTer.ips` together beside the kit. The command creates a new NEO file for a MiSTer run.
+
+```sh
+python WHPR_Raster_Patcher.py OUT/WHPR.neo OUT/WHPR_Raster_SCB1_v2.neo
+```
+
+| File | SHA-256 |
+|---|---|
+| `OUT/WHPR.neo` from the title-reveal kit | `82745505375928419d6ed211a8f50d26b07090869999b8add2f2656e9626eca5` |
+| `WHPR_Raster_MiSTer.ips` | `752e4859553bceab45f33c33dba6e01f0620cd110b0052213bfda22cfdbceffb` |
+| `OUT/WHPR_Raster_SCB1_v2.neo` | `524e783a8bef748f0fb6909051fbc26241826bc01907503c0b7504228d99f4dd` |
+
+The test delta targets the NEO container. For the standard MAME build, use the ZIP and XML produced by the full kit.
+
+The candidate was tested on all eight Death Match arenas under MAME 0.276 in AES mode. MiSTer loader conversion and SDRAM addressing passed the RTL bench. Use 128 MiB SDRAM on a single-module MiSTer. Physical qualification is pending. The simulated FX68K returned after 792 cycles in one SCB1 case against a 768-cycle line budget. The MVS reference run under MAME still showed a floor offset of up to 44 px in the saw arena.
+
 ## Troubleshooting
 
 | Message or condition | Resolution |
@@ -50,5 +70,6 @@ Keep `OUT/whpdm.zip` and `OUT/neogeo.xml` together for [MAME](../README.md#mame)
 | `WHPR_IPS.ips does not match this release` | This message applies to the [original historical kit](../docs/RELEASE_RESTORATION.md#previous-restored-release). Move the old external IPS aside to use the built-in P1 restoration. |
 | `OUT already contains a release file` | Move or rename the previous `OUT` before running the patcher again. |
 | `Cannot write OUT or read input` | Move the inputs and patcher to a writable user directory such as Documents. |
+| `Source WHPR.neo SHA-256 mismatch` | Generate `WHPR.neo` with the title-reveal kit and use that output as the raster patch input. |
 
 See the [patcher validation](../docs/PATCHER_VALIDATION.md) for the verification results.
