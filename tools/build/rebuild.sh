@@ -58,6 +58,7 @@ python3 "$build/gen_env.py"
 
 assemble snd68
 section snd68 .s snd68.bin
+section snd68 .ms_cursor mode_cursor.bin
 assemble enter -I "$WHPR_WORK_DIR"
 section enter .e enter.bin
 # 0x231000-0x23FFFF réservés au contexte, puis commence le code relogé.

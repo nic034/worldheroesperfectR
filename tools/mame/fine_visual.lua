@@ -11,6 +11,7 @@ return function(h)
  local function event(kind,detail) events:write(string.format('%d\t%s\t%s\n',h.frame(),kind,detail)) end
  local function snap(kind) if shots<18 and h.frame()-lastshot>=30 then shots=shots+1;lastshot=h.frame();h.m.screens[':screen']:snapshot(string.format('%s/%s_%06d.png',out,kind,h.frame())) end end
  local function xdist(a,b) local d=math.abs(a-b);return math.min(d,65536-d)/256 end
+ if not h.aes then h.coin(480); h.coin(580) end
  for k=0,8 do h.start1(500+k*60,8) end
  for k=0,6 do h.p1(1100+k*40,'A',8) end
  for f=400,2400,50 do h.at(f,function() m:write_u8(0x105f7e,0xa5);m:write_u8(0x105f7f,stage) end) end
@@ -64,8 +65,10 @@ return function(h)
   if ol>0 then event('SCANLINE_BUDGET',string.format('peak=%d lines=%d player_band=%d bg=%d',peak,ol,pl,bl));snap('budget') end
   if prev and prev-bg>=4 then blank=blank+1;event('BG_DROP',string.format('%d -> %d',prev,bg));snap('bgdrop') end;prev=bg
   csv:write(string.format('%d,%02x,%d,%d,%d,%d,%d,%d,%.3f,%d,%d,%d,%d,%d,%d,%d\n',f,m:read_u8(0x10b005),x1,x2,y1,y2,m:read_u8(0x10600c),m:read_u8(0x10610c),sep,bg,peak,ol,pl,bl,pool,m:read_u8(0x10c120)))
-  if style==0 then set('Left',x1>x2+0x1000);set('Right',x1+0x1000<x2);set('Up',n%113<7) else local retreat=(n//180)%4==0;set('Left',(x1>x2)~=retreat);set('Right',(x1<x2)~=retreat);set('Up',n%71<8) end
-  set('A',n%11<4);set('B',n%17<4);set('C',n%19<5);set('D',n%37<4)
+  if style~=2 then
+   if style==0 then set('Left',x1>x2+0x1000);set('Right',x1+0x1000<x2);set('Up',n%113<7) else local retreat=(n//180)%4==0;set('Left',(x1>x2)~=retreat);set('Right',(x1<x2)~=retreat);set('Up',n%71<8) end
+   set('A',n%11<4);set('B',n%17<4);set('C',n%19<5);set('D',n%37<4)
+  end
   if n>=target then summary() end
  end)
 end

@@ -13,7 +13,11 @@ The selector uses BIOS_P1CURRENT ($10FD96) and BIOS_P2CURRENT ($10FD9C) for navi
 | Final public IPS reconstruction | 24/24 ROM members byte-identical, XML identical |
 | MAME 0.276 software audit of reconstruction | PASS |
 
-The 11 tests were performed on MVS with UniBIOS 4.0. The fixture masks the lower byte of BIOS input-state words only at the selector reads and observes the result in RAM (0x105F00/01). This simulates lost edges rather than running Geolith. The final two-player ABCD correction has not yet been confirmed in actual Geolith by the user. Physical NeoSD/MiSTer testing and exhaustive gameplay qualification remain open. Holding a direction can repeat the selection sound.
+The 11 tests were performed on MVS with UniBIOS 4.0. The fixture masks the lower byte of BIOS input-state words only at the selector reads and observes the result in RAM (0x105F00/01). This simulates lost edges rather than running Geolith. The final two-player ABCD correction has not yet been confirmed in actual Geolith by the user. Physical NeoSD/MiSTer testing and exhaustive gameplay qualification remain open.
+
+## Cursor sound follow-up
+
+The preceding NeoSD playtest build sent sound command `0xEE` every update while a direction was held. On the solo replay in MAME 0.276, the Z80 received 90 cursor commands for three changes. The current build reads the same BIOS inputs and sends the command only when the highlighted option changes. The same replay receives three cursor commands and one confirmation. Two-player replays receive six cursor commands and two confirmations. `tools/mame/verify_mode_sound.lua` passed on AES and MVS at one and two players and on the C32 candidate with the ROM C alias enabled.
 
 P2 from the selector test build had CRC32 `627a80ca` and SHA-1 `3d67d32c7e222480e18bd33f6fe61b45c95fbf7c`.
 Historical mode-select IPS SHA-256 `09ecc0aac3deeb5d5501e32877eaba33835818fa4f5165c993a173b2f01047c9`.

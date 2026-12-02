@@ -197,6 +197,8 @@ SCB1_V2_NEO_SHA256 = '524e783a8bef748f0fb6909051fbc26241826bc01907503c0b7504228d
 NEOSD_TEST_P1 = (2097152, '92888ad6', 'e038890f97b48f18925a6ea5ac9a9507b7f839de')
 NEOSD_TEST_P2 = (7340032, 'e6c2d161', 'fdc1c0570e1079eaed2562d7aa21dcf1a220c956')
 NEOSD_TEST_NEO_SHA256 = 'bf437eeb5ce898e7f6bf9f157eabb8c749b4be65f352a2bc7ba7b95a23e7ffb9'
+ZEUS_SATURN_P2 = (7340032, 'fe528bbf', '9c2fdaecacafd35afba279e0369eee25e2b1653b')
+ZEUS_SATURN_NEO_SHA256 = '58d334a3dd81bc7338c12a932d884976101185f967f69408e7b25340b27ffc6a'
 RELEASE_P1_IPS = bytes.fromhex('5041544348010c000001b9010c0100014e010c02000104010c040001de010c050001d704d7de00013904d7df00011004d7e000011004d7e100010004d7e200018804d7e30001fd04d7e500010c04d7e600016304d7e700010004d7e800010404d7e900016304d7ea00013c04d7eb00011004d7ec00016304d7ed00010004d7ee00017504d7ef00014e07945200010c07948200010c0794b200010c0794e400010c0829160001090a93be0001040af8e100010c0c4d0e0001050d5e5c00011a454f46')
 
 
@@ -222,8 +224,12 @@ def enforce_release(pack, result, xml, metadata, report):
         require(identity(result['whpr-p1.p1']) == RESTORED_P1, 'Release P1 verification failed')
         report(f'Release update: seven P1 corrections restored (31 bytes, {patch_source}).')
     if identity(result['whpr-p1.p1']) == NEOSD_TEST_P1:
-        require(identity(result['whpr-p2.p2']) == NEOSD_TEST_P2, 'NeoSD test P2 verification failed')
-        revision, neo_hash = 'NeoSD playtest build', NEOSD_TEST_NEO_SHA256
+        p2 = identity(result['whpr-p2.p2'])
+        if p2 == ZEUS_SATURN_P2:
+            revision, neo_hash = 'Zeus Saturn + MODE SELECT audio', ZEUS_SATURN_NEO_SHA256
+        else:
+            require(p2 == NEOSD_TEST_P2, 'NeoSD test P2 verification failed')
+            revision, neo_hash = 'NeoSD playtest build', NEOSD_TEST_NEO_SHA256
     elif identity(result['whpr-p1.p1']) == TITLE_REVEAL_P1:
         if identity(result['whpr-p2.p2']) == SCB1_V2_P2:
             revision, neo_hash = 'animated title reveal + SCB1 v2 raster', SCB1_V2_NEO_SHA256

@@ -1,6 +1,6 @@
 """19-character selection candidate. Native portraits and navigation, plus Zeus miniature.
 CPU-order P1 low and high (bank zero). New image id DB34 uses an originally empty entry.
-Portrait derived from the stock Zeus selection frame, not an external graphic.
+Default portrait derived from the stock Zeus selection frame.
 """
 import struct,zipfile
 from pathlib import Path
@@ -31,7 +31,7 @@ def apply_roster(lo,hi):
 # Coordinates below are relative to the 112x144 frame; source uses hardware color indices.
 HEAD_TILES={(2,0):0x26b1c,(1,1):0x36f2f,(2,1):0x36f33,(3,0):0x36f37,(3,1):0x36f38,(4,1):0x36f3c,(1,2):0x36f30,(2,2):0x36f34,(3,2):0x36f39,(4,2):0x36f3d,(5,2):0x36f3f}
 
-def portrait_bytes(stock_zip):
+def stock_face(stock_zip):
     from PIL import Image
     c=bytearray(0x2000000)
     with zipfile.ZipFile(stock_zip) as z:
@@ -43,7 +43,18 @@ def portrait_bytes(stock_zip):
     frame=Image.new('L',(112,144))
     for (col,row),tile in HEAD_TILES.items():
         px=decode_tile(c,tile);frame.paste(Image.frombytes('L',(16,16),bytes(v for line in px for v in line)),(col*16,row*16))
-    face=frame.crop((37,11,69,51)).resize((22,30),Image.Resampling.NEAREST)
+    return frame.crop((37,11,69,51)).resize((22,30),Image.Resampling.NEAREST)
+
+
+def portrait_bytes(stock_zip, face_path=None):
+    from PIL import Image
+    if face_path:
+        with Image.open(face_path) as source:
+            if source.format != 'PNG' or source.mode not in ('L', 'P') or source.size != (22, 30) or source.getextrema()[1] > 15:
+                raise ValueError('Zeus portrait requires a 22 × 30 indexed PNG with color indices 0–15')
+            face = Image.frombytes('L', source.size, source.tobytes())
+    else:
+        face = stock_face(stock_zip)
     thumb=Image.new('L',(32,32));thumb.paste(perm(1),(8,0,32,32));thumb.paste(perm(9),(9,1,31,31))
     for y in range(30):
         for x in range(22):

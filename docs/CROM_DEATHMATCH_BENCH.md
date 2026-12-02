@@ -48,3 +48,18 @@ Le contrôle statique vérifie la relocalisation des trois blocs importés, les 
 Dans la cage, le compteur de caméra horizontale doit rester à zéro pendant le combat. Avec les deux ROM testées, les délais de sélection 0, 17 et 51 reproduisent les ciels de jour, de coucher de soleil et de nuit. Les délais 0 et 17 reproduisent les deux variantes de l’arène 0x18. Les captures et les traces de placement permettent d’examiner l’animation verticale et les colonnes du décor séparément. La liste SCB1 relève les colonnes actives selon la hauteur et le chaînage, même quand une colonne se trouve hors champ ou derrière un autre sprite.
 
 Le banc émule un défaut précis de lecture C. Une campagne sur NeoSD et MiSTer physiques reste nécessaire pour valider leur chargement et leur rendu. Le contrôle dynamique couvre les personnages, décors et interactions effectivement traversés par les scénarios. L’inventaire binaire couvre toute la C-ROM, y compris les pages que ces scénarios ne visitent pas.
+
+## Décalage du texte au sol des rings
+
+Le parcours de 1 400 images en solo sur Skinhead (arène `0x1B`) a donné la même trace avec la ROM publiée, C32 et C32 avec alias. Sur 47 765 lignes échantillonnées, 79 interruptions ont omis l’écriture de position. Deux images ont dépassé 8 px d’écart, avec un maximum de 15 px. L’image 3413 a conservé X=126 sur les lignes 234 à 236, alors que la table demandait X=136, X=139 puis X=141. Le relevé du moteur de sprites n’a enregistré aucun dépassement de capacité par ligne pendant ce parcours.
+
+`tools/mame/raster_detail.lua` et son fichier `floor_errors.tsv` permettent de retrouver les coordonnées X prévues et observées, ainsi que l’instruction interrompue. Le décalage ponctuel du texte subsiste avec la relocalisation C32 et relève de l’écriture de perspective du sol pendant les interruptions vidéo.
+
+La revue des huit arènes a identifié deux sols portant du texte, Exploding Spike (`0x17`) et Skinhead (`0x1B`). Pour chacune, le banc a mesuré 1 500 images actives par parcours. En AES, les trois parcours couvrent combat rapproché, déplacements avec sauts et J1 sans entrée. Le parcours MVS reproduit les déplacements et sauts.
+
+| Arène | Écart maximal AES | Écart maximal MVS | Images MVS avec un écart > 8 px |
+|---|---:|---:|---:|
+| Exploding Spike | 8 px | 90 px | 31 |
+| Skinhead | 15 px | 90 px | 29 |
+
+Les deux pics en MVS ont été mesurés dans la séquence de sauts, au bas de l’image, pendant les écritures de colonnes SCB1. Le réglage expérimental appliqué aux boucles de colonnes a augmenté les écarts sur Exploding Spike. La variante qui autorise l’écriture raster au retour `0xFA06` a réduit le nombre d’images touchées en MVS de 31 à 3 et de 29 à 5. Elle a porté le pire écart de Skinhead à 106 px. Les mesures de la version publiée figurent dans le tableau.

@@ -2,6 +2,18 @@
 
 Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [installation guide](../patches/README.md). Current and historical fingerprints are recorded in [release restoration](RELEASE_RESTORATION.md).
 
+## Zeus Saturn kit verification
+
+| Check | Result |
+|---|---|
+| Patch folder | One IPS ZIP, one standalone patcher, one MAME XML and the installation README. |
+| Internal stages | The 19 base IPS files and 16 final IPS files are present. Both stage hashes match the manifest. |
+| Published copies | The standalone patcher and XML match the copies in the kit. The two internal XML copies match each other. |
+| Stock reconstruction | The extracted patcher reconstructed 24 components. Its XML and NEO match the tested release. |
+| MAME software audit | MAME 0.276 accepted `neogeo:whpdm` from the generated ZIP and XML. |
+
+The CLI checks used the stock `WHP.zip` and Linux. [Current checksums](RELEASE_RESTORATION.md#zeus-saturn-and-mode-select-audio).
+
 ## SCB1 v2 kit verification
 
 | Check | Result |

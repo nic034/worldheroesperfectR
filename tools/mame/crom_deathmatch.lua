@@ -28,7 +28,7 @@ return function(h)
     local inventory = seen[phase] or {}
     seen[phase] = inventory
     local height, active_sprites, placement = 0, 0, 2166136261
-    for sprite = 1, 380 do
+    for sprite = 0, 380 do
       local control = vram:read(0x8200 + sprite)
       if control & 0x40 == 0 then height = math.min(control & 0x3f, 32) end
       local zoom, x

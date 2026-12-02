@@ -6,7 +6,7 @@ A modification of World Heroes Perfect (ADK, 1995) for Neo Geo AES and MVS. WHP 
 
 **[Download the full IPS kit](patches/WHPR_IPS.zip)** · **[Download Python patcher](patches/WHPR_Patcher.py)** · **[Patch instructions](patches/README.md)** · **[MAME XML](patches/neogeo.xml)**
 
-The NeoSD playtest kit includes the animated title reveal, SCB1 v2 raster correction, and fixes for Death Match recovery, bonus timing and the post-match screens. Use the [full IPS kit](patches/WHPR_IPS.zip) with your original `WHP.zip`. One run of the included patcher generates `whpdm.zip`, `neogeo.xml` and `WHPR.neo` from the same verified ROM data. See the [current release checksums](docs/RELEASE_RESTORATION.md#neosd-playtest-build).
+The current kit adds the Saturn Zeus thumbnail to the character grid and plays the MODE SELECT cursor sound once per change of option. It includes the animated title reveal, the SCB1 v2 raster correction and the Death Match recovery, bonus timing and post-match screen fixes. Use the [full IPS kit](patches/WHPR_IPS.zip) with your original `WHP.zip`. One run of the included patcher generates `whpdm.zip`, `neogeo.xml` and `WHPR.neo` from the same verified ROM data. See the [current release checksums](docs/RELEASE_RESTORATION.md#zeus-saturn-and-mode-select-audio).
 
 The supported distribution consists of a 24-component MAME ZIP and a TerraOnion NEO container derived from the same ROM data. Original game ROMs and BIOSes are not included.
 
@@ -17,8 +17,8 @@ SCB1 v2 reduces Death Match floor raster errors. MiSTer loader conversion and SD
 | Area | Implementation |
 |---|---|
 | Title and menu | Animated replacement title; NORMAL GAME / DEATH MATCH; one or two players, disagreement roulette, timeout and late join |
-| Mode-select compatibility | Both players use current BIOS input state; Left/Right and A/B/C/D confirmation |
-| Roster | 19 selectable fighters including Zeus, NEO-DIO and Son Gokuu; extended portraits and navigation |
+| Mode-select compatibility | Both players use current BIOS input state. Left/Right changes the option and plays one cursor sound. A/B/C/D confirms. |
+| Roster | 19 selectable fighters including Zeus, NEO-DIO and Son Gokuu, with the Saturn Zeus thumbnail in the character grid |
 | Deathmatch | Eight WH2 arenas, hazards, raster floor perspective, referee countdown, falls, recovery, 200-count timer, results and bonus |
 | AI and audio | Bounded CPU movement, WH2 voice and effects, additional samples and Deathmatch music |
 | Gameplay | Targeted recovery changes for Muscle Power, NEO-DIO, Ryoko, Hanzou, Captain Kidd and Jack; Gokuu throw correction |
@@ -61,7 +61,7 @@ Use your original **WHP.zip**. The patcher applies both IPS stages automatically
 2. Download [`WHPR_IPS.zip`](patches/WHPR_IPS.zip) and extract `WHPR_Patcher.py` beside the ZIP in a writable directory. Leave the two IPS stages and manifest inside the ZIP.
 3. Place your original `WHP.zip` beside the script or select it with **Browse**. The filename is case-insensitive. A repacked archive works if its ROM components match the manifest.
 4. Open `WHPR_Patcher.py`, select your archive and click **PATCH & VERIFY ROM**.
-5. Check for `Release: NeoSD playtest build.` and PASS. Open `OUT` beside the script for the verified output.
+5. Check for `Release: Zeus Saturn + MODE SELECT audio.` and PASS. Open `OUT` beside the script for the verified output.
 
 ```text
 OUT/
@@ -104,7 +104,7 @@ The full patch ZIP contains `base.zip` (19 IPS files plus manifest, XML and empt
 | Final ROM | Bytes | Offset in region | CRC32 | Load |
 | --- | --- | --- | --- | --- |
 | `whpr-p1.p1` | 2,097,152 | `0x0` | `92888ad6` | load16_word_swap |
-| `whpr-p2.p2` | 7,340,032 | `0x200000` | `e6c2d161` | load16_word_swap |
+| `whpr-p2.p2` | 7,340,032 | `0x200000` | `fe528bbf` | load16_word_swap |
 | `whpr-s1.s1` | 131,072 | `0x0` | `4a2b507a` | linear |
 | `whpr-m1.m1` | 262,144 | `0x0` | `01b86a05` | linear |
 | `whpr-v1.v1` | 2,097,152 | `0x0` | `30cf2709` | linear |
@@ -113,8 +113,8 @@ The full patch ZIP contains `base.zip` (19 IPS files plus manifest, XML and empt
 | `whpr-v4.v4` | 2,097,152 | `0x600000` | `c3492a4a` | linear |
 | `whpr-c1.c1` | 4,194,304 | `0x0` | `cd30ed9b` | load16_byte |
 | `whpr-c2.c2` | 4,194,304 | `0x1` | `10eed5ee` | load16_byte |
-| `whpr-c3.c3` | 4,194,304 | `0x800000` | `d5d5d9b8` | load16_byte |
-| `whpr-c4.c4` | 4,194,304 | `0x800001` | `742a649a` | load16_byte |
+| `whpr-c3.c3` | 4,194,304 | `0x800000` | `43806f7a` | load16_byte |
+| `whpr-c4.c4` | 4,194,304 | `0x800001` | `8fb91254` | load16_byte |
 | `whpr-c5.c5` | 4,194,304 | `0x1000000` | `b009bbbf` | load16_byte |
 | `whpr-c6.c6` | 4,194,304 | `0x1000001` | `1fb8f781` | load16_byte |
 | `whpr-c7.c7` | 4,194,304 | `0x1800000` | `26749767` | load16_byte |
@@ -195,11 +195,15 @@ python3 tools/build/export_rom.py build-stage/whpdm.zip build-stage/neogeo.xml n
 
 Distribute only the normalized output. The intermediate build directory and its raster symbol map remain internal to the build/qualification workflow. Generate fresh hashes for each revision. Do not replace the internal build software list with the distribution list.
 
+The IPS kit carries the Saturn thumbnail. To build it from source, supply the matching 22 × 30 indexed image through `WHPR_ZEUS_PORTRAIT_PNG` as an absolute path. The image uses indices 0–15 from the existing Zeus palette `0x34`. Index 0 leaves the panel background visible. The build reuses the four miniature tiles at `0x18230–0x18233`. The stock-derived thumbnail is used when the variable is unset.
+
 ## Validation
 
 | Check | Status |
 |---|---|
-| Stock-ROM reconstruction | All 24 ROM members of the NeoSD playtest kit match the tested build byte for byte. The patcher verifies the matching MAME XML and NEO SHA-256. |
+| Stock-ROM reconstruction | All 24 ROM members match the tested Zeus Saturn build byte for byte. The patcher verifies the matching MAME XML and NEO SHA-256. |
+| Zeus thumbnail and cursor sound | The character grid was captured in MAME AES. One sound per mode change was checked on AES and MVS at one and two players. |
+| Text on Death Match ring floors | Both rings were measured on AES and MVS. Skipped raster writes can shift portions of the floor. [Measurements](docs/CROM_DEATHMATCH_BENCH.md#décalage-du-texte-au-sol-des-rings). |
 | Title-reveal release in MAME 0.276 | Software audit passed. Title entry and cleanup, warm reset, START, Normal Game and Death Match passed on AES and MVS. All eight Death Match arenas passed the loading, bank, raster and timer checks on AES. |
 | Prior restored release in MAME 0.276 | Six timer values and 11 mode-select scenarios passed in the earlier release qualification. |
 | Historical normalization comparison | All eight bank windows, eight forced Deathmatch arenas, eight targeted match outcomes and 16 two-player scenarios were checked. One audio comparison varied between repeated runs on both builds. |
@@ -212,5 +216,5 @@ The [Death Match C-ROM bench](docs/CROM_DEATHMATCH_BENCH.md) audits both NEO ima
 
 ### Release integrity
 
-- SHA-256 of `WHPR.neo` — `bf437eeb5ce898e7f6bf9f157eabb8c749b4be65f352a2bc7ba7b95a23e7ffb9`.
-- See the [current kit and component checksums](docs/RELEASE_RESTORATION.md#neosd-playtest-build).
+- SHA-256 of `WHPR.neo` — `58d334a3dd81bc7338c12a932d884976101185f967f69408e7b25340b27ffc6a`.
+- See the [current kit and component checksums](docs/RELEASE_RESTORATION.md#zeus-saturn-and-mode-select-audio).
