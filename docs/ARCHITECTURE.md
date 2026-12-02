@@ -9,9 +9,9 @@ WHP est construit sur le même moteur que WH2 :
 - même pilote son Z80 ADK (WH2 v8.5 de 1992, WHP v8.8.7 de 1995).
 
 ## 2. Mémoire programme
-- P1 d'origine inchangée sauf : crochet 0x00FFC8 (MODE SELECT), crochet 0x01AE24 (R du titre), basculement du flag debug $30CD neutralisé en 0x048AEE.
+- P1 conserve les 2 Mio de la cartouche d’origine. Un Mio reste mappé à partir de `0x000000` et le second Mio est accessible par le sélecteur 0 dans la fenêtre `0x200000–0x2FFFFF`. Les correctifs et les relais dans P1 incluent le crochet `0x00FFC8` (MODE SELECT), le crochet `0x01AE24` (R du titre) et la neutralisation du drapeau debug à `0x048AEE`.
 - Code ajouté dans la P1 : blocs d'affichage debug morts gardés par `tst.b $30CD(a6)` (0x4D564-0x4DA18, morceaux de 58-60 octets). Utilisés : 0x4D76C (stub MODE SELECT), 0x4D7B8 + 0x4D802 (R du titre).
-- P2 banquée (registre 0x2FFFF0). Banque 1 = zone haute de WH2 telle quelle + code bas WH2 relogé :
+- P2 ajoute sept banques d’un Mio, sélectionnées par les valeurs 1 à 7 du registre `0x2FFFF0`. La banque 1 contient la zone haute de WH2 et le code bas de WH2 relogé. Les banques 2 à 7 fournissent le code et les données des arènes Death Match. [Plan des fenêtres et offsets du conteneur](../README.md#rom-architecture).
   - 0x40000-0x4FFFF → +0x200000 (MODE SELECT 0x4220A → 0x24220A, roulette, textes),
   - 0x8000-0x1FFFF → +0x248000 (son 0xAA26, textes 0xDFEE, routines d'objets du PLAYER SELECT WH2…),
   - relogement par fermeture d'appels (`tools/analyse/ms_full.py`), descripteurs d'objets inline (0x200942, pointeur de routine à +8), tables de pointeurs (0x42546, 0x48236, 0x49E1C, 0x4BEFA) ; un opérande n'est relogé que s'il apparaît comme valeur dans l'instruction désassemblée (évite les faux positifs à cheval sur deux opérandes, ex. `move.w #1,$3C0004`).

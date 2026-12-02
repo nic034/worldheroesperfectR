@@ -6,7 +6,7 @@ A modification of World Heroes Perfect (ADK, 1995) for Neo Geo AES and MVS. WHP 
 
 **[Download the full IPS kit](patches/WHPR_IPS.zip)** · **[Download Python patcher](patches/WHPR_Patcher.py)** · **[Patch instructions](patches/README.md)** · **[MAME XML](patches/neogeo.xml)**
 
-The current kit includes the animated title reveal and the SCB1 v2 Death Match raster correction. Use the [full IPS kit](patches/WHPR_IPS.zip) with your original `WHP.zip`. One run of the included patcher generates `whpdm.zip`, `neogeo.xml` and `WHPR.neo` from the same verified ROM data. See the [current release checksums](docs/RELEASE_RESTORATION.md#scb1-v2-raster-release).
+The NeoSD playtest kit includes the animated title reveal, SCB1 v2 raster correction, and fixes for Death Match recovery, bonus timing and the post-match screens. Use the [full IPS kit](patches/WHPR_IPS.zip) with your original `WHP.zip`. One run of the included patcher generates `whpdm.zip`, `neogeo.xml` and `WHPR.neo` from the same verified ROM data. See the [current release checksums](docs/RELEASE_RESTORATION.md#neosd-playtest-build).
 
 The supported distribution consists of a 24-component MAME ZIP and a TerraOnion NEO container derived from the same ROM data. Original game ROMs and BIOSes are not included.
 
@@ -61,7 +61,7 @@ Use your original **WHP.zip**. The patcher applies both IPS stages automatically
 2. Download [`WHPR_IPS.zip`](patches/WHPR_IPS.zip) and extract `WHPR_Patcher.py` beside the ZIP in a writable directory. Leave the two IPS stages and manifest inside the ZIP.
 3. Place your original `WHP.zip` beside the script or select it with **Browse**. The filename is case-insensitive. A repacked archive works if its ROM components match the manifest.
 4. Open `WHPR_Patcher.py`, select your archive and click **PATCH & VERIFY ROM**.
-5. Check for `Release: animated title reveal + SCB1 v2 raster.` and PASS. Open `OUT` beside the script for the verified output.
+5. Check for `Release: NeoSD playtest build.` and PASS. Open `OUT` beside the script for the verified output.
 
 ```text
 OUT/
@@ -103,8 +103,8 @@ The full patch ZIP contains `base.zip` (19 IPS files plus manifest, XML and empt
 
 | Final ROM | Bytes | Offset in region | CRC32 | Load |
 | --- | --- | --- | --- | --- |
-| `whpr-p1.p1` | 2,097,152 | `0x0` | `3888aaa5` | load16_word_swap |
-| `whpr-p2.p2` | 7,340,032 | `0x200000` | `54ff9741` | load16_word_swap |
+| `whpr-p1.p1` | 2,097,152 | `0x0` | `92888ad6` | load16_word_swap |
+| `whpr-p2.p2` | 7,340,032 | `0x200000` | `e6c2d161` | load16_word_swap |
 | `whpr-s1.s1` | 131,072 | `0x0` | `4a2b507a` | linear |
 | `whpr-m1.m1` | 262,144 | `0x0` | `01b86a05` | linear |
 | `whpr-v1.v1` | 2,097,152 | `0x0` | `30cf2709` | linear |
@@ -138,7 +138,16 @@ The full patch ZIP contains `base.zip` (19 IPS files plus manifest, XML and empt
 | V | whpr-v1.v1 through whpr-v4.v4 | 2 MiB each | 8 MiB | Contiguous, offsets 0, 0x200000, 0x400000, 0x600000 |
 | C | whpr-c1.c1 through whpr-c16.c16 | 4 MiB each | 64 MiB | Eight even/odd interleaved pairs, load16_byte |
 
-The 68000 has a 1 MiB fixed program window and a 1 MiB banked window at 0x200000–0x2FFFFF. The bank register is at 0x2FFFF0. P1 contains the fixed window and selector-zero bank; P2 contains seven additional banks. Selector values 0–7 are retained. The NEO P payload uses chip byte order, not an additional word swap.
+The stock and WHP R P1 files both measure 2 MiB. The IPS kit patches P1 and normalizes its two 1 MiB halves. WHP R adds 7 MiB in P2 for the banked code and data. The `maincpu` region in MAME and the P payload in the `.neo` both measure 9 MiB.
+
+| Program data | Offset in the P payload | 68000 window | Bank selector |
+|---|---:|---|---:|
+| P1, fixed program | `0x000000` | `0x000000–0x0FFFFF` | Always mapped |
+| P1, original switchable half | `0x100000` | `0x200000–0x2FFFFF` | 0 |
+| P2, title and mode selector | `0x200000` | `0x200000–0x2FFFFF` | 1 |
+| P2, Death Match arena code and data | `0x300000–0x8FFFFF` | `0x200000–0x2FFFFF` | 2–7 |
+
+A write to `0x2FFFF0` maps one 1 MiB bank into the switchable window. The `.neo` stores P1 followed by P2 in chip byte order. MAME applies `load16_word_swap` when loading the same files.
 
 | C-ROM pair | Even lane base | Combined size |
 |---|---:|---:|
@@ -190,7 +199,7 @@ Distribute only the normalized output. The intermediate build directory and its 
 
 | Check | Status |
 |---|---|
-| Stock-ROM reconstruction | All 24 ROM members of the SCB1 v2 kit match the tested build byte for byte. The patcher verifies the matching MAME XML and NEO SHA-256. |
+| Stock-ROM reconstruction | All 24 ROM members of the NeoSD playtest kit match the tested build byte for byte. The patcher verifies the matching MAME XML and NEO SHA-256. |
 | Title-reveal release in MAME 0.276 | Software audit passed. Title entry and cleanup, warm reset, START, Normal Game and Death Match passed on AES and MVS. All eight Death Match arenas passed the loading, bank, raster and timer checks on AES. |
 | Prior restored release in MAME 0.276 | Six timer values and 11 mode-select scenarios passed in the earlier release qualification. |
 | Historical normalization comparison | All eight bank windows, eight forced Deathmatch arenas, eight targeted match outcomes and 16 two-player scenarios were checked. One audio comparison varied between repeated runs on both builds. |
@@ -199,7 +208,9 @@ Distribute only the normalized output. The intermediate build directory and its 
 
 See the [release restoration report](docs/RELEASE_RESTORATION.md), [patcher validation history](docs/PATCHER_VALIDATION.md) and [normalization validation report](docs/NORMALIZATION_VALIDATION_2026-11-29.md).
 
+The [Death Match C-ROM bench](docs/CROM_DEATHMATCH_BENCH.md) audits both NEO images and compares sprite tile references, placement and MAME captures with simulated C-ROM address aliasing.
+
 ### Release integrity
 
-- SHA-256 of `WHPR.neo` — `524e783a8bef748f0fb6909051fbc26241826bc01907503c0b7504228d99f4dd`.
-- See the [current kit and component checksums](docs/RELEASE_RESTORATION.md#scb1-v2-raster-release).
+- SHA-256 of `WHPR.neo` — `bf437eeb5ce898e7f6bf9f157eabb8c749b4be65f352a2bc7ba7b95a23e7ffb9`.
+- See the [current kit and component checksums](docs/RELEASE_RESTORATION.md#neosd-playtest-build).

@@ -1,5 +1,44 @@
 # Release restoration
 
+## NeoSD playtest build
+
+This build includes the animated title and the SCB1 v2 raster correction. Death Match only allows human players to recover from a knockdown. Its bonus uses the normal countdown speed even with a button held. The game stops the Death Match raster and selects WHP bank 0 before opening the original save and Game Over screens.
+
+| File | SHA-256 |
+|---|---|
+| `WHPR_IPS.zip` | `e3f842bd2840b72f02d1d01ac1a3e8e2be5a2bbb9d8b488f2a25acc4d927a809` |
+| `WHPR.neo` | `bf437eeb5ce898e7f6bf9f157eabb8c749b4be65f352a2bc7ba7b95a23e7ffb9` |
+
+MAME 0.276 AES with UniBIOS 4.0 reproduced the published build's address error when opening `DATA SAVE` with an emulated memory card. The test build reached `DATA SAVE`, `GAME OVER` and `BEST HEROES` on the same route. On the route without a card, Death Match raster writes during Game Over fell from 12,672 to zero. The same bonus took 350 frames with and without A held and awarded the same score. In the first-knockdown CPU fixture, the published build recovered and the test build completed the count.
+
+The kit's extracted patcher reconstructed all 24 ROM components from `WHP.zip`. The generated NEO and XML matched the tested build byte for byte. MAME accepted the reconstructed ROM and passed the Normal match and all eight Death Match stage loading, banking and timer checks.
+
+On the reconstructed release, MAME AES reads matched all 1,048,576 bytes of every bank for selectors 0 through 7. The fixed P1 window matched from `0x000080` through `0x0FFFFF`, past the BIOS vector overlay. The NEO program payload matched the 2 MiB P1 followed by the 7 MiB P2 in chip order. [Program memory map](../README.md#rom-architecture).
+
+The Metal Mesh background was compared with WH2 across a 336-line vertical scroll cycle. The reported seam and the extensive in-fight tile corruption still need verification on a NeoSD cartridge. The tests used injected knockdowns to reach the result screens.
+
+### Character and mode selection follow-up
+
+The 24 ROM payloads decoded from `WHPR.neo` match their MAME counterparts byte for byte, including both lanes of every C-ROM pair. MAME 0.276 AES and MVS both passed the Muscle Power selection timeout and the button-confirm paths for Zeus, NEO-DIO and Son Gokuu through to combat. These runs used joystick and button inputs.
+
+In a diagnostic MAME copy, mirroring the lower 32 MiB of C data into the upper half simulated ignoring bit 18 of the sprite tile number. The portrait grid was pixel-identical and the settled VS screen was pixel-identical. `MODE SELECT` produced the repeated yellow mosaic seen in the NeoSD clip. This screen used 831 upper-half entries among the 843 SCB1 tile entries sampled after the transition. The simulation demonstrates the effect of this address alias. Its cause on the physical cartridge remains open.
+
+## NeoSD C32 diagnostic candidate
+
+`WHPR_NeoSD_C32_Test.neo` has SHA-256 `4932b1bc995a4833d50a7131192096d216e28f1e3adf9ddc97e2ea2cd46e1b73`. The header still declares a 64 MiB C region and retains the original NGH. The test moves the tile data into unused ranges below 32 MiB and updates its references. The title logo and Zeus portrait tiles at `0x18000–0x18233` retain their addresses.
+
+| Original tile range | New tile range |
+|---|---|
+| `0x40000–0x47FFF` | `0x28000–0x2FFFF` |
+| `0x48000–0x4FFFF` | `0x38000–0x3FFFF` |
+| `0x50400–0x57FFF` | `0x18400–0x1FFFF` |
+
+The first 1,024 tiles of the third source block are blank and resolve to an aligned transparent run at `0x28200`. The selector translates its 2,944 saved SCB1 entries and the four routines that write new tile pairs. The six arena banks translate the column streams, panoramas and the imported sprite frames at build time. Their executable code and data placements remain the same.
+
+The 24 chip payloads extracted from this `.neo` match the MAME set, and the MAME 0.276 software audit passes. All 168 captures from eight Death Match runs match the previous unaffected rendering and the candidate with the bit-18 alias simulated. The five trap scenarios pass with the alias simulated. AES and MVS mode selection also pass with the alias simulated. A few frames in the selector entry and exit transitions differ from the previous build. The settled screens match, and the candidate transitions are identical with and without the simulated alias.
+
+The [C-ROM bench](CROM_DEATHMATCH_BENCH.md) passed 76 MAME executions, with 346 matching C32 captures with and without the simulated alias. Metal Mesh kept a horizontal camera offset of zero with all three skies. The NeoSD cartridge test remains open for the reported background seam and tile corruption.
+
 ## SCB1 v2 raster release
 
 The current kit integrates SCB1 v2 into the P2 delta in `final.zip`. The regular stock-ROM patcher generates the matching MAME software set and the same NEO checked on the MiSTer loader and RTL bench.

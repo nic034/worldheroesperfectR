@@ -454,6 +454,12 @@ for b in range(len(GROUPS)):
         {0x4131:0x105f02-0x108000,0x4123:0x105f71-0x108000,0x41dc:0x105f72-0x108000,0x41dd:0x105f73-0x108000,0x4108:0x105f04-0x108000,
          -0x1ff0:-0x1800,-0x1ef0:-0x1700},[(0xcac0,0xcd5c),(0xdeac,0xdee4)],STUB={0xbfba:CODE+0xe8})
     assert bblob[bm(0xcd68)-bdst:bm(0xcd68)-bdst+8]==b'NO BONUS'
+    # La routine WH2 0xCD34 teste les boutons maintenus et accélère le décompte.
+    # Renvoyer Z=1 pour garder un seul pas par image dans le bonus Death Match.
+    bblob=bytearray(bblob)
+    o=bm(0xcd34)-bdst
+    assert bblob[o:o+6]==bytes.fromhex('082e0000340e')
+    bblob[o:o+6]=bytes.fromhex('72004e754e71')           # moveq #0,d1 ; rts ; nop
     put(bdst,bblob); BONW=bm(0xcac0)
     defs=f"--defsym FGALLOC={FGALLOC} --defsym FGVBL={FGVBL} --defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym TH_BARS={TH['th_bars']} --defsym ID0={IDS[GROUPS[b][0]]} --defsym REFE={REFA} --defsym TRAP0={traps[0]} --defsym TRAP1={(traps+[0])[1]} --defsym LIFEA={LIFEA} --defsym RASI={RASA} --defsym RASB={RASA+0x2093f2-0x20924e} --defsym RASC={RASA+0x2094b2-0x20924e} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={(pairs+pairs)[2]} --defsym PA1={(pairs+pairs)[3]} --defsym INTROW={INTROW} --defsym RESTXT={RESTXT} --defsym RESWIN={RESWIN} --defsym BONW={BONW} --defsym THBON={TH['th_bon']} --defsym THCIN={TH['th_cin']} --defsym HRF={PH['h_rf']}"
     open('dm/rsmap.inc','w').write(rsmap.emit()); open('dm/rsmapd.inc','w').write(rsmap.emit_data())

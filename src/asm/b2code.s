@@ -30,6 +30,8 @@ tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H2L, 0xef9c,B2_H1L, 0xf3ec
         .long   0x4d9cc,B2_NOFL
         .long   0x10efc,B2_STGMUS
         .long   0x4d130,B2_REFR
+        .long   0x14664,B2_RESULTS_EXIT
+        .long   0x1ae4c,dm_no_fast_forward
         .long   0,0
         .org    0xe0
 | points d'entrée à adresse fixe (utilisés par le code WH2 relogé de l'arbitre)
@@ -1095,25 +1097,29 @@ getup:  lea     -0x8000(%a6),%a0
         andi.w  #1,%d1
         btst    %d1,0x3408(%a6)
         bne.s   4f
-        cmpi.b  #5,(CTIM-0x108000)(%a6)                 | ordinateur (WH2 0x255BA) : tirage une fois toutes les 64 images, compte 5 à 9
-        bcs.w   skip
-        move.b  0x207(%a6),%d0
-        andi.w  #0x3f,%d0
-        bne.w   skip
-        moveq   #0,%d0                  | WH2 : niveau = adversaires déjà battus ($413C, au moins 1) ;
-        move.b  0x6216(%a6),%d0         | WHP : $6216 = adversaires battus en 1 joueur (+1 en 0x11F84)
-        bne.s   8f
-        moveq   #1,%d0
-8:
-        lea     0xc04200,%a2
-        moveq   #0,%d1
-        move.b  0x30d7(%a6),%d1
-        move.b  (%a2,%d1.w),%d1
-        move.b  (%a2,%d1.w),%d1
-        andi.w  #0xf,%d1
-        cmp.b   %d1,%d0
-        bcc.s   up
+.Lcpu_getup_slot:
         bra.w   skip
+
+| Les décors DM restent visibles pendant CONTINUE ($3004 = 9).
+| Les écrans de fin utilisent les ressources de la banque WHP 0 (dont $2F7A40).
+| L'appel 0xFF2C précède le dessin de SAVE DATA et GAME OVER.
+B2_RESULTS_EXIT:
+        pea     0x14664                 | routine native après la restauration du SR
+        move.w  %sr,-(%sp)
+        ori.w   #0x0700,%sr
+        clr.b   (0x105f02-0x108000)(%a6)
+        clr.b   (RASOK-0x108000)(%a6)
+        move.w  #2,0x3c000c
+        pea     0x91fc                  | restauration du SR en ROM fixe
+        jmp     0x91ea                  | retour banque 0 et timer coupé en ROM fixe
+| La routine WHP 0xEAE8 accélère la boucle et écrit dans le contrôle du timer
+| vidéo. Le raster DM possède ce registre. Sortir de 0xEAE8 sans le modifier.
+dm_no_fast_forward:
+        clr.b   0x30db(%a6)
+        addq.l  #4,%sp                  | retour du TRAP dans la routine WHP
+        rts
+        | Conserver les adresses de banque du correctif SCB1 v2 déjà publié.
+        .org    .Lcpu_getup_slot+0x40
 4:      move.b  0x3401(%a6),%d0         | joueur humain (WH2 0x25608) : chaque nouvelle action compte
         tst.b   %d1
         beq.s   5f

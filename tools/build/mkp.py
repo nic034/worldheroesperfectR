@@ -21,8 +21,9 @@ def patch(a,new,old=None):
 # 0x91E0..0x91FF is the zero-filled gap after the fixed jump table, before reset code.
 assert lo[0x91da:0x91e0]==H('4ef900010992') and lo[0x9200:0x9204]==H('4e704e70')
 reset_hook=H('007c0700 42b900105f00 33fc0000002ffff0 33fc0000003c0006 4e75')
-assert len(reset_hook)<=0x20
-patch(0x91e0,reset_hook+b'\0'*(0x20-len(reset_hook)),bytes(0x20))
+assert len(reset_hook)==0x1c
+# 0x91EA switches to bank 0, and 0x91FC restores the saved SR after leaving DM.
+patch(0x91e0,reset_hook+H('46df4e75'),bytes(0x20))
 patch(0xd8de,H('4eb9000091e04e71'),H('33fc0000003c0006'))
 patch(0x48aee,H('4e714e714e71'),H('086e000030cd'))
 c4=open('c4.bin','rb').read(); assert len(c4)<=58 and lo[0x4d766:0x4d76a]==H('4a2e30cd')
@@ -66,6 +67,11 @@ sd=open('dmsw_d.bin','rb').read(); assert len(sd)<=32 and lo[0x4d9f2:0x4d9f8]==H
 patch(0x4d9f8,sd)                                   # bloc debug mort (saut 0x4D9F6 vers 0x4DA18 conservé)
 patch(0x901e,H('4ef9')+SW['tirq'].to_bytes(4,'big'),H('4ef9000092d8'))   # interruption timer
 patch(0x9266,T(0x9caa),H('4eb900009caa'))           # VBL : partie VBL du défilement du sol WH2 en DM
+patch(0xff2c,T(0x14664),H('4eb900014664'))          # GAME OVER / demande de sauvegarde : ressources WHP en banque 0
+# Le relais du mode NORMAL conserve les instructions déplacées et leurs drapeaux.
+# 0x1AE4C suit le JMP de sortie du titre (14 octets devenus inaccessibles).
+patch(0x1ae4c,H('102e30040c0000024e75'),H('4e71')*5)
+patch(0xeae8,T(0x1ae4c)+H('4e71'),H('102e30040c000002'))
 patch(0x2d088,T(0x16078),H('4eb900016078'))        # mouvement après le script de réaction du personnage
 # recadrage contre le mur (WHP 0x4D136) : tst.w $6068(a5) ; beq.s rts ; trap #15 0x4D130 (add.w d0,2(a0) ; rts) ; rts
 # en DM : B2_REFR (glisse de WH2 0x3620A sur le décor aquatique) ; sinon 0x4D130, même effet que l'original
