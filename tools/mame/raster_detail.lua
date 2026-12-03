@@ -1,39 +1,148 @@
--- Attribute missed/incorrect floor raster writes to the actual interrupted PC.
--- Acknowledge at RAM IRQ entry, capture the exception frame before pushes.
--- Last interval is excluded; skipped lines are not inferred from PC ranges.
-local inner=dofile(assert(os.getenv('WHPR_FINE_SCRIPT')))
+-- Measure the floor coordinate one scanline after each raster IRQ. Also check
+-- the first main-loop VRAM access after the IRQ changes the LSPC address.
+local inner = dofile(assert(os.getenv('WHPR_FINE_SCRIPT')))
+
+local IRQ_ACK = 0x10ea80
+local FLOOR_X = 0x8432
+local TABLE_START = 0x108600
+local TABLE_END = TABLE_START + 80 * 2
+
 return function(h)
- local m=h.mem;local cpu=h.cpu;local sg=h.m.devices[':spritegen'];local v=emu.item(sg.items['0/m_videoram']);local off=emu.item(sg.items['0/m_vram_offset']);local dir=assert(os.getenv('OUT'));local out=assert(io.open(dir..'/raster.tsv','w'))
- local errors=assert(io.open(dir..'/floor_errors.tsv','w'))
- local taps={};_G.whpr_raster_taps=taps;local p=nil;local hist={};local samples,skip,bad,maxerr,a6bad=0,0,0,0,0;local frames={}
- out:write('pc\tsr\tsamples\tskipped\tbad_gt2\tmax_px\n')
- errors:write('frame\tline\tpc\tsr\tactual_x\texpected_x\terror_px\twritten\n')
- local function active() return h.frame()>2200 and m:read_u8(0x10b004)==2 and m:read_u8(0x10c120)==0 and m:read_u8(0x105f02)>=2 and m:read_u8(0x105f02)<=7 end
- local function finish()
-  if not p then return end
-  local x=v:read(0x8432)>>7;local want=p.want>>7;local d=math.abs(x-want);d=math.min(d,512-d);local key=string.format('%06x\t%04x',p.pc,p.sr);local s=hist[key] or {0,0,0,0};hist[key]=s;s[1]=s[1]+1;samples=samples+1
-  if not p.written then skip=skip+1;s[2]=s[2]+1 end
-  if d>2 then
-   bad=bad+1;s[3]=s[3]+1
-   errors:write(string.format('%d\t%d\t%06x\t%04x\t%d\t%d\t%d\t%d\n',p.frame,p.line,p.pc,p.sr,x,want,d,p.written and 1 or 0))
+  local mem, cpu = h.mem, h.cpu
+  local stage = assert(tonumber(assert(os.getenv('S')), 16))
+  if _G.whpr_raster_run then
+    _G.whpr_raster_run.reset = true
+    h.m:exit()
+    return
   end
-  if d>8 then frames[p.frame]=true end;maxerr=math.max(maxerr,d);s[4]=math.max(s[4],d);p=nil
- end
- taps[1]=m:install_write_tap(0x3c000c,0x3c000d,'detail_ack',function(_,data,mask)
-  if (data&mask&2)==0 or cpu.state.CURPC.value~=0x10ea80 then return end
-  local l=(m:read_u16(0x3c0006)>>7)-0xf8
-  if p and p.frame==h.frame() and l==p.line+1 then finish() else p=nil end
-  if not active() or l<24 or l>=239 then return end
-  local sp=cpu.state.SP.value;local usp=cpu.state.USP.value
-  if usp<0x100000 or usp>0x10fffe then return end
-  local sr=m:read_u16(sp);local pc=m:read_u32(sp+2);if cpu.state.A6.value~=0x108000 then a6bad=a6bad+1 end
-  p={line=l,frame=h.frame(),sr=sr,pc=pc,want=m:read_u16(usp),written=false}
- end)
- taps[2]=m:install_write_tap(0x3c0002,0x3c0003,'detail_data',function(_,data,mask)
-  if not p or off:read(0)~=0x8432 then return end
-  local pc=cpu.state.CURPC.value
-  if (pc>=0x10ea80 and pc<0x10eb40) or (pc>=0x2f8800 and pc<0x2fa000) then p.written=true end
- end)
- emu.register_stop(function() local n=0;for _ in pairs(frames) do n=n+1 end;for k,s in pairs(hist) do out:write(k,'\t',table.concat(s,'\t'),'\n') end;out:close();errors:close();print(string.format('RASTER samples=%d skipped=%d error_gt2=%d max_px=%d bad_frames_gt8=%d a6_ne_108000=%d',samples,skip,bad,maxerr,n,a6bad)) end)
- inner(h)
+  local run = {}
+  _G.whpr_raster_run = run
+  local spritegen = h.m.devices[':spritegen']
+  local vram = emu.item(spritegen.items['0/m_videoram'])
+  local address = emu.item(spritegen.items['0/m_vram_offset'])
+  local dir = assert(os.getenv('OUT'))
+  local summary = assert(io.open(dir .. '/raster.tsv', 'w'))
+  local errors = assert(io.open(dir .. '/floor_errors.tsv', 'w'))
+  local resumes = assert(io.open(dir .. '/vram_resume_errors.tsv', 'w'))
+
+  summary:write('pc\tsr\tsamples\tskipped\tbad_gt2\tmax_px\n')
+  errors:write('frame\tline\tpc\tsr\tactual_x\texpected_x\terror_px\twritten\tusp\n')
+  resumes:write('frame\tline\tinterrupted_pc\taccess_pc\taccess\texpected_address\tactual_address\n')
+
+  local taps, counts, bad_frames = {}, {}, {}
+  run.taps = taps
+  local sample, pending
+  local samples, skipped, errors_gt2, max_error, bad_a6 = 0, 0, 0, 0, 0
+  local outside_table, outside_table_writes = 0, 0
+  local address_writes, data_accesses, bad_resumes = 0, 0, 0
+
+  local function active()
+    local bank = mem:read_u8(0x105f02)
+    return h.frame() > 2200 and bank >= 2 and bank <= 7
+      and mem:read_u8(0x10b005) == stage and mem:read_u8(0x10b004) == 2
+      and mem:read_u8(0x10c120) == 0
+  end
+
+  local function finish_line(line)
+    local actual, expected = vram:read(FLOOR_X) >> 7, line.expected >> 7
+    local delta = math.abs(actual - expected)
+    delta = math.min(delta, 512 - delta)
+    local key = string.format('%06x\t%04x', line.pc, line.sr)
+    local bin = counts[key] or {0, 0, 0, 0}
+    counts[key] = bin
+    samples = samples + 1
+    bin[1] = bin[1] + 1
+    if not line.written then
+      skipped = skipped + 1
+      bin[2] = bin[2] + 1
+    end
+    if delta > 2 then
+      errors_gt2 = errors_gt2 + 1
+      bin[3] = bin[3] + 1
+      errors:write(string.format('%d\t%d\t%06x\t%04x\t%d\t%d\t%d\t%d\t%06x\n',
+        line.frame, line.scanline, line.pc, line.sr, actual, expected, delta, line.written and 1 or 0, line.usp))
+    end
+    if delta > 8 then bad_frames[line.frame] = true end
+    max_error = math.max(max_error, delta)
+    bin[4] = math.max(bin[4], delta)
+  end
+
+  local function resume_access(kind, pc)
+    if not pending then return end
+    local level = (cpu.state.SR.value >> 8) & 7
+    -- The low-ROM main loop may explicitly mask IRQs to level 7.
+    if level ~= 0 and (level ~= 7 or pc >= 0x100000) then return end
+    if kind == 'address' then
+      address_writes = address_writes + 1
+    else
+      data_accesses = data_accesses + 1
+      local actual = address:read(0)
+      if actual ~= pending.address then
+        bad_resumes = bad_resumes + 1
+        resumes:write(string.format('%d\t%d\t%06x\t%06x\t%s\t%04x\t%04x\n',
+          pending.frame, pending.scanline, pending.pc, pc, kind, pending.address, actual))
+      end
+    end
+    pending = nil
+  end
+
+  taps[1] = mem:install_write_tap(0x3c000c, 0x3c000d, 'detail_ack', function(_, data, mask)
+    if (data & mask & 2) == 0 or cpu.state.CURPC.value ~= IRQ_ACK then return end
+    local frame = h.frame()
+    local scanline = (mem:read_u16(0x3c0006) >> 7) - 0xf8
+    if sample and sample.expected and sample.frame == frame and scanline == sample.scanline + 1 then
+      finish_line(sample)
+    end
+    sample = nil
+    if not active() or scanline < 24 or scanline >= 239 then return end
+    local usp = cpu.state.USP.value
+    local in_table = usp >= TABLE_START and usp < TABLE_END and (usp & 1) == 0
+    if not in_table then outside_table = outside_table + 1 end
+    local sp = cpu.state.SP.value
+    if cpu.state.A6.value ~= 0x108000 then bad_a6 = bad_a6 + 1 end
+    sample = {
+      frame = frame, scanline = scanline, usp = usp, pc = mem:read_u32(sp + 2),
+      sr = mem:read_u16(sp), expected = in_table and mem:read_u16(usp) or nil, address = address:read(0),
+    }
+  end)
+  taps[2] = mem:install_write_tap(0x3c0000, 0x3c0001, 'detail_address', function()
+    resume_access('address', cpu.state.CURPC.value)
+  end)
+  taps[3] = mem:install_write_tap(0x3c0002, 0x3c0003, 'detail_data', function()
+    local pc = cpu.state.CURPC.value
+    resume_access('write', pc)
+    if not sample or sample.written or address:read(0) ~= FLOOR_X then return end
+    if ((cpu.state.SR.value >> 8) & 7) ~= 2 then return end
+    if (pc >= IRQ_ACK and pc < 0x10eb40) or (pc >= 0x2f8800 and pc < 0x2fa000) then
+      sample.written = true
+      if not sample.expected then outside_table_writes = outside_table_writes + 1 end
+      if not pending and (sample.sr & 0x0700) == 0 then pending = sample end
+    end
+  end)
+  taps[4] = mem:install_read_tap(0x3c0000, 0x3c0003, 'detail_read', function()
+    resume_access('read', cpu.state.CURPC.value)
+  end)
+
+  run.reset_notifier = emu.add_machine_reset_notifier(function()
+    run.reset = true
+  end)
+  run.stop_notifier = emu.add_machine_stop_notifier(function()
+    local bad_count = 0
+    for _ in pairs(bad_frames) do bad_count = bad_count + 1 end
+    local keys = {}
+    for key in pairs(counts) do keys[#keys + 1] = key end
+    table.sort(keys)
+    for _, key in ipairs(keys) do summary:write(key, '\t', table.concat(counts[key], '\t'), '\n') end
+    summary:close()
+    errors:close()
+    resumes:close()
+    print(string.format('RASTER samples=%d skipped=%d error_gt2=%d max_px=%d bad_frames_gt8=%d a6_ne_108000=%d outside_table=%d outside_table_writes=%d',
+      samples, skipped, errors_gt2, max_error, bad_count, bad_a6, outside_table, outside_table_writes))
+    print(string.format('RASTER_VRAM next_address=%d next_data=%d bad_resumes=%d', address_writes, data_accesses, bad_resumes))
+    local complete = samples > 0 and address_writes + data_accesses > 0
+    local pass = complete and not run.reset and bad_a6 == 0 and bad_resumes == 0
+    local reset = run.reset and 1 or 0
+    print(string.format('RASTER_RESULT %s stage=%02x reset=%d', pass and 'PASS' or 'FAIL', stage, reset))
+  end)
+  inner(h)
 end

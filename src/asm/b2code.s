@@ -1300,6 +1300,22 @@ snd_wh2:
 9:      rts
 sndtab: .incbin "sndtab.bin"
         .even
+        .ifndef RASTER_SAFE_RETURNS
+        .if     ID0 == 0x18
+| SCB1 v2 also handles the compressed column routine in the Jungle bank.
+| The table covers 0xC52C-0xC579. Kinds match rsaddr: address set by the
+| next instruction, D2 alone, or D2 + 2*(D3-D0) + 0/1/2.
+.Lrslow_compressed:
+        subi.w  #0xc52c-0xc39a,%d0
+        cmpi.l  #0xc57a-0xc52c,%d0
+        bcc.w   .Lrslow_skip
+        lea     .Lrslow_compressed_offset(%pc),%a0
+        bra.w   .Lrslow_classify
+.Lrslow_compressed_table:
+        .word   0x1123,0x3333,0x3333,0x3333,0x3344
+        .word   0x5553,0x0333,0x3344,0x5530,0x3330
+        .endif
+        .endif
         .section .b2,"ax"
 
 | ===================== Interruption ligne à ligne protégée =====================
@@ -1382,7 +1398,7 @@ rend:
 | de ligne sautée). D'après rsmap.py (vérifié par rsck.lua) : 0xBBA2-0xBBFB = genre 1, l'accès VRAM suivant de WHP pose
 | l'adresse -> la ligne est écrite, rien à remettre ; 0xBBFC-0xBC0F = effacement SCB3 0xBBF8, genres 6/7 -> ligne écrite
 | puis adresse 0x8200 + d3/2 (+1 en 0xBC06-0xBC0B) remise ; d3 est celui de la routine (l'interruption n'y touche pas).
-| Ailleurs : ligne sautée comme avant (rskip). Parcours court, sans la table de rsaddr (trop lente à chaque ligne).
+| Les colonnes SCB1 0xC39A-0xC477 passent par la carte rsaddr après le chemin rapide SCB3.
 | Entrée par jmp depuis la copie RAM : pile = d0, a0 sauvés, SR, PC.
 B2_RSLOW:
         move.l  10(%sp),%d0             | PC interrompu
@@ -1409,7 +1425,12 @@ B2_RSLOW_WRITE:
         move.w  %d0,0x3c0000            | adresse de WHP remise
 8:      movem.l (%sp)+,%d0/%a0
         rte
-9:      jmp     0x10ea80+(rskip-rirq)
+9:
+        .ifdef  RASTER_SAFE_RETURNS
+        jmp     0x10ea80+(rskip-rirq)   | conserver le chemin du build expérimental historique
+        .else
+        jmp     .Lrslow_scb1:l
+        .endif
 | Le registre d'adresse VRAM n'est pas relisible. Quand le VBL de WHP tombe au milieu d'une routine de la boucle
 | principale qui écrit en VRAM, B2_VBL ne peut écrire la position de départ de la couche (B2_POS) que s'il sait remettre
 | ensuite l'adresse de la routine : rsaddr la déduit des registres sauvés pour les routines de WHP les plus souvent
@@ -1436,7 +1457,9 @@ rsaddr: swap    %d1
         bne.s   1b
 9:      moveq   #-1,%d0
         rts
-4:      adda.w  (%a0),%a0               | carte : un quartet par mot ; retenue = quartet bas
+4:
+.Lrsdecode:
+        adda.w  (%a0),%a0               | carte : un quartet par mot ; retenue = quartet bas
         lsr.w   #2,%d0
         bcs.s   5f
         move.b  0(%a0,%d0.w),%d0
@@ -1470,3 +1493,50 @@ rsaddr: swap    %d1
         .include "rsmap.inc"            | régions
         .include "rsmapd.inc"           | cartes (quartets)
         .even
+
+        .ifndef RASTER_SAFE_RETURNS
+| SCB1 v2 : chemin déjà utilisé par le kit IPS. D0 = PC interrompu - 0xBBA2.
+.Lrslow_scb1:
+        subi.l  #0xc39a-0xbba2,%d0
+        cmpi.l  #0xc47a-0xc39a,%d0
+        bcc.s   .Lrslow_return
+        .if     ID0 == 0x18
+        lea     rsoffc39a(%pc),%a0
+.Lrslow_classify:
+        .endif
+        move.l  %d1,-(%sp)
+        move.w  6(%sp),%d1              | D0 de la boucle, avant les sauvegardes D1, D0 et A0
+        .if     ID0 != 0x18
+        lea     rsoffc39a(%pc),%a0
+        .endif
+        bsr.w   .Lrsdecode
+        move.l  (%sp)+,%d1
+        cmpi.l  #-1,%d0
+        beq.s   .Lrslow_skip
+.Lrslow_apply:
+        cmpi.w  #0xf800,0x3c0006        | aucune restauration pendant le VBL
+        bcc.s   .Lrslow_skip
+        move.w  0x10ea80+(radr-rirq),0x3c0000
+        move.l  %usp,%a0
+        move.w  (%a0)+,0x3c0002
+        move.l  %a0,%usp
+        tst.l   %d0
+        bmi.s   1f                      | -2 : la prochaine écriture pose une adresse
+        move.w  %d0,0x3c0000
+1:      movem.l (%sp)+,%d0/%a0
+        rte
+.Lrslow_return:
+        cmpi.l  #0xfa14-0xc39a,%d0
+        beq.s   1f
+        .if     ID0 == 0x18
+        bra.w   .Lrslow_compressed
+        .endif
+.Lrslow_skip:
+        jmp     0x10ea80+(rskip-rirq)
+1:      moveq   #-2,%d0
+        bra.s   .Lrslow_apply
+        .if     ID0 == 0x18
+.Lrslow_compressed_offset:
+        .word   .Lrslow_compressed_table-.
+        .endif
+        .endif

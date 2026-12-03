@@ -19,6 +19,16 @@ The 11 tests were performed on MVS with UniBIOS 4.0. The fixture masks the lower
 
 The preceding NeoSD playtest build sent sound command `0xEE` every update while a direction was held. On the solo replay in MAME 0.276, the Z80 received 90 cursor commands for three changes. The current build reads the same BIOS inputs and sends the command only when the highlighted option changes. The same replay receives three cursor commands and one confirmation. Two-player replays receive six cursor commands and two confirmations. `tools/mame/verify_mode_sound.lua` passed on AES and MVS at one and two players and on the C32 candidate with the ROM C alias enabled.
 
+The follow-up on the published Zeus Saturn kit checks three points in the sound path. The probe counts writes from the 68000 to the latch, commands decoded into Z80 RAM at `0xFD4B`, and loads of the SSG sequence buffer at `0xFD60`. It replays a held direction, another press on the selected option, and switches back and forth.
+
+| MAME 0.276 replay | Cursor changes | Commands decoded | SSG effects started | Confirmation effects started |
+|---|---:|---:|---:|---:|
+| Previous kit, AES solo | 3 | 90 | 90 | 1 |
+| Zeus Saturn kit, AES solo and MVS solo | 3 each | 3 each | 3 each | 1 each |
+| Zeus Saturn kit, AES and MVS with two players | 6 each | 6 each | 6 each | 2 each |
+
+The two-player fixture staggers the players' inputs. The result covers the two MAME configurations with UniBIOS 4.0. The kit tested is [the published Zeus Saturn release](RELEASE_RESTORATION.md#zeus-saturn-and-mode-select-audio).
+
 P2 from the selector test build had CRC32 `627a80ca` and SHA-1 `3d67d32c7e222480e18bd33f6fe61b45c95fbf7c`.
 Historical mode-select IPS SHA-256 `09ecc0aac3deeb5d5501e32877eaba33835818fa4f5165c993a173b2f01047c9`.
 

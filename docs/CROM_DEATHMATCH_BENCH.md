@@ -63,3 +63,24 @@ La revue des huit arènes a identifié deux sols portant du texte, Exploding Spi
 | Skinhead | 15 px | 90 px | 29 |
 
 Les deux pics en MVS ont été mesurés dans la séquence de sauts, au bas de l’image, pendant les écritures de colonnes SCB1. Le réglage expérimental appliqué aux boucles de colonnes a augmenté les écarts sur Exploding Spike. La variante qui autorise l’écriture raster au retour `0xFA06` a réduit le nombre d’images touchées en MVS de 31 à 3 et de 29 à 5. Elle a porté le pire écart de Skinhead à 106 px. Les mesures de la version publiée figurent dans le tableau.
+
+### Rejeu sur le kit Zeus Saturn
+
+MAME 0.276, AES avec UniBIOS 4.0 et MVS avec le BIOS Europe v2. Le script force uniquement l'arène. Le combat est joué via les entrées manette. Le parcours de déplacements et sauts couvre 1 500 images actives par arène et par console.
+
+| Arène | Console | Lignes mesurées | Lignes omises | Écart maximal | Images à plus de 8 px |
+|---|---|---:|---:|---:|---:|
+| Exploding Spike `0x17` | AES | 53 756 | 263 | 7 px | 0 |
+| Skinhead `0x1B` | AES | 51 177 | 78 | 15 px | 2 |
+| Exploding Spike `0x17` | MVS | 51 234 | 417 | 90 px | 34 |
+| Skinhead `0x1B` | MVS | 52 418 | 227 | 90 px | 22 |
+
+Les deux arènes ont aussi été rejouées en combat rapproché et avec J1 sans entrée, soit douze parcours au total. Le parcours MVS sans entrée d'Exploding Spike a été arrêté à 1 000 images actives pour rester dans le premier combat.
+
+La sonde vérifie que le pointeur USP appartient aux 80 mots de la table du sol avant de calculer un écart. `outside_table_writes` compte séparément les écritures effectuées à partir d'un pointeur hors table. Le contrôle de reprise VRAM vérifie le premier accès de la boucle principale après une écriture du sol. Il a relevé zéro erreur sur les quatre parcours du tableau. Les deux marqueurs `FINE_RESULT PASS` et `RASTER_RESULT PASS` sont nécessaires pour valider la couverture et la reprise VRAM. L'écart de position reste un résultat distinct.
+
+Le retour `0xFA06` autorisé isolément ramène de 34 à 9 le nombre d'images MVS à plus de 8 px sur Exploding Spike et de 22 à 4 sur Skinhead, avec une pointe de 90 px sur chaque ring. Sur Exploding Spike en AES sans entrée, cette variante atteint 32 px contre un maximum de 5 px sur le kit publié.
+
+L'extension de la routine de colonnes compressées de Jungle aux deux rings ramène les pointes MVS à 15 px sur ce parcours. Elle déclenche 563 écritures hors table sur Exploding Spike et 366 sur Skinhead, contre 28 et 2 avec le kit publié. Sur AES, Exploding Spike passe de 7 à 10 px. Une variante traitant aussi les retours `0xC3D2` et `0xC3E8` redémarre la machine MVS au bout de 1 393 images actives sur Exploding Spike. Le garde-fou testé sur USP supprime les écritures hors table mais introduit des erreurs de reprise VRAM sur les deux rings. Ces variantes ne sont pas prêtes pour la distribution.
+
+Les sources reproduisent le SCB1 v2 déjà présent dans le kit. Les six banques Death Match (`2–7`, 6 291 456 octets), y compris le traitement des colonnes compressées de Jungle, correspondent au P2 du kit Zeus Saturn après remise dans l'ordre des octets de la puce.

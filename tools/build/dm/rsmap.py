@@ -68,7 +68,8 @@ def emit():
     rs = sorted(regions(), key=lambda r: ORDER.index(r[0]) if r[0] in ORDER else 99)
     out = ['| généré par tools/build/dm/rsmap.py', 'rsreg:']
     for a, b in rs:
-        out.append(f'        .word   {a:#x},{b - a:#x},rsm{a:x}-.')
+        out.append(f'        .word   {a:#x},{b - a:#x}')
+        out.append(f'rsoff{a:x}: .word   rsm{a:x}-.')
     out.append('        .word   0')
     return '\n'.join(out) + '\n'
 
