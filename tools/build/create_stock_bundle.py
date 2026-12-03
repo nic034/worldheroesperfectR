@@ -147,7 +147,8 @@ def build_release(base, stock, target, xml, output):
         'Use Python 3.9 or later and supply your own original WHP.zip.\n'
         'Run WHPR_Patcher.py to open the GUI, or use:\n'
         '  python WHPR_Patcher.py --apply /path/to/WHP.zip\n\n'
-        'After PASS, OUT contains whpdm.zip, neogeo.xml and WHPR.neo.\n'
+        'PASS verifies 24 ROM components, the XML and WHPR.neo.\n'
+        'Find whpdm.zip, neogeo.xml and WHPR.neo in OUT next to the script.\n'
         'For MAME, keep whpdm.zip and neogeo.xml together and supply your own BIOS.\n'
     ).encode()
     with ZipFile(output, 'x') as kit:

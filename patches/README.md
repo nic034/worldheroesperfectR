@@ -1,62 +1,43 @@
-# WHPR IPS Patcher
+# WHP R patch kit
 
-Use `WHPR_IPS.zip` and the included `WHPR_Patcher.py` with your original `WHP.zip`. The kit installs the Saturn Zeus thumbnail, the MODE SELECT cursor audio fix, the animated title reveal, SCB1 v2 and the NeoSD playtest fixes in one pass for MAME and NEO.
+Use [WHPR_IPS.zip](WHPR_IPS.zip) with your original `WHP.zip`. The kit contains both IPS stages, their manifest, the Python patcher, the MAME software list and a short installation guide.
 
-## Files in this directory
+1. Install Python 3.9 or later with Tkinter for the graphical patcher.
+2. Keep `WHPR_IPS.zip` in a writable folder. Extract `WHPR_Patcher.py` from it to the same folder.
+3. Open `WHPR_Patcher.py`, use **Browse** to select your original `WHP.zip`, and click **PATCH & VERIFY ROM**.
+4. After **PASS**, open `OUT` next to the script. It contains `whpdm.zip`, `neogeo.xml` and `WHPR.neo`.
+
+The terminal command applies the same patch.
+
+```sh
+python WHPR_Patcher.py --apply /path/to/WHP.zip
+```
+
+Keep `whpdm.zip` and `neogeo.xml` together for [MAME](../README.md#mame). For [NEO loaders](../README.md#neosd--geolith--mister), use `WHPR.neo`.
+
+## Repository files
 
 | File | Purpose |
 |---|---|
-| [WHPR_IPS.zip](WHPR_IPS.zip) | Complete kit with both IPS stages, release manifest, patcher, MAME software list and `README.txt` |
-| [WHPR_Patcher.py](WHPR_Patcher.py) | Python GUI and CLI patcher. Use it with the complete ZIP alongside it. |
-| [neogeo.xml](neogeo.xml) | MAME software list for this release. The patcher writes the matching copy to `OUT`. |
-| `README.md` | This installation and troubleshooting guide |
-
-The patcher reads `base.zip` (19 IPS files), `final.zip` (16 IPS files) and `release.json` directly from `WHPR_IPS.zip`. The final stage automatically applies the program and graphics deltas. Use the complete ZIP as downloaded. [Release checksums](../docs/RELEASE_RESTORATION.md#zeus-saturn-and-mode-select-audio).
-
-P1 remains 2 MiB, the same size as the stock file. The patcher adds a separate 7 MiB P2 with seven switchable 1 MiB banks. [Program memory map](../README.md#rom-architecture).
-
-## Installation
-
-1. Install Python 3.9 or later. The graphical interface requires Tkinter.
-2. Keep [`WHPR_IPS.zip`](WHPR_IPS.zip) in a writable folder and extract only `WHPR_Patcher.py` alongside it. Place your original `WHP.zip` there or select it from another folder.
-3. Open `WHPR_Patcher.py`, select the original `WHP.zip` with **Browse** and click **PATCH & VERIFY ROM**.
-4. Check for `Release: Zeus Saturn + MODE SELECT audio.` followed by PASS. The verified files appear in `OUT` next to the script.
-
-```text
-WHP_R/
-  WHP.zip
-  WHPR_IPS.zip
-  WHPR_Patcher.py
-  OUT/
-    whpdm.zip
-    neogeo.xml
-    WHPR.neo
-```
-
-Run the same patch operation from a terminal in the installation folder.
-
-```sh
-python WHPR_Patcher.py --apply WHP.zip
-```
-
-Keep `OUT/whpdm.zip` and `OUT/neogeo.xml` together for [MAME](../README.md#mame). Supply your own BIOS. For a [NEO container](../README.md#neosd--geolith--mister), use `OUT/WHPR.neo`.
-
-## SCB1 v2 validation
-
-The [current kit verification](../docs/PATCHER_VALIDATION.md#zeus-saturn-kit-verification) covers the stock input, output fingerprints and updated MAME set.
-
-The preceding SCB1 v2 release was tested on all eight Death Match arenas under MAME 0.276 in AES mode. MiSTer loader conversion and SDRAM addressing passed the RTL bench. Use 128 MiB SDRAM on a single-module MiSTer. Physical qualification is pending. The simulated FX68K returned after 792 cycles in one SCB1 case against a 768-cycle line budget. The MVS reference run under MAME still showed a floor offset of up to 44 px in the saw arena.
+| [WHPR_IPS.zip](WHPR_IPS.zip) | Complete download with the two IPS stages and release manifest |
+| [WHPR_Patcher.py](WHPR_Patcher.py) | Standalone copy of the bundled GUI and CLI patcher |
+| [neogeo.xml](neogeo.xml) | Standalone copy of the bundled MAME software list |
+| `README.md` | Installation guide |
 
 ## Troubleshooting
 
-| Message or condition | Resolution |
+| Message | What to check |
 |---|---|
-| `WHPR_IPS.zip not found beside the script` | Copy the full bundle to the script directory with that exact filename. |
-| `expected one source CRC` | Use an original World Heroes Perfect ROM ZIP whose components match the [stock checksums](../README.md#ips-source-and-target-structure). |
-| `IPS bundle integrity failure` | Download the complete kit again and check its [SHA-256](../docs/RELEASE_RESTORATION.md#zeus-saturn-and-mode-select-audio). |
-| `Release: previous restored release.` | The patcher identified a historical kit. Extract the patcher bundled in the current `WHPR_IPS.zip`. |
-| `WHPR_IPS.ips does not match this release` | This message applies to the [original historical kit](../docs/RELEASE_RESTORATION.md#previous-restored-release). Move the old external IPS aside to use the built-in P1 restoration. |
-| `OUT already contains a release file` | Move or rename the previous `OUT` before running the patcher again. |
-| `Cannot write OUT or read input` | Move the inputs and patcher to a writable user directory such as Documents. |
+| `WHPR_IPS.zip not found beside the script` | Place the complete kit next to the script under that filename. |
+| `expected one source CRC` | Use an original WHP ROM archive. The patcher identifies each chip by its CRC32. |
+| `IPS bundle integrity failure` | Download the kit again and compare its SHA-256 with the release checksums. |
+| `OUT already contains a release file` | Move the previous `OUT` folder before applying the kit again. |
+| `Cannot write OUT or read input` | Move the kit and stock archive to a writable folder, such as Documents. |
 
-See the [patcher validation](../docs/PATCHER_VALIDATION.md) for the verification results.
+## Validation
+
+See the [current release checksums](../docs/RELEASE_RESTORATION.md#zeus-saturn-and-mode-select-audio) and [IPS kit verification](../docs/PATCHER_VALIDATION.md).
+
+### SCB1 v2 validation
+
+The [SCB1 v2 report](../docs/RELEASE_RESTORATION.md#scb1-v2-raster-release) covers the MAME and MiSTer bench. Physical render and audio testing remain open.

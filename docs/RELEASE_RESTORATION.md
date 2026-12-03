@@ -6,11 +6,14 @@ The character grid uses the Saturn Zeus thumbnail in four tiles at `0x18230–0x
 
 | File or component | Algorithm | Digest |
 |---|---|---|
-| `WHPR_IPS.zip` | SHA-256 | `7b8a71963442254feb977c0b9a2e1f168ef80488463bdc2976d34036448af706` |
+| Repacked `WHPR_IPS.zip` | SHA-256 | `34ac0af9c7c97d7adfe60eab2d5d34f2a4dbbc578f935b5cf2145bc1866b8d9a` |
+| Previous `WHPR_IPS.zip` | SHA-256 | `7b8a71963442254feb977c0b9a2e1f168ef80488463bdc2976d34036448af706` |
 | `WHPR.neo` | SHA-256 | `58d334a3dd81bc7338c12a932d884976101185f967f69408e7b25340b27ffc6a` |
 | `whpr-p2.p2` | CRC32 / SHA-1 | `fe528bbf` / `9c2fdaecacafd35afba279e0369eee25e2b1653b` |
 | `whpr-c3.c3` | CRC32 / SHA-1 | `43806f7a` / `2050c70d728eb8d3d30566febaf3e023b00dae81` |
 | `whpr-c4.c4` | CRC32 / SHA-1 | `8fb91254` / `1cdc24130966b2aa37ef93c08cdcb9f2e795eb08` |
+
+The repacked kit includes the patcher that checks the bundled MAME XML against the final-stage XML. Both kit revisions produce the same NEO.
 
 The extracted patcher reconstructed all 24 components from stock WHP and generated the same NEO as the tested build. MAME 0.276 accepted the resulting XML and ROM set. The earlier NeoSD playtest kit remains supported by the same patcher. [Installation and checks](PATCHER_VALIDATION.md#zeus-saturn-kit-verification).
 

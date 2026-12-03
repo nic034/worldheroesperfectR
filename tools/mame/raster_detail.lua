@@ -6,6 +6,8 @@ local IRQ_ACK = 0x10ea80
 local FLOOR_X = 0x8432
 local TABLE_START = 0x108600
 local TABLE_END = TABLE_START + 80 * 2
+local CPU_CLOCK = 12000000
+local RELOAD_PC = 0x10e932
 
 return function(h)
   local mem, cpu = h.mem, h.cpu
@@ -35,6 +37,11 @@ return function(h)
   local samples, skipped, errors_gt2, max_error, bad_a6 = 0, 0, 0, 0, 0
   local outside_table, outside_table_writes = 0, 0
   local address_writes, data_accesses, bad_resumes = 0, 0, 0
+  local reloads, max_write_cycles = {}, 0
+
+  local function cpu_cycles(seconds)
+    return math.floor(seconds * CPU_CLOCK + 0.5)
+  end
 
   local function active()
     local bank = mem:read_u8(0x105f02)
@@ -89,6 +96,7 @@ return function(h)
   taps[1] = mem:install_write_tap(0x3c000c, 0x3c000d, 'detail_ack', function(_, data, mask)
     if (data & mask & 2) == 0 or cpu.state.CURPC.value ~= IRQ_ACK then return end
     local frame = h.frame()
+    local now = h.m.time:as_double()
     local scanline = (mem:read_u16(0x3c0006) >> 7) - 0xf8
     if sample and sample.expected and sample.frame == frame and scanline == sample.scanline + 1 then
       finish_line(sample)
@@ -101,7 +109,7 @@ return function(h)
     local sp = cpu.state.SP.value
     if cpu.state.A6.value ~= 0x108000 then bad_a6 = bad_a6 + 1 end
     sample = {
-      frame = frame, scanline = scanline, usp = usp, pc = mem:read_u32(sp + 2),
+      frame = frame, time = now, scanline = scanline, usp = usp, pc = mem:read_u32(sp + 2),
       sr = mem:read_u16(sp), expected = in_table and mem:read_u16(usp) or nil, address = address:read(0),
     }
   end)
@@ -115,12 +123,19 @@ return function(h)
     if ((cpu.state.SR.value >> 8) & 7) ~= 2 then return end
     if (pc >= IRQ_ACK and pc < 0x10eb40) or (pc >= 0x2f8800 and pc < 0x2fa000) then
       sample.written = true
+      max_write_cycles = math.max(max_write_cycles, cpu_cycles(h.m.time:as_double() - sample.time))
       if not sample.expected then outside_table_writes = outside_table_writes + 1 end
       if not pending and (sample.sr & 0x0700) == 0 then pending = sample end
     end
   end)
   taps[4] = mem:install_read_tap(0x3c0000, 0x3c0003, 'detail_read', function()
     resume_access('read', cpu.state.CURPC.value)
+  end)
+
+  taps[5] = mem:install_write_tap(0x3c000a, 0x3c000b, 'raster_reload', function(_, data, mask)
+    if mask == 0xffff and cpu.state.CURPC.value == RELOAD_PC and active() then
+      reloads[data] = true
+    end
   end)
 
   run.reset_notifier = emu.add_machine_reset_notifier(function()
@@ -139,6 +154,11 @@ return function(h)
     print(string.format('RASTER samples=%d skipped=%d error_gt2=%d max_px=%d bad_frames_gt8=%d a6_ne_108000=%d outside_table=%d outside_table_writes=%d',
       samples, skipped, errors_gt2, max_error, bad_count, bad_a6, outside_table, outside_table_writes))
     print(string.format('RASTER_VRAM next_address=%d next_data=%d bad_resumes=%d', address_writes, data_accesses, bad_resumes))
+    local periods = {}
+    for value in pairs(reloads) do periods[#periods + 1] = string.format('%04x', value) end
+    table.sort(periods)
+    print(string.format('RASTER_TIMING timer_reload=%s max_ack_to_write=%d',
+      table.concat(periods, ','), max_write_cycles))
     local complete = samples > 0 and address_writes + data_accesses > 0
     local pass = complete and not run.reset and bad_a6 == 0 and bad_resumes == 0
     local reset = run.reset and 1 or 0

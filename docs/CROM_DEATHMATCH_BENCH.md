@@ -84,3 +84,17 @@ Le retour `0xFA06` autorisé isolément ramène de 34 à 9 le nombre d'images MV
 L'extension de la routine de colonnes compressées de Jungle aux deux rings ramène les pointes MVS à 15 px sur ce parcours. Elle déclenche 563 écritures hors table sur Exploding Spike et 366 sur Skinhead, contre 28 et 2 avec le kit publié. Sur AES, Exploding Spike passe de 7 à 10 px. Une variante traitant aussi les retours `0xC3D2` et `0xC3E8` redémarre la machine MVS au bout de 1 393 images actives sur Exploding Spike. Le garde-fou testé sur USP supprime les écritures hors table mais introduit des erreurs de reprise VRAM sur les deux rings. Ces variantes ne sont pas prêtes pour la distribution.
 
 Les sources reproduisent le SCB1 v2 déjà présent dans le kit. Les six banques Death Match (`2–7`, 6 291 456 octets), y compris le traitement des colonnes compressées de Jungle, correspondent au P2 du kit Zeus Saturn après remise dans l'ordre des octets de la puce.
+
+### Cadence du timer et poursuite du correctif
+
+La sonde relève la valeur chargée dans le registre bas du timer à `0x3C000A` par la routine copiée à `0x10E932`. Le kit charge `0x0180` pour la répétition. Le compteur expire après la valeur chargée plus une période pixel, soit 385 périodes avec cette valeur. Une ligne en compte 384. Le candidat à `0x017F` se limite à la cadence. Le chemin logiciel peut encore omettre l'écriture de la position lorsqu'une routine VRAM non prise en charge s'exécute. [Manuel Neo Geo](https://www.neogeodev.org/NG.pdf) et [timing d'affichage](https://wiki.neogeodev.org/index.php/Display_timing).
+
+| Variante, déplacements et sauts | Exploding Spike AES | Skinhead AES | Exploding Spike MVS | Skinhead MVS |
+|---|---:|---:|---:|---:|
+| Kit Zeus Saturn | 7 px | 15 px | 90 px | 90 px |
+| Période à `0x017F` | 7 px | 10 px | 85 px | 77 px |
+| Période et colonnes compressées | 10 px | 12 px | 16 px | 17 px |
+| Période, colonnes et arrêt du timer pendant le VBL | 12 px | 12 px | 20 px | 20 px |
+| Période, colonnes et limite de la table USP | 10 px | 28 px | 17 px | 18 px |
+
+Chaque cellule indique l'écart maximal sur 1 500 images actives dans MAME. L'arrêt pendant le VBL et la limite USP donnent zéro écriture hors table et zéro erreur de reprise VRAM sur les quatre parcours. Le premier augmente le nombre d'images MVS au-delà de 8 px et les deux dégradent au moins un parcours AES. Les essais de décalage du premier déclenchement ont aussi laissé des écritures hors table. La distribution utilise le P2 de référence.

@@ -2,6 +2,12 @@
 
 Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [installation guide](../patches/README.md). Current and historical fingerprints are recorded in [release restoration](RELEASE_RESTORATION.md).
 
+## Repacked Zeus Saturn kit
+
+The patch directory contains the ZIP, the standalone patcher, the MAME XML and the installation README. The standalone patcher and XML match the copies in the bundle. The base and final archives match the SHA-256 values in `release.json`. All 19 base IPS files and 16 final IPS files match their declared sizes.
+
+The extracted patcher rebuilt all 24 ROM components from stock WHP and generated the same XML and NEO as the Zeus Saturn release. MAME 0.276 accepted the generated software set. The test also verified rejection of a mismatched bundled XML, protection of existing output files, and compatibility with the earlier NeoSD playtest kit. [Checksums](RELEASE_RESTORATION.md#zeus-saturn-and-mode-select-audio).
+
 ## Zeus Saturn kit verification
 
 | Check | Result |

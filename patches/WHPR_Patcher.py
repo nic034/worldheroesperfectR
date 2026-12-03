@@ -258,13 +258,17 @@ def patch_rom(source, pack=PACK, output=OUT, report=print):
         with tempfile.TemporaryDirectory(prefix='.whpr-',dir=output) as tmp:
             temp=Path(tmp)
             with ZipFile(source) as src, ZipFile(pack) as bundle:
-                unique(bundle); meta=json.loads(bundle.read('release.json'))
+                bundle_names = unique(bundle)
+                meta = json.loads(bundle.read('release.json'))
                 require(meta.get('format')=='whpr-stock-v1','Wrong IPS pack: use the full WHP.zip release bundle')
                 base_data=bundle.read('base.zip');final_data=bundle.read('final.zip')
                 require(hashlib.sha256(base_data).hexdigest()==meta['base_sha256'] and hashlib.sha256(final_data).hexdigest()==meta['final_sha256'],'IPS bundle integrity failure')
                 with ZipFile(io.BytesIO(base_data)) as base, ZipFile(io.BytesIO(final_data)) as final:
                     intermediate=stock_stage(src,base,report)
                     result,xml,ordered=final_stage(intermediate,final,report)
+                if 'neogeo.xml' in bundle_names:
+                    require(bundle.read('neogeo.xml') == xml,
+                            'IPS bundle XML mismatch: use the intact WHPR_IPS.zip')
                 result,xml,ordered,neo_hash=enforce_release(pack,result,xml,meta,report)
                 with ZipFile(temp/'whpdm.zip','x',ZIP_DEFLATED) as z:
                     for n,b in result.items():z.writestr(n,b)
