@@ -110,6 +110,8 @@ def build_release(base, stock, target, xml, output):
         if patcher.identity(target_data) != (size, crc, sha1):
             raise ValueError('Target ZIP and MAME XML hash mismatch: ' + name)
         slices = parts[name.split('.')[-1]]
+        if name == 'whpr-p2.p2' and size == 6*M:
+            slices = [['dm-p2.p2', 0, size]]
         source = patcher.source_from_parts(intermediate, slices, size)
         entry = {
             'cible': name, 'cible_taille': size, 'cible_crc32': crc, 'cible_sha1': sha1,
@@ -150,6 +152,8 @@ def build_release(base, stock, target, xml, output):
         'PASS verifies 24 ROM components, the XML and WHPR.neo.\n'
         'Find whpdm.zip, neogeo.xml and WHPR.neo in OUT next to the script.\n'
         'For MAME, keep whpdm.zip and neogeo.xml together and supply your own BIOS.\n'
+        'For a compatible BackBit Platinum MVS build, enable BackBit export or add --backbit.\n'
+        'Extract WHPR_BackBit.zip into a game folder on the BackBit microSD card.\n'
     ).encode()
     with ZipFile(output, 'x') as kit:
         write_members(kit, [('base.zip', base_data), ('final.zip', final_data),

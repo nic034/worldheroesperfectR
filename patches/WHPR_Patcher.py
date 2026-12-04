@@ -21,6 +21,9 @@ P1_UPDATE_NAME = 'WHPR_IPS.ips'
 LIMIT = 1 << 24
 M = 1 << 20
 NAMES = ('whpdm.zip', 'neogeo.xml', 'WHPR.neo')
+BACKBIT_NAME = 'WHPR_BackBit.zip'
+BACKBIT_PROM_LIMIT = 8 * M
+BACKBIT_PAGE = 0x20000
 
 
 def require(ok, message):
@@ -112,8 +115,10 @@ def layout(xml):
     parts = software[0].findall('part')
     require(len(parts)==1 and parts[0].get('interface')=='neo_cart', 'Invalid cart part')
     areas = parts[0].findall('dataarea')
-    specs = [('maincpu',9*M,[(2*M,0,'load16_word_swap'),(7*M,2*M,'load16_word_swap')]),('fixed',0x20000,[(0x20000,0,None)]),('audiocpu',0x40000,[(0x40000,0,None)]),('ymsnd:adpcma',8*M,[(2*M,i*2*M,None) for i in range(4)]),('sprites',64*M,[(4*M,(i//2)*8*M+i%2,'load16_byte') for i in range(16)])]
-    require(len(areas)==len(specs),'Unexpected XML regions')
+    require(len(areas)==5,'Unexpected XML regions')
+    program_size = int(areas[0].get('size'),0)
+    require(program_size in (8*M,9*M),'Unexpected program ROM size')
+    specs = [('maincpu',program_size,[(2*M,0,'load16_word_swap'),(program_size-2*M,2*M,'load16_word_swap')]),('fixed',0x20000,[(0x20000,0,None)]),('audiocpu',0x40000,[(0x40000,0,None)]),('ymsnd:adpcma',8*M,[(2*M,i*2*M,None) for i in range(4)]),('sprites',64*M,[(4*M,(i//2)*8*M+i%2,'load16_byte') for i in range(16)])]
     expected = {}; ordered = []
     for area,(region,size,records) in zip(areas,specs):
         require(area.get('name')==region and int(area.get('size'),0)==size,'Invalid XML region '+region)
@@ -161,8 +166,9 @@ def final_stage(intermediate, final, report=print):
 
 
 def make_neo(path, result, ordered, expected_hash):
+    program_size = sum(len(result[n]) for n in ordered[0])
     header=bytearray(4096);header[:4]=b'NEO\x01'
-    struct.pack_into('<10I',header,4,9*M,0x20000,0x40000,8*M,0,64*M,1995,2,0,0x90)
+    struct.pack_into('<10I',header,4,program_size,0x20000,0x40000,8*M,0,64*M,1995,2,0,0x90)
     name=b'World Heroes Perfect Deathmatch'; manufacturer=b'ADK / SNK'
     header[44:44+len(name)]=name;header[77:77+len(manufacturer)]=manufacturer
     digest=hashlib.sha256()
@@ -176,10 +182,61 @@ def make_neo(path, result, ordered, expected_hash):
         for i in range(0,16,2):
             pair=bytearray(8*M);pair[::2]=result[cs[i]];pair[1::2]=result[cs[i+1]];write(pair)
     neo_hash = digest.hexdigest()
-    require(path.stat().st_size == 85331968, 'NEO size mismatch')
+    require(path.stat().st_size == 4096 + program_size + 0x20000 + 0x40000 + 72*M, 'NEO size mismatch')
     if expected_hash is not None:
         require(neo_hash == expected_hash, 'NEO SHA-256 mismatch')
     return neo_hash
+
+
+def backbit_program_banks(program):
+    """Pack the fixed window and selectors 0–7 in NeoDecode BANKS9 order."""
+    require(len(program) == 9 * M, 'BackBit: expected the 9 MiB WHPR program layout')
+    banks = []
+    total = 0
+    for index in range(9):
+        start = index * M
+        end = start + M
+        # NeoDecode 1.0.9a keeps pd1 full and trims only uniform trailing
+        # 128 KiB pages in switchable banks, down to one page per bank.
+        if index:
+            while total + end - start > start and end - start > BACKBIT_PAGE:
+                page = program[end - BACKBIT_PAGE:end]
+                if page.count(page[0]) != BACKBIT_PAGE:
+                    break
+                end -= BACKBIT_PAGE
+        banks.append(program[start:end])
+        total += end - start
+    require(total <= BACKBIT_PROM_LIMIT,
+            f'BackBit export unavailable: the nine program banks require {total:,} bytes '
+            f'after NeoDecode packing. BackBit Platinum MVS supports {BACKBIT_PROM_LIMIT:,} bytes. '
+            'The existing bank layout cannot be exported within that limit.')
+    return banks
+
+
+def make_backbit(path, result, ordered):
+    program = b''.join(result[name] for name in ordered[0])
+    if len(program) == BACKBIT_PROM_LIMIT:
+        # Match NeoDecode's .neo import. The .neo interleaves each C pair;
+        # the two BackBit lanes recover all odd and even chip numbers.
+        entries = {
+            'whpr.pd': program,
+            'whpr.sd': result[ordered[1][0]],
+            'whpr.md': result[ordered[2][0]],
+            'whpr.va': b''.join(result[name] for name in ordered[3]),
+            'whpr.cl': b''.join(result[name] for name in ordered[4][::2]),
+            'whpr.ch': b''.join(result[name] for name in ordered[4][1::2]),
+        }
+    else:
+        banks = backbit_program_banks(program)
+        entries = {f'whpr.pd{index}': bank for index, bank in enumerate(banks, 1)}
+        entries.update((name, result[name]) for names in ordered[1:] for name in names)
+    with ZipFile(path, 'x', ZIP_DEFLATED) as archive:
+        for name, data in entries.items():
+            archive.writestr(name, data)
+    with ZipFile(path) as archive:
+        require(archive.namelist() == list(entries)
+                and all(archive.read(name) == data for name, data in entries.items()),
+                'BackBit ZIP round-trip failed')
 
 
 
@@ -199,6 +256,9 @@ NEOSD_TEST_P2 = (7340032, 'e6c2d161', 'fdc1c0570e1079eaed2562d7aa21dcf1a220c956'
 NEOSD_TEST_NEO_SHA256 = 'bf437eeb5ce898e7f6bf9f157eabb8c749b4be65f352a2bc7ba7b95a23e7ffb9'
 ZEUS_SATURN_P2 = (7340032, 'fe528bbf', '9c2fdaecacafd35afba279e0369eee25e2b1653b')
 ZEUS_SATURN_NEO_SHA256 = '58d334a3dd81bc7338c12a932d884976101185f967f69408e7b25340b27ffc6a'
+COMPACT_P1 = (2097152, '4cd5620d', '4696c2c8d3286baa0ac5a949c4199e4f7dfbd218')
+COMPACT_P2 = (6291456, '48fc34f7', 'ad6fef4f2b883e266844a44573edaaa097049f27')
+COMPACT_NEO_SHA256 = '8709c0d43a9f5df62a9591806870e094355f989fb1b85948da18e0556e0beeb8'
 RELEASE_P1_IPS = bytes.fromhex('5041544348010c000001b9010c0100014e010c02000104010c040001de010c050001d704d7de00013904d7df00011004d7e000011004d7e100010004d7e200018804d7e30001fd04d7e500010c04d7e600016304d7e700010004d7e800010404d7e900016304d7ea00013c04d7eb00011004d7ec00016304d7ed00010004d7ee00017504d7ef00014e07945200010c07948200010c0794b200010c0794e400010c0829160001090a93be0001040af8e100010c0c4d0e0001050d5e5c00011a454f46')
 
 
@@ -223,7 +283,10 @@ def enforce_release(pack, result, xml, metadata, report):
         xml = xml.replace(OLD_P1[1].encode(), RESTORED_P1[1].encode()).replace(OLD_P1[2].encode(), RESTORED_P1[2].encode())
         require(identity(result['whpr-p1.p1']) == RESTORED_P1, 'Release P1 verification failed')
         report(f'Release update: seven P1 corrections restored (31 bytes, {patch_source}).')
-    if identity(result['whpr-p1.p1']) == NEOSD_TEST_P1:
+    if identity(result['whpr-p1.p1']) == COMPACT_P1:
+        require(identity(result['whpr-p2.p2']) == COMPACT_P2, 'Compact P2 verification failed')
+        revision, neo_hash = 'BackBit compact banking', COMPACT_NEO_SHA256
+    elif identity(result['whpr-p1.p1']) == NEOSD_TEST_P1:
         p2 = identity(result['whpr-p2.p2'])
         if p2 == ZEUS_SATURN_P2:
             revision, neo_hash = 'Zeus Saturn + MODE SELECT audio', ZEUS_SATURN_NEO_SHA256
@@ -247,14 +310,15 @@ def enforce_release(pack, result, xml, metadata, report):
     return result, xml, ordered, neo_hash
 
 
-def patch_rom(source, pack=PACK, output=OUT, report=print):
+def patch_rom(source, pack=PACK, output=OUT, report=print, *, backbit=False):
     source,pack,output=map(Path,(source,pack,output))
+    outputs = NAMES + (BACKBIT_NAME,) if backbit else NAMES
     require(source.name.lower()=='whp.zip','Select the original WHP.zip (rename an authentic repacked copy if necessary).')
     require(source.is_file(),'WHP.zip not found');require(pack.is_file(),'WHPR_IPS.zip not found beside the script')
     if output.is_symlink():raise ValueError('OUT must not be a symbolic link')
     try:
         output.mkdir(parents=True,exist_ok=True)
-        if any((output/n).exists() or (output/n).is_symlink() for n in NAMES):raise FileExistsError('OUT already contains a release file; move it before patching.')
+        if any((output/n).exists() or (output/n).is_symlink() for n in outputs):raise FileExistsError('OUT already contains a release file; move it before patching.')
         with tempfile.TemporaryDirectory(prefix='.whpr-',dir=output) as tmp:
             temp=Path(tmp)
             with ZipFile(source) as src, ZipFile(pack) as bundle:
@@ -270,6 +334,8 @@ def patch_rom(source, pack=PACK, output=OUT, report=print):
                     require(bundle.read('neogeo.xml') == xml,
                             'IPS bundle XML mismatch: use the intact WHPR_IPS.zip')
                 result,xml,ordered,neo_hash=enforce_release(pack,result,xml,meta,report)
+                if backbit:
+                    make_backbit(temp/BACKBIT_NAME,result,ordered)
                 with ZipFile(temp/'whpdm.zip','x',ZIP_DEFLATED) as z:
                     for n,b in result.items():z.writestr(n,b)
                 with ZipFile(temp/'whpdm.zip') as z:
@@ -278,7 +344,7 @@ def patch_rom(source, pack=PACK, output=OUT, report=print):
                 make_neo(temp/'WHPR.neo',result,ordered,neo_hash)
             created=[]
             try:
-                for n in NAMES:
+                for n in outputs:
                     target=output/n
                     with target.open('xb') as dst, (temp/n).open('rb') as f:
                         created.append(target)
@@ -291,7 +357,8 @@ def patch_rom(source, pack=PACK, output=OUT, report=print):
                 raise
     except PermissionError as exc:
         raise PermissionError('Cannot write OUT or read input. Move the script, IPS and WHP.zip to a writable user folder (e.g. Documents). Administrator rights are not normally needed; no automatic UAC elevation is performed.') from exc
-    report('PASS: 24 final ROM components, XML and NEO verified. WHP.zip unchanged.')
+    formats = 'XML, NEO and BackBit' if backbit else 'XML and NEO'
+    report(f'PASS: 24 final ROM components, {formats} verified. WHP.zip unchanged.')
     return output
 
 
@@ -311,6 +378,9 @@ def gui():
     ttk.Button(row,text='Browse…',command=browse).grid(row=0,column=2,padx=(8,0))
     ttk.Label(frame,text='Output: '+str(OUT),wraplength=710).pack(anchor='w',pady=(10,0))
     ttk.Label(frame,text='IPS: '+str(PACK),wraplength=710).pack(anchor='w')
+    backbit=tk.BooleanVar(value=False)
+    ttk.Checkbutton(frame,text='Include BackBit Platinum MVS export (8 MiB PROM limit)',
+                    variable=backbit).pack(anchor='w',pady=(4,0))
     progress=ttk.Progressbar(frame,maximum=48);progress.pack(fill='x',pady=8)
     log=tk.Text(frame,height=9,state='disabled');log.pack(fill='both',expand=True)
     status=tk.StringVar(value='Ready' if PACK.is_file() else 'Missing WHPR_IPS.zip');ttk.Label(frame,textvariable=status,wraplength=710).pack(anchor='w')
@@ -322,9 +392,10 @@ def gui():
         if running:return
         path=source.get().strip()
         if not path:messagebox.showerror('Missing input','Select WHP.zip.');return
+        include_backbit=backbit.get()
         running=True;button.configure(state='disabled');progress['value']=0;status.set('Patching and verifying…')
         def work():
-            try:messages.put(('done',str(patch_rom(path,report=lambda s:messages.put(('log',s))))))
+            try:messages.put(('done',str(patch_rom(path,report=lambda s:messages.put(('log',s)),backbit=include_backbit))))
             except Exception as exc:messages.put(('error',str(exc)))
         threading.Thread(target=work,daemon=True).start()
     def poll():
@@ -335,7 +406,7 @@ def gui():
             append(value)
             if kind=='log' and value.startswith('['):progress['value']=int(value[1:3])
             elif kind in ('done','error'):
-                running=False;button.configure(state='normal');status.set('PASS — three files created in OUT.' if kind=='done' else 'FAILED — see log.')
+                running=False;button.configure(state='normal');status.set('PASS — verified files created in OUT.' if kind=='done' else 'FAILED — see log.')
                 if kind=='error':messagebox.showerror('Patch failed',value)
         root.after(100,poll)
     def close():
@@ -346,6 +417,15 @@ def gui():
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--apply',metavar='WHP.zip');args=parser.parse_args()
-    if args.apply:patch_rom(args.apply)
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--apply',metavar='WHP.zip')
+    parser.add_argument('--backbit',action='store_true',help='Also export for BackBit Platinum MVS if the program fits.')
+    args=parser.parse_args()
+    if args.apply:
+        try:
+            patch_rom(args.apply,backbit=args.backbit)
+        except (OSError, ValueError) as exc:
+            parser.exit(1,f'{exc}\n')
+    elif args.backbit:
+        parser.error('--backbit requires --apply WHP.zip; use the checkbox in the graphical interface.')
     else:gui()

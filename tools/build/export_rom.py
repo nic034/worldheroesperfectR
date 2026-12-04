@@ -75,7 +75,7 @@ def normalize(rom, xml, out, reference=None):
     m = linear(areas['audiocpu'], data, {None})
     v = linear(areas['ymsnd:adpcma'], data, {None})
     c = linear(areas['sprites'], data, {'load16_byte'}, interleaved=True)
-    require(len(p)==9*MIB and len(s) in (0x20000,0x40000) and not any(s[0x20000:]) and len(m)==0x40000 and len(v)==8*MIB and len(c) in (44*MIB,64*MIB), 'Unexpected WHP R region sizes')
+    require(len(p) in (8*MIB,9*MIB) and len(s) in (0x20000,0x40000) and not any(s[0x20000:]) and len(m)==0x40000 and len(v)==8*MIB and len(c) in (44*MIB,64*MIB), 'Unexpected WHP R region sizes')
     s=s[:0x20000]; c64=c.ljust(64*MIB,b'\0'); new={}
     def replace(key,size,parts,flag=None):
         area=areas[key]

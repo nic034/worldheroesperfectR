@@ -25,18 +25,22 @@ mame neogeo -bios unibios40 whpdm -hashpath OUT -rompath 'OUT;bios'
 
 ### NeoSD / Geolith / MiSTer
 
-Use the generated `WHPR.neo`. On a single-module MiSTer, the 64 MiB C region and its loader offset require 128 MiB SDRAM. See the [release checksums and test scope](docs/RELEASE_RESTORATION.md#zeus-saturn-and-mode-select-audio).
+Use the generated `WHPR.neo`. On a single-module MiSTer, the 64 MiB C region and its loader offset require 128 MiB SDRAM. See the [compact build checksums and test scope](docs/PATCHER_VALIDATION.md#backbit-platinum-mvs).
+
+### BackBit Platinum MVS
+
+The compact kit fits the BackBit Platinum MVS 8 MiB PROM. Enable the BackBit option in the patcher and extract `WHPR_BackBit.zip` to a game folder on the microSD card. See the [format and banking tests](docs/PATCHER_VALIDATION.md#backbit-platinum-mvs).
 
 ## ROM architecture
 
-The program payload contains 2 MiB of P1 followed by 7 MiB of P2 in chip byte order. MAME uses `load16_word_swap` for both. Writes to `0x2FFFF0` select the bank mapped at `0x200000–0x2FFFFF`.
+The compact program payload contains 2 MiB of P1 followed by 6 MiB of P2 in chip byte order. MAME uses `load16_word_swap` for both. Writes to `0x2FFFF0` select the bank mapped at `0x200000–0x2FFFFF`.
 
 | Program data | Offset in the program payload | 68000 window | Selector |
 |---|---:|---|---:|
 | P1, fixed program | `0x000000` | `0x000000–0x0FFFFF` | Always mapped |
 | P1, switchable half | `0x100000` | `0x200000–0x2FFFFF` | 0 |
 | P2, title and mode selector | `0x200000` | `0x200000–0x2FFFFF` | 1 |
-| P2, Death Match code and arenas | `0x300000–0x8FFFFF` | `0x200000–0x2FFFFF` | 2–7 |
+| P2, Death Match code and arenas | `0x300000–0x7FFFFF` | `0x200000–0x2FFFFF` | 2–6 |
 
 For the rest of the memory map, see the [architecture notes](docs/ARCHITECTURE.md) and [MAME software list](patches/neogeo.xml).
 

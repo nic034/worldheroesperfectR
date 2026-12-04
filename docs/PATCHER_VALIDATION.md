@@ -2,6 +2,52 @@
 
 Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [installation guide](../patches/README.md). Current and historical fingerprints are recorded in [release restoration](RELEASE_RESTORATION.md).
 
+## BackBit Platinum MVS
+
+The compact build places Exploding Spike and Jungle in the same Death Match bank. Both stages share the flame reaction data and retain their own scenery, objects and trap entry points. Jungle's collision lookup uses a private table keyed by frame ID. The stage palette loader keeps slot `0xd7` available for the native sprite engine. The compact bank retains 280 bytes in its main data area.
+
+| CPU region | Program offsets | Selector |
+|---|---|---:|
+| Fixed 68000 window | `0x000000–0x0FFFFF` | Fixed |
+| Original WHP switchable window | `0x100000–0x1FFFFF` | 0 |
+| Title and mode selector | `0x200000–0x2FFFFF` | 1 |
+| Death Match arenas `15/1c`, `16`, `17/18`, `19/1b`, `1a` | `0x300000–0x7FFFFF` | 2–6 |
+
+The former 9 MiB release produced nine full banks and a parsing error in NeoDecode 1.0.9a. The compact build fills the 8 MiB PROM without trimming banks. The six files in the patcher's BackBit export match the manufacturer tool's conversion of the compact NEO byte for byte. [BackBit specifications](https://store.backbit.io/product/backbit-platinum-mvs/) · [Firmware revisions](https://www.backbit.io/downloads/Firmware/PlatNeoG/Revisions.txt) · [NeoDecode source](https://github.com/evietron/BackBit-Convert/blob/d11730bcc62c7f9cfaf362726f793c6649f3d5f8/NeoGeo/Program.cs)
+
+| Check | Result |
+|---|---|
+| IPS reconstruction | The extracted patcher rebuilt all 24 chips from original WHP and reproduced the compact ZIP members, XML and NEO. It generated the six verified BackBit files. |
+| MAME 0.276 | The software list audit passed. Both AES and MVS matched every byte of the seven switchable 1 MiB windows and the fixed window beyond the BIOS vectors. |
+| Stage routing and traps | Loaded all eight stages and exercised five offensive trap stages in AES and MVS. If a MAME session never reaches the mode selector, the compact bench retains the startup log and retries up to twice. Every assertion after the selector opens must pass on the first attempt. |
+| Shared-bank rendering | 900 active frames per arena and machine for Exploding Spike and Jungle. No resumed VRAM access used the wrong address and no tile referenced a palette slot occupied by packed data. Residual raster offsets and writes past the active floor table were observed, also present in the 9 MiB baseline. |
+| Normal mode | AES passed mode selection, a two-player NORMAL round through timeout, and the two-player mode selector. |
+
+Physical BackBit testing remains open. MAME exercises AES and MVS cartridge banking, and NeoDecode verifies the BackBit file representation.
+
+| Compact file | SHA-256 |
+|---|---|
+| `WHPR_IPS.zip` | `de97b9c12b0d9c88815f2590409bcaffb93efb173b7b2f4877ebbf3b01e3be38` |
+| `WHPR.neo` | `8709c0d43a9f5df62a9591806870e094355f989fb1b85948da18e0556e0beeb8` |
+
+### Reproduce the compact build and tests
+
+Use the original WHP and WH2 archives, the verified [9 MiB Zeus Saturn build](RELEASE_RESTORATION.md#zeus-saturn-and-mode-select-audio), GNU 68000 binutils and Capstone 5.0.7. The builder compares the source-generated DM banks with the verified 9 MiB reference before applying the compact layout.
+
+```sh
+python3 tools/build/compact_backbit.py WHP.zip wh2.zip zeus-out compact-out
+mkdir -p kit
+python3 tools/build/create_stock_bundle.py patches/WHPR_IPS.zip compact-out/neogeo.xml kit/WHPR_IPS.zip \
+  --stock WHP.zip --target compact-out/whpdm.zip
+python3 tools/build/test_backbit.py
+python3 tools/mame/test_modes.py --compact-banks --stages --traps --hashpath compact-out \
+  --rompath 'compact-out;bios' --system aes
+python3 tools/mame/test_modes.py --compact-banks --stages --traps --hashpath compact-out \
+  --rompath 'compact-out;bios' --system neogeo --bios euro
+```
+
+For the independent window audit, set `WHPR_BANK_NEO` to an absolute path to the compact NEO and run MAME with `-autoboot_script tools/mame/verify_bank_windows.lua`. For the shared-bank sprite check, set `WHPR_PACKED_PALETTES=1` when running `raster_detail.lua` on stage `17` or `18`.
+
 ## Repacked Zeus Saturn kit
 
 The patch directory contains the ZIP, the standalone patcher, the MAME XML and the installation README. The standalone patcher and XML match the copies in the bundle. The base and final archives match the SHA-256 values in `release.json`. All 19 base IPS files and 16 final IPS files match their declared sizes.

@@ -15,6 +15,16 @@ python WHPR_Patcher.py --apply /path/to/WHP.zip
 
 Keep `whpdm.zip` and `neogeo.xml` together for [MAME](../README.md#mame). For [NEO loaders](../README.md#neosd--geolith--mister), use `WHPR.neo`.
 
+## BackBit Platinum MVS
+
+Select **Include BackBit Platinum MVS export**, or add `--backbit` on the command line. The compact kit writes `OUT/WHPR_BackBit.zip` alongside the MAME and NEO files. Extract the six files into a game folder on the BackBit microSD card.
+
+```sh
+python WHPR_Patcher.py --apply /path/to/WHP.zip --backbit
+```
+
+The compact kit fits the cartridge's 8 MiB PROM. The patcher also accepts earlier IPS kits for MAME and NEO. It rejects BackBit export for their 9 MiB program when NeoDecode's padding rule cannot reduce it. [BackBit product specifications](https://store.backbit.io/product/backbit-platinum-mvs/) · [Validation](../docs/PATCHER_VALIDATION.md#backbit-platinum-mvs)
+
 ## Repository files
 
 | File | Purpose |

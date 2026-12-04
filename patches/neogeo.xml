@@ -11,9 +11,9 @@
     <sharedfeat name="release" value="MVS,AES" />
     <sharedfeat name="compatibility" value="MVS,AES" />
     <part name="cart" interface="neo_cart">
-      <dataarea name="maincpu" width="16" endianness="big" size="0x900000">
-        <rom name="whpr-p1.p1" offset="0x0" size="0x200000" crc="92888ad6" sha1="e038890f97b48f18925a6ea5ac9a9507b7f839de" loadflag="load16_word_swap" />
-        <rom name="whpr-p2.p2" offset="0x200000" size="0x700000" crc="fe528bbf" sha1="9c2fdaecacafd35afba279e0369eee25e2b1653b" loadflag="load16_word_swap" />
+      <dataarea name="maincpu" width="16" endianness="big" size="0x800000">
+        <rom name="whpr-p1.p1" offset="0x0" size="0x200000" crc="4cd5620d" sha1="4696c2c8d3286baa0ac5a949c4199e4f7dfbd218" loadflag="load16_word_swap" />
+        <rom name="whpr-p2.p2" offset="0x200000" size="0x600000" crc="48fc34f7" sha1="ad6fef4f2b883e266844a44573edaaa097049f27" loadflag="load16_word_swap" />
       </dataarea>
       <dataarea name="fixed" size="0x20000">
         <rom name="whpr-s1.s1" offset="0x0" size="0x20000" crc="4a2b507a" sha1="e139c1c28baa3c021e136f9eea07f24b6804c64f" />
