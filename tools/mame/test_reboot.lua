@@ -2,6 +2,8 @@
 return function(h)
  local m=h.mem; local v=emu.item(h.m.devices[':spritegen'].items['0/m_videoram'])
  local target=os.getenv('RESET_AT') or 'fight';local out=assert(os.getenv('OUT'))
+ local forced_stage=tonumber(os.getenv('WHPR_REBOOT_STAGE') or '',16)
+ assert(not forced_stage or (target=='fight' and forced_stage>=0x15 and forced_stage<=0x1c))
  local resets,resetf,boot,start,sel,fight,leak,errors,posttitle=0,0,0,0,0,0,0,0,0
  local bank0=nil; local want=1; local tap; local state='boot';local lastn=0; local cleared=false
  local function bank() return string.format('%08x:%08x',m:read_u32(0x2f8800),m:read_u32(0x2f8804)) end
@@ -12,7 +14,8 @@ return function(h)
  end
  local function reset(f)
   resetf=f;resets=resets+1
-  print('RESET',f,target,'bank='..bank(),'dm='..m:read_u8(0x105f02),'overlay='..overlay())
+  print('RESET',f,target,'bank='..bank(),'dm='..m:read_u8(0x105f02),'overlay='..overlay(),
+   string.format('stage=%02x',m:read_u8(0x10b005)))
   h.m.screens[':screen']:snapshot(out..'/before_reset.png')
   state='reboot';cleared=false;boot=0;start=0;sel=0;fight=0;want=0
   h.m:soft_reset()
@@ -25,7 +28,12 @@ return function(h)
   tap=m:install_write_tap(0x10e204,0x10e205,'selector',function()
    if state=='playing' and sel==0 and h.cpu.state['CURPC'].value==0x24220a then
     sel=h.frame();print('SELECTOR',sel,'want='..want)
-    if want==1 then h.p1(sel+90,'Right',8) end
+    if want==1 then
+     h.p1(sel+90,'Right',8)
+     if forced_stage then
+      h.at(sel+120,function() m:write_u8(0x105f7e,0xa5);m:write_u8(0x105f7f,forced_stage) end)
+     end
+    end
     h.p1(sel+125,'A',8)
    end
   end)
@@ -49,7 +57,10 @@ return function(h)
    if sel>0 and gs==2 and ((want==1 and flag==1 and dm>=2 and dm<=7) or (want==0 and flag==0 and dm==0)) and m:read_u8(0x10c120)==0 and m:read_u8(0x10600c)>0 and m:read_u8(0x10600c)<0xff then
     fight=fight+1
     if fight==1 then print('FIGHT',f,want,dm,bank());h.m.screens[':screen']:snapshot(out..'/fight.png') end
-    if fight>=120 and resets==0 and target=='fight' then reset(f) end
+    if fight>=120 and resets==0 and target=='fight' then
+     if forced_stage and m:read_u8(0x10b005)~=forced_stage then errors=errors+1 end
+     reset(f)
+    end
     if fight>=240 and resets==1 then
      if bank()~=bank0 then errors=errors+1 end
      print(string.format('REBOOT_RESULT target=%s resets=%d posttitle=%d fightframes=%d leakage=%d errors=%d %s',target,resets,posttitle,fight,leak,errors,leak==0 and errors==0 and 'PASS' or 'FAIL'));h.m:exit();return

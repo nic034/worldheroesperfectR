@@ -80,6 +80,18 @@ On Jungle, the first compact kit delayed J2's trajectory by one frame on AES and
 
 The raster bench still reports intermittent position errors on the ring floor. With the first compact kit, the MVS movement-and-jump route of Exploding Spike reduced the maximum from 90 to 15 pixels while increasing writes outside the expected 80-word floor table from 21 to 563. This is a timing issue to keep under observation. The paired bank checks and export tests cover the data path independently.
 
+### Final compact ROM replays
+
+| Check | Result with the kit above |
+|---|---|
+| Death Match | Eight arena loads and five trap scenarios passed on each of AES and MVS. Both players' streak update and the two-player Death Match selector passed on AES. |
+| Full round | The differential arena matrix completed on both profiles. One MVS Jungle session terminated before the selector with MAME's `IN5` input mapping error. A separate replay completed the round with identical combat traces. |
+| Save and return | Both shared-bank stages reached Data Save, Game Over and Best Heroes on AES with a test memory card. The normal two-player round passed through timeout. |
+| Menu sound | One sound per cursor change was observed at the 68000, Z80 and SSG on AES and MVS. Three moves and one confirmation were checked per player. |
+| Soft reset | All six replays passed on AES and MVS. Reset from the title, a naturally selected Death Match arena and Jungle in bank 4 restored bank 0 and reached 240 active frames of NORMAL with no stale title sprites. |
+
+Use the [reset replay](FULL_TITLE_AES_MVS_2026-11-29.md#reboots) with `RESET_AT=fight WHPR_REBOOT_STAGE=18` to deliberately reset during Jungle. Set the AES BIOS to `unibios40` to reproduce this run and use `euro` for MVS.
+
 ## Repacked Zeus Saturn kit
 
 The patch directory contains the ZIP, the standalone patcher, the MAME XML and the installation README. The standalone patcher and XML match the copies in the bundle. The base and final archives match the SHA-256 values in `release.json`. All 19 base IPS files and 16 final IPS files match their declared sizes.
