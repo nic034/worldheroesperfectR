@@ -6,6 +6,7 @@
 --                        notes FM écrites par le moteur (code de la banque 8, adresses Z80 0x8000-0xBFFF)
 --   music_normal         combat NORMAL : rejeu jamais actif
 return function(h)
+  if not h.aes and os.getenv("GAME") ~= "wh2" then h.coin(480); h.coin(580) end
   local name = assert(os.getenv("WHPR_MUSIC_CASE"))
   local m = manager.machine
   local z = m.devices[":audiocpu"].spaces["program"]

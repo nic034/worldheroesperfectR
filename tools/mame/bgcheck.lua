@@ -15,6 +15,7 @@
 --             défauts A, D et E nuls ; pool d'objets WHP (0x107204 + curseur 0x107200) sous 100 (au-dessus, il chevaucherait les
 --             personnages) ; cage 0x1C : la couche a6+8 défile d'une ligne par image (effet WH2 n° 1).
 return function(h)
+  if not h.aes and os.getenv("GAME") ~= "wh2" then h.coin(480); h.coin(580) end
   local g=os.getenv("GAME"); local S=tonumber(os.getenv("S") or "0",16); local OUT=assert(os.getenv("OUT"))
   local slowpc=tonumber(os.getenv("WHPR_RSLOW_PC") or "",16)
   local T
@@ -37,30 +38,34 @@ return function(h)
   local m=h.m; local mem=h.mem
   local sg=m.devices[":spritegen"]; local vram=emu.item(sg.items["0/m_videoram"])
   local log=assert(io.open(OUT..".log","w"))
-  local t0=0; local lineT=1/59.185/264
-  emu.register_frame_done(function() t0=m.time:as_double() end)
-  local addr=0; local lastbase=nil; local defA=0; local nline=0; local nbase=0
+  local lineT=1/59.185/264
+  local address=emu.item(sg.items["0/m_vram_offset"])
+  local lastbase=nil; local defA=0; local nline=0; local nbase=0
   local nslow=0
   local rasx={}                                  -- sprites dont le X est réécrit ligne à ligne (exclus du défaut C)
-  local fl=0
-  local modv=1; local defD=0; local defE=0
-  _G.bgtap=mem:install_write_tap(0x3c0000,0x3c0005,"bg",function(off,data,mask)
-    if off==0x3c0000 then addr=data; return end
-    if off==0x3c0004 then modv=data; return end
-    local nexta=(addr+modv)&0xffff                          -- adresse suivante : incrément du registre de modulo
+  local defD=0; local defE=0
+  local function in_stage()
+    return mem:read_u8(0x10b005)==S and mem:read_u8(0x10b004)==2
+        and mem:read_u8(0x105f02)>=2 and mem:read_u8(0x10c120)==0
+  end
+  _G.bgtap=mem:install_write_tap(0x3c0002,0x3c0003,"bg",function(_,data,mask)
     local f=h.frame()
-    if f<T or f>C3 then addr=nexta; return end
+    if f<T or f>C3 or (g~="wh2" and not in_stage()) then lastbase=nil; return end
+    if mask~=0xffff then return end
+    local addr=address:read(0)
+    local line=(mem:read_u16(0x3c0006)>>7)-0xf8
     -- défaut D : position d'un grand sprite de premier plan (245-380, tête de chaîne, 12 tuiles ou plus) changée
     -- pendant les lignes visibles : le haut et le bas de l'objet s'affichent à deux positions (objet coupé)
     local sl=addr&0x1ff
     if (addr>=0x8200+245 and addr<=0x8200+380) or (addr>=0x8400+245 and addr<=0x8400+380) then
-      local ln=(m.time:as_double()-t0)/lineT
       local s3=vram:read(0x8200+sl)
-      if ln>=32 and ln<256 and (s3&0x40)==0 and (s3&0x3f)>=12 then
+      local top=(512-(s3>>7))%512
+      if line>=16 and line<240 and (s3&0x40)==0 and (s3&0x3f)>=12
+          and (line-top)%512<16*(s3&0x3f) then
         local cur=vram:read(addr)
         local moved=(data>>7)~=(cur>>7)
         if addr<0x8400 and (data&0x40)~=0 then moved=false end      -- chaînée : sa position n'est pas affichée
-        if moved then defD=defD+1; if defD<=20 then log:write(string.format("D f%d emplacement %d ligne %d\n",f,sl,math.floor(ln))) end end
+        if moved then defD=defD+1; if defD<=20 then log:write(string.format("D f%d emplacement %d ligne %d\n",f,sl,line)) end end
       end
     end
     -- défaut E : objet des pièges (emplacements 82-99, tête de chaîne) déplacé pendant que le faisceau est dans sa
@@ -68,15 +73,14 @@ return function(h)
     if (addr>=0x8200+82 and addr<=0x8200+99) or (addr>=0x8400+82 and addr<=0x8400+99) then
       local s3=vram:read(0x8200+sl)
       if (s3&0x40)==0 and (s3&0x3f)>0 then
-        local y=(m.time:as_double()-t0)/lineT-32
-        local top=(496-(s3>>7))%512; if top>=480 then top=top-512 end
+        local top=(512-(s3>>7))%512
         local cur=vram:read(addr)
-        if (data>>7)~=(cur>>7) and not (addr<0x8400 and (data&0x40)~=0) and y>=0 and y<224 and y>=top and y<top+16*(s3&0x3f) then
-          defE=defE+1; if defE<=10 then log:write(string.format("E f%d emplacement %d ligne %d (haut %d)\n",f,sl,math.floor(y),top)) end
+        if (data>>7)~=(cur>>7) and not (addr<0x8400 and (data&0x40)~=0) and line>=16 and line<240 and (line-top)%512<16*(s3&0x3f) then
+          defE=defE+1; if defE<=10 then log:write(string.format("E f%d emplacement %d ligne %d (haut %d)\n",f,sl,line,top)) end
         end
       end
     end
-    if addr<0x8400 or addr>=0x8600 then addr=nexta; return end
+    if addr<0x8400 or addr>=0x8600 then return end
     local pc=h.cpu.state["CURPC"].value
     local now=m.time:as_double()
     local isline
@@ -93,7 +97,6 @@ return function(h)
         defA=defA+1; log:write(string.format("A f%d a=%04x x=%d %.0f lignes après la base\n",f,addr,data>>7,(now-lastbase[2])/lineT))
       end
     else nbase=nbase+1; lastbase={addr,now} end
-    addr=nexta
   end)
   local function layers()
     local s=""
@@ -107,6 +110,7 @@ return function(h)
     return s
   end
   local prev=nil; local prevpos=nil; local defC=0
+  local stage_frames, cage_changes=0, 0
   local poolmax=0; local y8=nil; local y8n=0                                -- WHP R : curseur du pool d'objets (0x107200), base 0x107204
   local function snapshot()
     local t={}
@@ -118,10 +122,18 @@ return function(h)
     return t
   end
   for f=T,C3 do h.at(f,function()
+    if g~="wh2" and in_stage() then
+      stage_frames=stage_frames+1
+    end
     local pos=layers()..string.format(" cam %04x %04x",mem:read_u16(0x10b010),mem:read_u16(0x10b012))
     local cur=snapshot()
     if g~="wh2" then local c=mem:read_u16(0x107204)+mem:read_u16(0x107200); if c>poolmax then poolmax=c end end
-    local y=mem:read_u16(0x108236); if y8 and y~=y8 then y8n=y8n+1 end; y8=y
+    local y=mem:read_u16(0x108236)
+    if y8 and y~=y8 then
+      y8n=y8n+1
+      if g~="wh2" and in_stage() then cage_changes=cage_changes+1 end
+    end
+    y8=y
     if prev and pos==prevpos then
       local ch={}
       for s=1,99 do if cur[s]~=prev[s] then ch[#ch+1]=s end end
@@ -142,7 +154,8 @@ return function(h)
     log:close()
     local TAG=os.getenv("TAG")
     if TAG and g~="wh2" then
-      local ok=nline>0 and defA==0 and defD==0 and defE==0 and poolmax<=100 and (S~=0x1c or y8n>=C3-T-60)
+      print(string.format("couverture : stage %02x, %d images de combat, %d changements en combat",S,stage_frames,cage_changes))
+      local ok=stage_frames>0 and nline>0 and defA==0 and defD==0 and defE==0 and poolmax<=100 and (S~=0x1c or cage_changes>=stage_frames-60)
       print(string.format("défauts A %d, D %d, E %d, pool < %d, couche a6+8 : %d changements",defA,defD,defE,poolmax,y8n))
       print(string.format("raster : %d lignes, %d via B2_RSLOW",nline,nslow))
       print("WHPR_RESULT "..TAG..(ok and " PASS" or " FAIL"))

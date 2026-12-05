@@ -48,12 +48,37 @@ TOSS_CASES = {"toss_d0": ("toss", 0), "toss_d7": ("toss", 7), "toss_d13": ("toss
 BACKGROUND_CASES = tuple(f"decor_{stage:02x}" for stage in range(0x15, 0x1d))
 
 
+def raster_pc_in_release(archive):
+    """Locate the floor write in the released P2 when build symbols are absent."""
+    with ZipFile(archive) as chips:
+        raw = chips.read("whpr-p2.p2")
+    if len(raw) % 0x100000:
+        raise ValueError("taille P2 invalide")
+    program = bytearray(len(raw))
+    program[::2], program[1::2] = raw[1::2], raw[::2]
+    # MOVE.L floor pointer to REG_VRAMADDR, MOVE USP,A0, MOVE.W (A0)+
+    # to REG_VRAMRW, MOVE A0,USP. The write begins 12 bytes into the sequence.
+    sequence = bytes.fromhex("33f90010eaae003c00004e6833d8003c00024e600440005a651e0440")
+    candidates = set()
+    for bank in range(0, len(program), 0x100000):
+        cursor = bank + 0xf8800
+        while (match := program.find(sequence, cursor, bank + 0xfa000)) >= 0:
+            candidates.add(0x200000 + match - bank + 12)
+            cursor = match + 2
+    if len(candidates) != 1:
+        raise ValueError("signature B2_RSLOW_WRITE absente ou ambiguë")
+    return candidates.pop()
+
+
 def raster_write_pc(paths):
     """Ne jamais utiliser un symbole d'une autre construction."""
     for directory in paths:
         for archive in (directory / "whpdm.zip", directory / "neogeo" / "whpdm.zip"):
             if archive.is_file():
-                metadata = json.loads(archive.with_name("whpdm-raster.json").read_text())
+                sidecar = archive.with_name("whpdm-raster.json")
+                if not sidecar.is_file():
+                    return raster_pc_in_release(archive)
+                metadata = json.loads(sidecar.read_text())
                 if metadata["sha256"] != hashlib.sha256(archive.read_bytes()).hexdigest():
                     raise ValueError("empreinte ZIP différente de whpdm-raster.json")
                 pc = metadata["B2_RSLOW_WRITE"]

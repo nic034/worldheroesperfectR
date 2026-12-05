@@ -180,18 +180,24 @@ def main():
                 if args.bios_dir:
                     rompath = str(output) + ";" + str(args.bios_dir.resolve())
                     run([args.mame, "-hashpath", output, "-rompath", rompath, "-verifysoftware", "neogeo"])
+                    profiles = report["mame_profiles"] = {}
                     for system, bios in (("aes", "unibios40"), ("neogeo", "euro")):
                         try:
                             run([sys.executable, ROOT / "tools/mame/test_modes.py", "--mame", args.mame,
                              "--system", system, "--bios", bios, "--compact-banks", "--all",
                              "--hashpath", output, "--rompath", rompath, "--output", work / system])
+                        except subprocess.CalledProcessError:
+                            profiles[system] = "FAIL"
+                        else:
+                            profiles[system] = "PASS"
                         finally:
                             for trace in (work / system).rglob("*"):
                                 if trace.is_file() and trace.suffix in (".log", ".csv", ".tsv", ".json"):
                                     dest = args.evidence / system / trace.relative_to(work / system)
                                     dest.parent.mkdir(parents=True, exist_ok=True)
                                     dest.write_bytes(trace.read_bytes())
-                    report["mame"] = "PASS"
+                    report["mame"] = "FAIL" if "FAIL" in profiles.values() else "PASS"
+                    check(report["mame"] == "PASS", "MAME scenario failures; see the per-profile evidence")
     except Exception as exc:
         report["error"] = str(exc)
         raise

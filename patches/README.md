@@ -55,6 +55,14 @@ The [current-main audit](../docs/PATCHER_VALIDATION.md#current-main-release-audi
 
 See the [compact kit checksums and test coverage](../docs/PATCHER_VALIDATION.md). For a reported missing startup logo on MiSTer, use the [current compact release startup bench](../docs/STARTUP_LOGO_VALIDATION.md). The earlier SCB1 v2 report below does not establish title visibility on the current MiSTer core.
 
+### MAME regression results
+
+The published IPS kit was tested with MAME 0.276 on AES with UniBIOS 4.0 and on MVS with the Europe BIOS. The title animation, both game modes, program banking, all eight Death Match arenas and all five offensive trap scenarios passed. Twelve additional cold boots and four warm resets also passed.
+
+The historical regression suite passed 30 of 38 scenarios per platform. All eight arena background and raster scenarios still reported anomalies. In a separate 1,500-frame active combat replay per ring and platform, the maximum floor text displacement was 10 px (AES) and 37 px (MVS) on Exploding Spike, and 15 px (AES) and 90 px (MVS) on Skinhead. These results cover emulation. Physical NeoSD validation remains open.
+
+The tested `WHPR_IPS.zip` has SHA-256 `10ba1a1cd2cbd9a8828e9b02096e96266f880727172baeed3f866658e2f944cc`. The [MAME test runner](../tools/mame/test_modes.py) can use the generated `whpdm.zip` directly for the arena tests.
+
 ### SCB1 v2 validation
 
 The [SCB1 v2 report](../docs/RELEASE_RESTORATION.md#scb1-v2-raster-release) covers the MAME and MiSTer bench. Physical render and audio testing remain open.

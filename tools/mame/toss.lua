@@ -13,6 +13,7 @@
 -- la même séquence. Le résultat de WH2 est lu dans $4131(a6) = 0x10C131 (copié par ms_exit dans 0x105F00),
 -- le choix par joueur dans $4555(a6) = 0x10C555.
 return function(h)
+  if not h.aes and os.getenv("GAME") ~= "wh2" then h.coin(480); h.coin(580) end
   local game = os.getenv("GAME") or "whp"
   local case = os.getenv("CASE") or "toss"
   local delay = tonumber(os.getenv("D") or "0")
@@ -59,7 +60,7 @@ return function(h)
     return a
   end
 
-  h.at(5, function()
+  h.at(h.aes and 5 or 400, function()
     local index = assert(h.m.devices[":spritegen"].items["0/m_videoram"], "VRAM LSPC indisponible")
     vram = emu.item(index)
     _G.toss_entry = mem:install_write_tap(0x10e204, 0x10e205, "toss_entry", function()
