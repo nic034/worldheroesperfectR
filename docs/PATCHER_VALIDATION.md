@@ -2,6 +2,22 @@
 
 Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [installation guide](../patches/README.md). Current compact fingerprints are listed below; older fingerprints are recorded in [release restoration](RELEASE_RESTORATION.md). The [startup logo qualification bench](STARTUP_LOGO_VALIDATION.md) pins the compact IPS and NEO hashes and separates MAME from MiSTer rendering evidence.
 
+## Current main release audit
+
+The compact payload published after merge commit `3fba95d6aa4425f7be8846f40912f336fb76740c` is the audit target. The outer archive contains six files, the base stage references 19 IPS files and the final stage references 16. The two manifests have 24 unique target entries each. The archive members were independently decompressed and their ZIP CRCs checked; the top-level patcher and both XML copies matched the standalone files byte for byte. No new ROM reconstruction or runtime execution is implied by these checks.
+
+From a clean checkout, run:
+
+```sh
+python tools/build/audit_release.py
+python tools/build/audit_release.py --stock /path/to/WHP.zip
+python tools/build/audit_release.py --stock /path/to/WHP.zip --bios-dir /path/to/bios
+```
+
+The first command checks the kit and manifest SHA-256 values, IPS syntax and bounds, source slices, XML identities, compact program fingerprints and documentation, then runs the ROM-free export unit tests. The second reconstructs all output formats, independently decodes them, and checks overwrite protection and rejection of a damaged stage. The third adds the MAME software audit and the existing all-scenario AES/MVS replay suite. Install MAME 0.276 and supply the matching BIOS archives (including UniBIOS 4.0 for AES). The script records the checkout SHA and individual statuses in `release-audit.json`; omitted tests are NOT_RUN, not PASS. MAME logs are stored locally under `release-audit-logs`. Original ROMs and generated ROM images must not be uploaded to CI.
+
+The GitHub Actions workflow runs the ROM-free checks on Windows and Linux with Python 3.9 and 3.12. This is not a replacement for the differential, live sprite-list, floor raster and physical cartridge checks described below. Floor lettering offsets, sprite-list truncation and the reported title-screen display issue need dedicated visual validation; no claim of resolution is made.
+
 ## BackBit Platinum MVS
 
 The compact build places Exploding Spike and Jungle in the same Death Match bank. Both stages share the flame reaction data and retain their own scenery, objects and trap entry points. Jungle's collision lookup checks the bounds of the five consecutive offensive frames and selects either their shared box or the empty box. The stage palette loader keeps slot `0xd7` available for the native sprite engine. The compact bank retains 352 bytes in its main data area.
