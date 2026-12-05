@@ -75,7 +75,7 @@ The fixed P1 hook uses 16-bit writes to `0x2FFFF0`. It saves the 68000 status re
 | Metal Mesh to the other arena in the same bank | `5` |
 | Death Match to a stock stage load | `0` |
 
-Use `-autoboot_script tools/mame/verify_stage_banking.lua` and add `-autoboot_delay 0 -seconds_to_run 12`. The test isolates the stage hook and checks word writes, interrupt masking, the published RAM state, the selected stage and return through the original 68000 loader. The eight arena replays run separately and compare the selected windows with the NEO payload. The change is confined to the fixed P1 hook and its call site in the preceding compact release. The program remains 8 MiB with selectors 0–6.
+Use `-autoboot_script tools/mame/verify_stage_banking.lua` and add `-autoboot_delay 0 -seconds_to_run 12`. The test isolates the stage hook and checks word writes, interrupt masking, the published RAM state, the selected stage and return through the original 68000 loader. The eight arena replays run separately and compare the selected windows with the NEO payload. All eight arenas and the five trap replays passed on each MAME profile. The change is confined to the fixed P1 hook and its call site in the preceding compact release. The program remains 8 MiB with selectors 0–6.
 
 | Candidate file | SHA-256 |
 |---|---|
