@@ -25,7 +25,7 @@ mame neogeo -bios unibios40 whpdm -hashpath OUT -rompath 'OUT;bios'
 
 ### NeoSD / Geolith / MiSTer
 
-Use the generated `WHPR.neo`. On a single-module MiSTer, the 64 MiB C region and its loader offset require 128 MiB SDRAM. See the [compact build checksums and test scope](docs/PATCHER_VALIDATION.md#backbit-platinum-mvs).
+Use the generated `WHPR.neo`. On a single-module MiSTer, the 64 MiB C region and its loader offset require 128 MiB SDRAM. See the [compact build checksums and test scope](docs/PATCHER_VALIDATION.md#backbit-platinum-mvs). The current compact image has not yet been qualified for title rendering on a physical MiSTer; use the [startup logo qualification bench](docs/STARTUP_LOGO_VALIDATION.md).
 
 ### Darksoft and BackBit
 
