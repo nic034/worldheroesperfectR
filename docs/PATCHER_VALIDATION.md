@@ -111,6 +111,27 @@ The five trap stages produced 51 traced events across AES and MVS. The trap asse
 
 These tests cover the recorded input routes. An exhaustive matrix of all character, move, block, throw and airborne pairings remains open.
 
+### Roster contact replays
+
+The `contact` style in `frame_probe.lua` approaches a defender with A/B/C/D inputs and cycles through neutral, crouching guard, jumps by the defender and jumps by the attacker. The fixture selects each of the 19 attacker IDs and uses Hanzou as defender, with Muscle Power as defender when Hanzou attacks. It forces the arena before the round. Player positions, life and stun during combat come from normal game execution.
+
+| Profile | Matched reference and compact routes | Frame records per build | Damage records including traps | Routes with a guard flag |
+|---|---:|---:|---:|---:|
+| AES, P1 attacks on Jungle `0x18` | 19/19 | 10,906 | 72 | 13 |
+| MVS, P2 attacks on Exploding Spike `0x17` | 19/19 | 10,906 | 133 | 19 |
+
+All 38 paired `frames.csv` files and the ordered damage events match the 9 MiB reference. The 205 logged events include 167 with fighter attack IDs. Each route recorded at least one such event. Nine starts on MVS were replayed with a shifted opening input schedule before the fight. The selection, mode and expected stage window were confirmed before accepting those traces. This checks both player positions across the recorded routes, with complete attacker coverage against the selected defenders. The full roster-by-roster matrix and move-specific throws and projectiles still require dedicated scenarios.
+
+For example, set `WHPR_STYLE=contact WHPR_MODE=dm WHPR_FRAMES=575 WHPR_CHAR=18 WHPR_TARGET=2 WHPR_SIDE=2 STAGE=17` and `OUT` to a new directory. Launch `drive.lua` with `DRIVE_SCRIPT` pointing to `tools/mame/frame_probe.lua`. Require `FIGHT_WINDOW mode=1 stage=17 bank=4` and 574 rows after the CSV header. On AES use `WHPR_SIDE=1 STAGE=18`, which loads bank 5 on the reference and bank 4 on the compact build.
+
+### Live scanline lists
+
+`verify_live_sprite_list.lua` reads the actual alternating SCB3 lists at `0x8600` and `0x8680` after MAME builds the list for each line. It compares all admitted entries with the eligible SCB3 slots in order. Lines where the live list and current slot state disagree are excluded from the count. The probe preserves the close-range input sequence used by `fine_visual.lua`.
+
+On MVS Exploding Spike, all 10,752 sampled lines aligned on each build. Both produced identical traces with 3,028 full lists and extra eligible sprites, including 1,808 lines with an omitted slot in the `100–244` band. At frame 3103, line 176, 126 slots were eligible. The first 96 were present in the live list and the remaining 30 were absent. This confirms real list truncation in MAME. It does not establish that each omitted sprite contributed a visible pixel or that each slot in the tracked band belonged to a fighter.
+
+To reproduce, use the MVS European BIOS and set `S=17 STYLE=0 N=1000 WHPR_BEAM_FIRST=3090 WHPR_BEAM_FRAMES=48`. Set `DRIVE_SCRIPT` to `tools/mame/verify_live_sprite_list.lua`, `WHPR_FINE_SCRIPT` to `tools/mame/fine_visual.lua` and `OUT` to a new directory. Run `drive.lua` as the MAME autoboot script. Compare `live_sprite_list.tsv` and the `LIVE_SPRITES` summary between builds.
+
 ## Repacked Zeus Saturn kit
 
 The patch directory contains the ZIP, the standalone patcher, the MAME XML and the installation README. The standalone patcher and XML match the copies in the bundle. The base and final archives match the SHA-256 values in `release.json`. All 19 base IPS files and 16 final IPS files match their declared sizes.

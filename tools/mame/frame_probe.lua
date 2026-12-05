@@ -16,6 +16,7 @@ return function(h)
  local ref = os.getenv('REF') == '1'
  local dm = os.getenv('WHPR_MODE') == 'dm'
  local style = os.getenv('WHPR_STYLE') or 'ryoko'
+ local contact_buttons = {'A', 'B', 'C', 'D'}
  local period = tonumber(os.getenv('WHPR_PERIOD') or '28')
  local frames = tonumber(os.getenv('WHPR_FRAMES') or '900')
  local selector, start
@@ -92,6 +93,8 @@ return function(h)
    start = f
    h.m.screens[':screen']:snapshot(output .. '/fight.png')
    print('FIGHT', f, char, target, style, period, attacker, corner)
+   print(string.format('FIGHT_WINDOW mode=%d stage=%02x bank=%d', m:read_u8(0x105f00),
+    m:read_u8(0x10b005), m:read_u8(0x105f02)))
   end
   return
  end
@@ -119,6 +122,25 @@ return function(h)
  for _, key in ipairs({'Left','Right','Up','Down','A','B','C','D'}) do
   set(j1, 1, key, false)
   set(j2, 2, key, false)
+ end
+ if style == 'contact' then
+  -- The attacker's forward direction is also the defender's retreat direction.
+  local direction = right and 'Right' or 'Left'
+  local cycle = t // 96 % 4
+  local pulse = t % 18
+  set(j1, 1, direction, math.abs(dx) > 0x0d00 or pulse < 4)
+  if cycle == 1 then
+   set(j2, 2, 'Down', true)
+   set(j2, 2, direction, true)
+  elseif cycle == 2 then
+   set(j2, 2, 'Up', t % 50 < 5)
+  elseif cycle == 3 then
+   set(j1, 1, 'Up', t % 52 < 5)
+  end
+  if math.abs(dx) < 0x2400 and pulse >= 5 and pulse < 8 then
+   set(j1, 1, contact_buttons[t // 18 % #contact_buttons + 1], true)
+  end
+  return
  end
  if style == 'ryoko_loop' then
   -- Give the defender a head start into the corner, then approach into MP range.
