@@ -1,5 +1,6 @@
 -- P2 joins during mode select
 return function(h)
+  if not h.aes and os.getenv("GAME") ~= "wh2" then h.coin(480); h.coin(580) end
   for k=0,8 do h.start1(500+k*60,8) end
   for k=0,6 do h.p1(1100+k*40,"A",8) end
   h.start2(1600,8)

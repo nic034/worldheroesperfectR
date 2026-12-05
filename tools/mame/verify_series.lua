@@ -4,6 +4,7 @@
 --   stage_2p_series  le joueur 2 a une série : stage du personnage du joueur 1
 --   series_update    le joueur 1 est K.-O. (vie 0xFF), le compte se termine : série du joueur 2 = 1, celle du joueur 1 = 0
 return function(h)
+  if not h.aes and os.getenv("GAME") ~= "wh2" then h.coin(480); h.coin(580) end
   local name = assert(os.getenv("WHPR_SERIES_CASE"))
   local mem = h.mem
   local STRK1, STRK2 = 0x105f4f, 0x105f6f

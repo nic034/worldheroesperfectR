@@ -11,7 +11,8 @@ return function(h)
     return h.cpu.state["CURPC"].value
   end
 
-  h.at(5, function()
+  -- Sur MVS, installer les taps après la configuration des banques par le BIOS.
+  h.at(h.aes and 5 or 400, function()
     bank_tap = mem:install_write_tap(0x2ffff0, 0x2ffff1, "whpr_bank", function(offset, data, mask)
       local address = pc()
       if address < 0x4d76c or address >= 0x4d7a6 or mask ~= 0xffff then return end
