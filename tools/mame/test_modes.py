@@ -98,8 +98,11 @@ def run_scenario(name, executable, rompath, output, timeout, raster_pc=None, *,
         env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "toss.lua"), GAME="whp", CASE=kind,
                    D=str(delay), TAG=name, OUT=str(output / f"{name}.csv"))
     elif name in BACKGROUND_CASES:
-        env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "bgcheck.lua"), GAME="whp",
-                   S=name.removeprefix("decor_"), OUT=str(output / f"{name}-details"), TAG=name,
+        raster_output = output / f"{name}-raster"
+        raster_output.mkdir(exist_ok=True)
+        env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "raster_detail.lua"), GAME="whp",
+                   S=name.removeprefix("decor_"), OUT=str(output / f"{name}-details"), TAG=name, T="2300",
+                   WHPR_FINE_SCRIPT=str(MAME_SCRIPTS / "bgcheck.lua"), WHPR_DECOR_RASTER_DIR=str(raster_output),
                    WHPR_RSLOW_PC=f"{raster_pc:x}")
     elif name in SERIES_CASES:
         env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_series.lua"), WHPR_SERIES_CASE=name)
@@ -142,6 +145,16 @@ def run_scenario(name, executable, rompath, output, timeout, raster_pc=None, *,
     if any(line.startswith("[LUA ERROR]") for line in lines):
         return "erreur d’exécution Lua"
     markers = [line.strip() for line in lines if line.startswith("WHPR_RESULT ")]
+    if name in BACKGROUND_CASES:
+        stage = name.removeprefix("decor_")
+        floor = [line for line in lines if line.startswith("RASTER_FLOOR_RESULT ")]
+        if len(floor) != 1 or not re.match(rf"RASTER_FLOOR_RESULT (PASS|FAIL) stage={stage} ", floor[0]):
+            return "résultat raster absent ou incohérent"
+        if floor[0].startswith("RASTER_FLOOR_RESULT FAIL "):
+            if markers == [f"WHPR_RESULT {name} FAIL"]:
+                return "échec des assertions décor et raster"
+            if markers == [f"WHPR_RESULT {name} PASS"]:
+                return "échec des assertions raster"
     if markers == [f"WHPR_RESULT {name} PASS"]:
         return None
     if markers == [f"WHPR_RESULT {name} FAIL"]:

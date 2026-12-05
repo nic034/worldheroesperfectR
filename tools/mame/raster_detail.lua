@@ -25,7 +25,10 @@ return function(h)
   local spritegen = h.m.devices[':spritegen']
   local vram = emu.item(spritegen.items['0/m_videoram'])
   local address = emu.item(spritegen.items['0/m_vram_offset'])
-  local dir = assert(os.getenv('OUT'))
+  local decor = os.getenv('WHPR_DECOR_RASTER_DIR')
+  local dir = decor or assert(os.getenv('OUT'))
+  local first = decor and assert(tonumber(os.getenv('T'))) or 2201
+  local last = decor and first + 1020 or math.huge
   local summary = assert(io.open(dir .. '/raster.tsv', 'w'))
   local errors = assert(io.open(dir .. '/floor_errors.tsv', 'w'))
   local resumes = assert(io.open(dir .. '/vram_resume_errors.tsv', 'w'))
@@ -48,7 +51,8 @@ return function(h)
 
   local function active()
     local bank = mem:read_u8(0x105f02)
-    return h.frame() > 2200 and bank >= 2 and bank <= 7
+    local frame = h.frame()
+    return frame >= first and frame <= last and bank >= 2 and bank <= 7
       and mem:read_u8(0x10b005) == stage and mem:read_u8(0x10b004) == 2
       and mem:read_u8(0x10c120) == 0
   end
@@ -175,6 +179,11 @@ return function(h)
     local pass = complete and not run.reset and bad_a6 == 0 and bad_resumes == 0 and reserved_palette_writes == 0
     local reset = run.reset and 1 or 0
     print(string.format('RASTER_RESULT %s stage=%02x reset=%d', pass and 'PASS' or 'FAIL', stage, reset))
+    if decor then
+      local floor_ok = pass and bad_count == 0 and outside_table_writes == 0
+      print(string.format('RASTER_FLOOR_RESULT %s stage=%02x samples=%d max_px=%d bad_frames_gt8=%d outside_table_writes=%d',
+        floor_ok and 'PASS' or 'FAIL', stage, samples, max_error, bad_count, outside_table_writes))
+    end
   end)
   inner(h)
 end
