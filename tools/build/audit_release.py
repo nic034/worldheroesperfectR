@@ -158,6 +158,8 @@ def main():
     parser.add_argument("--bios-dir", type=Path, help="Directory with user-owned BIOS archives")
     parser.add_argument("--mame", default="mame")
     parser.add_argument("--report", type=Path, default=Path("release-audit.json"))
+    parser.add_argument("--evidence", type=Path, default=Path("release-audit-logs"),
+                        help="Directory for MAME logs and traces; no ROM files")
     args = parser.parse_args()
     report = {"static": "NOT_RUN", "unit": "NOT_RUN", "rebuild": "NOT_RUN", "mame": "NOT_RUN",
               "hardware": "NOT_RUN"}
@@ -178,9 +180,16 @@ def main():
                     rompath = str(output) + ";" + str(args.bios_dir.resolve())
                     run([args.mame, "-hashpath", output, "-rompath", rompath, "-verifysoftware", "neogeo"])
                     for system, bios in (("aes", "unibios40"), ("neogeo", "euro")):
-                        run([sys.executable, ROOT / "tools/mame/test_modes.py", "--mame", args.mame,
+                        try:
+                            run([sys.executable, ROOT / "tools/mame/test_modes.py", "--mame", args.mame,
                              "--system", system, "--bios", bios, "--compact-banks", "--all",
                              "--hashpath", output, "--rompath", rompath, "--output", work / system])
+                        finally:
+                            for trace in (work / system).rglob("*"):
+                                if trace.is_file() and trace.suffix in (".log", ".csv", ".tsv", ".json"):
+                                    dest = args.evidence / system / trace.relative_to(work / system)
+                                    dest.parent.mkdir(parents=True, exist_ok=True)
+                                    dest.write_bytes(trace.read_bytes())
                     report["mame"] = "PASS"
     except Exception as exc:
         report["error"] = str(exc)
