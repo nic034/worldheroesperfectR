@@ -15,12 +15,12 @@ The patcher verifies all 24 output ROM components and writes the following files
 
 ### MAME
 
-Keep the generated ZIP and XML in the same folder and supply your own BIOS archive. With UniBIOS 4.0, use the commands below.
+Keep the generated `whpdm.zip` and `neogeo.xml` together in `OUT` and supply your own BIOS archives in `bios`. The current software list explicitly declares the standard cartridge with `slot=rom`, which fixes intermittent MVS resets at the title screen in MAME 0.276. The updated patcher also adds the declaration when generating a set from an older supported kit. [Cold-boot diagnosis and results](docs/STARTUP_LOGO_VALIDATION.md#mvs-cold-boot)
 
 ```sh
 mame -hashpath OUT -rompath 'OUT;bios' -verifysoftware neogeo
 mame aes -bios unibios40 -cart whpdm -hashpath OUT -rompath 'OUT;bios'
-mame neogeo -bios unibios40 whpdm -hashpath OUT -rompath 'OUT;bios'
+mame neogeo -bios euro whpdm -hashpath OUT -rompath 'OUT;bios'
 ```
 
 ### NeoSD / Geolith / MiSTer
@@ -60,7 +60,7 @@ python3 tools/build/export_rom.py build-stage/whpdm.zip build-stage/neogeo.xml n
 
 ## Validation
 
-Run the [published release audit](docs/PATCHER_VALIDATION.md#current-main-release-audit) on the checked-out commit. The ROM-free checks run on Windows and Linux CI; a complete reconstruction and MAME run require your own original WHP and BIOS archives.
+Run the [published release audit](docs/PATCHER_VALIDATION.md#current-main-release-audit) on the checked-out commit. The ROM-free checks run on Windows and Linux CI. The full MAME 0.276 bench verified all seven switchable program windows, the animated title, and the menu routes into NORMAL and Death Match on AES with UniBIOS 4.0 and MVS with the Europe BIOS. [Runtime bench](docs/STARTUP_LOGO_VALIDATION.md#repeatable-automated-bench)
 
 A successful file/export audit is not a hardware or visual qualification. The current compact release has known residual raster and sprite-list limitations.
 

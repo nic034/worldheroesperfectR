@@ -69,6 +69,12 @@ def linear(area, data, flags, *, interleaved=False):
 
 def normalize(rom, xml, out, reference=None):
     root, areas, data = read_set(rom, xml)
+    cart = root.find("./software[@name='whpdm']/part")
+    slots = cart.findall("feature[@name='slot']")
+    require(not slots or (len(slots) == 1 and slots[0].get('value') == 'rom'),
+            'WHP R requires the standard Neo Geo cartridge slot (rom)')
+    if not slots:
+        cart.insert(0, ET.Element('feature', name='slot', value='rom'))
     # Program bytes remain in chip order; MAME performs the word swap at load time.
     p = linear(areas['maincpu'], data, {'load16_word_swap'})
     s = linear(areas['fixed'], data, {None})

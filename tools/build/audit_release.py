@@ -91,6 +91,7 @@ def audit():
         final, fc, xml = stage(z.read("final.zip"), meta["final_sha256"])
         check(xml == z.read("neogeo.xml"), "Final XML mismatch")
         expected, groups = API["layout"](xml)
+        check(API["standard_mame_xml"](xml) == xml, "MAME slot=rom is missing")
         check(set(final) == set(expected), "Manifest/XML membership mismatch")
         for n, e in final.items():
             check(API["wanted"](e) == expected[n], "Manifest/XML fingerprint mismatch: " + n)
@@ -103,8 +104,8 @@ def audit():
                 total += length
             check(total <= expected[n][0], "Source length exceeds target")
         p1, p2 = (expected[n] for n in groups[0])
-        check(p1 == API["COMPACT_P1"] and p2[0] == 6 << 20, "Not compact P1/P2")
-        check(API["COMPACT_RELEASES"].get(p2) == meta["neo_sha256"], "Unexpected compact release")
+        check(p1[0] == 2 << 20 and p2[0] == 6 << 20, "Not compact P1/P2")
+        check(API["COMPACT_RELEASES"].get((p1, p2)) == meta["neo_sha256"], "Unexpected compact release")
     for doc in (ROOT / "README.md", PATCHES / "README.md", ROOT / "docs/PATCHER_VALIDATION.md"):
         check(doc.is_file() and "WHPR_IPS.zip" in doc.read_text(encoding="utf-8"), "Missing release documentation")
     digest = sha(path.read_bytes())

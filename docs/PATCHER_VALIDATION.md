@@ -84,6 +84,10 @@ Use `-autoboot_script tools/mame/verify_stage_banking.lua` and add `-autoboot_de
 
 Physical NeoSD and NeoSD Pro qualification is pending.
 
+### MAME cold-boot software list
+
+The compact kit with explicit standard cartridge selection has SHA-256 `10ba1a1cd2cbd9a8828e9b02096e96266f880727172baeed3f866658e2f944cc`. It reproduces the same verified NEO hash above. Use its `neogeo.xml` with MAME 0.276. The updated patcher adds the cartridge declaration when unpacking older kits. See the [reset trace and comparison](STARTUP_LOGO_VALIDATION.md#mvs-cold-boot).
+
 ## Cross-format verification
 
 Build the IPS kit with `--darksoft --backbit` and run `python3 tools/build/verify_exports.py OUT`. The auditor checks the 24 MAME components against the XML by size, CRC32 and SHA-1, then decodes and compares each cartridge export against those components.
