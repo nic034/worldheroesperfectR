@@ -1543,14 +1543,14 @@ rsaddr: swap    %d1
 
         .if     SHARED_FIRE
         .section .fire_lookup,"ax"
-| Entrée : A2 = table des boîtes du piège, D7 = image. A2 reçoit la boîte.
-| L'entrée sentinelle 0xFFFF pointe vers une boîte vide pour les autres images.
-1:      cmp.w   (%a2)+,%d7
-        beq.s   2f
-        tst.w   -2(%a2)
-        bmi.s   2f
-        addq.l  #4,%a2
-        bra.s   1b
-2:      movea.l (%a2),%a2
+| A2 pointe sur les deux bornes et les deux pointeurs de boîte.
+        cmp.w   (%a2)+,%d7
+        bcs.s   1f
+        cmp.w   (%a2)+,%d7
+        bhi.s   2f
+        movea.l (%a2),%a2
+        rts
+1:      addq.l  #2,%a2
+2:      movea.l 4(%a2),%a2
         rts
         .endif

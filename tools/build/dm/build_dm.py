@@ -401,22 +401,27 @@ for b in range(len(GROUPS)):
                 a=alloc_stage(size)
                 put(a,hd+struct.pack('>I',a+16)+mp); put(0x262800+i+delta,struct.pack('>I',a))
             if shared_fire:
-                # Table privée (image, pointeur) avec boîte nulle pour les autres images.
+                # Boîte privée commune à la plage continue des images offensives.
                 # 0x260000+image peut chevaucher la table native des sprites de WHP.
                 box_base = 0x260000
                 old_lookup = bytes.fromhex('45f90026000024727000')
                 call_sites = [pc for start, end in tc for pc in range(start, end - 8, 2)
                               if rd.B('wh2', pc, 10) == old_lookup]
                 if call_sites:
-                    lookup_table = bytearray()
-                    for frame in (*tids, None):
-                        original_ptr = rd.L('wh2', 0x260000 + frame) if frame is not None else 0
+                    attack_frames = []
+                    for frame in tids:
+                        original_ptr = rd.L('wh2', 0x260000 + frame)
                         box = rd.B('wh2', original_ptr, 8) if 0x200000 <= original_ptr < 0x300000 else bytes(8)
-                        if box not in box_addresses:
-                            box_addresses[box] = alloc_stage(8)
-                            put(box_addresses[box], box)
-                        index = frame + delta if frame is not None else 0xffff
-                        lookup_table.extend(struct.pack('>HI', index, box_addresses[box]))
+                        if any(box):
+                            attack_frames.append((frame + delta, box))
+                    attack_frames.sort()
+                    first, attack_box = attack_frames[0]
+                    last = attack_frames[-1][0]
+                    assert attack_frames == [(frame, attack_box) for frame in range(first, last + 1, 4)]
+                    for box in (attack_box, bytes(8)):
+                        box_addresses[box] = alloc_stage(8)
+                        put(box_addresses[box], box)
+                    lookup_table = struct.pack('>HHII', first, last, box_addresses[attack_box], box_addresses[bytes(8)])
                     table_addr = alloc_stage(len(lookup_table))
                     put(table_addr, lookup_table)
             else:

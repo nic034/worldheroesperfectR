@@ -27,9 +27,9 @@ mame neogeo -bios unibios40 whpdm -hashpath OUT -rompath 'OUT;bios'
 
 Use the generated `WHPR.neo`. On a single-module MiSTer, the 64 MiB C region and its loader offset require 128 MiB SDRAM. See the [compact build checksums and test scope](docs/PATCHER_VALIDATION.md#backbit-platinum-mvs).
 
-### BackBit Platinum MVS
+### Darksoft and BackBit
 
-The compact kit fits the BackBit Platinum MVS 8 MiB PROM. Enable the BackBit option in the patcher and extract `WHPR_BackBit.zip` to a game folder on the microSD card. See the [format and banking tests](docs/PATCHER_VALIDATION.md#backbit-platinum-mvs).
+Enable the matching patcher option for Darksoft MultiAES/MultiMVS or BackBit Platinum MVS. Both exports contain the same 8 MiB program as the MAME and NeoSD Pro outputs. See the [installation paths](patches/README.md) and [format and banking tests](docs/PATCHER_VALIDATION.md#cross-format-verification).
 
 ## ROM architecture
 

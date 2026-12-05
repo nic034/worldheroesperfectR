@@ -4,7 +4,7 @@ Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [install
 
 ## BackBit Platinum MVS
 
-The compact build places Exploding Spike and Jungle in the same Death Match bank. Both stages share the flame reaction data and retain their own scenery, objects and trap entry points. Jungle's collision lookup uses a private table keyed by frame ID. The stage palette loader keeps slot `0xd7` available for the native sprite engine. The compact bank retains 280 bytes in its main data area.
+The compact build places Exploding Spike and Jungle in the same Death Match bank. Both stages share the flame reaction data and retain their own scenery, objects and trap entry points. Jungle's collision lookup checks the bounds of the five consecutive offensive frames and selects either their shared box or the empty box. The stage palette loader keeps slot `0xd7` available for the native sprite engine. The compact bank retains 352 bytes in its main data area.
 
 | CPU region | Program offsets | Selector |
 |---|---|---:|
@@ -27,8 +27,8 @@ Physical BackBit testing remains open. MAME exercises AES and MVS cartridge bank
 
 | Compact file | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `de97b9c12b0d9c88815f2590409bcaffb93efb173b7b2f4877ebbf3b01e3be38` |
-| `WHPR.neo` | `8709c0d43a9f5df62a9591806870e094355f989fb1b85948da18e0556e0beeb8` |
+| `WHPR_IPS.zip` | `7baebba3aeb8a85c34718fc87467611433608833f35e209d3037a46bdbf33cc9` |
+| `WHPR.neo` | `36dd8f6951c0624f9675b764256e33a295831492c3a8294f20637a46fc0ed2f2` |
 
 ### Reproduce the compact build and tests
 
@@ -47,6 +47,38 @@ python3 tools/mame/test_modes.py --compact-banks --stages --traps --hashpath com
 ```
 
 For the independent window audit, set `WHPR_BANK_NEO` to an absolute path to the compact NEO and run MAME with `-autoboot_script tools/mame/verify_bank_windows.lua`. For the shared-bank sprite check, set `WHPR_PACKED_PALETTES=1` when running `raster_detail.lua` on stage `17` or `18`.
+
+## Cross-format verification
+
+Build the IPS kit with `--darksoft --backbit` and run `python3 tools/build/verify_exports.py OUT`. The auditor checks the 24 MAME components against the XML by size, CRC32 and SHA-1, then decodes and compares each cartridge export against those components.
+
+| Target | Verified result |
+|---|---|
+| MAME | The software list audit loads the generated set. The 68000 fixed region and all seven program windows are checked on AES and MVS. |
+| NeoSD Pro | The NEO header and all P, S, M, V and C data match the MAME set. The manual uses the NEO file at the root of the microSD card. [Terraonion manual](https://shop.terraonion.com/media/public/shop/products/manuals/NeoSD_PRO_AES_Manual.pdf#page=2) |
+| Darksoft Multi | `prom`, `srom`, `m1rom`, `vroma0` and `crom0` decode to the same chips. All eight C pairs match ROMWak `/d` at commit `0ae15ec2`. The ASCII setting `10` uses standard P banking with all graphics address bits. [Darksoft format](https://www.arcade-projects.com/threads/how-to-convert-files-to-work-with-neogeo-multi.24393/) |
+| BackBit Platinum MVS | Six files match NeoDecode 1.0.9a byte for byte. The flash cartridge capacity is 8 MiB for P ROM. [Format source](https://github.com/evietron/BackBit-Convert/tree/d11730bcc62c7f9cfaf362726f793c6649f3d5f8/NeoGeo) |
+
+All three physical flash cartridges still require a hardware run. An independent Geolith diagnostic core also matched all seven loaded `.neo` program windows on the first compact build. The headless UniBIOS replay stopped before combat for both that build and the 9 MiB reference.
+
+## Differential Death Match bench
+
+Run the same input routes on MAME AES and MVS with the stock 9 MiB reference and the current 8 MiB compact set. The `--card` option adds the virtual AES memory card route through Data Save, Game Over and Best Heroes. The bench forces the selected stage after opening Mode Select and uses an injected K.O. to bound the end-of-round route.
+
+```sh
+python3 tools/mame/backbit_regression.py --reference zeus-out --compact compact-out \
+  --bios-dir bios --output regression-default --jobs 4
+python3 tools/mame/backbit_regression.py --reference zeus-out --compact compact-out \
+  --bios-dir bios --output regression-jungle --stages 18 --delays 0 17 51 --jobs 4
+python3 tools/mame/backbit_regression.py --reference zeus-out --compact compact-out \
+  --bios-dir bios --output regression-card --systems aes --stages 17 18 --card
+```
+
+`results.json` records bank checks, resets and the input hashes. `captures.csv` compares the raw pixels at matched landmarks. `combat_diffs.csv` identifies the first difference in player coordinates, life, reactions or round state. Timing and visual differences remain visible even if both runs reach every landmark. Startup attempts that miss the selector are logged separately.
+
+On Jungle, the first compact kit delayed J2's trajectory by one frame on AES and delayed the K.O. count by 577 frames on two of three MVS replays. The bounds check restored the same player and combat state trace and the same count timing on all six paired AES/MVS scenarios. Different capture hashes fell from 46 to 4 out of 120. The four remaining differences were on MVS during combat. The program change is confined to selector 4 in P2.
+
+The raster bench still reports intermittent position errors on the ring floor. With the first compact kit, the MVS movement-and-jump route of Exploding Spike reduced the maximum from 90 to 15 pixels while increasing writes outside the expected 80-word floor table from 21 to 563. This is a timing issue to keep under observation. The paired bank checks and export tests cover the data path independently.
 
 ## Repacked Zeus Saturn kit
 

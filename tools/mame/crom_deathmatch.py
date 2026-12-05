@@ -153,7 +153,7 @@ def scenarios(args):
     return names
 
 
-def run_mame(args, path, rom, variant, label, scenario, stage):
+def run_mame(args, path, rom, variant, label, scenario, stage, *, program=None):
     path.mkdir(parents=True)
     model = ['aes', '-bios', args.bios, '-cart', 'whpdm'] if args.system == 'aes' else ['neogeo', '-bios', args.bios, 'whpdm']
     command = [args.mame, *model, '-rompath', f'{rom};{args.bios_dir}', '-hashpath', str(rom), '-noreadconfig',
@@ -168,6 +168,9 @@ def run_mame(args, path, rom, variant, label, scenario, stage):
                WHPR_CROM_SELECT_DELAY=str(args.select_delay),
                S=f'{stage:02x}' if stage is not None else '15', T='2600', GAME='whp', CASE='toss', D='7', TAG='crom')
     env.pop('TILES', None)
+    if program is not None:
+        env['WHPR_CROM_PROGRAM'] = str(program)
+        env['WHPR_CROM_COMPACT'] = '1' if variant == 'compact' else '0'
     log = path / 'mame.log'
     with log.open('wb') as stream:
         try:

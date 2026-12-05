@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the BackBit PROM map and archive without distributing a game ROM."""
+"""Verify the flash cartridge exports without using a game ROM."""
 import runpy
 import tempfile
 import unittest
@@ -13,7 +13,7 @@ M = API['M']
 PAGE = API['BACKBIT_PAGE']
 
 
-class BackBitExportTests(unittest.TestCase):
+class FlashCartridgeExportTests(unittest.TestCase):
     def setUp(self):
         self.banks = [
             b''.join(bytes((bank, page)) * (PAGE // 2) for page in range(1, 9))
@@ -77,6 +77,29 @@ class BackBitExportTests(unittest.TestCase):
                 self.assertEqual(archive.read('whpr.va'), b'v1v2')
                 self.assertEqual(archive.read('whpr.cl'), b'c1c3')
                 self.assertEqual(archive.read('whpr.ch'), b'c2c4')
+
+    def test_darksoft_interleaves_words_and_enables_full_sprite_address(self):
+        ordered = [['p1', 'p2'], ['s1'], ['m1'], ['v1', 'v2'], ['c1', 'c2', 'c3', 'c4']]
+        data = {'p1': b'\x11' * (2 * M), 'p2': b'\x22' * (6 * M), 's1': b's1', 'm1': b'm1',
+                'v1': b'v1', 'v2': b'v2', 'c1': b'abcd', 'c2': b'ABCD', 'c3': b'efgh', 'c4': b'EFGH'}
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / 'WHPR_Darksoft.zip'
+            API['make_darksoft'](path, data, ordered)
+            with ZipFile(path) as archive:
+                self.assertEqual(set(archive.namelist()), {
+                    'whpr/prom', 'whpr/fpga', 'whpr/srom', 'whpr/m1rom', 'whpr/vroma0', 'whpr/crom0',
+                })
+                self.assertEqual(archive.read('whpr/prom'), data['p1'] + data['p2'])
+                self.assertEqual(archive.read('whpr/srom'), b's1')
+                self.assertEqual(archive.read('whpr/m1rom'), b'm1')
+                self.assertEqual(archive.read('whpr/vroma0'), b'v1v2')
+                self.assertEqual(archive.read('whpr/crom0'), b'abABcdCDefEFghGH')
+                self.assertEqual(archive.read('whpr/fpga'), b'10')
+            data['p2'] += b'\x33' * M
+            previous = Path(work) / 'previous.zip'
+            with self.assertRaisesRegex(ValueError, 'compact 8 MiB'):
+                API['make_darksoft'](previous, data, ordered)
+            self.assertFalse(previous.exists())
 
 
 if __name__ == '__main__':

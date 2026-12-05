@@ -13,17 +13,22 @@ The terminal command applies the same patch.
 python WHPR_Patcher.py --apply /path/to/WHP.zip
 ```
 
-Keep `whpdm.zip` and `neogeo.xml` together for [MAME](../README.md#mame). For [NEO loaders](../README.md#neosd--geolith--mister), use `WHPR.neo`.
+| Target | File and installation |
+|---|---|
+| MAME AES and MVS | Keep `whpdm.zip` and `neogeo.xml` together. [Launch commands](../README.md#mame) |
+| NeoSD Pro | Copy `WHPR.neo` to the root of the FAT32 microSD card. [Terraonion manual](https://shop.terraonion.com/media/public/shop/products/manuals/NeoSD_PRO_AES_Manual.pdf#page=2) |
+| Darksoft MultiAES and MultiMVS | Enable Darksoft export, then copy the `whpr` folder from `WHPR_Darksoft.zip` to `games/` on the microSD card. [Darksoft guide](https://www.arcade-projects.com/threads/how-to-convert-files-to-work-with-neogeo-multi.24393/) |
+| BackBit Platinum MVS | Enable BackBit export, then extract the six files from `WHPR_BackBit.zip` to a game folder on the microSD card. [BackBit product specifications](https://store.backbit.io/product/backbit-platinum-mvs/) |
 
-## BackBit Platinum MVS
+## Flash cartridge exports
 
-Select **Include BackBit Platinum MVS export**, or add `--backbit` on the command line. The compact kit writes `OUT/WHPR_BackBit.zip` alongside the MAME and NEO files. Extract the six files into a game folder on the BackBit microSD card.
+Select **Include BackBit Platinum MVS export**, **Include Darksoft Neo Geo Multi export**, or both. The two checkboxes correspond to `--backbit` and `--darksoft` on the command line.
 
 ```sh
-python WHPR_Patcher.py --apply /path/to/WHP.zip --backbit
+python WHPR_Patcher.py --apply /path/to/WHP.zip --backbit --darksoft
 ```
 
-The compact kit fits the cartridge's 8 MiB PROM. The patcher also accepts earlier IPS kits for MAME and NEO. It rejects BackBit export for their 9 MiB program when NeoDecode's padding rule cannot reduce it. [BackBit product specifications](https://store.backbit.io/product/backbit-platinum-mvs/) · [Validation](../docs/PATCHER_VALIDATION.md#backbit-platinum-mvs)
+The compact kit uses an 8 MiB PROM and a 64 MiB C region. The Darksoft package includes the `fpga` setting `10`, which enables standard program banking and full sprite addressing. The patcher also accepts earlier IPS kits for MAME and NEO. [Validation](../docs/PATCHER_VALIDATION.md#cross-format-verification)
 
 ## Repository files
 
@@ -46,7 +51,7 @@ The compact kit fits the cartridge's 8 MiB PROM. The patcher also accepts earlie
 
 ## Validation
 
-See the [current release checksums](../docs/RELEASE_RESTORATION.md#zeus-saturn-and-mode-select-audio) and [IPS kit verification](../docs/PATCHER_VALIDATION.md).
+See the [compact kit checksums and test coverage](../docs/PATCHER_VALIDATION.md).
 
 ### SCB1 v2 validation
 

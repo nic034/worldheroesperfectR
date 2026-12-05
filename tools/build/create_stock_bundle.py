@@ -154,6 +154,8 @@ def build_release(base, stock, target, xml, output):
         'For MAME, keep whpdm.zip and neogeo.xml together and supply your own BIOS.\n'
         'For a compatible BackBit Platinum MVS build, enable BackBit export or add --backbit.\n'
         'Extract WHPR_BackBit.zip into a game folder on the BackBit microSD card.\n'
+        'For the compact Darksoft Neo Geo Multi build, enable Darksoft export or add --darksoft.\n'
+        'Extract the whpr folder from WHPR_Darksoft.zip into games on the Darksoft microSD card.\n'
     ).encode()
     with ZipFile(output, 'x') as kit:
         write_members(kit, [('base.zip', base_data), ('final.zip', final_data),
