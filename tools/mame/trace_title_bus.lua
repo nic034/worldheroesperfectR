@@ -5,7 +5,7 @@ return function(h)
   local limit=assert(tonumber(os.getenv("WHPR_TRACE_FRAMES") or "8000"))
   assert(limit>=1 and limit%1==0)
   local f=assert(io.open(out.."/title_bus.tsv","w"))
-  f:write("frame\ttime_s\tpc\tsr\top\taddress\tdata\tmask\n")
+  f:write("frame\ttime_s\tpc\tsr\top\taddress\tdata\tmask\tto_vblank_start\tto_vblank_end\n")
   local taps={}
   local screen=h.m.screens[":screen"]
   local function record(op,address,data,mask)
@@ -14,8 +14,8 @@ return function(h)
     if not ((pc>=0x230200 and pc<0x231000) or
             (pc>=0x4d7b8 and pc<0x4d840) or
             address==0x3c000c or address==0x2ffff0) then return end
-    f:write(string.format("%d\t%.12f\t%x\t%x\t%s\t%x\t%x\t%x\n",
-      screen.frame_number,h.m.time:as_double(),pc,h.cpu.state["SR"].value,op,address,data,mask))
+    f:write(string.format("%d\t%.12f\t%x\t%x\t%s\t%x\t%x\t%x\t%.12f\t%.12f\n",
+      screen.frame_number,h.m.time:as_double(),pc,h.cpu.state["SR"].value,op,address,data,mask,screen:time_until_vblank_start(),screen:time_until_vblank_end()))
   end
   local function watch(lo,hi,name,read)
     local cb=function(address,data,mask) record(read and "R" or "W",address,data,mask) end
@@ -44,7 +44,7 @@ return function(h)
     local active=scb3==0xf80e or (tag>>8)==0x57
     meta:write(string.format("%d\t%.12f\t%x\t%x\t%d\n",n,h.m.time:as_double(),tag,scb3,active and 1 or 0))
     if active or previous then
-      for s=1,381 do
+      for s=0,380 do
         local words={}
         if s>=355 and s<=374 then
           for i=0,27 do words[#words+1]=string.format("%04x",v:read(s*64+i)) end
