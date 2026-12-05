@@ -32,8 +32,20 @@ Use the reconstructed WHPR.neo only after matching the SHA-256 above. Record the
 4. If the logo is missing, collect an RTL trace with the same core revision: P bank selector writes at 0x2FFFF0; selector 1 reads in the 0x200000–0x2FFFFF CPU window; sprite slots 355–374, their SCB1 attributes and SCB2/3/4; palette banks F8/F9/FA; C-ROM tile fetches 0x18000–0x18117 and both data lanes. Compare with the MAME probe. A missing selector, wrong tile bytes or correct sprite data with absent rendered pixels point to different failure paths.
 5. For a regression comparison, record the older affected image's hash and run it using exactly the same core, BIOS and video settings.
 
+### Matched-frame analysis
+
+Install Pillow 9.1 or later. Name the phase-matched MiSTer captures title_0.png, title_1.png and title_2.png. Determine the same logo-only rectangle in each coordinate system, excluding credits and unrelated text. Supply actual crop coordinates and core revision.
+
+```sh
+python tools/mame/compare_mister_logo.py --neo logo-runtime/rom/WHPR.neo --mame-dir logo-runtime/aes-title --mister-dir mister-captures --mame-crop LEFT,TOP,RIGHT,BOTTOM --mister-crop LEFT,TOP,RIGHT,BOTTOM --core CORE_REVISION --bios unibios40 --sdram 128MiB --system aes --output logo-comparison
+```
+
+The comparator produces aligned logo crops, RGB difference images and luminance correlation/contrast metrics. Its provisional thresholds are diagnostic, not hardware acceptance limits. Even matching images cannot establish full startup, reset or transition coverage.
+
 A loader-only or ROM hash check cannot establish rendered title visibility. Mark MiSTer PASS only after the actual startup/transition captures or equivalent full video-path RTL execution demonstrate the expected logo. Keep the core revision and evidence with the result.
 
 ## Status
+
+The published ZIP was independently retrieved on 5 December 2026: its SHA-256 matched the pinned value, outer and inner ZIP member CRCs passed, both 24-component manifests were readable, all 19 base and 16 final IPS entries matched declared sizes and IPS headers, and the standalone patcher and both XML copies matched the packaged versions byte for byte. The full stock reconstruction and new runtime runner were not executed in this environment.
 
 The compact kit identity is documented in [PATCHER_VALIDATION.md](PATCHER_VALIDATION.md#backbit-platinum-mvs). The new automated runner is provided for execution with the required ROMs and emulator. No fresh MAME or physical MiSTer results are claimed by this document. The previously reported missing logo remains open pending this qualification.
