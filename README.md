@@ -58,6 +58,10 @@ python3 tools/build/export_rom.py build-stage/whpdm.zip build-stage/neogeo.xml n
 
 ## Validation
 
+Run the [published release audit](docs/PATCHER_VALIDATION.md#current-main-release-audit) on the checked-out commit. The ROM-free checks run on Windows and Linux CI; a complete reconstruction and MAME run require your own original WHP and BIOS archives.
+
+A successful file/export audit is not a hardware or visual qualification. The current compact release has known residual raster and sprite-list limitations.
+
 Floor lettering can shift during Death Match on Exploding Spike and Skinhead. The measurements below cover both AES and MVS.
 
 - [Mode selector input and Z80 audio tests](docs/MODE_SELECT_INPUT.md)
