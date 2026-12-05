@@ -1,0 +1,26 @@
+name: Title candidate static qualification
+on:
+  push:
+    branches: ['fix/title-hardware-compatibility']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install 68000 binutils
+        run: sudo apt-get update && sudo apt-get install -y binutils-m68k-linux-gnu
+      - name: Model and trace analyzer
+        run: |
+          python3 tools/mame/test_title_delta_model.py
+          python3 tools/mame/analyze_title_trace.py --selftest
+      - name: Assemble and link with a placeholder palette (not a playable ROM)
+        run: |
+          mkdir -p title-check
+          dd if=/dev/zero of=title-check/title_palette.bin bs=32 count=1
+          m68k-linux-gnu-as -m68000 -I title-check -o title-check/title.o src/asm/title.s
+          m68k-linux-gnu-ld -T src/asm/title.ld -o title-check/title.elf title-check/title.o
+          m68k-linux-gnu-size -A title-check/title.elf
+          m68k-linux-gnu-objdump -d title-check/title.elf

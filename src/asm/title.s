@@ -35,95 +35,151 @@ title_exit:
         .equ    TITLE_AGE_TAG,0x5700
         .equ    TITLE_CYCLE,128
         .equ    TITLE_BLANK_TILE,0x8000 | col 0, row 0 is opaque black
+| Explicit spacing: four idle NOPs before readdressing after a data
+| write (one in title_data plus three in title_addr). Reads get four
+| NOPs after selecting their address. Stream writes have >=16 cycles.
+        .macro title_addr value
+        nop
+        nop
+        nop
+        move.w  \value,(%a1)
+        .endm
+        .macro title_data value
+        move.w  \value,2(%a1)
+        nop
+        .endm
+        .macro title_read_wait
+        nop
+        nop
+        nop
+        nop
+        .endm
 title_logo:
         movem.l %d0-%d7/%a0-%a2,-(%sp)
         lea     0x3c0000,%a1
-        lea     logo_shine_palette(%pc),%a0
-        lea     0x401f00,%a2            | F8 bright, F9 glow, FA original
-        moveq   #47,%d0
-0:      move.w  (%a0)+,(%a2)+
-        dbra    %d0,0b
-| Remove only stock TM from FIX; approved artwork already includes its TM.
-        move.w  #0x73b0,(%a1)
-        move.w  #0x0520,2(%a1)
-        move.w  #0x73d0,(%a1)
-        move.w  #0x0520,2(%a1)
-| Use the last, undisplayed tile word of the first title sprite as a timer.
-| The stock title setup and title_clear hide the sprite before it is reused.
-        move.w  #0x8200+TITLE_FIRST_SPRITE,(%a1)
+        move.w  4(%a1),-(%sp)          | preserve caller's VRAM modulo
+        move.w  #1,4(%a1)
+| Stock title may rewrite these FIX words; keep their removal idempotent.
+        title_addr #0x73b0
+        title_data #0x0520
+        title_addr #0x73d0
+        title_data #0x0520
+        title_addr #0x8200+TITLE_FIRST_SPRITE
+        title_read_wait
         cmpi.w  #TITLE_GEOMETRY,(%a1)
-        bne.s   .Lage_start
-        move.w  #TITLE_AGE_SLOT,(%a1)
+        bne     .Linitialize
+        title_addr #TITLE_AGE_SLOT
+        title_read_wait
         move.w  (%a1),%d6
         move.w  %d6,%d5
         andi.w  #0xff00,%d5
         cmpi.w  #TITLE_AGE_TAG,%d5
-        bne.s   .Lage_start
+        bne     .Linitialize
         andi.w  #0xff,%d6
         addq.b  #1,%d6
-        bne.s   .Lage_store
-        move.w  #TITLE_CYCLE,%d6       | repeat the sweep without hiding the logo
-        bra.s   .Lage_store
-.Lage_start:
-        moveq   #0,%d6
-.Lage_store:
-        move.w  #TITLE_AGE_SLOT,(%a1)
-        move.w  %d6,%d5
-        ori.w   #TITLE_AGE_TAG,%d5
-        move.w  %d5,2(%a1)
-        movea.w %d6,%a0               | first cycle reveals the artwork
-| Move the light one column every three frames, diagonally across the tiles.
+        bne.s   .Lage_update
+        move.w  #TITLE_CYCLE,%d6
+.Lage_update:
+        movea.w %d6,%a0
         andi.l  #TITLE_CYCLE-1,%d6
+        beq     .Lstore               | both wraps are already all-normal
         divu.w  #3,%d6
-        lsl.w   #1,%d6                 | byte offset into the attribute table
-        subi.w  #14,%d6                | let the band enter from the left
-        lea     shine_attributes(%pc),%a2
+        swap    %d6
+        tst.w   %d6
+        bne     .Lstore               | phase unchanged: no tile writes
+        swap    %d6
+        lsl.w   #1,%d6
+        subi.w  #14,%d6
+| Each pair of adjacent rows shares an offset. Only offsets 0,2,8,12
+| change on a phase advance. All such pairs now contain visible art.
         move.w  #0x8000,%d2
         move.w  #TITLE_FIRST_SPRITE,%d3
-        move.w  #0,%d4
         moveq   #19,%d7
-4:      move.w  %d3,%d0
-        ori.w   #0x8000,%d0
-        move.w  %d0,(%a1)
-        move.w  #0x0fff,2(%a1)
-        move.w  %d3,%d0
-        ori.w   #0x8200,%d0
-        move.w  %d0,(%a1)
-        move.w  #TITLE_GEOMETRY,2(%a1)  | y=0, fourteen tiles, independent column
-        move.w  %d3,%d0
-        ori.w   #0x8400,%d0
-        move.w  %d0,(%a1)
-        move.w  %d4,2(%a1)
+.Ldelta_col:
         move.w  %d3,%d0
         lsl.w   #6,%d0
-        moveq   #13,%d1
-5:      move.w  %d1,%d5
-        andi.w  #14,%d5
-        add.w   %d6,%d5
-        move.w  %d0,(%a1)
+        move.w  %d6,%d5
+        addi.w  #12,%d5
+        moveq   #6,%d1
+.Ldelta_pair:
+        cmpi.w  #12,%d5
+        bhi.s   .Ldelta_next
+        move.w  #0xf910,%d4
         tst.w   %d5
-        bpl.s   .Ldraw_art
-        cmpa.w  #TITLE_CYCLE,%a0
-        bcc.s   .Ldraw_art
-        move.w  #TITLE_BLANK_TILE,2(%a1)
-        bra.s   .Ldraw_attr
-.Ldraw_art:
-        move.w  %d2,2(%a1)
-.Ldraw_attr:
-        addq.w  #1,%d0
-        move.w  %d0,(%a1)
-        cmpi.w  #10,%d5
-        bhi.s   6f
-        move.w  (%a2,%d5.w),2(%a1)
-        bra.s   7f
-6:      move.w  #0xfa10,2(%a1)
-7:      addq.w  #1,%d0
+        beq.s   .Ldelta_write
+        cmpi.w  #2,%d5
+        beq.s   .Ldelta_bright
+        cmpi.w  #8,%d5
+        beq.s   .Ldelta_write
+        cmpi.w  #12,%d5
+        bne.s   .Ldelta_next
+        move.w  #0xfa10,%d4
+        bra.s   .Ldelta_write
+.Ldelta_bright:
+        move.w  #0xf810,%d4
+.Ldelta_write:
+        title_addr %d0
+        title_data %d2
+        title_data %d4
         addq.w  #1,%d2
-        dbra    %d1,5b
+        title_data %d2
+        title_data %d4
+        subq.w  #1,%d2
+.Ldelta_next:
+        addq.w  #4,%d0
+        addq.w  #2,%d2
+        subq.w  #2,%d5
+        dbra    %d1,.Ldelta_pair
         subq.w  #2,%d6
         addq.w  #1,%d3
+        dbra    %d7,.Ldelta_col
+        bra     .Lstore
+.Linitialize:
+| Age zero has no visible art or glow. Initialize once instead of
+| rewriting palettes, geometry and every tile on every frame.
+        lea     logo_shine_palette(%pc),%a0
+        lea     0x401f00,%a2
+        moveq   #47,%d0
+.Lpalette:
+        move.w  (%a0)+,(%a2)+
+        dbra    %d0,.Lpalette
+        move.w  #TITLE_FIRST_SPRITE,%d3
+        moveq   #0,%d4
+        moveq   #19,%d7
+.Linit_col:
+        move.w  %d3,%d0
+        lsl.w   #6,%d0
+        title_addr %d0
+        moveq   #13,%d1
+.Linit_tile:
+        title_data #TITLE_BLANK_TILE
+        title_data #0xfa10
+        dbra    %d1,.Linit_tile
+        move.w  %d3,%d0
+        ori.w   #0x8000,%d0
+        title_addr %d0
+        title_data #0x0fff
+        move.w  %d3,%d0
+        ori.w   #0x8400,%d0
+        title_addr %d0
+        title_data %d4
+        move.w  %d3,%d0
+        ori.w   #0x8200,%d0
+        title_addr %d0
+        title_data #TITLE_GEOMETRY
+        addq.w  #1,%d3
         addi.w  #0x800,%d4
-        dbra    %d7,4b
+        dbra    %d7,.Linit_col
+        suba.l  %a0,%a0
+.Lstore:
+        move.w  %a0,%d6
+        ori.w   #TITLE_AGE_TAG,%d6
+        title_addr #TITLE_AGE_SLOT
+        title_data %d6
+        nop
+        nop
+        nop
+        move.w  (%sp)+,4(%a1)
         movem.l (%sp)+,%d0-%d7/%a0-%a2
         rts
         .even
@@ -132,16 +188,14 @@ title_clear:
         lea     0x3c0000,%a1
         move.w  #0x8200+TITLE_FIRST_SPRITE,%d0
         moveq   #19,%d1
-1:      move.w  %d0,(%a1)
-        move.w  #0,2(%a1)
+1:      title_addr %d0
+        title_data #0
         addq.w  #1,%d0
         dbra    %d1,1b
-        move.w  #TITLE_AGE_SLOT,(%a1)
-        move.w  #0,2(%a1)
+        title_addr #TITLE_AGE_SLOT
+        title_data #0
         movem.l (%sp)+,%d0-%d1/%a1
         rts
-shine_attributes:
-        .word   0xf910,0xf810,0xf810,0xf810,0xf910,0xf910
 | Match the colour indices in the approved title palette. Keep black
 | fixed so the reflection only changes the artwork.
 logo_shine_palette:
