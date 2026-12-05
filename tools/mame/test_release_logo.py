@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Audit the published compact kit and qualify the startup logo on MAME.
+
+MiSTer requires separate physical captures or RTL simulation.
+Never infer MiSTer success from MAME or the cartridge file alone.
+"""
+import argparse
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from zipfile import ZipFile
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPTS = Path(__file__).resolve().parent
+PATCHES = ROOT / 'patches'
+KIT_HASH = '7baebba3aeb8a85c34718fc87467611433608833f35e209d3037a46bdbf33cc9'
+NEO_HASH = '36dd8f6951c0624f9675b764256e33a295831492c3a8294f20637a46fc0ed2f2'
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def audit():
+    raw = (PATCHES / 'WHPR_IPS.zip').read_bytes()
+    require(sha(raw) == KIT_HASH, 'Unexpected kit revision; qualify its hashes first')
+    with ZipFile(io.BytesIO(raw)) as z:
+        require(z.testzip() is None and len(z.namelist()) == len(set(z.namelist())), 'Bad outer ZIP')
+        require(set(z.namelist()) == {'base.zip', 'final.zip', 'release.json',
+                                     'WHPR_Patcher.py', 'neogeo.xml', 'README.txt'}, 'Unexpected kit members')
+        for name in ('WHPR_Patcher.py', 'neogeo.xml'):
+            require(z.read(name) == (PATCHES / name).read_bytes(), 'Bundled copy differs: ' + name)
+        meta = json.loads(z.read('release.json'))
+        require(meta['neo_sha256'] == NEO_HASH, 'Unexpected NEO identity')
+        for stage in ('base', 'final'):
+            payload = z.read(stage + '.zip')
+            require(sha(payload) == meta[stage + '_sha256'], 'Stage digest mismatch: ' + stage)
+            with ZipFile(io.BytesIO(payload)) as inner:
+                require(inner.testzip() is None and len(inner.namelist()) == len(set(inner.namelist())), 'Bad stage ZIP')
+                manifest = json.loads(inner.read('manifeste.json'))
+                require(len(manifest) == len({e['cible'] for e in manifest}) == 24, 'Manifest component count')
+                for e in manifest:
+                    if e['ips'] is not None:
+                        p = inner.read(e['ips'])
+                        require(len(p) == e['ips_taille'] and p.startswith(b'PATCH'), 'Bad IPS: ' + e['ips'])
+                if stage == 'final':
+                    require(inner.read('neogeo.xml') == z.read('neogeo.xml'), 'Final XML mismatch')
+                    roms = ET.fromstring(z.read('neogeo.xml')).findall('.//rom')
+                    xml = {r.attrib['name']: (int(r.attrib['size'], 0), r.attrib['crc'], r.attrib['sha1']) for r in roms}
+                    require(len(roms) == len(xml) == 24, 'XML component count')
+                    require(xml == {e['cible']: (e['cible_taille'], e['cible_crc32'], e['cible_sha1']) for e in manifest}, 'Final manifest/XML mismatch')
+    return {'kit_sha256': sha(raw), 'expected_neo_sha256': NEO_HASH, 'status': 'PASS'}
+
+
+def run(command, path, env, timeout):
+    path.mkdir(parents=True, exist_ok=True)
+    with (path / 'run.log').open('w', encoding='utf-8') as log:
+        subprocess.run(command, cwd=path, env=env, stdout=log, stderr=subprocess.STDOUT,
+                       timeout=timeout, check=True)
+    log = (path / 'run.log').read_text(encoding='utf-8', errors='replace')
+    require('[LUA ERROR]' not in log and 'Error running autoboot script' not in log, 'Lua error: ' + str(path))
+    return log
+
+
+def qualify(args, report):
+    sys.path.insert(0, str(PATCHES))
+    import WHPR_Patcher as patcher
+    rom = args.output / 'rom'
+    patcher.patch_rom(args.stock.resolve(), pack=PATCHES / 'WHPR_IPS.zip', output=rom,
+                      backbit=True, darksoft=True)
+    require(sha((rom / 'WHPR.neo').read_bytes()) == NEO_HASH, 'Reconstructed NEO mismatch')
+    report['reconstruction'] = 'PASS'
+    subprocess.run([sys.executable, str(ROOT / 'tools/build/verify_exports.py'), str(rom)],
+                   check=True, timeout=args.timeout)
+    report['exports'] = 'PASS'
+    executable = shutil.which(args.mame)
+    require(executable, 'MAME executable not found')
+    executable = str(Path(executable).resolve())
+    env0 = {k: v for k, v in os.environ.items() if not k.startswith('WHPR_') and k not in ('OUT', 'TILES', 'DRIVE_SCRIPT', 'MODE')}
+    version = subprocess.check_output([executable, '-version'], text=True).strip()
+    report['mame_version'] = version
+    report['mame'] = {}
+    for system, bios in [('aes', 'unibios40'), ('neogeo', 'euro')]:
+        cmd = [executable, system, '-bios', bios] + (['-cart', 'whpdm'] if system == 'aes' else ['whpdm'])
+        cmd += ['-hashpath', str(rom), '-rompath', f'{rom};{args.bios_dir.resolve()}',
+                '-noreadconfig', '-noautosave', '-skip_gameinfo', '-video', 'none',
+                '-sound', 'none', '-nothrottle', '-autoboot_delay', '0', '-seconds_to_run', '145']
+        for case in ('banks', 'title', 'normal', 'deathmatch'):
+            path = args.output / (system + '-' + case)
+            env = dict(env0, OUT=str(path))
+            if case == 'banks':
+                script = SCRIPTS / 'verify_bank_windows.lua'
+                env['WHPR_BANK_NEO'] = str(rom / 'WHPR.neo')
+            else:
+                script = SCRIPTS / 'drive.lua'
+                env['DRIVE_SCRIPT'] = str(SCRIPTS / ('test_title.lua' if case == 'title' else 'test_start.lua'))
+                env['MODE'] = str(int(case == 'deathmatch'))
+            log = run(cmd + ['-autoboot_script', str(script)], path, env, args.timeout)
+            if case == 'banks':
+                require('WHPR_RESULT bank_windows PASS' in log, 'Bank audit failed: ' + system)
+            elif case == 'title':
+                m = re.search(r'TITLE_RESULT normal=(\d+) reveal=(\d+) shine=(\d+) errors=(\d+) appearances=(\d+) leakage=(\d+)', log)
+                require(m, 'Missing title result: ' + system)
+                normal, reveal, shine, errors, appearances, leakage = map(int, m.groups())
+                require(min(normal, reveal, shine) > 0 and appearances >= 2 and errors == leakage == 0,
+                        'Title sequence failed: ' + system)
+                require(all((path / f'title_{i}.png').stat().st_size > 0 for i in range(3)), 'Missing title captures')
+            else:
+                require(re.search(r'START_RESULT .*fightframes=\d+ leakage=0 PASS', log), 'Startup failed: ' + str(path))
+            report['mame'][system + '-' + case] = 'PASS'
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, required=True, help='New evidence directory')
+    parser.add_argument('--stock', type=Path, help='Original WHP.zip; omit for artifact audit only')
+    parser.add_argument('--bios-dir', type=Path, help='Directory containing user-supplied Neo Geo BIOS')
+    parser.add_argument('--mame', default='mame')
+    parser.add_argument('--timeout', type=int, default=240)
+    args = parser.parse_args()
+    if args.stock and not args.bios_dir:
+        parser.error('--bios-dir is required for runtime checks')
+    args.output = args.output.resolve()
+    args.output.mkdir(parents=True, exist_ok=False)
+    report = {'artifact': 'NOT RUN', 'reconstruction': 'NOT RUN', 'exports': 'NOT RUN',
+              'mame': 'NOT RUN', 'mister': 'NOT RUN - physical capture or RTL required'}
+    try:
+        report['artifact'] = audit()
+        if args.stock:
+            qualify(args, report)
+    except Exception as exc:
+        report['error'] = str(exc)
+        raise
+    finally:
+        (args.output / 'results.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+        print(json.dumps(report, indent=2))
+
+
+if __name__ == '__main__':
+    main()
