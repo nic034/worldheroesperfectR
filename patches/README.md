@@ -51,7 +51,7 @@ The compact kit uses an 8 MiB PROM and a 64 MiB C region. The Darksoft package i
 
 ## Validation
 
-See the [compact kit checksums and test coverage](../docs/PATCHER_VALIDATION.md).
+See the [compact kit checksums and test coverage](../docs/PATCHER_VALIDATION.md). For a reported missing startup logo on MiSTer, use the [current compact release startup bench](../docs/STARTUP_LOGO_VALIDATION.md). The earlier SCB1 v2 report below does not establish title visibility on the current MiSTer core.
 
 ### SCB1 v2 validation
 
