@@ -1,6 +1,6 @@
 # Stock-ROM patcher validation history
 
-Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [installation guide](../patches/README.md). Current and historical fingerprints are recorded in [release restoration](RELEASE_RESTORATION.md).
+Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [installation guide](../patches/README.md). Current compact fingerprints are listed below; older fingerprints are recorded in [release restoration](RELEASE_RESTORATION.md). The [startup logo qualification bench](STARTUP_LOGO_VALIDATION.md) pins the compact IPS and NEO hashes and separates MAME from MiSTer rendering evidence.
 
 ## BackBit Platinum MVS
 
