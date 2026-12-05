@@ -37,7 +37,7 @@ def build(base, xml, output):
     base_data=Path(base).read_bytes()
     if hashlib.sha256(base_data).hexdigest()!=BASE_SHA:
         raise ValueError('Use the original private stock-base IPS archive matching BASE_SHA')
-    data=Path(xml).read_bytes(); parts=recipe_parts(); entries=[]; files=[]
+    data=patcher.standard_mame_xml(Path(xml).read_bytes()); parts=recipe_parts(); entries=[]; files=[]
     for r in ET.fromstring(data).iter('rom'):
         name=r.get('name'); key=name.split('.')[1]; size=int(r.get('size'),0); slices=parts[key]; n=sum(p[2] for p in slices)
         e={'cible':name,'cible_taille':size,'cible_crc32':r.get('crc'),'cible_sha1':r.get('sha1'),'source':'source-parts','ips':None,'source_parts':slices}
@@ -95,6 +95,7 @@ def build_release(base, stock, target, xml, output):
 
     xml_data = xml.read_bytes()
     identities, ordered = patcher.layout(xml_data)
+    xml_data = patcher.standard_mame_xml(xml_data)
     with ZipFile(stock) as stock_zip, ZipFile(io.BytesIO(base_data)) as base_zip:
         intermediate = patcher.stock_stage(stock_zip, base_zip, report=lambda message: None)
     with ZipFile(target) as target_zip:

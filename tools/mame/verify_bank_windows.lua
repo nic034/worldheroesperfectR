@@ -10,19 +10,20 @@ assert(#program == size)
 local mem = manager.machine.devices[":maincpu"].spaces["program"]
 
 local function compare(label, base, expected, first)
-  for offset = first, bank_size - 1 do
-    local actual = mem:read_u8(base + offset)
-    local value = program:byte(expected + (offset ~ 1) + 1)
+  for offset = first, bank_size - 1, 2 do
+    local actual = mem:read_u16(base + offset)
+    local value = string.unpack("<I2", program, expected + offset + 1)
     if actual ~= value then
-      error(string.format("%s +%06x: expected %02x, got %02x", label, offset, value, actual))
+      error(string.format("%s +%06x: expected %04x, got %04x", label, offset, value, actual))
     end
   end
   print(string.format("BANK %s %d bytes OK", label, bank_size - first))
 end
 
-local ran = false
+local frames, ran = 0, false
 emu.register_frame_done(function()
-  if ran then return end
+  frames = frames + 1
+  if frames < 500 or ran then return end -- let the BIOS install the MVS cart's bank handler
   ran = true
   local ok, err = pcall(function()
     compare("fixed", 0x000000, 0, 0x80) -- BIOS overlay for the first 128 bytes

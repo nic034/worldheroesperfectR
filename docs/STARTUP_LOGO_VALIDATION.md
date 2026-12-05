@@ -11,6 +11,8 @@ The merge at `3fba95d6aa4425f7be8846f40912f336fb76740c` publishes the 8 MiB comp
 
 The compact builder copies the first 1 MiB of the old P2 unchanged and replaces the Death Match banks that follow it. The title code and palettes reside in selector 1, and its C-ROM data is retained. The historical MAME title test does not qualify the current image on MiSTer hardware.
 
+The runner also accepts the [stage banking candidate](PATCHER_VALIDATION.md#death-match-stage-banking). Use the SHA-256 recorded for the revision being compared.
+
 ## Repeatable automated bench
 
 Run from the repository root with Python 3.9 or later.
@@ -21,6 +23,14 @@ python tools/mame/test_release_logo.py --stock /path/WHP.zip --bios-dir /path/bi
 ```
 
 The second command requires MAME (the baseline is 0.276), the authentic original WHP archive and user-supplied Neo Geo BIOS archives. Use a new output directory per run. It reconstructs the exact NEO, checks all 24 components and verifies the optional Darksoft and BackBit exports. Separate MAME AES/UniBIOS 4.0 and MVS/Europe runs test the fixed and seven switchable program windows, two attract-mode title appearances, reveal/highlight/settled frames, SCB1/2/3/4 values and cleanup, then real input transitions to NORMAL and Death Match. The bench preserves logs and PNGs and reports failures in results.json. The artifact-only run does not execute the game.
+
+## MVS cold boot
+
+The MAME 0.276 MVS trace captured selector 1 written as a word to `$2FFFF0` at frame 2,533. The 68000 then read `$0A02` at `$230200`, which matches the fixed P ROM, where it should have fetched the title entry opcode `$48E7`. The next instruction triggered the illegal-instruction vector at `$230204` and the Europe BIOS restarted its RAM test. The watchdog was serviced throughout the incident.
+
+The MAME 0.276 cartridge slot loader sets `m_type` when the software list provides a `slot` feature. That version's slot object leaves the member uninitialized otherwise, and the MVS driver uses it to choose cartridge memory handlers. The list now explicitly selects the standard cartridge with `<feature name="slot" value="rom" />`. [Slot loader](https://raw.githubusercontent.com/mamedev/mame/mame0276/src/devices/bus/neogeo/slot.cpp) · [Slot class](https://raw.githubusercontent.com/mamedev/mame/mame0276/src/devices/bus/neogeo/slot.h) · [MVS driver](https://raw.githubusercontent.com/mamedev/mame/mame0276/src/mame/neogeo/neogeo.cpp)
+
+With the same candidate ROM bytes and a fresh MAME process and NVRAM for each start, the short mapping probe saw the fixed ROM in the title window in 2 of 12 runs without the declaration. All 12 with the declaration fetched the title opcode and returned to selector 0. Six further cold starts per build passed on the candidate and the earlier banking reference with the declaration, alternating NORMAL and Death Match. The repackaged kit passed all eight runtime checks in the AES/UniBIOS 4.0 and MVS/Europe bench. This correction applies to the MAME software list. The [kit and NEO fingerprints](PATCHER_VALIDATION.md#mame-cold-boot-software-list) identify the corresponding outputs.
 
 ## MiSTer core and hardware analysis
 
@@ -44,8 +54,8 @@ The comparator produces aligned logo crops, RGB difference images and luminance 
 
 A loader-only or ROM hash check cannot establish rendered title visibility. Mark MiSTer PASS only after the actual startup/transition captures or equivalent full video-path RTL execution demonstrate the expected logo. Keep the core revision and evidence with the result.
 
-## Status
+## Original compact release audit
 
 The published ZIP was independently retrieved on 5 December 2026: its SHA-256 matched the pinned value, outer and inner ZIP member CRCs passed, both 24-component manifests were readable, all 19 base and 16 final IPS entries matched declared sizes and IPS headers, and the standalone patcher and both XML copies matched the packaged versions byte for byte. The full stock reconstruction and new runtime runner were not executed in this environment.
 
-The compact kit identity is documented in [PATCHER_VALIDATION.md](PATCHER_VALIDATION.md#backbit-platinum-mvs). The new automated runner is provided for execution with the required ROMs and emulator. No fresh MAME or physical MiSTer results are claimed by this document. The previously reported missing logo remains open pending this qualification.
+The [compact kit identity](PATCHER_VALIDATION.md#backbit-platinum-mvs) documents the artifact used for that audit. Physical MiSTer qualification remains open.

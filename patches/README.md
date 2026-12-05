@@ -58,3 +58,7 @@ See the [compact kit checksums and test coverage](../docs/PATCHER_VALIDATION.md)
 ### SCB1 v2 validation
 
 The [SCB1 v2 report](../docs/RELEASE_RESTORATION.md#scb1-v2-raster-release) covers the MAME and MiSTer bench. Physical render and audio testing remain open.
+
+For this revision's 8 MiB program map and stage banking results, see the [validation notes](../docs/PATCHER_VALIDATION.md#death-match-stage-banking).
+
+Use the emitted `neogeo.xml` with MAME. It declares the standard `rom` cartridge slot. This fixes repeat BIOS resets seen on MVS cold boots with MAME 0.276 and older software lists. [Trace and qualification](../docs/STARTUP_LOGO_VALIDATION.md#mvs-cold-boot)

@@ -1,4 +1,9 @@
 -- generic harness: DRIVE_SCRIPT is a lua file returning a function(h) that receives helper api and schedules events
+-- MAME runs the autoboot script again after a soft reset. Its existing Lua
+-- callbacks survive the reset and must keep ownership of the input ports.
+if _G.whpr_drive_started then return end
+_G.whpr_drive_started = true
+
 local m = manager.machine
 local frame = 0
 local sched = {}   -- {frame=, fn=}

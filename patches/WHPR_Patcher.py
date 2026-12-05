@@ -25,6 +25,7 @@ BACKBIT_NAME = 'WHPR_BackBit.zip'
 DARKSOFT_NAME = 'WHPR_Darksoft.zip'
 BACKBIT_PROM_LIMIT = 8 * M
 BACKBIT_PAGE = 0x20000
+MAME_XML_HEADER = b'<?xml version="1.0"?>\n<!DOCTYPE softwarelist SYSTEM "softwarelist.dtd">\n'
 
 
 def require(ok, message):
@@ -115,6 +116,9 @@ def layout(xml):
     require(root.tag == 'softwarelist' and root.get('name') == 'neogeo' and len(software) == 1 and software[0].get('name') == 'whpdm', 'Invalid MAME software list')
     parts = software[0].findall('part')
     require(len(parts)==1 and parts[0].get('interface')=='neo_cart', 'Invalid cart part')
+    slots = parts[0].findall("feature[@name='slot']")
+    require(not slots or (len(slots) == 1 and slots[0].get('value') == 'rom'),
+            'WHP R requires the standard Neo Geo cartridge slot (rom)')
     areas = parts[0].findall('dataarea')
     require(len(areas)==5,'Unexpected XML regions')
     program_size = int(areas[0].get('size'),0)
@@ -290,11 +294,15 @@ NEOSD_TEST_NEO_SHA256 = 'bf437eeb5ce898e7f6bf9f157eabb8c749b4be65f352a2bc7ba7b95
 ZEUS_SATURN_P2 = (7340032, 'fe528bbf', '9c2fdaecacafd35afba279e0369eee25e2b1653b')
 ZEUS_SATURN_NEO_SHA256 = '58d334a3dd81bc7338c12a932d884976101185f967f69408e7b25340b27ffc6a'
 COMPACT_P1 = (2097152, '4cd5620d', '4696c2c8d3286baa0ac5a949c4199e4f7dfbd218')
+STAGE_BANKING_P1 = (2097152, 'f4463ef8', '38de2337ab71aa42b252844db062f59248c34a70')
+COMPACT_P2 = (6291456, '2c1f80cc', '124b236d7488059a84bd7b6d04a88b0d8256fb40')
 COMPACT_RELEASES = {
-    (6291456, '48fc34f7', 'ad6fef4f2b883e266844a44573edaaa097049f27'):
+    (COMPACT_P1, (6291456, '48fc34f7', 'ad6fef4f2b883e266844a44573edaaa097049f27')):
         '8709c0d43a9f5df62a9591806870e094355f989fb1b85948da18e0556e0beeb8',
-    (6291456, '2c1f80cc', '124b236d7488059a84bd7b6d04a88b0d8256fb40'):
+    (COMPACT_P1, COMPACT_P2):
         '36dd8f6951c0624f9675b764256e33a295831492c3a8294f20637a46fc0ed2f2',
+    (STAGE_BANKING_P1, COMPACT_P2):
+        'ccdf8dc6a7bc97bcb2646d74c0e4e70a9d3b16ebff330becd7f8e30b0eaa4642',
 }
 RELEASE_P1_IPS = bytes.fromhex('5041544348010c000001b9010c0100014e010c02000104010c040001de010c050001d704d7de00013904d7df00011004d7e000011004d7e100010004d7e200018804d7e30001fd04d7e500010c04d7e600016304d7e700010004d7e800010404d7e900016304d7ea00013c04d7eb00011004d7ec00016304d7ed00010004d7ee00017504d7ef00014e07945200010c07948200010c0794b200010c0794e400010c0829160001090a93be0001040af8e100010c0c4d0e0001050d5e5c00011a454f46')
 
@@ -320,10 +328,11 @@ def enforce_release(pack, result, xml, metadata, report):
         xml = xml.replace(OLD_P1[1].encode(), RESTORED_P1[1].encode()).replace(OLD_P1[2].encode(), RESTORED_P1[2].encode())
         require(identity(result['whpr-p1.p1']) == RESTORED_P1, 'Release P1 verification failed')
         report(f'Release update: seven P1 corrections restored (31 bytes, {patch_source}).')
-    if identity(result['whpr-p1.p1']) == COMPACT_P1:
-        neo_hash = COMPACT_RELEASES.get(identity(result['whpr-p2.p2']))
+    final_p1 = identity(result['whpr-p1.p1'])
+    if final_p1 in (COMPACT_P1, STAGE_BANKING_P1):
+        neo_hash = COMPACT_RELEASES.get((final_p1, identity(result['whpr-p2.p2'])))
         require(neo_hash is not None, 'Compact P2 verification failed')
-        revision = 'Compact banking'
+        revision = 'Compact banking with IRQ-safe stage loading' if final_p1 == STAGE_BANKING_P1 else 'Compact banking'
     elif identity(result['whpr-p1.p1']) == NEOSD_TEST_P1:
         p2 = identity(result['whpr-p2.p2'])
         if p2 == ZEUS_SATURN_P2:
@@ -346,6 +355,16 @@ def enforce_release(pack, result, xml, metadata, report):
             'Release XML/component mismatch')
     report(f'Release: {revision}.')
     return result, xml, ordered, neo_hash
+
+
+def standard_mame_xml(xml):
+    root = ET.fromstring(xml)
+    cart = root.find("./software[@name='whpdm']/part")
+    if cart.find("feature[@name='slot']") is not None:
+        return xml
+    cart.insert(0, ET.Element('feature', name='slot', value='rom'))
+    ET.indent(root)
+    return MAME_XML_HEADER + ET.tostring(root, encoding='utf-8') + b'\n'
 
 
 def patch_rom(source, pack=PACK, output=OUT, report=print, *, backbit=False, darksoft=False):
@@ -381,7 +400,7 @@ def patch_rom(source, pack=PACK, output=OUT, report=print, *, backbit=False, dar
                     for n,b in result.items():z.writestr(n,b)
                 with ZipFile(temp/'whpdm.zip') as z:
                     require(z.testzip() is None and all(z.read(n)==b for n,b in result.items()),'ZIP round-trip failed')
-                (temp/'neogeo.xml').write_bytes(xml)
+                (temp/'neogeo.xml').write_bytes(standard_mame_xml(xml))
                 make_neo(temp/'WHPR.neo',result,ordered,neo_hash)
             created=[]
             try:
