@@ -120,9 +120,31 @@ The `contact` style in `frame_probe.lua` approaches a defender with A/B/C/D inpu
 | AES, P1 attacks on Jungle `0x18` | 19/19 | 10,906 | 72 | 13 |
 | MVS, P2 attacks on Exploding Spike `0x17` | 19/19 | 10,906 | 133 | 19 |
 
-All 38 paired `frames.csv` files and the ordered damage events match the 9 MiB reference. The 205 logged events include 167 with fighter attack IDs. Each route recorded at least one such event. Nine starts on MVS were replayed with a shifted opening input schedule before the fight. The selection, mode and expected stage window were confirmed before accepting those traces. This checks both player positions across the recorded routes, with complete attacker coverage against the selected defenders. The full roster-by-roster matrix and move-specific throws and projectiles still require dedicated scenarios.
+All 38 paired `frames.csv` files and the ordered damage events match the 9 MiB reference. The 205 logged events include 167 with fighter attack IDs. Each route recorded at least one such event. Nine starts on MVS were replayed with a shifted opening input schedule before the fight. The selection, mode and expected stage window were confirmed before accepting those traces. This checks both player positions across the recorded routes, with complete attacker coverage against the selected defenders. The full roster-by-roster matrix remains open.
 
 For example, set `WHPR_STYLE=contact WHPR_MODE=dm WHPR_FRAMES=575 WHPR_CHAR=18 WHPR_TARGET=2 WHPR_SIDE=2 STAGE=17` and `OUT` to a new directory. Launch `drive.lua` with `DRIVE_SCRIPT` pointing to `tools/mame/frame_probe.lua`. Require `FIGHT_WINDOW mode=1 stage=17 bank=4` and 574 rows after the CSV header. On AES use `WHPR_SIDE=1 STAGE=18`, which loads bank 5 on the reference and bank 4 on the compact build.
+
+### Son Gokuu throw and Hanzou projectile
+
+`test_contacts.py` runs five controller replays per system against both builds. Son Gokuu faces Hanzou in neutral and crouching guard. Hanzou fires at Muscle Power in neutral, crouching guard and while Muscle Power holds back to retreat. The fixture selects fighters and arena. All contacts and results come from execution of the game.
+
+| Deathmatch profile | Matching pairs | Throw finishes in neutral / guard | Projectile hits in neutral / crouching guard / retreat |
+|---|---:|---:|---:|
+| AES, P1 on Jungle `0x18` | 5/5 | 1 / 2 | 5 / 5 / 6 |
+| MVS, P2 on Exploding Spike `0x17` | 5/5 | 2 / 2 | 9 / 9 / 9 |
+
+Across 7,190 combat frames, 73 contact records and 61 damage records per build, all traces match after aligning fight starts and mapping the two relocated Deathmatch trap handlers. The throw check pairs attack `094d` with its player-source write at `04bc18` and verifies the defender's input, held reaction `fa` and subsequent state `aa`. In the guard replays, the first throw removed 22 life on both systems. An additional compact control built by restoring the original bytes at both offsets in `tools/build/apply_gokuu.py` block-flagged all five observed throw finishes, each for 1 life, and transitioned to `3c`. The control confirms the guard fix is active and survives compact banking.
+
+Hanzou's attack `00d6` reaches the defender through `04dcbc` from the projectile handler `04e15a`. In all guard and retreat hits it cost 1 life. Players were up to 119.16 px apart at impact, with the projectile itself 16.56 to 23.59 px from the defender. In a separate solo AES Jungle replay of the compact kit, the previously investigated `05cb` and `05cc` codes also came through `04dcbc`, using object handler `0546b0`. One `05cb` hit occurred with players 100.04 px apart and the object 29.66 px from the target. Rectangle overlap and matched-build replays of those two attack codes remain open.
+
+Run with MAME 0.276 and the BIOS sets used above.
+
+```sh
+python tools/mame/test_contacts.py --reference reference-mame --compact compact-mame \
+  --bios-dir bios --output contact-replays
+```
+
+Both input folders contain `whpdm.zip` and the matching `neogeo.xml`. For the optional negative control, restore the original CPU-order bytes in P1, retaining its word-swapped MAME encoding. Update the P1 CRC and SHA-1 in the control's XML and pass its folder with `--guard-control`.
 
 ### Live scanline lists
 

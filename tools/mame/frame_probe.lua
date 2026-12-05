@@ -16,6 +16,12 @@ return function(h)
  local ref = os.getenv('REF') == '1'
  local dm = os.getenv('WHPR_MODE') == 'dm'
  local style = os.getenv('WHPR_STYLE') or 'ryoko'
+ local defense = os.getenv('WHPR_DEFENSE') or 'neutral'
+ local special = style == 'normal_throw' or style == 'projectile'
+ if special then
+  assert(defense == 'neutral' or defense == 'guard' or defense == 'retreat',
+      'WHPR_DEFENSE must be neutral, guard or retreat')
+ end
  local contact_buttons = {'A', 'B', 'C', 'D'}
  local period = tonumber(os.getenv('WHPR_PERIOD') or '28')
  local frames = tonumber(os.getenv('WHPR_FRAMES') or '900')
@@ -122,6 +128,27 @@ return function(h)
  for _, key in ipairs({'Left','Right','Up','Down','A','B','C','D'}) do
   set(j1, 1, key, false)
   set(j2, 2, key, false)
+ end
+ if special then
+  local direction = right and 'Right' or 'Left'
+  local pulse = t % 80
+  if defense ~= 'neutral' and (style == 'projectile' or t >= 50) then
+   set(j2, 2, direction, true)
+   set(j2, 2, 'Down', defense == 'guard')
+  end
+  if style == 'normal_throw' then
+   local press = pulse >= 52 and pulse < 54
+   local back = right and 'Left' or 'Right'
+   local reverse = press and t // 80 % 2 == 1
+   set(j1, 1, reverse and back or direction, true)
+   set(j1, 1, 'A', press)
+   set(j1, 1, 'B', press)
+  else
+   set(j1, 1, 'Down', pulse < 8)
+   set(j1, 1, direction, pulse >= 4 and pulse < 12)
+   set(j1, 1, 'A', pulse >= 8 and pulse < 12)
+  end
+  return
  end
  if style == 'contact' then
   -- The attacker's forward direction is also the defender's retreat direction.
