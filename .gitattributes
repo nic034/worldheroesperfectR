@@ -1,0 +1,4 @@
+# Preserve the exact published bytes of files duplicated inside WHPR_IPS.zip.
+/patches/WHPR_Patcher.py -text
+/patches/neogeo.xml -text
+/patches/WHPR_IPS.zip binary
