@@ -62,7 +62,7 @@ The [C-ROM bench](CROM_DEATHMATCH_BENCH.md) passed 76 MAME executions, with 346 
 
 ## SCB1 v2 raster release
 
-The current kit integrates SCB1 v2 into the P2 delta in `final.zip`. The regular stock-ROM patcher generates the matching MAME software set and the same NEO checked on the MiSTer loader and RTL bench.
+This historical 9 MiB kit integrates SCB1 v2 into the P2 delta in `final.zip`. Its stock-ROM patcher generates the matching MAME software set and the same NEO checked on the MiSTer loader and RTL bench. The current 8 MiB compact kit is documented in [PATCHER_VALIDATION.md](PATCHER_VALIDATION.md#backbit-platinum-mvs); its rendered startup logo on MiSTer requires [separate qualification](STARTUP_LOGO_VALIDATION.md).
 
 | File or component | Algorithm | Digest |
 |---|---|---|
