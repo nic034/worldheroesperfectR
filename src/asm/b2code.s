@@ -807,7 +807,7 @@ B2_STAGE:
 2:      move.b  %d0,(0x10b005-0x108000)(%a6)
         subi.b  #0x15,%d0
         ext.w   %d0
-        move.b  banktab(%pc,%d0.w),%d0  | banque DM du stage (2 à 7)
+        move.b  banktab(%pc,%d0.w),%d0  | banque DM du stage
         rts
 banktab: .incbin "banktab.bin"
         .even
@@ -1301,7 +1301,7 @@ snd_wh2:
 sndtab: .incbin "sndtab.bin"
         .even
         .ifndef RASTER_SAFE_RETURNS
-        .if     ID0 == 0x18
+        .if     RASTER_COMPRESSED
 | SCB1 v2 also handles the compressed column routine in the Jungle bank.
 | The table covers 0xC52C-0xC579. Kinds match rsaddr: address set by the
 | next instruction, D2 alone, or D2 + 2*(D3-D0) + 0/1/2.
@@ -1500,13 +1500,13 @@ rsaddr: swap    %d1
         subi.l  #0xc39a-0xbba2,%d0
         cmpi.l  #0xc47a-0xc39a,%d0
         bcc.s   .Lrslow_return
-        .if     ID0 == 0x18
+        .if     RASTER_COMPRESSED
         lea     rsoffc39a(%pc),%a0
 .Lrslow_classify:
         .endif
         move.l  %d1,-(%sp)
         move.w  6(%sp),%d1              | D0 de la boucle, avant les sauvegardes D1, D0 et A0
-        .if     ID0 != 0x18
+        .if     RASTER_COMPRESSED == 0
         lea     rsoffc39a(%pc),%a0
         .endif
         bsr.w   .Lrsdecode
@@ -1528,15 +1528,29 @@ rsaddr: swap    %d1
 .Lrslow_return:
         cmpi.l  #0xfa14-0xc39a,%d0
         beq.s   1f
-        .if     ID0 == 0x18
+        .if     RASTER_COMPRESSED
         bra.w   .Lrslow_compressed
         .endif
 .Lrslow_skip:
         jmp     0x10ea80+(rskip-rirq)
 1:      moveq   #-2,%d0
         bra.s   .Lrslow_apply
-        .if     ID0 == 0x18
+        .if     RASTER_COMPRESSED
 .Lrslow_compressed_offset:
         .word   .Lrslow_compressed_table-.
         .endif
+        .endif
+
+        .if     SHARED_FIRE
+        .section .fire_lookup,"ax"
+| A2 pointe sur les deux bornes et les deux pointeurs de boîte.
+        cmp.w   (%a2)+,%d7
+        bcs.s   1f
+        cmp.w   (%a2)+,%d7
+        bhi.s   2f
+        movea.l (%a2),%a2
+        rts
+1:      addq.l  #2,%a2
+2:      movea.l 4(%a2),%a2
+        rts
         .endif

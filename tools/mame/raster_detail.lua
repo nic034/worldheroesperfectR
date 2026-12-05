@@ -12,6 +12,9 @@ local RELOAD_PC = 0x10e932
 return function(h)
   local mem, cpu = h.mem, h.cpu
   local stage = assert(tonumber(assert(os.getenv('S')), 16))
+  local packed_palettes = os.getenv('WHPR_PACKED_PALETTES') == '1'
+  local first_packed_palette = ({[0x17] = 0xcd, [0x18] = 0xd0})[stage]
+  local reserved_palette_writes = 0
   if _G.whpr_raster_run then
     _G.whpr_raster_run.reset = true
     h.m:exit()
@@ -116,9 +119,17 @@ return function(h)
   taps[2] = mem:install_write_tap(0x3c0000, 0x3c0001, 'detail_address', function()
     resume_access('address', cpu.state.CURPC.value)
   end)
-  taps[3] = mem:install_write_tap(0x3c0002, 0x3c0003, 'detail_data', function()
+  taps[3] = mem:install_write_tap(0x3c0002, 0x3c0003, 'detail_data', function(_, data, mask)
     local pc = cpu.state.CURPC.value
     resume_access('write', pc)
+    if packed_palettes and first_packed_palette and (mask & 0xff00) ~= 0 then
+      local attr, palette = address:read(0), (data >> 8) & 0xff
+      if attr < 0x8000 and attr % 2 == 1
+         and ((palette >= first_packed_palette and palette <= 0xd6) or
+              (palette >= 0xf7 and palette <= 0xfc)) and active() then
+        reserved_palette_writes = reserved_palette_writes + 1
+      end
+    end
     if not sample or sample.written or address:read(0) ~= FLOOR_X then return end
     if ((cpu.state.SR.value >> 8) & 7) ~= 2 then return end
     if (pc >= IRQ_ACK and pc < 0x10eb40) or (pc >= 0x2f8800 and pc < 0x2fa000) then
@@ -160,7 +171,8 @@ return function(h)
     print(string.format('RASTER_TIMING timer_reload=%s max_ack_to_write=%d',
       table.concat(periods, ','), max_write_cycles))
     local complete = samples > 0 and address_writes + data_accesses > 0
-    local pass = complete and not run.reset and bad_a6 == 0 and bad_resumes == 0
+    if packed_palettes then print('RASTER_PALETTE reserved_attr_writes=' .. reserved_palette_writes) end
+    local pass = complete and not run.reset and bad_a6 == 0 and bad_resumes == 0 and reserved_palette_writes == 0
     local reset = run.reset and 1 or 0
     print(string.format('RASTER_RESULT %s stage=%02x reset=%d', pass and 'PASS' or 'FAIL', stage, reset))
   end)

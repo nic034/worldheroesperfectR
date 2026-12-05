@@ -5,6 +5,8 @@ return function(h)
     h.start1(860,10); h.start1(1000,10)
     for k=0,2 do h.p1(1050+k*30,"A",8) end
     h.p1(1300,"Right",8); h.p1(1350,"A",8)
+  elseif h.start_stage then
+    h.start_stage(S)
   else
     h.at(400,function() h.mem:write_u8(0x105f7e,0xa5); h.mem:write_u8(0x105f7f,S) end)
     for f=401,2400,50 do h.at(f,function() h.mem:write_u8(0x105f7e,0xa5); h.mem:write_u8(0x105f7f,S) end) end

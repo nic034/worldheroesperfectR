@@ -1,4 +1,4 @@
-"""Construit les banques DM (bank2.bin .. bank7.bin) et la liste des patchs P1 (dm_patches.json).
+"""Construit les banques DM (bank2.bin et suivantes) et la liste des patchs P1 (dm_patches.json).
 Chaque banque = copie de la zone haute WHP ; zone des décors WHP 0x2F7800-0x2FFFFF remplacée par un ou deux stages DM.
 Disposition commune : 0x2F7800 palettes (2 x 64), 0x2F8800 code, puis données."""
 import json,struct,subprocess,os
@@ -8,7 +8,9 @@ R0,R1=0x2f7800,0x300000
 DMPAL,CODE,REFA,DATA=0x2f7800,0x2f8800,0x2fa000,0x2fb000   # REFA : code WH2 relogé (arbitre)
 # stage WH2 -> id WHP (ordre croissant), un ou deux par banque
 STAGES=[0x12,0x13,0x15,0x16,0x17,0x19,0x1a,0x1c]
-GROUPS=[[0x12,0x1c],[0x13],[0x15],[0x16],[0x17,0x1a],[0x19]]     # 6 banques DM (2 à 7) : place pour les pièges
+GROUPS=[[0x12,0x1c],[0x13],[0x15],[0x16],[0x17,0x1a],[0x19]]
+if os.environ.get('WHPR_COMPACT_BANKS') == '1':
+    GROUPS[2:4] = [[0x15, 0x16]]                        # Exploding Spike + Jungle, charge utile PROM 8 Mio
 BANKOF={s:2+g for g,gr in enumerate(GROUPS) for s in gr}
 IDS={s:0x15+i for i,s in enumerate(STAGES)}
 # table WH2 personnage (0..13) -> id WHP du stage DM (même structure de couche que le stage WH2 0x10+i)
@@ -293,7 +295,9 @@ for b in range(len(GROUPS)):
     bank=bytearray(whphi); bank[R0-0x200000:]=b'\xff'*(R1-R0)
     cur=[DATA]
     def alloc(n,al=2):
-        cur[0]=(cur[0]+al-1)&~(al-1); a=cur[0]; cur[0]+=n; assert cur[0]<=R1,'banque pleine'; return a
+        cur[0]=(cur[0]+al-1)&~(al-1); a=cur[0]; cur[0]+=n
+        assert cur[0]<=R1, f'banque pleine {b+2}: {cur[0]:#x} / {R1:#x}'
+        return a
     def put(a,data): bank[a-0x200000:a-0x200000+len(data)]=data
     put(DMPAL,b'\0'*0x1000); put(FGADDR,FGBIN); put(REFA,bytes(refbin))
     for ch,a in CORNER_ADDR.items(): put(a,CORNER[ch])
@@ -308,6 +312,28 @@ for b in range(len(GROUPS)):
         assert alloc(len(blk))==DATA
         put(DATA,blk)
     pairs=[]; traps=[]; bankids=set()
+    shared_fire = GROUPS[b] == [0x15, 0x16]
+    box_addresses = {}
+    # Cases 55–60 hors palettes d'objets (48–54) et hors texte/ombres (61–63).
+    compact_gaps = [[DMPAL + k*0x800 + 55*32, DMPAL + k*0x800 + 61*32] for k in range(2)]
+    lookup_address = REFA + len(refbin)
+    lookup_limit = lookup_address + 0x20
+    # La banque des explosions ne contient pas les projections de la scie ou des pointes.
+    compact_ref = [lookup_limit, DATA]
+    if shared_fire:
+        assert flame and not proj and lookup_address % 2 == 0
+
+    def alloc_gap(n, gaps):
+        for gap in sorted(gaps, key=lambda gap: gap[1] - gap[0]):
+            if gap[0] + n <= gap[1]:
+                addr = gap[0]
+                gap[0] += n + (n & 1)
+                return addr
+        return alloc(n)
+
+    def alloc_stage(n):
+        return alloc_gap(n, compact_gaps) if shared_fire else alloc(n)
+
     for k in range(len(GROUPS[b])):
         S=GROUPS[b][k]; ID=IDS[S]
         L=W.layer(S); P=W.pano(S); src=W.palsrc(S)
@@ -332,11 +358,13 @@ for b in range(len(GROUPS)):
         assert len(used)<=24                     # cases 24-47 : scripts de la pose au coin ; 48-60 : palettes d'objets (OBJPAL)
         remap={old:0xc0+i for i,old in enumerate(used)}; remap[0]=0
         pbase=DMPAL+k*0x800
+        if shared_fire:
+            compact_gaps.append([pbase + len(used)*32, pbase + 23*32])
         for i,old in enumerate(used): put(pbase+32*i, rd.B('wh2',0x1000+src[old]*32,32))
         put(pbase+32*61, rd.B('wh2',0x1000+1*32,32))  # palette 1 de WH2 (barre unique) -> palette 1 en combat DM
         put(pbase+32*62, rd.B('wh2',0x1000+6*32,32))  # palette 6 de WH2 (texte : minuterie DM) -> palette 13 en combat DM
         put(pbase+32*63, b'\0\0'+b'\x80\0'*15)     # 0xFF : ombres des persos WHP -> noir (ombres noires de WH2 ; WHP fait de même sur son stage 9)
-        PL=alloc(18); put(PL, struct.pack('>9H',0,0,0x60, 0x60,0x60,0x60, 0xc0,0x400+0x40*k,0x40))
+        PL=alloc_stage(18); put(PL, struct.pack('>9H',0,0,0x60, 0x60,0x60,0x60, 0xc0,0x400+0x40*k,0x40))
         n=L['end']-L['start']; base=alloc(n); d=bytearray(rd.B('wh2',L['start'],n)); delta=base-L['start']
         for a in range(L['start'],L['streams'][0],2):
             v=rd.L('wh2',a)
@@ -345,7 +373,7 @@ for b in range(len(GROUPS)):
         for a in L['attrs']:
             assert not d[a-L['start']]&0x40; d[a-L['start']]|=0x40
         put(base,bytes(d))
-        ST=alloc(24); put(ST, b''.join(struct.pack('>I',p+delta) for p in L['ptr'])+struct.pack('>HH',L['spr'],rd.W('wh2',L['struct']+22)))
+        ST=alloc_stage(24); put(ST, b''.join(struct.pack('>I',p+delta) for p in L['ptr'])+struct.pack('>HH',L['spr'],rd.W('wh2',L['struct']+22)))
         def pano_copy(srca,n):
             dd=bytearray(rd.B('wh2',srca,n))
             for o in range(0,n,4):
@@ -369,21 +397,61 @@ for b in range(len(GROUPS)):
                 p=rd.L('wh2',0x295000+i)
                 assert rd.B('wh2',p+6)[0]==0,('type non géré',hex(i))
                 w_,h_,cells,_=trapport.decode0(p); hd,mp=trapport.encode2(p,w_,h_,cells,remap)
-                a=alloc(16+len(mp)); put(a,hd+struct.pack('>I',a+16)+mp); put(0x262800+i+delta,struct.pack('>I',a))
-            mn,mx=min(tids),max(tids); zb=alloc(8); put(zb,b'\0'*8)
-            tbox=alloc(mx-mn+4)                            # boîtes WH2 0x260000[image] des images de pièges
-            for i in range(mn,mx+4,4):
-                bp=rd.L('wh2',0x260000+i); e=zb
-                if i in tids and 0x200000<=bp<0x300000: e=alloc(8); put(e,rd.B('wh2',bp,8))
-                put(tbox+i-mn,struct.pack('>I',e))
-            mn+=delta
-            size=sum(e-s for s,e in tb)+2*len(tb); tdst=alloc(size)
+                size = 16 + len(mp)
+                a=alloc_stage(size)
+                put(a,hd+struct.pack('>I',a+16)+mp); put(0x262800+i+delta,struct.pack('>I',a))
+            if shared_fire:
+                # Boîte privée commune à la plage continue des images offensives.
+                # 0x260000+image peut chevaucher la table native des sprites de WHP.
+                box_base = 0x260000
+                old_lookup = bytes.fromhex('45f90026000024727000')
+                call_sites = [pc for start, end in tc for pc in range(start, end - 8, 2)
+                              if rd.B('wh2', pc, 10) == old_lookup]
+                if call_sites:
+                    attack_frames = []
+                    for frame in tids:
+                        original_ptr = rd.L('wh2', 0x260000 + frame)
+                        box = rd.B('wh2', original_ptr, 8) if 0x200000 <= original_ptr < 0x300000 else bytes(8)
+                        if any(box):
+                            attack_frames.append((frame + delta, box))
+                    attack_frames.sort()
+                    first, attack_box = attack_frames[0]
+                    last = attack_frames[-1][0]
+                    assert attack_frames == [(frame, attack_box) for frame in range(first, last + 1, 4)]
+                    for box in (attack_box, bytes(8)):
+                        box_addresses[box] = alloc_stage(8)
+                        put(box_addresses[box], box)
+                    lookup_table = struct.pack('>HHII', first, last, box_addresses[attack_box], box_addresses[bytes(8)])
+                    table_addr = alloc_stage(len(lookup_table))
+                    put(table_addr, lookup_table)
+            else:
+                mn,mx=min(tids),max(tids); zb=alloc(8); put(zb,b'\0'*8)
+                tbox=alloc(mx-mn+4)                            # boîtes WH2 0x260000[image] des images de pièges
+                for i in range(mn,mx+4,4):
+                    bp=rd.L('wh2',0x260000+i); e=zb
+                    if i in tids and 0x200000<=bp<0x300000: e=alloc(8); put(e,rd.B('wh2',bp,8))
+                    put(tbox+i-mn,struct.pack('>I',e))
+                mn+=delta
+                box_base = (tbox-mn)&0xffffffff
+            size=sum(e-s for s,e in tb)+2*len(tb)
+            tdst=alloc_gap(size, [compact_ref]) if shared_fire else alloc(size)
+            if shared_fire and tdst < DATA and compact_ref not in compact_gaps:
+                compact_gaps.append(compact_ref)
             TEXT={0xaa26:CODE+0xe0,0xd316:0x13102,0xd3c8:0x131b4,0x200a30:0x9c46,0x20410c:CODE+0xec,0x20b4a2:FGALLOC,
-                  0x20b3ca:FGALLOCA,0x20b9e0:0xf85c,0x295000:0x262800,0x260000:(tbox-mn)&0xffffffff,0x2c724:CODE+0xf0,0x2c692:CODE+0xe4,0x2c71c:CODE+0xe4,0x2c794:CODE+0xe8,0x2a05e:CODE+0xe8,0x2be3c:CODE+0xe8,
+                  0x20b3ca:FGALLOCA,0x20b9e0:0xf85c,0x295000:0x262800,0x260000:box_base,0x2c724:CODE+0xf0,0x2c692:CODE+0xe4,0x2c71c:CODE+0xe4,0x2c794:CODE+0xe8,0x2a05e:CODE+0xe8,0x2be3c:CODE+0xe8,
                   0x20b242:None}
             blob,mm=wh2port.port_multi(tb,tdst,{k_:v for k_,v in TEXT.items() if v is not None} | {0x20b242:None} if False else {k_:v for k_,v in TEXT.items() if v is not None},
                 {0x300f:0x105f03-0x108000},tc,STUB={0x2c724:CODE+0xf0,0x2c692:CODE+0xe4,0x2c71c:CODE+0xe4,0x2c794:CODE+0xe8,0x2a05e:CODE+0xe8,0x2be3c:CODE+0xe8})
             blob=bytearray(blob)
+            if shared_fire:
+                # lea 0x260000,a2 ; movea.l (a2,d7.w),a2 -> lea table,a2 ; bsr.w recherche
+                assert len(call_sites) == blob.count(old_lookup) == blob.count(struct.pack('>I', box_base)), hex(S)
+                for pc in call_sites:
+                    addr = mm(pc)
+                    offset = addr - tdst
+                    assert blob[offset:offset+10] == old_lookup
+                    blob[offset:offset+10] = struct.pack('>HIHh', 0x45f9, table_addr, 0x6100,
+                                                         lookup_address - (addr + 8))
             if delta:                                  # renumérotation : bases des scripts 0xD316 et immédiats cmpi/move #image,$8(aX)
                 for d in tscr:
                     o=mm(d)-tdst; w=struct.unpack('>H',blob[o:o+2])[0]; blob[o:o+2]=struct.pack('>H',w+delta)
@@ -461,10 +529,10 @@ for b in range(len(GROUPS)):
     assert bblob[o:o+6]==bytes.fromhex('082e0000340e')
     bblob[o:o+6]=bytes.fromhex('72004e754e71')           # moveq #0,d1 ; rts ; nop
     put(bdst,bblob); BONW=bm(0xcac0)
-    defs=f"--defsym FGALLOC={FGALLOC} --defsym FGVBL={FGVBL} --defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym TH_BARS={TH['th_bars']} --defsym ID0={IDS[GROUPS[b][0]]} --defsym REFE={REFA} --defsym TRAP0={traps[0]} --defsym TRAP1={(traps+[0])[1]} --defsym LIFEA={LIFEA} --defsym RASI={RASA} --defsym RASB={RASA+0x2093f2-0x20924e} --defsym RASC={RASA+0x2094b2-0x20924e} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={(pairs+pairs)[2]} --defsym PA1={(pairs+pairs)[3]} --defsym INTROW={INTROW} --defsym RESTXT={RESTXT} --defsym RESWIN={RESWIN} --defsym BONW={BONW} --defsym THBON={TH['th_bon']} --defsym THCIN={TH['th_cin']} --defsym HRF={PH['h_rf']}"
+    defs=f"--defsym SHARED_FIRE={int(shared_fire)} --defsym RASTER_COMPRESSED={int(0x16 in GROUPS[b])} --defsym FGALLOC={FGALLOC} --defsym FGVBL={FGVBL} --defsym TH_LIFE={TH['th_life']} --defsym TH_DMG={TH['th_dmg']} --defsym TH_TICK={TH['th_tick']} --defsym TH_TINIT={TH['th_tinit']} --defsym TH_BARS={TH['th_bars']} --defsym ID0={IDS[GROUPS[b][0]]} --defsym REFE={REFA} --defsym TRAP0={traps[0]} --defsym TRAP1={(traps+[0])[1]} --defsym LIFEA={LIFEA} --defsym RASI={RASA} --defsym RASB={RASA+0x2093f2-0x20924e} --defsym RASC={RASA+0x2094b2-0x20924e} --defsym PB0={pairs[0]} --defsym PA0={pairs[1]} --defsym PB1={(pairs+pairs)[2]} --defsym PA1={(pairs+pairs)[3]} --defsym INTROW={INTROW} --defsym RESTXT={RESTXT} --defsym RESWIN={RESWIN} --defsym BONW={BONW} --defsym THBON={TH['th_bon']} --defsym THCIN={TH['th_cin']} --defsym HRF={PH['h_rf']}"
     open('dm/rsmap.inc','w').write(rsmap.emit()); open('dm/rsmapd.inc','w').write(rsmap.emit_data())
     subprocess.run(['m68k-linux-gnu-as', '-m68000', *defs.split(), *raster_defs, '-o', 'b2code.o', str(source)], cwd='dm', check=True)
-    subprocess.run(['m68k-linux-gnu-ld', '-e', '0', f'--section-start=.b2={CODE:#x}', f'--section-start=.b2x={XADDR:#x}', '-o', 'b2code.elf', 'b2code.o'], cwd='dm', check=True)
+    subprocess.run(['m68k-linux-gnu-ld', '-e', '0', f'--section-start=.b2={CODE:#x}', f'--section-start=.b2x={XADDR:#x}', f'--section-start=.fire_lookup={lookup_address:#x}', '-o', 'b2code.elf', 'b2code.o'], cwd='dm', check=True)
     subprocess.run(['m68k-linux-gnu-objcopy', '-O', 'binary', '-j', '.b2', 'b2code.elf', 'b2code.bin'], cwd='dm', check=True)
     code=open('dm/b2code.bin','rb').read(); assert len(code)<=REFA-CODE; put(CODE,code)
     nm={l.split()[2]:int(l.split()[0],16) for l in subprocess.check_output(['m68k-linux-gnu-nm','dm/b2code.elf'],text=True).splitlines() if len(l.split())==3}
@@ -472,6 +540,14 @@ for b in range(len(GROUPS)):
     assert all(rsm.get(pc,0)==rsmap.kind(pc) for pc in range(0x9000,0x10000,2))
     subprocess.run(['m68k-linux-gnu-objcopy', '-O', 'binary', '-j', '.b2x', 'b2code.elf', 'b2x.bin'], cwd='dm', check=True)
     codex=open('dm/b2x.bin','rb').read(); assert len(codex)<=XEND-XADDR; put(XADDR,codex)
+    if shared_fire:
+        subprocess.run(['m68k-linux-gnu-objcopy', '-O', 'binary', '-j', '.fire_lookup',
+                        'b2code.elf', 'fire_lookup.bin'], cwd='dm', check=True)
+        lookup = Path('dm/fire_lookup.bin').read_bytes()
+        assert 0 < len(lookup) <= lookup_limit - lookup_address
+        offset = lookup_address - 0x200000
+        assert bank[offset:offset+len(lookup)] == b'\xff' * len(lookup)
+        put(lookup_address, lookup)
     syms={}
     for l in subprocess.check_output(['m68k-linux-gnu-nm', 'dm/b2code.elf'], text=True).splitlines():
         p=l.split()

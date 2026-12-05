@@ -2,6 +2,158 @@
 
 Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [installation guide](../patches/README.md). Current and historical fingerprints are recorded in [release restoration](RELEASE_RESTORATION.md).
 
+## BackBit Platinum MVS
+
+The compact build places Exploding Spike and Jungle in the same Death Match bank. Both stages share the flame reaction data and retain their own scenery, objects and trap entry points. Jungle's collision lookup checks the bounds of the five consecutive offensive frames and selects either their shared box or the empty box. The stage palette loader keeps slot `0xd7` available for the native sprite engine. The compact bank retains 352 bytes in its main data area.
+
+| CPU region | Program offsets | Selector |
+|---|---|---:|
+| Fixed 68000 window | `0x000000–0x0FFFFF` | Fixed |
+| Original WHP switchable window | `0x100000–0x1FFFFF` | 0 |
+| Title and mode selector | `0x200000–0x2FFFFF` | 1 |
+| Death Match arenas `15/1c`, `16`, `17/18`, `19/1b`, `1a` | `0x300000–0x7FFFFF` | 2–6 |
+
+The former 9 MiB release produced nine full banks and a parsing error in NeoDecode 1.0.9a. The compact build fills the 8 MiB PROM without trimming banks. The six files in the patcher's BackBit export match the manufacturer tool's conversion of the compact NEO byte for byte. [BackBit specifications](https://store.backbit.io/product/backbit-platinum-mvs/) · [Firmware revisions](https://www.backbit.io/downloads/Firmware/PlatNeoG/Revisions.txt) · [NeoDecode source](https://github.com/evietron/BackBit-Convert/blob/d11730bcc62c7f9cfaf362726f793c6649f3d5f8/NeoGeo/Program.cs)
+
+| Check | Result |
+|---|---|
+| IPS reconstruction | The extracted patcher rebuilt all 24 chips from original WHP and reproduced the compact ZIP members, XML and NEO. It generated the six verified BackBit files. |
+| MAME 0.276 | The software list audit passed. Both AES and MVS matched every byte of the seven switchable 1 MiB windows and the fixed window beyond the BIOS vectors. |
+| Stage routing and traps | Loaded all eight stages and exercised five offensive trap stages in AES and MVS. If a MAME session never reaches the mode selector, the compact bench retains the startup log and retries up to twice. Every assertion after the selector opens must pass on the first attempt. |
+| Shared-bank rendering | 900 active frames per arena and machine for Exploding Spike and Jungle. No resumed VRAM access used the wrong address and no tile referenced a palette slot occupied by packed data. Residual raster offsets and writes past the active floor table were observed, also present in the 9 MiB baseline. |
+| Normal mode | AES passed mode selection, a two-player NORMAL round through timeout, and the two-player mode selector. |
+
+Physical BackBit testing remains open. MAME exercises AES and MVS cartridge banking, and NeoDecode verifies the BackBit file representation.
+
+| Compact file | SHA-256 |
+|---|---|
+| `WHPR_IPS.zip` | `7baebba3aeb8a85c34718fc87467611433608833f35e209d3037a46bdbf33cc9` |
+| `WHPR.neo` | `36dd8f6951c0624f9675b764256e33a295831492c3a8294f20637a46fc0ed2f2` |
+
+### Reproduce the compact build and tests
+
+Use the original WHP and WH2 archives, the verified [9 MiB Zeus Saturn build](RELEASE_RESTORATION.md#zeus-saturn-and-mode-select-audio), GNU 68000 binutils and Capstone 5.0.7. The builder compares the source-generated DM banks with the verified 9 MiB reference before applying the compact layout.
+
+```sh
+python3 tools/build/compact_backbit.py WHP.zip wh2.zip zeus-out compact-out
+mkdir -p kit
+python3 tools/build/create_stock_bundle.py patches/WHPR_IPS.zip compact-out/neogeo.xml kit/WHPR_IPS.zip \
+  --stock WHP.zip --target compact-out/whpdm.zip
+python3 tools/build/test_backbit.py
+python3 tools/mame/test_modes.py --compact-banks --stages --traps --hashpath compact-out \
+  --rompath 'compact-out;bios' --system aes
+python3 tools/mame/test_modes.py --compact-banks --stages --traps --hashpath compact-out \
+  --rompath 'compact-out;bios' --system neogeo --bios euro
+```
+
+For the independent window audit, set `WHPR_BANK_NEO` to an absolute path to the compact NEO and run MAME with `-autoboot_script tools/mame/verify_bank_windows.lua`. For the shared-bank sprite check, set `WHPR_PACKED_PALETTES=1` when running `raster_detail.lua` on stage `17` or `18`.
+
+## Cross-format verification
+
+Build the IPS kit with `--darksoft --backbit` and run `python3 tools/build/verify_exports.py OUT`. The auditor checks the 24 MAME components against the XML by size, CRC32 and SHA-1, then decodes and compares each cartridge export against those components.
+
+| Target | Verified result |
+|---|---|
+| MAME | The software list audit loads the generated set. The 68000 fixed region and all seven program windows are checked on AES and MVS. |
+| NeoSD Pro | The NEO header and all P, S, M, V and C data match the MAME set. The manual uses the NEO file at the root of the microSD card. [Terraonion manual](https://shop.terraonion.com/media/public/shop/products/manuals/NeoSD_PRO_AES_Manual.pdf#page=2) |
+| Darksoft Multi | `prom`, `srom`, `m1rom`, `vroma0` and `crom0` decode to the same chips. All eight C pairs match ROMWak `/d` at commit `0ae15ec2`. The ASCII setting `10` uses standard P banking with all graphics address bits. [Darksoft format](https://www.arcade-projects.com/threads/how-to-convert-files-to-work-with-neogeo-multi.24393/) |
+| BackBit Platinum MVS | Six files match NeoDecode 1.0.9a byte for byte. The flash cartridge capacity is 8 MiB for P ROM. [Format source](https://github.com/evietron/BackBit-Convert/tree/d11730bcc62c7f9cfaf362726f793c6649f3d5f8/NeoGeo) |
+
+All three physical flash cartridges still require a hardware run. An independent Geolith diagnostic core also matched all seven loaded `.neo` program windows on the first compact build. The headless UniBIOS replay stopped before combat for both that build and the 9 MiB reference.
+
+## Differential Death Match bench
+
+Run the same input routes on MAME AES and MVS with the stock 9 MiB reference and the current 8 MiB compact set. The `--card` option adds the virtual AES memory card route through Data Save, Game Over and Best Heroes. The bench forces the selected stage after opening Mode Select and uses an injected K.O. to bound the end-of-round route.
+
+```sh
+python3 tools/mame/backbit_regression.py --reference zeus-out --compact compact-out \
+  --bios-dir bios --output regression-default --jobs 4
+python3 tools/mame/backbit_regression.py --reference zeus-out --compact compact-out \
+  --bios-dir bios --output regression-jungle --stages 18 --delays 0 17 51 --jobs 4
+python3 tools/mame/backbit_regression.py --reference zeus-out --compact compact-out \
+  --bios-dir bios --output regression-card --systems aes --stages 17 18 --card
+```
+
+`results.json` records bank checks, resets and the input hashes. `captures.csv` compares the raw pixels at matched landmarks. `combat_diffs.csv` identifies the first difference in player coordinates, life, reactions or round state. Timing and visual differences remain visible even if both runs reach every landmark. Startup attempts that miss the selector are logged separately.
+
+On Jungle, the first compact kit delayed J2's trajectory by one frame on AES and delayed the K.O. count by 577 frames on two of three MVS replays. The bounds check restored the same player and combat state trace and the same count timing on all six paired AES/MVS scenarios. Different capture hashes fell from 46 to 4 out of 120. The four remaining differences were on MVS during combat. The program change is confined to selector 4 in P2.
+
+The raster bench still reports intermittent position errors on the ring floor. With the first compact kit, the MVS movement-and-jump route of Exploding Spike reduced the maximum from 90 to 15 pixels while increasing writes outside the expected 80-word floor table from 21 to 563. This is a timing issue to keep under observation. The paired bank checks and export tests cover the data path independently.
+
+### Final compact ROM replays
+
+| Check | Result with the kit above |
+|---|---|
+| Death Match | Eight arena loads and five trap scenarios passed on each of AES and MVS. Both players' streak update and the two-player Death Match selector passed on AES. |
+| Full round | The differential arena matrix completed on both profiles. One MVS Jungle session terminated before the selector with MAME's `IN5` input mapping error. A separate replay completed the round with identical combat traces. |
+| Save and return | Both shared-bank stages reached Data Save, Game Over and Best Heroes on AES with a test memory card. The normal two-player round passed through timeout. |
+| Menu sound | One sound per cursor change was observed at the 68000, Z80 and SSG on AES and MVS. Three moves and one confirmation were checked per player. |
+| Soft reset | All six replays passed on AES and MVS. Reset from the title, a naturally selected Death Match arena and Jungle in bank 4 restored bank 0 and reached 240 active frames of NORMAL with no stale title sprites. |
+
+Use the [reset replay](FULL_TITLE_AES_MVS_2026-11-29.md#reboots) with `RESET_AT=fight WHPR_REBOOT_STAGE=18` to deliberately reset during Jungle. Set the AES BIOS to `unibios40` to reproduce this run and use `euro` for MVS.
+
+## Sprite and collision checks at round transitions
+
+The differential bench samples the first 24 frames after each observed phase change, then every eighth frame. `sprites.tsv` records the SCB3 sprite-list demand and largest SCB1 tile ID per phase. `sprite_diffs.csv` puts the two versions side by side. The sprite-list demand is calculated from VBL snapshots, including chained columns and sprites whose X is off screen. It is an estimate of pressure on MAME's 96-entry scanline list. [MAME 0.276 sprite generator](https://github.com/mamedev/mame/blob/mame0276/src/mame/neogeo/neogeo_spr.cpp)
+
+The eight arenas passed all 32 AES/MVS replays across the reference and compact builds. Each build contributed 5,671 sampled frames. No sampled sprite addressed beyond the 64 MiB C region. The tracked combat state matched in all 16 pairs. The two differing captures out of 320 were in combat, one on Exploding Spike and one on Jungle. The sampled intro, count, result and bonus captures matched.
+
+| Intro with sprite demand over 96 | Peak on both builds | Sampled frames over 96 on each build |
+|---|---:|---:|
+| AES `0x15` | 101 | 1 |
+| AES `0x19` | 103 | 8 |
+| AES `0x1b` | 97 | 1 |
+| MVS `0x19` | 97 | 3 |
+
+The round matrix found no overflow at the count, result or bonus landmarks. The shared-bank save replays also matched the reference, with peaks of 37 sprites per line at Data Save and 46 at Game Over and Best Heroes. A separate close-range MVS replay of Exploding Spike requested as many as 126 sprites on one line on both builds. A sprite can be omitted from that line when the list is full. This graphics limit is independent of the hitbox engine.
+
+The five trap stages produced 51 traced events across AES and MVS. The trap assertions check life transfer and reaction states for the attacks and ground/air cases reached by the replays. The NORMAL two-player test also checked an actual hit, timeout and loser selection. Its intro and result peaked at 72 and 60 sprites per line on AES and 79 and 69 on MVS. Set `WHPR_SPRITES_OUT` to an existing output directory and `WHPR_SPRITES_SCRIPT` to the absolute path of `tools/mame/sprite_transitions.lua` to enable that recording for `test_modes.py --case normal_match`.
+
+These tests cover the recorded input routes. An exhaustive matrix of all character, move, block, throw and airborne pairings remains open.
+
+### Roster contact replays
+
+The `contact` style in `frame_probe.lua` approaches a defender with A/B/C/D inputs and cycles through neutral, crouching guard, jumps by the defender and jumps by the attacker. The fixture selects each of the 19 attacker IDs and uses Hanzou as defender, with Muscle Power as defender when Hanzou attacks. It forces the arena before the round. Player positions, life and stun during combat come from normal game execution.
+
+| Profile | Matched reference and compact routes | Frame records per build | Damage records including traps | Routes with a guard flag |
+|---|---:|---:|---:|---:|
+| AES, P1 attacks on Jungle `0x18` | 19/19 | 10,906 | 72 | 13 |
+| MVS, P2 attacks on Exploding Spike `0x17` | 19/19 | 10,906 | 133 | 19 |
+
+All 38 paired `frames.csv` files and the ordered damage events match the 9 MiB reference. The 205 logged events include 167 with fighter attack IDs. Each route recorded at least one such event. Nine starts on MVS were replayed with a shifted opening input schedule before the fight. The selection, mode and expected stage window were confirmed before accepting those traces. This checks both player positions across the recorded routes, with complete attacker coverage against the selected defenders. The full roster-by-roster matrix remains open.
+
+For example, set `WHPR_STYLE=contact WHPR_MODE=dm WHPR_FRAMES=575 WHPR_CHAR=18 WHPR_TARGET=2 WHPR_SIDE=2 STAGE=17` and `OUT` to a new directory. Launch `drive.lua` with `DRIVE_SCRIPT` pointing to `tools/mame/frame_probe.lua`. Require `FIGHT_WINDOW mode=1 stage=17 bank=4` and 574 rows after the CSV header. On AES use `WHPR_SIDE=1 STAGE=18`, which loads bank 5 on the reference and bank 4 on the compact build.
+
+### Son Gokuu throw and Hanzou projectile
+
+`test_contacts.py` runs five controller replays per system against both builds. Son Gokuu faces Hanzou in neutral and crouching guard. Hanzou fires at Muscle Power in neutral, crouching guard and while Muscle Power holds back to retreat. The fixture selects fighters and arena. All contacts and results come from execution of the game.
+
+| Deathmatch profile | Matching pairs | Throw finishes in neutral / guard | Projectile hits in neutral / crouching guard / retreat |
+|---|---:|---:|---:|
+| AES, P1 on Jungle `0x18` | 5/5 | 1 / 2 | 5 / 5 / 6 |
+| MVS, P2 on Exploding Spike `0x17` | 5/5 | 2 / 2 | 9 / 9 / 9 |
+
+Across 7,190 combat frames, 73 contact records and 61 damage records per build, all traces match after aligning fight starts and mapping the two relocated Deathmatch trap handlers. The throw check pairs attack `094d` with its player-source write at `04bc18` and verifies the defender's input, held reaction `fa` and subsequent state `aa`. In the guard replays, the first throw removed 22 life on both systems. An additional compact control built by restoring the original bytes at both offsets in `tools/build/apply_gokuu.py` block-flagged all five observed throw finishes, each for 1 life, and transitioned to `3c`. The control confirms the guard fix is active and survives compact banking.
+
+Hanzou's attack `00d6` reaches the defender through `04dcbc` from the projectile handler `04e15a`. In all guard and retreat hits it cost 1 life. Players were up to 119.16 px apart at impact, with the projectile itself 16.56 to 23.59 px from the defender. In a separate solo AES Jungle replay of the compact kit, the previously investigated `05cb` and `05cc` codes also came through `04dcbc`, using object handler `0546b0`. One `05cb` hit occurred with players 100.04 px apart and the object 29.66 px from the target. Rectangle overlap and matched-build replays of those two attack codes remain open.
+
+Run with MAME 0.276 and the BIOS sets used above.
+
+```sh
+python tools/mame/test_contacts.py --reference reference-mame --compact compact-mame \
+  --bios-dir bios --output contact-replays
+```
+
+Both input folders contain `whpdm.zip` and the matching `neogeo.xml`. For the optional negative control, restore the original CPU-order bytes in P1, retaining its word-swapped MAME encoding. Update the P1 CRC and SHA-1 in the control's XML and pass its folder with `--guard-control`.
+
+### Live scanline lists
+
+`verify_live_sprite_list.lua` reads the actual alternating SCB3 lists at `0x8600` and `0x8680` after MAME builds the list for each line. It compares all admitted entries with the eligible SCB3 slots in order. Lines where the live list and current slot state disagree are excluded from the count. The probe preserves the close-range input sequence used by `fine_visual.lua`.
+
+On MVS Exploding Spike, all 10,752 sampled lines aligned on each build. Both produced identical traces with 3,028 full lists and extra eligible sprites, including 1,808 lines with an omitted slot in the `100–244` band. At frame 3103, line 176, 126 slots were eligible. The first 96 were present in the live list and the remaining 30 were absent. This confirms real list truncation in MAME. It does not establish that each omitted sprite contributed a visible pixel or that each slot in the tracked band belonged to a fighter.
+
+To reproduce, use the MVS European BIOS and set `S=17 STYLE=0 N=1000 WHPR_BEAM_FIRST=3090 WHPR_BEAM_FRAMES=48`. Set `DRIVE_SCRIPT` to `tools/mame/verify_live_sprite_list.lua`, `WHPR_FINE_SCRIPT` to `tools/mame/fine_visual.lua` and `OUT` to a new directory. Run `drive.lua` as the MAME autoboot script. Compare `live_sprite_list.tsv` and the `LIVE_SPRITES` summary between builds.
+
 ## Repacked Zeus Saturn kit
 
 The patch directory contains the ZIP, the standalone patcher, the MAME XML and the installation README. The standalone patcher and XML match the copies in the bundle. The base and final archives match the SHA-256 values in `release.json`. All 19 base IPS files and 16 final IPS files match their declared sizes.

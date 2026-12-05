@@ -12,6 +12,12 @@ return function(h)
   local screen = h.m.screens[':screen']
   local played = scenario == 'arena' or scenario == 'card'
   local banks = {[0x15] = 2,[0x16] = 3,[0x17] = 4,[0x18] = 5,[0x19] = 6,[0x1a] = 7,[0x1b] = 6,[0x1c] = 2}
+  local program = os.getenv('WHPR_CROM_PROGRAM')
+  if os.getenv('WHPR_CROM_COMPACT') == '1' then
+    banks[0x18], banks[0x19], banks[0x1a], banks[0x1b] = 4, 5, 6, 5
+  end
+  local audit = program and dofile(scripts .. '/backbit_windows.lua')(h, program, banks, dest)
+  local sprites = program and dofile(scripts .. '/sprite_transitions.lua')(h, dest)
   local marks = {
     ['demarrage'] = {700}, ['personnages'] = {48}, ['mode-select'] = {3, 35, 80}, ['versus'] = {35, 75},
     ['intro'] = {96}, ['combat'] = {0, 24, 72, 144, 224, 288, 336}, ['compte'] = {24, 120}, ['resultat'] = {30},
@@ -109,6 +115,8 @@ return function(h)
       expect(cage_min == 0 and cage_max == 0, 'cage horizontal camera moved')
     end
     if trap_check then trap_check(expect) end
+    if audit then audit.finish(expect) end
+    if sprites then sprites.finish() end
     for _, error in ipairs(errors) do print('CROM_ERROR ' .. error) end
     local file = assert(io.open(dest .. '/scb1.tsv', 'w'))
     file:write('phase\ttile\tattribut\tpalette\tpremiere_image\tderniere_image\tsprite\trangee\tscb2\tscb3\tscb4\toccurrences\n')
@@ -139,12 +147,24 @@ return function(h)
   if not h.aes then h.coin(480); h.coin(580) end
   if played then
     for k = 0, 8 do h.start1(500 + k * 60, 8) end
-    for k = 0, 19 do
+    local last_confirm = audit and 45 or 19
+    for k = 0, last_confirm do
       local f = 1100 + k * 40
       h.at(f, function() if not mode_at then h.p1(f + 1, 'A', 8) end end)
     end
-    for f = 400, 2700, 25 do
-      h.at(f, function() mem:write_u8(0x105f7e, 0xa5); mem:write_u8(0x105f7f, requested) end)
+    if audit then
+      -- A cold MVS session can still be in the attract loop on the first input sequence.
+      for f = 1120, 2800, 120 do
+        h.at(f, function()
+          if mode_at or read(0x10b408) & 1 ~= 0 then return end
+          if not h.aes then h.coin(f + 1) end
+          h.start1(f + 25, 8)
+        end)
+      end
+    else
+      for f = 400, 2700, 25 do
+        h.at(f, function() mem:write_u8(0x105f7e, 0xa5); mem:write_u8(0x105f7f, requested) end)
+      end
     end
   else
     h.exit = function(frame) h.at(frame, finish) end
@@ -159,7 +179,16 @@ return function(h)
     local mode_bank = mem:read_u32(0x24220a) == 0x422e6204
     if mode_bank and not mode_at then
       mode_at = f
-      if played then h.p1(f + 90, 'Right', 8); h.p1(f + 125 + select_delay, 'A', 8) end
+      if played then
+        h.p1(f + 90, 'Right', 8)
+        h.p1(f + 125 + select_delay, 'A', 8)
+        if audit then
+          h.at(f + 120 + select_delay, function()
+            mem:write_u8(0x105f7e, 0xa5)
+            mem:write_u8(0x105f7f, requested)
+          end)
+        end
+      end
     elseif mode_at and not mode_exit and not mode_bank then
       mode_exit = f
     end
@@ -204,6 +233,8 @@ return function(h)
     elseif cursor_at then phase = 'personnages' end
     phases[phase] = phases[phase] or f
     phase_seen[phase] = true
+    if audit then audit.frame(phase, mode_at ~= nil) end
+    if sprites then sprites.frame(phase) end
     local age = f - phases[phase]
     local sampled = false
     for _, watch in ipairs(marks[phase]) do

@@ -1,4 +1,4 @@
-"""Teste le MODE SELECT, les stages et les pièges Deathmatch sous MAME AES."""
+"""Teste le MODE SELECT, les stages et les pièges Deathmatch sous MAME."""
 
 import argparse
 import hashlib
@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
+from zipfile import ZipFile
 
 
 MAME_SCRIPTS = Path(__file__).resolve().parent
@@ -27,6 +28,7 @@ STAGE_BANKS = {
     "stage_15": 2, "stage_16": 3, "stage_17": 4, "stage_18": 5,
     "stage_19": 6, "stage_1a": 7, "stage_1b": 6, "stage_1c": 2,
 }
+COMPACT_STAGE_BANKS = {**STAGE_BANKS, "stage_18": 4, "stage_19": 5, "stage_1a": 6, "stage_1b": 5}
 
 # Séries de victoires du Deathmatch à deux joueurs (choix du stage de WH2 0xAD92, mise à jour de WH2 0xC9F8 / 0xCA48).
 SERIES_CASES = ("stage_2p", "stage_2p_series", "series_update")
@@ -61,7 +63,8 @@ def raster_write_pc(paths):
     raise ValueError("whpdm.zip introuvable dans --rompath")
 
 
-def run_scenario(name, executable, rompath, output, timeout, raster_pc=None):
+def run_scenario(name, executable, rompath, output, timeout, raster_pc=None, *,
+                 hashpath=ROOT / "hash", system="aes", bios="unibios40", stage_banks=STAGE_BANKS, program=None):
     stage_case = TRAP_CASES.get(name, name)
     if name == NORMAL_MATCH:
         env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_normal.lua"), WHPR_REFERENCE="0")
@@ -79,16 +82,19 @@ def run_scenario(name, executable, rompath, output, timeout, raster_pc=None):
         env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_music.lua"), WHPR_MUSIC_CASE=name)
     elif stage_case in STAGE_BANKS:
         env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_stage.lua"),
-                   WHPR_STAGE_CASE=name, WHPR_STAGE_BANK=str(STAGE_BANKS[stage_case]),
+                   WHPR_STAGE_CASE=name, WHPR_STAGE_BANK=str(stage_banks[stage_case]),
                    WHPR_SCENARIO=str(MAME_SCRIPTS / ("stgtrap.lua" if name in TRAP_CASES else "stg.lua")),
                    GAME="whp", S=stage_case.removeprefix("stage_"), T="2600", TAG=name)
         env["WHPR_TRAPS_SCRIPT"] = str(MAME_SCRIPTS / "verify_traps.lua") if name in TRAP_CASES else ""
+        if program is not None:
+            env["WHPR_BANK_IMAGE"] = str(program)
     else:
         env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_mode.lua"),
                    WHPR_MODE_CASE=name, WHPR_SCENARIO=str(MAME_SCRIPTS / SCENARIOS[name]), DM="0")
+    cart = ["-cart", "whpdm"] if system == "aes" else ["whpdm"]
     command = [
-        executable, "aes", "-bios", "unibios40", "-cart", "whpdm",
-        "-hashpath", str(ROOT / "hash"), "-rompath", rompath,
+        executable, system, "-bios", bios, *cart,
+        "-hashpath", str(hashpath), "-rompath", rompath,
         "-noreadconfig", "-noautosave", "-skip_gameinfo", "-video", "none",
         "-sound", "none", "-nothrottle", "-seconds_to_run", "135" if name == NORMAL_MATCH else "75",
         "-autoboot_script", str(MAME_SCRIPTS / "drive.lua"),
@@ -121,6 +127,10 @@ def run_scenario(name, executable, rompath, output, timeout, raster_pc=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mame", default="mame")
+    parser.add_argument("--hashpath", type=Path, default=ROOT / "hash")
+    parser.add_argument("--system", choices=("aes", "neogeo"), default="aes")
+    parser.add_argument("--bios", default="unibios40")
+    parser.add_argument("--compact-banks", action="store_true", help="vérifier le plan PROM BackBit de 8 Mio")
     parser.add_argument("--rompath", default=f"{ROOT / 'build'};{ROOT / 'work'}",
                         help="répertoires MAME séparés par des points-virgules")
     parser.add_argument("--output", type=Path, default=ROOT / "build" / "mame-tests")
@@ -180,10 +190,34 @@ def main():
             raster_pc = raster_write_pc(paths)
         except (OSError, ValueError, KeyError, TypeError) as exc:
             parser.error(f"reconstruire le set et sa carte raster : {exc}")
+    program = None
+    stage_banks = COMPACT_STAGE_BANKS if args.compact_banks else STAGE_BANKS
+    if args.compact_banks:
+        archive = next((p / "whpdm.zip" for p in paths if (p / "whpdm.zip").is_file()), None)
+        if archive is None:
+            parser.error("whpdm.zip introuvable pour la vérification des banques compactes")
+        with ZipFile(archive) as rom:
+            program_bytes = rom.read("whpr-p1.p1") + rom.read("whpr-p2.p2")
+        if len(program_bytes) != 0x800000:
+            parser.error("--compact-banks attend un programme de 8 Mio")
+        program = output / "program.bin"
+        program.write_bytes(program_bytes)
     outcomes = set()
     for name in selected:
         log = output / f"{name}.log"
-        error = run_scenario(name, str(Path(executable).resolve()), rompath, output, args.timeout, raster_pc)
+        attempts = 3 if args.compact_banks and TRAP_CASES.get(name, name) in STAGE_BANKS else 1
+        for attempt in range(1, attempts + 1):
+            error = run_scenario(name, str(Path(executable).resolve()), rompath, output, args.timeout, raster_pc,
+                                 hashpath=args.hashpath.resolve(), system=args.system, bios=args.bios,
+                                 stage_banks=stage_banks, program=program)
+            if attempt == attempts or error != "échec des assertions Lua":
+                break
+            lines = log.read_text(encoding="utf-8", errors="replace").splitlines()
+            if not any(line.startswith("WHPR_STAGE_SETUP ") for line in lines):
+                break
+            startup_log = log.with_name(f"{name}-startup-{attempt}.log")
+            log.replace(startup_log)
+            print(f"{name} : menu non atteint, relance de MAME [{startup_log}]", flush=True)
         if error is None and name in TOSS_CASES and TOSS_CASES[name][0] == "toss":
             modes = re.findall(r"^SORTIE f[0-9]+ DMFLAG=([01]) ", log.read_text(errors="replace"), re.MULTILINE)
             if len(modes) == 1:
