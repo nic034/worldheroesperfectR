@@ -17,6 +17,7 @@ return function(h)
     banks[0x18], banks[0x19], banks[0x1a], banks[0x1b] = 4, 5, 6, 5
   end
   local audit = program and dofile(scripts .. '/backbit_windows.lua')(h, program, banks, dest)
+  local sprites = program and dofile(scripts .. '/sprite_transitions.lua')(h, dest)
   local marks = {
     ['demarrage'] = {700}, ['personnages'] = {48}, ['mode-select'] = {3, 35, 80}, ['versus'] = {35, 75},
     ['intro'] = {96}, ['combat'] = {0, 24, 72, 144, 224, 288, 336}, ['compte'] = {24, 120}, ['resultat'] = {30},
@@ -115,6 +116,7 @@ return function(h)
     end
     if trap_check then trap_check(expect) end
     if audit then audit.finish(expect) end
+    if sprites then sprites.finish() end
     for _, error in ipairs(errors) do print('CROM_ERROR ' .. error) end
     local file = assert(io.open(dest .. '/scb1.tsv', 'w'))
     file:write('phase\ttile\tattribut\tpalette\tpremiere_image\tderniere_image\tsprite\trangee\tscb2\tscb3\tscb4\toccurrences\n')
@@ -232,6 +234,7 @@ return function(h)
     phases[phase] = phases[phase] or f
     phase_seen[phase] = true
     if audit then audit.frame(phase, mode_at ~= nil) end
+    if sprites then sprites.frame(phase) end
     local age = f - phases[phase]
     local sampled = false
     for _, watch in ipairs(marks[phase]) do

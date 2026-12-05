@@ -7,7 +7,10 @@ return function(h)
   local selector, selector_tap
   local intro, started, ticked, expired, damage, wrong_mode
   local limit = 7600
+  local sprite_output = os.getenv('WHPR_SPRITES_OUT')
+  local sprites = sprite_output and dofile(assert(os.getenv('WHPR_SPRITES_SCRIPT')))(h, sprite_output)
 
+  if not h.aes then h.coin(480); h.coin(580) end
   for k = 0, 8 do h.start1(500 + k * 60, 8) end
   h.start2(1000, 8)
   h.start2(1060, 8)
@@ -29,6 +32,7 @@ return function(h)
   end
 
   local function report(loser)
+    if sprites then sprites.finish() end
     local errors = {}
     local function expect(ok, message) if not ok then errors[#errors + 1] = message end end
     expect(reference or (selector_tap and selector), "sélecteur NORMAL jamais ouvert")
@@ -51,6 +55,7 @@ return function(h)
     local timer = mem:read_u8(0x10c109)
     local life1 = mem:read_u8(0x10600c)
     local life2 = mem:read_u8(0x10610c)
+    if sprites then sprites.frame((expired or (started and timer == 0)) and 'resultat' or started and 'combat' or 'intro') end
     if not started then
       if lock ~= 0 then intro = true end
       if not intro or lock ~= 0 or timer ~= 0x99 or life1 ~= 0xc0 or life2 ~= 0xc0 then return end

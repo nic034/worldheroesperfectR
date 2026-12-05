@@ -92,6 +92,25 @@ The raster bench still reports intermittent position errors on the ring floor. W
 
 Use the [reset replay](FULL_TITLE_AES_MVS_2026-11-29.md#reboots) with `RESET_AT=fight WHPR_REBOOT_STAGE=18` to deliberately reset during Jungle. Set the AES BIOS to `unibios40` to reproduce this run and use `euro` for MVS.
 
+## Sprite and collision checks at round transitions
+
+The differential bench samples the first 24 frames after each observed phase change, then every eighth frame. `sprites.tsv` records the SCB3 sprite-list demand and largest SCB1 tile ID per phase. `sprite_diffs.csv` puts the two versions side by side. The sprite-list demand is calculated from VBL snapshots, including chained columns and sprites whose X is off screen. It is an estimate of pressure on MAME's 96-entry scanline list. [MAME 0.276 sprite generator](https://github.com/mamedev/mame/blob/mame0276/src/mame/neogeo/neogeo_spr.cpp)
+
+The eight arenas passed all 32 AES/MVS replays across the reference and compact builds. Each build contributed 5,671 sampled frames. No sampled sprite addressed beyond the 64 MiB C region. The tracked combat state matched in all 16 pairs. The two differing captures out of 320 were in combat, one on Exploding Spike and one on Jungle. The sampled intro, count, result and bonus captures matched.
+
+| Intro with sprite demand over 96 | Peak on both builds | Sampled frames over 96 on each build |
+|---|---:|---:|
+| AES `0x15` | 101 | 1 |
+| AES `0x19` | 103 | 8 |
+| AES `0x1b` | 97 | 1 |
+| MVS `0x19` | 97 | 3 |
+
+The round matrix found no overflow at the count, result or bonus landmarks. The shared-bank save replays also matched the reference, with peaks of 37 sprites per line at Data Save and 46 at Game Over and Best Heroes. A separate close-range MVS replay of Exploding Spike requested as many as 126 sprites on one line on both builds. A sprite can be omitted from that line when the list is full. This graphics limit is independent of the hitbox engine.
+
+The five trap stages produced 51 traced events across AES and MVS. The trap assertions check life transfer and reaction states for the attacks and ground/air cases reached by the replays. The NORMAL two-player test also checked an actual hit, timeout and loser selection. Its intro and result peaked at 72 and 60 sprites per line on AES and 79 and 69 on MVS. Set `WHPR_SPRITES_OUT` to an existing output directory and `WHPR_SPRITES_SCRIPT` to the absolute path of `tools/mame/sprite_transitions.lua` to enable that recording for `test_modes.py --case normal_match`.
+
+These tests cover the recorded input routes. An exhaustive matrix of all character, move, block, throw and airborne pairings remains open.
+
 ## Repacked Zeus Saturn kit
 
 The patch directory contains the ZIP, the standalone patcher, the MAME XML and the installation README. The standalone patcher and XML match the copies in the bundle. The base and final archives match the SHA-256 values in `release.json`. All 19 base IPS files and 16 final IPS files match their declared sizes.

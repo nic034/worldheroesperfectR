@@ -19,6 +19,7 @@ STAGES = range(0x15, 0x1D)
 BIOS = {'aes': 'unibios40', 'neogeo': 'euro'}
 CART_SIZES = {'reference': 9 << 20, 'compact': 8 << 20}
 WINDOW = re.compile(r'^WINDOW_SUMMARY samples=(\d+) mismatches=(\d+) resets=(\d+)$', re.MULTILINE)
+SPRITE_METRICS = ('samples', 'peak_per_line', 'frames_over_96', 'frames_with_high_tiles', 'max_tile')
 
 
 def read_cart(work, label, directory):
@@ -71,6 +72,21 @@ def compare_combat(left, right):
     return '', '', ''
 
 
+def sprite_rows(case, left, right):
+    raw = []
+    for path in (left, right):
+        phases = {}
+        if path.is_file():
+            with path.open(encoding='utf-8', newline='') as stream:
+                phases = {row['phase']: tuple(row[field] for field in SPRITE_METRICS)
+                          for row in csv.DictReader(stream, delimiter='\t')}
+        raw.append(phases)
+    reference, compact = raw
+    absent = ('',) * len(SPRITE_METRICS)
+    return [(case, phase, *reference.get(phase, absent), *compact.get(phase, absent))
+            for phase in sorted(reference.keys() | compact.keys())]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--reference', type=Path, required=True, help='Directory with the 9 MiB MAME set and XML')
@@ -110,17 +126,20 @@ def main():
         runs = [task.result() for task in tasks]
 
     by_case = {(run['case'], run['variant']): run for run in runs}
-    rows, combat_rows = [], []
+    rows, combat_rows, sprites = [], [], []
     for case in matrix:
         reference, compact = by_case[case, 'reference'], by_case[case, 'compact']
         a, b = reference['frames'], compact['frames']
-        combat_rows.append((case, *compare_combat(out / reference['path'] / 'combat.csv',
-                                                  out / compact['path'] / 'combat.csv')))
+        left, right = out / reference['path'], out / compact['path']
+        combat_rows.append((case, *compare_combat(left / 'combat.csv', right / 'combat.csv')))
+        sprites.extend(sprite_rows(case, left / 'sprites.tsv', right / 'sprites.tsv'))
         for tag in sorted(a.keys() | b.keys()):
             status = 'missing' if tag not in a or tag not in b else 'same' if a[tag] == b[tag] else 'different'
             rows.append((case, tag, status, a.get(tag, ''), b.get(tag, '')))
     write_csv(out / 'captures.csv', ('case', 'capture', 'status', 'reference_sha256', 'compact_sha256'), rows)
     write_csv(out / 'combat_diffs.csv', ('case', 'relative', 'reference_frame', 'first_difference'), combat_rows)
+    sprite_columns = [f'{variant}_{field}' for variant in CART_SIZES for field in SPRITE_METRICS]
+    write_csv(out / 'sprite_diffs.csv', ('case', 'phase', *sprite_columns), sprites)
     summary = {'rom_sha256': {label: cart[2] for label, cart in carts.items()}, 'non_program_chips_identical': identical_chips,
                'counts': {key: sum(row[2] == key for row in rows) for key in ('same', 'different', 'missing')}, 'runs': runs}
     (out / 'results.json').write_text(json.dumps(summary, indent=2) + '\n', encoding='utf-8')
