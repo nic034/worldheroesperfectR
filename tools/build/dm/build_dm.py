@@ -82,6 +82,7 @@ refbin+=bytes(rasbin)
 assert len(refbin)<=DATA-REFA,hex(len(refbin))
 open('dm/bcd2asc.bin','wb').write(rd.B('wh2',0xdeac,0xdee4-0xdeac))
 syms0=None
+stage_selector_reference = None
 # Images d'objets DM de WH2 (arbitre, chiffres du compte, lettres, bulle BANG!) : même numéro d'image que dans WH2,
 # ces numéros pointent vers l'image vide 0x272800 dans WHP. Copiées dans chaque banque DM.
 OBJPAL={0x77:(48,0xf0),0x07:(49,0xf1),0x5c:(50,0xf2),0x08:(51,0xf3),0x35:(52,0xf4)}   # palette WH2 -> (case DMPAL, palette WHP en combat DM)
@@ -536,6 +537,11 @@ for b in range(len(GROUPS)):
     subprocess.run(['m68k-linux-gnu-objcopy', '-O', 'binary', '-j', '.b2', 'b2code.elf', 'b2code.bin'], cwd='dm', check=True)
     code=open('dm/b2code.bin','rb').read(); assert len(code)<=REFA-CODE; put(CODE,code)
     nm={l.split()[2]:int(l.split()[0],16) for l in subprocess.check_output(['m68k-linux-gnu-nm','dm/b2code.elf'],text=True).splitlines() if len(l.split())==3}
+    stage_selector = code[nm['B2_STAGE']-CODE:nm['stage_selector_end']-CODE]
+    assert stage_selector
+    if stage_selector_reference is None:
+        stage_selector_reference = stage_selector
+    assert stage_selector == stage_selector_reference, 'Stage selector differs between DM banks'
     rsm=rsmap.decode({a:code[nm[f'rsm{a:x}']-CODE:] for a,_ in rsmap.regions()})   # cartes relues dans le binaire = plages de rsmap.py
     assert all(rsm.get(pc,0)==rsmap.kind(pc) for pc in range(0x9000,0x10000,2))
     subprocess.run(['m68k-linux-gnu-objcopy', '-O', 'binary', '-j', '.b2x', 'b2code.elf', 'b2x.bin'], cwd='dm', check=True)

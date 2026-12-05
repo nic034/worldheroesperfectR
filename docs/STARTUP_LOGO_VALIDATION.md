@@ -11,6 +11,8 @@ The merge at `3fba95d6aa4425f7be8846f40912f336fb76740c` publishes the 8 MiB comp
 
 The compact builder copies the first 1 MiB of the old P2 unchanged and replaces the Death Match banks that follow it. The title code and palettes reside in selector 1, and its C-ROM data is retained. The historical MAME title test does not qualify the current image on MiSTer hardware.
 
+The runner also accepts the [stage banking candidate](PATCHER_VALIDATION.md#death-match-stage-banking). Use the SHA-256 recorded for the revision being compared.
+
 ## Repeatable automated bench
 
 Run from the repository root with Python 3.9 or later.

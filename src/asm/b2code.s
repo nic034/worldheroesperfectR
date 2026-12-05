@@ -761,7 +761,7 @@ B2_TITLE:
         move.w  #0x46,0x70(%a5)
         move.l  #0x1d370,4(%a5)
         rts
-| choix du stage DM (appelé par le crochet de stage, banque 2 posée provisoirement) :
+| choix du stage DM (appelé par le crochet de stage depuis la banque DM active) :
 | comme WH2 0xAD6A : stage = personnage adverse + 0x10 (table WH2 -> id WHP), 1 joueur = adversaire ordinateur ;
 | 2 joueurs = personnage du joueur sans série de victoires (WH2 0xAD92 ; séries STRK1/STRK2 tenues par streakup) ;
 | personnage sans stage DM dans WH2 (Jack, Ryofu, Zeus, Neo-Dio, Gokuu) -> stage aléatoire (décision de Nicolas).
@@ -817,6 +817,7 @@ banktab: .incbin "banktab.bin"
         bra.s   2b
 stagetab: .incbin "stagetab.bin"
         .even
+stage_selector_end:
 pstruct: .long  0,0,0,0,pairs
         .word   0x0032,0
 pairs:  .long   PB0,PA0,PB1,PA1

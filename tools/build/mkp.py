@@ -42,9 +42,10 @@ patch(0x1ae24,H('4eb90004d7b8'),H('4eb90000e7aa'))
 patch(0x1ae2e,H('6616'),H('6628'))
 patch(0x1ae46,H('4ef90004d802')+H('4e71')*7,H('0c3900030010fdae67d40c2e00ff307466cc4e75'))
 patch(0xffc8,H('4eb90004d76c'),H('4eb90001d678'))
-c7=open('c7.bin','rb').read(); assert len(c7)<=58 and lo[0x4d5cc:0x4d5d0]==H('4a2e30cd')
-patch(0x4d5d2,c7)
-patch(0x1711e,H('4eb90004d5d2'),H('4eb900016b6a'))
+c7=open('c7.bin','rb').read()
+assert len(c7)<=0x42 and lo[0x4d5cc:0x4d5d2]==H('4a2e30cd673c')
+patch(0x4d5cc,c7)
+patch(0x1711e,H('4eb90004d5ce'),H('4eb900016b6a'))
 # palettes DM : routines de redirection (blocs debug morts) + 8 sites
 assert lo[0x4d6d8:0x4d6dc]==H('4a2e30cd') and lo[0x4d872:0x4d876]==H('4a2e30cd')
 ph1=open('p1h.bin','rb').read(); ph2=open('p2h.bin','rb').read(); assert len(ph1)<=58 and len(ph2)<=60

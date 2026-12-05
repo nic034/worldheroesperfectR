@@ -31,7 +31,7 @@ return function(h)
 
   local function in_stage_hook()
     local pc = h.cpu.state["CURPC"].value
-    return pc >= 0x4d5d2 and pc < 0x4d60c
+    return pc >= 0x4d5ce and pc < 0x4d60e
   end
 
   h.start_stage = function(id)

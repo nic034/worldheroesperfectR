@@ -20,8 +20,12 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = Path(__file__).resolve().parent
 PATCHES = ROOT / 'patches'
-KIT_HASH = '7baebba3aeb8a85c34718fc87467611433608833f35e209d3037a46bdbf33cc9'
-NEO_HASH = '36dd8f6951c0624f9675b764256e33a295831492c3a8294f20637a46fc0ed2f2'
+KIT_NEO_HASHES = {
+    '7baebba3aeb8a85c34718fc87467611433608833f35e209d3037a46bdbf33cc9':
+        '36dd8f6951c0624f9675b764256e33a295831492c3a8294f20637a46fc0ed2f2',
+    'fc5d0ea4283d86cff6c62da31ca2c013b9208a6dfef5901cb8b699d9a178b765':
+        'ccdf8dc6a7bc97bcb2646d74c0e4e70a9d3b16ebff330becd7f8e30b0eaa4642',
+}
 
 
 def require(ok, message):
@@ -35,7 +39,9 @@ def sha(data):
 
 def audit():
     raw = (PATCHES / 'WHPR_IPS.zip').read_bytes()
-    require(sha(raw) == KIT_HASH, 'Unexpected kit revision; qualify its hashes first')
+    kit_hash = sha(raw)
+    neo_hash = KIT_NEO_HASHES.get(kit_hash)
+    require(neo_hash is not None, 'Unexpected kit revision; qualify its hashes first')
     with ZipFile(io.BytesIO(raw)) as z:
         require(z.testzip() is None and len(z.namelist()) == len(set(z.namelist())), 'Bad outer ZIP')
         require(set(z.namelist()) == {'base.zip', 'final.zip', 'release.json',
@@ -43,7 +49,7 @@ def audit():
         for name in ('WHPR_Patcher.py', 'neogeo.xml'):
             require(z.read(name) == (PATCHES / name).read_bytes(), 'Bundled copy differs: ' + name)
         meta = json.loads(z.read('release.json'))
-        require(meta['neo_sha256'] == NEO_HASH, 'Unexpected NEO identity')
+        require(meta['neo_sha256'] == neo_hash, 'Unexpected NEO identity')
         for stage in ('base', 'final'):
             payload = z.read(stage + '.zip')
             require(sha(payload) == meta[stage + '_sha256'], 'Stage digest mismatch: ' + stage)
@@ -61,7 +67,7 @@ def audit():
                     xml = {r.attrib['name']: (int(r.attrib['size'], 0), r.attrib['crc'], r.attrib['sha1']) for r in roms}
                     require(len(roms) == len(xml) == 24, 'XML component count')
                     require(xml == {e['cible']: (e['cible_taille'], e['cible_crc32'], e['cible_sha1']) for e in manifest}, 'Final manifest/XML mismatch')
-    return {'kit_sha256': sha(raw), 'expected_neo_sha256': NEO_HASH, 'status': 'PASS'}
+    return {'kit_sha256': kit_hash, 'expected_neo_sha256': neo_hash, 'status': 'PASS'}
 
 
 def run(command, path, env, timeout):
@@ -80,7 +86,8 @@ def qualify(args, report):
     rom = args.output / 'rom'
     patcher.patch_rom(args.stock.resolve(), pack=PATCHES / 'WHPR_IPS.zip', output=rom,
                       backbit=True, darksoft=True)
-    require(sha((rom / 'WHPR.neo').read_bytes()) == NEO_HASH, 'Reconstructed NEO mismatch')
+    require(sha((rom / 'WHPR.neo').read_bytes()) == report['artifact']['expected_neo_sha256'],
+            'Reconstructed NEO mismatch')
     report['reconstruction'] = 'PASS'
     subprocess.run([sys.executable, str(ROOT / 'tools/build/verify_exports.py'), str(rom)],
                    check=True, timeout=args.timeout)

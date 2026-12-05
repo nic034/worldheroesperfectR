@@ -42,6 +42,8 @@ The compact program payload contains 2 MiB of P1 followed by 6 MiB of P2 in chip
 | P2, title and mode selector | `0x200000` | `0x200000–0x2FFFFF` | 1 |
 | P2, Death Match code and arenas | `0x300000–0x7FFFFF` | `0x200000–0x2FFFFF` | 2–6 |
 
+The fixed-ROM stage loader reuses the active Death Match bank to choose the next arena. It masks interrupts while updating the cartridge selector and its RAM state. See the [stage banking tests](docs/PATCHER_VALIDATION.md#death-match-stage-banking).
+
 For the rest of the memory map, see the [architecture notes](docs/ARCHITECTURE.md) and [MAME software list](patches/neogeo.xml).
 
 ## Build from source

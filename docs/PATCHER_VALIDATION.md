@@ -64,6 +64,26 @@ python3 tools/mame/test_modes.py --compact-banks --stages --traps --hashpath com
 
 For the independent window audit, set `WHPR_BANK_NEO` to an absolute path to the compact NEO and run MAME with `-autoboot_script tools/mame/verify_bank_windows.lua`. For the shared-bank sprite check, set `WHPR_PACKED_PALETTES=1` when running `raster_detail.lua` on stage `17` or `18`.
 
+## Death Match stage banking
+
+The fixed P1 hook uses 16-bit writes to `0x2FFFF0`. It saves the 68000 status register, masks interrupts while choosing the arena and publishing the latch and `DMACT`, then restores the caller's status register before the stock stage loader. The stage chooser and its tables have identical addresses and bytes in each Death Match bank. This lets the hook run the chooser in the active bank. The first entry from selector 0 still uses selector 2 to run the chooser.
+
+| Transition | Selector writes captured in MAME 0.276 on AES and MVS |
+|---|---|
+| WHP to Jungle | `2, 4` |
+| Jungle to Metal Mesh | `5` |
+| Metal Mesh to the other arena in the same bank | `5` |
+| Death Match to a stock stage load | `0` |
+
+Use `-autoboot_script tools/mame/verify_stage_banking.lua` and add `-autoboot_delay 0 -seconds_to_run 12`. The test isolates the stage hook and checks word writes, interrupt masking, the published RAM state, the selected stage and return through the original 68000 loader. The eight arena replays run separately and compare the selected windows with the NEO payload. The change is confined to the fixed P1 hook and its call site in the preceding compact release. The program remains 8 MiB with selectors 0–6.
+
+| Candidate file | SHA-256 |
+|---|---|
+| `WHPR_IPS.zip` | `fc5d0ea4283d86cff6c62da31ca2c013b9208a6dfef5901cb8b699d9a178b765` |
+| `WHPR.neo` | `ccdf8dc6a7bc97bcb2646d74c0e4e70a9d3b16ebff330becd7f8e30b0eaa4642` |
+
+Physical NeoSD and NeoSD Pro qualification is pending.
+
 ## Cross-format verification
 
 Build the IPS kit with `--darksoft --backbit` and run `python3 tools/build/verify_exports.py OUT`. The auditor checks the 24 MAME components against the XML by size, CRC32 and SHA-1, then decodes and compares each cartridge export against those components.
