@@ -4,7 +4,7 @@
 -- Relevés :
 --   OUT.log : par image, écritures du registre X du sol (couche à défilement ligne à ligne) classées
 --             « base » (hors interruption ligne à ligne) ou « ligne » (code de l'interruption en RAM 0x10EA80/0x2093C6) ;
---             défaut A = écriture « ligne » arrivée moins de 120 lignes après une écriture « base » (haut de l'image décalé).
+--             A = écritures « ligne » à moins de 120 lignes d'une écriture de base. Indicateur de proximité, pas un écart X mesuré.
 --             défaut C = sprites de décor (1-99) modifiés d'une image à l'autre alors que la caméra n'a pas bougé.
 --             défaut D = grand objet de premier plan (emplacements 245-380, 12 tuiles ou plus) déplacé pendant les lignes
 --             visibles : coupé en deux à l'écran (piliers, chaînes de WH2 dessinés par le moteur de WHP).
@@ -17,6 +17,7 @@
 return function(h)
   if not h.aes and os.getenv("GAME") ~= "wh2" then h.coin(480); h.coin(580) end
   local g=os.getenv("GAME"); local S=tonumber(os.getenv("S") or "0",16); local OUT=assert(os.getenv("OUT"))
+  local measured_floor=os.getenv("WHPR_DECOR_RASTER_DIR")~=nil
   local slowpc=tonumber(os.getenv("WHPR_RSLOW_PC") or "",16)
   local T
   if g=="wh2" then
@@ -155,8 +156,8 @@ return function(h)
     local TAG=os.getenv("TAG")
     if TAG and g~="wh2" then
       print(string.format("couverture : stage %02x, %d images de combat, %d changements en combat",S,stage_frames,cage_changes))
-      local ok=stage_frames>0 and nline>0 and defA==0 and defD==0 and defE==0 and poolmax<=100 and (S~=0x1c or cage_changes>=stage_frames-60)
-      print(string.format("défauts A %d, D %d, E %d, pool < %d, couche a6+8 : %d changements",defA,defD,defE,poolmax,y8n))
+      local ok=stage_frames>=900 and nline>0 and (measured_floor or defA==0) and defD==0 and defE==0 and poolmax<=100 and (S~=0x1c or cage_changes>=stage_frames-60)
+      print(string.format("proximité A %d, défauts D %d, E %d, pool < %d, couche a6+8 : %d changements",defA,defD,defE,poolmax,y8n))
       print(string.format("raster : %d lignes, %d via B2_RSLOW",nline,nslow))
       print("WHPR_RESULT "..TAG..(ok and " PASS" or " FAIL"))
     end

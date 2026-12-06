@@ -25,6 +25,19 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Audit archive and run ROM-free tests
         run: python tools/build/audit_release.py --report release-audit.json
+      - name: Install Lua probe test runtime
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y liblua5.4-0
+      - name: Check raster probe coverage without game ROMs
+        if: runner.os == 'Linux'
+        run: python tools/mame/test_raster_probe.py
+      - name: Check hardware sensors and Continue coverage without game ROMs
+        if: runner.os == 'Linux'
+        run: |
+          python tools/mame/test_hardware_watch.py
+          python tools/mame/test_hardware_banks.py
+          python tools/mame/test_hardware_exceptions.py
+          python tools/mame/test_hardware_continue.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

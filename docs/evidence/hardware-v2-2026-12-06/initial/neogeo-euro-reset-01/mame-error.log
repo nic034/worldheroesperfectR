@@ -1,0 +1,6 @@
+﻿Soft reset
+[:audiocpu] ':audiocpu' (0104): unmapped io memory write to 01C0 = 01 & FF
+[:audiocpu] ':audiocpu' (0104): unmapped io memory write to 01C0 = 01 & FF
+Soft reset
+[:audiocpu] ':audiocpu' (0104): unmapped io memory write to 01C0 = 01 & FF
+[:soundlatch2] Warning: latch written before being read. Previous: 00, new: 01

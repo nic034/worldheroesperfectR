@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "scope": "Synthetic observer controls; WHPR and physical hardware NOT RUN",
+  "sets": {
+    "initial": {
+      "runs": 44,
+      "status": "FAIL",
+      "passing_controls": 42,
+      "raw_report_sha256": "0b833d02a01d8e8ac7ff1a383280520a9ecdb93b01efa0cf8c4db9af6614384f",
+      "published_report_sha256": "0a9a0025995423c966edd8a0d314f74350172d3401340b038d7a71ebffa954a5"
+    },
+    "mvs-correction": {
+      "runs": 3,
+      "status": "PASS",
+      "passing_controls": 3,
+      "raw_report_sha256": "f941938caba82a5ec45edcafb113e130a11d8686c22000e382867ef82cb4f8e2",
+      "published_report_sha256": "8c5e1e1881954614ad0860e535ea7dccbc2903fc11a11f4fcc5e5254399dfc0c"
+    },
+    "aes-correction": {
+      "runs": 1,
+      "status": "PASS",
+      "passing_controls": 1,
+      "raw_report_sha256": "554db508b17802522bf79a26d6102a080f8312beae3fadf99bce6586c2d38693",
+      "published_report_sha256": "97db6135bed80878611343020f781c8bcb4b49360958e891ae54f179b72ad345"
+    }
+  },
+  "source_delta_files": [
+    "hardware_bench.py",
+    "hardware_watch.lua",
+    "test_hardware_bench.py",
+    "test_hardware_watch.py"
+  ],
+  "path_normalization": "Report paths replaced with <run>, <checkout>, <bios>, <bios-source>, <mame-0.276>. Raw logs/JSONL copied byte-for-byte; report evidence hashes verified. Original report SHA-256 retained above.",
+  "source_reconstruction": "mapping-correction.patch transforms the four initial source files into the measured MAME revision f08be477ec91af3701df4640fb95dfeedc80b63e; reverse it in a separate checkout of that revision to reconstruct the initial revision. Both source hashes were checked against run manifests. Later host-only compatibility corrections are documented separately.",
+  "omitted": "No ROM, BIOS, program.bin, generated ZIP, or runtime asset copies included.",
+  "measured_revision_after_mapping_correction": "f08be477ec91af3701df4640fb95dfeedc80b63e"
+}

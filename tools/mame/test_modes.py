@@ -48,6 +48,43 @@ TOSS_CASES = {"toss_d0": ("toss", 0), "toss_d7": ("toss", 7), "toss_d13": ("toss
 BACKGROUND_CASES = tuple(f"decor_{stage:02x}" for stage in range(0x15, 0x1d))
 
 
+def scenario_result(name, lines):
+    """Reject incomplete or contradictory probe output before accepting PASS."""
+    if any("[LUA ERROR]" in line for line in lines):
+        return "erreur d’exécution Lua"
+    markers = [line.strip() for line in lines if line.startswith("WHPR_RESULT ")]
+    if name in BACKGROUND_CASES:
+        stage = name.removeprefix("decor_")
+        raster = [line.strip() for line in lines if line.startswith("RASTER_RESULT ")]
+        floor = [line.strip() for line in lines if line.startswith("RASTER_FLOOR_RESULT ")]
+        probe = re.fullmatch(rf"RASTER_RESULT (PASS|FAIL) stage={stage} reset=([01])", raster[0]) if len(raster) == 1 else None
+        result = re.fullmatch(
+            rf"RASTER_FLOOR_RESULT (PASS|FAIL) stage={stage} samples=([0-9]+) max_px=([0-9]+) "
+            r"bad_frames_gt8=([0-9]+) outside_table_writes=([0-9]+) measured_frames=([0-9]+)",
+            floor[0]) if len(floor) == 1 else None
+        if probe is None or result is None:
+            return "résultat raster absent ou incohérent"
+        status = result[1]
+        samples, max_px, bad_frames, outside, measured_frames = map(int, result.groups()[1:])
+        if (measured_frames > 1021 or measured_frames > samples or bad_frames > measured_frames
+                or max_px > 256 or (max_px > 8) != (bad_frames > 0)
+                or (probe[1] == "PASS" and probe[2] != "0")):
+            return "résultat raster absent ou incohérent"
+        if status == "PASS" and (probe[1] != "PASS" or samples == 0
+                                 or measured_frames < 900 or max_px > 8 or outside != 0):
+            return "résultat raster absent ou incohérent"
+        if status == "FAIL":
+            if markers == [f"WHPR_RESULT {name} FAIL"]:
+                return "échec des assertions décor et raster"
+            if markers == [f"WHPR_RESULT {name} PASS"]:
+                return "échec des assertions raster"
+    if markers == [f"WHPR_RESULT {name} PASS"]:
+        return None
+    if markers == [f"WHPR_RESULT {name} FAIL"]:
+        return "échec des assertions Lua"
+    return "résultat Lua absent ou incohérent"
+
+
 def raster_pc_in_release(archive):
     """Locate the floor write in the released P2 when build symbols are absent."""
     with ZipFile(archive) as chips:
@@ -89,24 +126,31 @@ def raster_write_pc(paths):
 
 
 def run_scenario(name, executable, rompath, output, timeout, raster_pc=None, *,
-                 hashpath=ROOT / "hash", system="aes", bios="unibios40", stage_banks=STAGE_BANKS, program=None):
+                 hashpath=ROOT / "hash", system="aes", bios="unibios40", stage_banks=STAGE_BANKS, program=None,
+                 extra_env=None, execution=None):
+    base_env = os.environ if extra_env is None else {
+        k: v for k, v in os.environ.items() if not k.startswith("WHPR_") and k not in {
+            "DRIVE_SCRIPT", "OUT", "TILES", "MODE", "GAME", "S", "T", "TAG", "CASE", "D", "DM"}}
     stage_case = TRAP_CASES.get(name, name)
     if name == NORMAL_MATCH:
-        env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_normal.lua"), WHPR_REFERENCE="0")
+        env = dict(base_env, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_normal.lua"), WHPR_REFERENCE="0")
     elif name in TOSS_CASES:
         kind, delay = TOSS_CASES[name]
-        env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "toss.lua"), GAME="whp", CASE=kind,
+        env = dict(base_env, DRIVE_SCRIPT=str(MAME_SCRIPTS / "toss.lua"), GAME="whp", CASE=kind,
                    D=str(delay), TAG=name, OUT=str(output / f"{name}.csv"))
     elif name in BACKGROUND_CASES:
-        env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "bgcheck.lua"), GAME="whp",
-                   S=name.removeprefix("decor_"), OUT=str(output / f"{name}-details"), TAG=name,
+        raster_output = output / f"{name}-raster"
+        raster_output.mkdir(exist_ok=True)
+        env = dict(base_env, DRIVE_SCRIPT=str(MAME_SCRIPTS / "raster_detail.lua"), GAME="whp",
+                   S=name.removeprefix("decor_"), OUT=str(output / f"{name}-details"), TAG=name, T="2300",
+                   WHPR_FINE_SCRIPT=str(MAME_SCRIPTS / "bgcheck.lua"), WHPR_DECOR_RASTER_DIR=str(raster_output),
                    WHPR_RSLOW_PC=f"{raster_pc:x}")
     elif name in SERIES_CASES:
-        env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_series.lua"), WHPR_SERIES_CASE=name)
+        env = dict(base_env, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_series.lua"), WHPR_SERIES_CASE=name)
     elif name in MUSIC_CASES:
-        env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_music.lua"), WHPR_MUSIC_CASE=name)
+        env = dict(base_env, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_music.lua"), WHPR_MUSIC_CASE=name)
     elif stage_case in STAGE_BANKS:
-        env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_stage.lua"),
+        env = dict(base_env, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_stage.lua"),
                    WHPR_STAGE_CASE=name, WHPR_STAGE_BANK=str(stage_banks[stage_case]),
                    WHPR_SCENARIO=str(MAME_SCRIPTS / ("stgtrap.lua" if name in TRAP_CASES else "stg.lua")),
                    GAME="whp", S=stage_case.removeprefix("stage_"), T="2600", TAG=name)
@@ -114,8 +158,16 @@ def run_scenario(name, executable, rompath, output, timeout, raster_pc=None, *,
         if program is not None:
             env["WHPR_BANK_IMAGE"] = str(program)
     else:
-        env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_mode.lua"),
+        env = dict(base_env, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_mode.lua"),
                    WHPR_MODE_CASE=name, WHPR_SCENARIO=str(MAME_SCRIPTS / SCENARIOS[name]), DM="0")
+    if extra_env is not None:
+        # A caller can explicitly remove inherited settings as well as add
+        # evidence paths. Existing standalone invocations retain their API.
+        for key, value in extra_env.items():
+            if value is None:
+                env.pop(key, None)
+            else:
+                env[key] = str(value)
     cart = ["-cart", "whpdm"] if system == "aes" else ["whpdm"]
     command = [
         executable, system, "-bios", bios, *cart,
@@ -124,29 +176,39 @@ def run_scenario(name, executable, rompath, output, timeout, raster_pc=None, *,
         "-sound", "none", "-nothrottle", "-seconds_to_run", "135" if name == NORMAL_MATCH else "75",
         "-autoboot_script", str(MAME_SCRIPTS / "drive.lua"),
     ]
+    if extra_env and extra_env.get("WHPR_HW_TRACE") and system == "neogeo":
+        command.append("-log")
+    if extra_env and extra_env.get("WHPR_HW_EXCEPTIONS") == "1":
+        command.extend(["-debug", "-debugger", "none"])
     log_path = output / f"{name}.log"
+    if execution is not None:
+        execution.update(command=command, returncode=None, error=None)
     try:
         with tempfile.TemporaryDirectory(prefix="whpr-mame-") as cwd:
-            with log_path.open("wb") as log:
-                result = subprocess.run(command, cwd=cwd, env=env, stdout=log,
-                                        stderr=subprocess.STDOUT, timeout=timeout, check=False)
+            try:
+                with log_path.open("wb") as log:
+                    result = subprocess.run(command, cwd=cwd, env=env, stdout=log,
+                                            stderr=subprocess.STDOUT, timeout=timeout, check=False)
+            finally:
+                emulator_log = Path(cwd) / "error.log"
+                if extra_env and extra_env.get("WHPR_HW_TRACE") and emulator_log.is_file():
+                    shutil.copyfile(emulator_log, output / f"{name}-mame-error.log")
     except subprocess.TimeoutExpired:
+        if execution is not None:
+            execution["error"] = "MAME real-time timeout"
         return f"délai réel dépassé ({timeout:g} s)"
     except OSError as exc:
+        if execution is not None:
+            execution["error"] = str(exc)
         return str(exc)
 
+    if execution is not None:
+        execution["returncode"] = result.returncode
     if result.returncode != 0:
         return f"MAME a quitté avec le code {result.returncode}"
 
     lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
-    if any(line.startswith("[LUA ERROR]") for line in lines):
-        return "erreur d’exécution Lua"
-    markers = [line.strip() for line in lines if line.startswith("WHPR_RESULT ")]
-    if markers == [f"WHPR_RESULT {name} PASS"]:
-        return None
-    if markers == [f"WHPR_RESULT {name} FAIL"]:
-        return "échec des assertions Lua"
-    return "résultat Lua absent ou incohérent"
+    return scenario_result(name, lines)
 
 
 def main():

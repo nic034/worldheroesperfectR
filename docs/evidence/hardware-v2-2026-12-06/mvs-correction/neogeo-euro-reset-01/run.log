@@ -1,0 +1,6 @@
+ALSA lib seq_hw.c:540:(snd_seq_hw_open) open /dev/snd/seq failed: No such file or directory
+HW_FIXTURE_PREPARE synthetic=1 slot=0 frame=490
+HW_FIXTURE_START case=reset synthetic=1 frame=500 entry=10e000 bytes=148
+HW_FIXTURE_RESET synthetic=1 intentionally_undeclared=1
+HW_FIXTURE_RESULT case=reset synthetic=1 cpu_executed=1 loops_seen=144 resets_requested=1 PASS
+Average speed: 193.95% (14 seconds)

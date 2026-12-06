@@ -1,0 +1,125 @@
+name: Compatibilité matérielle WHPR
+description: Décrire un défaut ou un essai sur AES, MVS, cartouche ou MiSTer avec sa combinaison exacte.
+title: "[Matériel] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Utiliser la [fiche terrain](https://github.com/nic034/worldheroesperfectR/blob/main/docs/HARDWARE_FIELD_TEST.md).
+        Un résultat concerne la combinaison et les parcours observés, sans certification générale.
+        Conserver les échecs intermittents et leurs relances. Écrire « inconnu » pour une information manquante.
+        Joindre rapports, traces et captures ; ne pas joindre les ROM ou BIOS copiés dans les répertoires d'exécution.
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Machine ou plateforme
+      options:
+        - AES
+        - MVS
+        - MiSTer
+        - Autre — préciser dans la configuration
+    validations:
+      required: true
+
+  - type: dropdown
+    id: test_status
+    attributes:
+      label: État des essais décrits
+      description: NOT RUN est l'état initial. Un passage réussi ne remplace aucun échec observé.
+      options:
+        - NOT RUN — aucun essai effectué
+        - FAIL — anomalie observée
+        - INCOMPLETE — observation incomplète
+        - NOT OBSERVED — parcours attendu non atteint
+        - PASS — aucun défaut observé dans les essais décrits
+      default: 0
+    validations:
+      required: true
+
+  - type: textarea
+    id: software_identity
+    attributes:
+      label: Version et fichiers réellement chargés
+      description: Pour BackBit ou tout export en plusieurs fichiers, donner leurs SHA-256 individuels. Le hash du ZIP seul ne suffit pas.
+      placeholder: |
+        Commit WHPR ou version du kit :
+        Format et noms des fichiers chargés :
+        SHA-256 de chaque fichier chargé :
+        SHA-256 du kit, si connu :
+    validations:
+      required: true
+
+  - type: textarea
+    id: hardware_identity
+    attributes:
+      label: Configuration exacte
+      description: Relever les étiquettes et menus accessibles. Aucune ouverture, modification d'alimentation ou mesure sous tension n'est demandée.
+      placeholder: |
+        Machine / référence / révision de carte :
+        BIOS / version / réglages modifiés :
+        Cartouche ou chargeur (NeoSD, BackBit, etc.) / modèle / firmware :
+        MiSTer : carte FPGA / cœur et version ou commit / chargeur :
+        Support de stockage / système de fichiers, si connu :
+        PAL ou NTSC observé / sortie vidéo / écran / convertisseur :
+        Alimentation : modèle et référence de l'étiquette / accessoires :
+        Modifications matérielles connues :
+        Manettes / nombre de joueurs :
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Parcours et étapes de reproduction
+      description: Préciser le départ à froid, le reset exact ou la reprise depuis le chargeur. Pour Continue, décrire toute la chaîne jusqu'au combat suivant.
+      placeholder: |
+        Session / date / fuseau :
+        Départ (et délai d'arrêt observé si démarrage à froid) :
+        NORMAL ou DEATH MATCH / solo ou versus / personnages / arène :
+        Étapes, boutons et joueur qui les actionne :
+        Jeu naturel ou préparation accélérée (préciser les modifications RAM) :
+    validations:
+      required: true
+
+  - type: textarea
+    id: observed_result
+    attributes:
+      label: Résultat observé et résultat attendu
+      description: Décrire les faits ; séparer une cause supposée (watchdog, banque, palette) de ce qui a réellement été mesuré.
+      placeholder: |
+        Résultat observé :
+        Résultat attendu :
+        Instant du défaut / timecode :
+        Cause supposée et preuve éventuelle :
+    validations:
+      required: true
+
+  - type: textarea
+    id: attempts
+    attributes:
+      label: Nombre d'essais et échecs conservés
+      description: Compter chaque tentative et chaque relance. Fournir les résultats séparés par combinaison et par type de départ.
+      value: |
+        Statut initial : NOT RUN
+        Tentatives : 0
+        Parcours terminés sans anomalie observée : 0
+        Tentatives avec anomalie : 0
+        Interrompues / non observées : 0
+        Identifiants des échecs conservés : aucun essai effectué
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Vidéos, photos, rapports et traces
+      description: Ajouter des fichiers ou liens et leurs identifiants d'essai. Montrer la transition précédant l'anomalie ; identifier séparément tout replay MAME.
+      placeholder: |
+        Vidéo avec son / timecode / essai :
+        Photos des références visibles et menus de version :
+        report.json / result.json / trace.jsonl / journal / captures :
+        Capture matérielle déjà disponible : signaux, échelle temporelle, instant :
+        Passage comparable sans anomalie, s'il existe :
+    validations:
+      required: false

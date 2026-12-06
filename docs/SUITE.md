@@ -12,7 +12,8 @@
 - [ ] Audit every character-indexed table for IDs 17–19, including both player sides, CPU AI and ending dispatch.
 - [ ] Fix Japanese victory dialogue corruption and verify portraits, VS screens and all languages.
 - [x] Verify title entry, warm reset and both game modes on AES and MVS using the published kit. Check all eight Death Match arenas on AES. [Release tests](RELEASE_RESTORATION.md#title-reveal-release).
-- [ ] Re-run the complete 38-scenario regression suite against the current release.
+- [x] Re-run the complete 38-scenario regression suite against the published compact release: 30/38 scenarios passed per platform on 5 December; the eight background/raster cases reported anomalies. This is a completed replay, not a fully passing release. [Results](../patches/README.md).
+- [ ] Re-run the eight arena background/raster cases on both platforms with the corrected measured-frame coverage checks. [Probe correction](ARENA_RASTER_ASSERTIONS.md).
 
 ## P1 — Gameplay corrections
 
@@ -39,11 +40,14 @@
 
 - [ ] Fix intermittent saw-stage background disappearance and ring-floor clipping; compare equal camera/player positions with WH2.
 - [ ] Verify ring crowd sprites, raster CPU budget and per-line sprite limits. Keep the experimental safe-return classification opt-in until qualified.
+- [ ] Reproduce the dark Level/Credits text and the corrupted MODE SELECT after Continue in Death Match ([issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)). The new [hardware bench](HARDWARE_BENCH.md) supplies accelerated solo/versus Continue routes and FIX/palette captures. Their coverage gates are tested without ROMs; actual WHPR replays and a colour reference are still required.
 - [ ] Verify all transformed fighters and their hazard reactions.
 - [ ] Complete mode-select music if feasible. Existing WH2 Deathmatch music and SSG effects remain integrated.
 
 ## P2 — Distribution and hardware
 
+- [x] Add a hardware-contract bench with synthetic CPU fault controls, trace-integrity gates and separate physical qualification status. [Usage and limits](HARDWARE_BENCH.md).
+- [ ] Run the complete hardware-instrumented game matrix with original ROM inputs and retain every intermittent failure.
 - [ ] Qualify every arena and boss on physical AES and MVS, including resets and cartridge banking.
 - [x] Publish the reproducible IPS kit with the matching patcher, manifest and MAME software list. [Published-file audit](PATCHER_VALIDATION.md#title-reveal-kit-verification).
 - [ ] Publish the approved title artwork used by the source build.
