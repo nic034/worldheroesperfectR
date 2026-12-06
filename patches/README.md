@@ -37,7 +37,19 @@ The compact kit uses an 8 MiB PROM and a 64 MiB C region. The Darksoft package i
 | [WHPR_IPS.zip](WHPR_IPS.zip) | Complete download with the two IPS stages and release manifest |
 | [WHPR_Patcher.py](WHPR_Patcher.py) | Standalone copy of the bundled GUI and CLI patcher |
 | [neogeo.xml](neogeo.xml) | Standalone copy of the bundled MAME software list |
+| [SHA256SUMS](SHA256SUMS) | SHA-256 checksums for the kit, patcher and software list |
 | `README.md` | Installation guide |
+
+## Verify the download
+
+Run the check from this directory after downloading the files listed above.
+
+```sh
+sha256sum -c SHA256SUMS
+```
+
+On Windows, run `Get-FileHash WHPR_IPS.zip, WHPR_Patcher.py, neogeo.xml -Algorithm SHA256`
+in PowerShell and compare the results with `SHA256SUMS`.
 
 ## Troubleshooting
 
@@ -62,6 +74,25 @@ The published IPS kit was tested with MAME 0.276 on AES with UniBIOS 4.0 and on 
 The historical regression suite passed 30 of 38 scenarios per platform. All eight arena background and raster scenarios still reported anomalies. In a separate 1,500-frame active combat replay per ring and platform, the maximum floor text displacement was 10 px (AES) and 37 px (MVS) on Exploding Spike, and 15 px (AES) and 90 px (MVS) on Skinhead. These results cover emulation. Physical NeoSD validation remains open.
 
 The tested `WHPR_IPS.zip` has SHA-256 `10ba1a1cd2cbd9a8828e9b02096e96266f880727172baeed3f866658e2f944cc`. The [MAME test runner](../tools/mame/test_modes.py) can use the generated `whpdm.zip` directly for the arena tests.
+
+### VRAM, sprites and Continue
+
+The hardware bench passed 52 synthetic controls under MAME 0.276 on AES and
+MVS. The controls detected injected VRAM corruption, an inconsistent LSPC
+address and an out-of-range sprite tile. These results validate the bench.
+The IPS kit retains the same game payload, including the build used in the
+historical results above. [Hardware bench and evidence](../docs/HARDWARE_BENCH.md#vram-and-sprites)
+
+To capture the selector before and after Continue, rebuild the kit into `OUT`,
+put the matching BIOS archives in `bios`, and run from the repository root.
+
+```sh
+python tools/mame/hardware_bench.py run --rompath "OUT;bios" --hashpath OUT --case continue_solo --case continue_versus --output work/hardware-continue
+```
+
+Use a new output directory for each run. Both WHPR replays and physical
+verification of the reported background corruption and dark text are pending.
+[GitHub issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
 
 ### SCB1 v2 validation
 

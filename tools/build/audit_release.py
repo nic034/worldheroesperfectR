@@ -79,6 +79,11 @@ def stage(data, expected_hash):
 
 def audit():
     path = PATCHES / "WHPR_IPS.zip"
+    published_files = (path.name, "WHPR_Patcher.py", "neogeo.xml")
+    published_hashes = {name: sha((PATCHES / name).read_bytes()) for name in published_files}
+    checksums = [f"{digest}  {name}" for name, digest in published_hashes.items()]
+    check((PATCHES / "SHA256SUMS").read_text(encoding="ascii").splitlines() == checksums,
+          "Published patch file checksum mismatch in patches/SHA256SUMS")
     with ZipFile(path) as z:
         names = read_archive(z)
         check(names == {"base.zip", "final.zip", "release.json", "WHPR_Patcher.py",
@@ -108,7 +113,7 @@ def audit():
         check(API["COMPACT_RELEASES"].get((p1, p2)) == meta["neo_sha256"], "Unexpected compact release")
     for doc in (ROOT / "README.md", PATCHES / "README.md", ROOT / "docs/PATCHER_VALIDATION.md"):
         check(doc.is_file() and "WHPR_IPS.zip" in doc.read_text(encoding="utf-8"), "Missing release documentation")
-    digest = sha(path.read_bytes())
+    digest = published_hashes[path.name]
     check(digest in (ROOT / "docs/PATCHER_VALIDATION.md").read_text(encoding="utf-8"),
           "Published kit SHA-256 absent from validation documentation")
     return {"kit_sha256": digest, "base_ips": bc, "final_ips": fc, "p1": p1, "p2": p2,
