@@ -18,22 +18,52 @@ from hardware_fixture import build_fixture, CASES
 
 
 def trace_rows():
-    rows = [{"kind": "header", "schema": 1, "session": "fresh-session", "case": "baseline",
+    rows = [{"kind": "header", "schema": 2, "session": "fresh-session", "case": "baseline",
              "profile": "aes:unibios40", "system": "aes", "mame_version": "0.276",
-             "arm_frame": 500, "frame": 0, "time": 0},
+             "arm_frame": 500, "frame": 0, "time": 0, "cpu_exceptions_enabled": True},
             {"kind": "arm", "frame": 500, "time": 500 / 60}]
     rows += [{"kind": "heartbeat", "frame": frame, "time": frame / 60} for frame in range(560, 900, 60)]
     rows += [{"kind": "footer", "session": "fresh-session", "frame": 900, "time": 15,
               "armed_frames": 400, "counts": {"bank_writes": 2, "vram_writes": 400,
-                                              "vram_data_writes": 381, "watchdog_kicks": 900},
+                                              "vram_data_writes": 381, "watchdog_kicks": 900,
+                                              "bank_window_samples": 400, "bank_window_resolved": 400,
+                                              "bank_window_compared": 400, "bank_window_unknown": 0,
+                                              "bank_window_mismatches": 0, "bank_window_paused_frames": 0,
+                                              "fixed_window_samples": 400, "fixed_window_mismatches": 0},
+              "bank_sampling": {"reference_ok": True},
               "event_counts": {}, "overflow": False, "observer_errors": 0, "details_suppressed": 0}]
+    rows[-1]["cpu_exceptions"] = {
+        "enabled": True, "healthy": True, "closed": True, "startup_closed": True, "observer_errors": 0,
+        "backend": "mame-epset", "context_time": "lua_collection", "coverage_start_frame": 0,
+        "coverage_start_time": 0, "arm_frame": 500, "last_poll_frame": 900, "last_poll_time": 15,
+        "detail_limit": 16,
+        **{key: dict.fromkeys(bench.EXCEPTION_CODES, 0) for key in (
+            "native_counts", "startup_counts", "armed_counts", "detail_counts")},
+    }
+    rows[-1]["counts"].update(cpu_exceptions=0, cpu_exceptions_startup=0, cpu_exceptions_armed=0,
+                             cpu_exception_details=0, cpu_exception_details_suppressed=0, cpu_exception_polls=902)
     return rows
 
 
-def add_event(rows, code="BANK_BYTE", count=1):
-    rows.insert(2, {"kind": "event", "frame": 520, "time": 520 / 60, "code": code,
-                    "pc": 0x10e080, "sr": 0x2700, "address": 0x2ffff0, "mask": 0xff})
+def add_event(rows, code="BANK_BYTE", count=1, phase="armed"):
+    frame = 420 if phase == "startup" else 520
+    event = {"kind": "event", "frame": frame, "time": frame / 60, "code": code,
+             "pc": 0x10e080, "sr": 0x2700, "address": 0x2ffff0, "mask": 0xff}
+    rows.insert(1 if phase == "startup" else 2, event)
     rows[-1]["event_counts"][code] = count
+    if code in {"BANK_WINDOW_MISMATCH", "FIXED_WINDOW_MISMATCH"}:
+        rows[-1]["counts"]["bank_window_mismatches" if code.startswith("BANK_") else "fixed_window_mismatches"] = count
+    if code in bench.EXCEPTION_CODES:
+        event.update(source="native_exception_hook", vector=bench.EXCEPTION_CODES[code],
+                     observation_phase=phase, native_occurrence=1, context_time="lua_collection")
+        meta = rows[-1]["cpu_exceptions"]
+        meta["native_counts"][code] = meta[phase + "_counts"][code] = count
+        meta["detail_counts"][code] = 1
+        counters = rows[-1]["counts"]
+        counters["cpu_exceptions"] += count
+        counters["cpu_exceptions_" + phase] += count
+        counters["cpu_exception_details"] += 1
+        counters["cpu_exception_details_suppressed"] += count - 1
     rows[-1]["details_suppressed"] += count - 1
     return rows
 
@@ -143,12 +173,67 @@ class EvidenceTests(unittest.TestCase):
     def test_short_run_is_not_observed(self):
         rows = trace_rows()
         rows = rows[:2] + [dict(rows[-1], frame=540, time=9, armed_frames=40)]
+        rows[-1]["cpu_exceptions"].update(last_poll_frame=540, last_poll_time=9)
+        for key in ("bank_window_samples", "bank_window_resolved", "bank_window_compared", "fixed_window_samples"):
+            rows[-1]["counts"][key] = 40
         self.assertEqual(self.validate(rows)["status"], "NOT_OBSERVED")
 
     def test_claimed_frames_cannot_exceed_actual_span(self):
         rows = trace_rows()
         rows[-1]["armed_frames"] = 900
         self.assertEqual(self.validate(rows)["status"], "INCOMPLETE")
+
+    def test_bank_samples_cannot_silently_disappear_or_pause(self):
+        rows = trace_rows()
+        rows[-1]["counts"]["bank_window_samples"] -= 1
+        self.assertEqual(self.validate(rows)["status"], "INCOMPLETE")
+        rows = trace_rows()
+        for key in ("bank_window_samples", "bank_window_resolved", "bank_window_compared", "fixed_window_samples"):
+            rows[-1]["counts"][key] -= 20
+        rows[-1]["counts"]["bank_window_paused_frames"] = 20
+        self.assertEqual(self.validate(rows)["status"], "INCOMPLETE")
+        self.assertEqual(self.validate(add_event(rows, "UNEXPECTED_RESET"))["status"], "FAIL")
+
+    def test_persistent_bank_corruption_is_not_bounded_by_bank_writes(self):
+        rows = add_event(trace_rows(), "BANK_WINDOW_MISMATCH", count=300)
+        result = self.validate(rows)
+        self.assertEqual(result["status"], "FAIL", result)
+        self.assertEqual(result["event_counts"]["BANK_WINDOW_MISMATCH"], 300)
+
+    def test_unknown_window_cannot_be_hidden_by_erasing_its_event(self):
+        rows = trace_rows()
+        rows[-1]["counts"].update(bank_window_unknown=1, bank_window_resolved=399, bank_window_compared=399)
+        self.assertEqual(self.validate(rows)["status"], "INCOMPLETE")
+
+    def test_native_exception_before_arm_is_preserved_and_fails(self):
+        result = self.validate(add_event(trace_rows(), "CPU_ILLEGAL_INSTRUCTION", phase="startup"))
+        self.assertEqual(result["status"], "FAIL", result)
+        self.assertEqual(result["counts"]["cpu_exceptions_startup"], 1)
+        self.assertEqual(result["counts"]["cpu_exceptions_armed"], 0)
+        result = self.validate(add_event(trace_rows(), "BANK_BYTE", phase="startup"))
+        self.assertEqual(result["status"], "INCOMPLETE")
+
+    def test_disabled_native_monitor_cannot_qualify_the_bench(self):
+        rows = trace_rows()
+        rows[-1]["cpu_exceptions"] = {"enabled": False}
+        self.assertEqual(self.validate(rows)["status"], "INCOMPLETE")
+
+    def test_native_counter_cannot_hide_a_lost_exception_detail(self):
+        rows = trace_rows()
+        rows[-1]["cpu_exceptions"]["native_counts"]["CPU_ADDRESS_ERROR"] = 1
+        self.assertEqual(self.validate(rows)["status"], "INCOMPLETE")
+        rows = add_event(trace_rows(), "CPU_ADDRESS_ERROR")
+        rows[2]["observation_phase"] = []
+        self.assertEqual(self.validate(rows)["status"], "INCOMPLETE")
+
+    def test_rom_corruption_control_requires_explicit_injection_witness(self):
+        result = self.validate(add_event(trace_rows(), "BANK_WINDOW_MISMATCH"))
+        spec = dict(CASES["bank_window"], name="bank_window")
+        cpu = "HW_FIXTURE_RESULT case=bank_window synthetic=1 cpu_executed=1 loops_seen=30 resets_requested=0 PASS"
+        marker = "HW_FIXTURE_INJECTION case=bank_window origin=emulator_fault_injection address=201010 restored=1 PASS"
+        self.assertEqual(bench.check_control(result, spec, cpu)["status"], "FAIL")
+        self.assertEqual(bench.check_control(result, spec, cpu + "\n" + marker)["status"], "PASS")
+        self.assertEqual(bench.check_control(result, spec, cpu + "\n" + marker + "\n" + marker)["status"], "FAIL")
 
     def test_hardware_faults_fail_even_without_visible_crash(self):
         for code in sorted(bench.ERROR_CODES):
@@ -229,7 +314,7 @@ class EvidenceTests(unittest.TestCase):
     def test_mvs_reset_control_requires_explicit_post_reset_mapping_loss(self):
         rows = add_event(trace_rows(), "UNEXPECTED_RESET")
         rows.insert(3, {"kind": "event", "frame": 521, "time": 521 / 60, "code": "TAP_GAP",
-                        "reason": "write_mapping_changed", "pc": 0xc00000, "sr": 0x2700})
+                        "reason": "write_mapping_changed", "mode": "rw", "pc": 0xc00000, "sr": 0x2700})
         rows[-1]["event_counts"]["TAP_GAP"] = 1
         spec = {"name": "reset", "expected_codes": ["UNEXPECTED_RESET"], "expected_reset_mapping_gap": True}
         witness = "HW_FIXTURE_RESULT case=reset synthetic=1 cpu_executed=1 loops_seen=30 resets_requested=1 PASS"
@@ -252,6 +337,22 @@ class EvidenceTests(unittest.TestCase):
                 else:
                     damaged["events"] = damaged["events"][1:]
                 self.assertEqual(bench.check_control(damaged, spec, witness)["status"], "FAIL")
+
+    def test_reset_control_requires_every_read_and_write_mapping_detail(self):
+        rows = add_event(trace_rows(), "UNEXPECTED_RESET")
+        for i in range(25):
+            rows.insert(3+i, {"kind": "event", "frame": 521, "time": 521 / 60 + i / 1000000,
+                            "code": "TAP_GAP", "reason": "read_mapping_changed" if i % 2 else "write_mapping_changed",
+                            "mode": "r" if i % 2 else "rw", "pc": 0xc00000, "sr": 0x2700})
+        rows[-1]["event_counts"]["TAP_GAP"] = 25
+        result = self.validate(rows)
+        spec = {"name": "reset", "expected_codes": ["UNEXPECTED_RESET"], "expected_reset_mapping_gap": True}
+        witness = "HW_FIXTURE_RESULT case=reset synthetic=1 cpu_executed=1 loops_seen=30 resets_requested=1 PASS"
+        self.assertEqual(result["status"], "INCOMPLETE")
+        self.assertEqual(bench.check_control(result, spec, witness)["status"], "PASS")
+        # A labelled read with a write-only mode is not evidence of this expected interruption.
+        result["events"][2]["mode"] = "w"
+        self.assertEqual(bench.check_control(result, spec, witness)["status"], "FAIL")
 
     def test_previous_failure_cannot_be_erased_by_later_incomplete(self):
         self.assertEqual(bench.aggregate(["PASS", "FAIL", "INCOMPLETE"]), "FAIL")
@@ -288,10 +389,10 @@ class SyntheticFixtureTests(unittest.TestCase):
         for case, spec in CASES.items():
             expected = set(spec["expected_codes"])
             self.assertTrue(expected <= bench.ERROR_CODES)
-            if case != "baseline":
-                self.assertTrue(expected)
+            if case not in {"baseline", "vector_reads", "trap15"}:
+                self.assertTrue(expected or spec.get("expected_review_codes"))
             covered.update(expected)
-        self.assertEqual(covered, bench.ERROR_CODES)
+        self.assertEqual(covered, bench.ERROR_CODES - {"CPU_BUS_ERROR"})
 
 
 class OrchestrationTests(unittest.TestCase):
@@ -343,7 +444,13 @@ class OrchestrationTests(unittest.TestCase):
                            "resets_requested=%d PASS" % (env["WHPR_HW_CASE"], env["WHPR_HW_CASE"] == "reset"))
                 return 0, None, witness
 
-            game = {"rompath": str(dest), "hashpath": str(dest), "program": str(dest / "unused.bin")}
+            for filename in ("unused.bin", "neogeo.xml"):
+                (dest / filename).write_bytes(b"mock input")
+            for filename in ("whpdm.zip", "aes.zip"):
+                with ZipFile(dest / filename, "w") as archive:
+                    archive.writestr("mock-input", b"mock input")
+            game = {"rompath": str(dest), "hashpath": str(dest), "program": str(dest / "unused.bin"),
+                    "zip": str(dest / "whpdm.zip")}
             with mock.patch("hardware_bench.shutil.which", return_value=str(executable)), mock.patch(
                     "hardware_bench.subprocess.check_output", return_value="0.276"), mock.patch(
                     "hardware_bench.prepare_game", return_value=game), mock.patch(
@@ -353,6 +460,41 @@ class OrchestrationTests(unittest.TestCase):
                     bench.run_bench(args, dest, report)
             play.assert_not_called()
             self.assertEqual(report["sensor_controls"]["status"], "FAIL")
+
+    def test_input_changed_during_run_invalidates_an_otherwise_clean_pass(self):
+        with tempfile.TemporaryDirectory() as temp:
+            dest = Path(temp)
+            executable, bios = dest / "mame", dest / "aes.zip"
+            executable.write_bytes(b"mock executable")
+            with ZipFile(bios, "w") as archive:
+                archive.writestr("mock-input", b"mock input")
+            report = {"schema": 1, "scope": "unit test", "status": "INCOMPLETE", "runs": []}
+            args = argparse.Namespace(mode="selftest", mame=str(executable), bios_dir=dest,
+                                      case=["baseline"], profile=["aes:unibios40"], repeat=2, timeout=1)
+
+            def mutate_input(cmd, out, env, timeout):
+                rows = trace_rows()
+                rows[0]["session"] = rows[-1]["session"] = env["WHPR_HW_SESSION"]
+                for index, row in enumerate(rows):
+                    row["seq"] = index
+                Path(env["WHPR_HW_TRACE"]).write_text("".join(json.dumps(row) + "\n" for row in rows))
+                changed = bytearray(bios.read_bytes())
+                changed[-1] ^= 1  # Same length; no metadata-only cache can be trusted.
+                bios.write_bytes(changed)
+                return 0, None, "HW_FIXTURE_RESULT case=baseline synthetic=1 cpu_executed=1 loops_seen=30 resets_requested=0 PASS"
+
+            with mock.patch("hardware_bench.shutil.which", return_value=str(executable)), mock.patch(
+                    "hardware_bench.subprocess.check_output", return_value="0.276"), mock.patch(
+                    "hardware_bench.execute", side_effect=mutate_input) as run, mock.patch(
+                    "sys.stdout", new_callable=io.StringIO):
+                with self.assertRaisesRegex(ValueError, "input identity changed"):
+                    bench.run_bench(args, dest, report)
+            self.assertEqual(run.call_count, 1, "Later repetitions must not execute changed inputs")
+            row = report["runs"][0]
+            self.assertEqual(row["status"], "FAIL")
+            self.assertEqual(row["observation"]["status"], "INCOMPLETE")
+            self.assertEqual(len(row["input_changes_after"]), 1)
+            self.assertIn("sha256", row["input_changes_after"][0]["fields"])
 
     def test_unexpected_error_is_recorded_without_erasing_previous_failure(self):
         def partial_run(args, dest, report):

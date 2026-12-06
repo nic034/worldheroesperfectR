@@ -16,6 +16,7 @@ return function(H)
   local case = os.getenv('WHPR_HW_CASE') or ''
   local profile = os.getenv('WHPR_HW_PROFILE') or ''
   local LIMIT, DETAIL_LIMIT, HEARTBEAT = 10000, 16, 60
+  local GAP_DETAIL_LIMIT = 64 -- MVS slot scans can report 25 read/write remaps after reset.
   local WATCHDOG_BUDGET = 0.100
   local MAME_MVS_WATCHDOG = 3244030 / 24000000
   local install_frame = math.max(0, arm_frame - 100)
@@ -28,7 +29,7 @@ return function(H)
   local counts = {bank_writes=0, vram_writes=0, watchdog_kicks=0,
     palette_writes=0, irq_acks=0, dm_frames=0, continue_frames=0,
     mode_entries=0, continue_returns=0, vram_data_writes=0,
-    palette_bank_writes=0, mapping_changes=0, resets=0}
+    palette_bank_writes=0, mapping_changes=0, resets=0, bank_window_paused_frames=0}
   local event_counts, detail_counts = {}, {}
   local seq, suppressed, errors, armed_frames = 0, 0, 0, 0
   local armed, stopped, overflow, io_failed, installing = false, false, false, false, false
@@ -38,6 +39,7 @@ return function(H)
   local last_bank_request, palette_bank = nil, nil
   local reinstall, install_taps
   local taps_dirty, taps_installed = false, false
+  local banks, exceptions
 
   local function quote(s)
     return '"' .. tostring(s):gsub('[%z\1-\31\\"]', function(c)
@@ -112,10 +114,17 @@ return function(H)
     end
     return raw_line(row)
   end
-  local function event(code, extra, state)
-    event_counts[code] = (event_counts[code] or 0) + 1
-    if (detail_counts[code] or 0) >= DETAIL_LIMIT then
-      suppressed = suppressed + 1
+  local function event(code, extra, state, multiplicity)
+    local amount = multiplicity or 1
+    assert(amount > 0 and amount % 1 == 0, 'invalid event multiplicity')
+    event_counts[code] = (event_counts[code] or 0) + amount
+    if multiplicity and not extra then
+      suppressed = suppressed + amount
+      return
+    end
+    local detail_limit = code == 'TAP_GAP' and GAP_DETAIL_LIMIT or DETAIL_LIMIT
+    if (detail_counts[code] or 0) >= detail_limit then
+      suppressed = suppressed + amount
       return
     end
     local row = state or context()
@@ -124,8 +133,10 @@ return function(H)
     for k, v in pairs(row) do copy[k] = v end
     for k, v in pairs(extra or {}) do copy[k] = v end
     copy.kind, copy.code = 'event', code
-    if emit(copy) then detail_counts[code] = (detail_counts[code] or 0) + 1
-    else suppressed = suppressed + 1 end
+    if emit(copy) then
+      detail_counts[code] = (detail_counts[code] or 0) + 1
+      suppressed = suppressed + amount - 1
+    else suppressed = suppressed + amount end
   end
   local function observer_error(where, message)
     errors = errors + 1
@@ -212,7 +223,7 @@ return function(H)
           end
         elseif x.value == 0 then mode_open = false end
       end
-    end
+    else last_bank_request = nil end
   end
   local function video_write(addr, data, mask)
     if not active() then return end
@@ -255,6 +266,7 @@ return function(H)
   end
 
   local function frame_done()
+    if exceptions then exceptions.sample() end
     if not taps_installed and H.frame() >= install_frame then install_taps() end
     if taps_installed and taps_dirty then reinstall() end
     if not active() then return end
@@ -271,6 +283,7 @@ return function(H)
     end
     first_frame = first_frame or f
     last_frame, last_time, armed_frames = f, state.time, armed_frames + 1
+    banks.sample(last_bank_request)
     if state.dmact >= 2 and state.dmact <= 6 then
       if state.phase == 2 and mem:read_u8(0x105f00) == 1 and mem:read_u8(0x10c120) == 0 then
         counts.dm_frames = counts.dm_frames + 1
@@ -297,20 +310,25 @@ return function(H)
     taps_dirty = false
   end
   local function mapping_change(mode)
-    if installing or not mode:find('w', 1, true) then return end
+    if installing then return end
+    local writes, reads = mode:find('w', 1, true), mode:find('r', 1, true)
+    if not writes and not reads then return end
     if armed then
       counts.mapping_changes = counts.mapping_changes + 1
-      event('TAP_GAP', {reason='write_mapping_changed', mode=mode})
+      event('TAP_GAP', {reason=writes and 'write_mapping_changed' or 'read_mapping_changed', mode=mode})
+      if banks then banks.reset() end
     end
+    last_bank_request = nil
     -- Do not mutate handlers reentrantly while MAME is changing its map.
     -- The API gives neither the affected range nor a per-tap installed flag.
     -- Reinstall at the next frame and retain the post-arm continuity failure.
-    taps_dirty = true
+    if writes then taps_dirty = true end
   end
   local function reset()
     if armed then
       counts.resets = counts.resets + 1
       event('UNEXPECTED_RESET', {cause='not_determined'})
+      if banks then banks.reset() end
       flush()
     end
     mode_open, continue_pending, last_bank_request, palette_bank = false, false, nil, nil
@@ -348,6 +366,11 @@ return function(H)
       local checked, why = pcall(check_watchdog, state)
       if not checked then observer_error('stop watchdog', why) end
     end
+    local exception_report = {enabled=false}
+    if exceptions then
+      local completed, value = pcall(exceptions.finish)
+      if completed then exception_report = value else observer_error('stop exceptions', value) end
+    end
     -- Release taps while the address space still exists.
     stopped = true
     local tap_count = #run.taps
@@ -369,6 +392,8 @@ return function(H)
     state.details_suppressed, state.overflow, state.observer_errors = suppressed, overflow, errors
     state.max_watchdog_gap_seconds, state.last_kick_time = max_watchdog_gap, last_kick
     state.last_bank_request, state.tap_count = last_bank_request, tap_count
+    if banks then state.bank_sampling = banks.finish() end
+    state.cpu_exceptions = exception_report
     emit(state, true)
     flush()
     local closed, result, why = pcall(function() return file:close() end)
@@ -376,7 +401,7 @@ return function(H)
   end
 
   local header = context()
-  header.kind, header.schema, header.session, header.case, header.profile = 'header', 1, session, case, profile
+  header.kind, header.schema, header.session, header.case, header.profile = 'header', 2, session, case, profile
   header.system, header.mame_version, header.arm_frame = machine.system.name, emu.app_version(), arm_frame
   header.tap_install_frame = install_frame
   header.watchdog_budget_seconds = WATCHDOG_BUDGET
@@ -384,15 +409,25 @@ return function(H)
   header.mame_mvs_watchdog_seconds = MAME_MVS_WATCHDOG
   header.watchdog_model = H.aes and 'AES: no watchdog device in MAME 0.276' or 'MVS: emulated watchdog'
   header.event_detail_limit, header.trace_line_limit, header.heartbeat_frames = DETAIL_LIMIT, LIMIT, HEARTBEAT
+  header.mapping_gap_detail_limit = GAP_DETAIL_LIMIT
   header.frame_basis = 'drive.lua H.frame; armed_frames counts distinct frame_done observations'
   header.beam_basis = 'derived from MAME time_until_pos and screen periods; active-palette indicator uses 384x264 NTSC bounds'
   header.bank_contract = 'WHPR 8 MiB: word 0x2ffff0, selectors 0..6; observe all PORT writes'
+  header.bank_sampling = 'seven words in each window per armed frame; pause after reset/remapping until a canonical valid bank request; not full ROM or between-frame coverage'
+  header.cpu_exceptions_enabled = os.getenv('WHPR_HW_EXCEPTIONS') == '1'
+  header.startup_scope = 'native exceptions from observer registration; bus and bank contracts begin at arm_frame; no claim about instructions before registration'
   header.vram_writes_counter = 'all LSPC write bus transfers; vram_data_writes counts data-port transfers'
   header.scope = 'read-only bus/state observation; no physical hardware certification or VRAM timing guarantee'
   emit(header)
   flush()
   run.handles.stop = emu.add_machine_stop_notifier(finish)
   guarded('setup', function()
+    local source = debug.getinfo(1, 'S').source:sub(2)
+    local directory = source:match('^(.*[/\\])') or ''
+    banks = dofile(directory .. 'hardware_banks.lua')(H, event, counts, os.getenv('WHPR_HW_PROGRAM'))
+    if header.cpu_exceptions_enabled then
+      exceptions = dofile(directory .. 'hardware_exceptions.lua')(H, event, counts)
+    end
     run.handles.mapping = mem:add_change_notifier(guarded('mapping change', mapping_change))
     run.handles.reset = emu.add_machine_reset_notifier(guarded('reset', reset))
     emu.register_frame_done(guarded('frame', frame_done))

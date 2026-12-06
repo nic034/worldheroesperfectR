@@ -6,14 +6,21 @@ scenarios, an accelerated Continue route, and intentional faults executed by
 an original diagnostic cartridge. A successful MAME run is not physical AES,
 MVS, NeoSD, BackBit, Darksoft or MiSTer qualification.
 
-The runtime API reference is **MAME 0.276**. Python tests require Python 3.9 or
+The native exception backend currently requires **MAME 0.276**, including its
+debugger build. The runner enables `-debug -debugger none` automatically. An
+unsupported version or unavailable debugger produces incomplete evidence;
+exception observation is never silently disabled. Python tests require Python 3.9 or
 newer. The ROM-free Lua tests additionally require the Lua 5.4 shared library
 (`liblua5.4-0` on Ubuntu). User-supplied BIOS files are needed for actual MAME
 execution; no BIOS or commercial game data is included in the diagnostic.
 
-Recorded validation: [16 actual AES/MVS sensor controls and 92 local tests,
-6 December 2026](HARDWARE_BENCH_RESULTS_2026-12-06.md). Game and physical
-qualification are recorded separately.
+The [first validation](HARDWARE_BENCH_RESULTS_2026-12-06.md) records the original
+16 controls and 92 tests. The expanded bench adds native exceptions, actual
+ROM-window samples and protected runtime inputs. The [v2 results](HARDWARE_BENCH_V2_RESULTS_2026-12-06.md)
+retain the 42/44 initial result and four successful targeted runs after the
+mapping-evidence correction, plus 159 local tests. Game and physical
+qualification are always recorded separately. For console testing, use the
+[field procedure](HARDWARE_FIELD_TEST.md).
 
 ## Run the bench
 
@@ -25,7 +32,9 @@ From the repository root, with MAME on PATH and BIOS archives in `bios`:
 python tools/mame/hardware_bench.py selftest --bios-dir bios --output work/hardware-controls
 ```
 
-The defaults are AES with UniBIOS 4.0 and MVS with the Europe BIOS. Override
+The defaults are **22 controls per profile**, AES with UniBIOS 4.0 and MVS with
+the Europe BIOS: **44 executions**. Supply `aes.zip` and `neogeo.zip`; loose
+BIOS files and 7z-only layouts are explicitly unsupported by this runner. Override
 them explicitly when testing another BIOS:
 
 ```sh
@@ -38,6 +47,10 @@ The original diagnostic program is generated locally and has a signature that
 the Lua driver checks before redirecting the 68000. It is not a distributable
 replacement for WHPR and does not exercise a normal game boot. On MVS, the
 fixture explicitly selects its cartridge slot before observation begins.
+The early-exception control prepares that slot earlier to exercise the
+startup observer. ROM corruption controls use declared emulator-only writes
+to the original synthetic ROM and restore the changed word. They never claim
+that a 68000 instruction wrote to physical ROM.
 
 ### Exercise the reconstructed game
 
@@ -80,6 +93,22 @@ new hardware runner passes extra environment values to it and obtains the
 actual subprocess command and exit status; it retains the existing gameplay
 assertions rather than replacing them with bus monitoring.
 
+### Fixed input identity
+
+Before execution, the runner copies the chosen cartridge ZIP, BIOS ZIPs,
+software list and program reference into a new closed runtime directory.
+Only that directory is passed to MAME. Adding a different BIOS to an external
+search directory cannot change a later repetition's input.
+
+Before and after every execution, SHA-256 checks reread the entire emulator,
+original assets and runtime copies. The check also tracks configured paths,
+resolved symlink targets and unexpected files/directories in the runtime.
+A changed, deleted or unreadable input invalidates the run and blocks the
+remaining executions. Source changes during the suite also invalidate the
+observations. Checks at execution boundaries do not prove the absence of a
+temporary change fully restored between checks. Host shared libraries are not
+included in the executable fingerprint.
+
 ## What is monitored
 
 The observer is enabled by `WHPR_HW_TRACE` in `drive.lua`. Its taps return no
@@ -93,11 +122,15 @@ explicitly accelerates a defeat.
 | `BANK_BYTE` | Bank write using one byte lane rather than WHPR's word contract. An odd byte is not universally illegal Neo Geo hardware; this is a project portability requirement. |
 | `BANK_RANGE` | Requested selector outside `0..6` for the compact 8 MiB program, even if MAME falls back to another bank. |
 | `BANK_IRQ_ACTIVE` | Bank 1 requested with active DM state, raster permission and insufficient 68000 interrupt masking. This targets the transition hazard around the mode selector. |
+| `BANK_WINDOW_MISMATCH` | Seven sampled words identify a different bank from the canonical request, or identify none of the seven reference banks. The reference signatures must be unique. |
+| `FIXED_WINDOW_MISMATCH` | A sampled fixed-ROM word differs from the reference; the BIOS/cart vector overlay is excluded. |
 | `VRAM_BYTE` | Byte-lane transfer to an LSPC video register. Both lanes are examined, including a write that MAME ignores. |
 | `WATCHDOG_GAP` | No valid low-lane watchdog recharge for over the 100 ms software budget. The maximum measured gap and last kick context are retained. |
 | `UNEXPECTED_RESET` | Machine reset after the observation is armed. The callback alone does not identify its cause. |
 | `VRAM_MIRROR` | Noncanonical LSPC register mirror. **Review indicator**, not proof of an invalid physical access. |
 | `PALETTE_ACTIVE_ACCESS` | Palette write during the derived active display interval. **Review indicator**, not proof of visible snow or a wrong colour. |
+| `CPU_BUS_ERROR`, `CPU_ADDRESS_ERROR`, `CPU_ILLEGAL_INSTRUCTION`, `CPU_DIVIDE_BY_ZERO`, `CPU_CHK`, `CPU_TRAPV`, `CPU_PRIVILEGE_VIOLATION` | Native 68000 exception hook observed vectors 2–8, even when a handler recovers and execution continues. Unexpected synchronous exceptions fail this diagnostic contract. The bus-error vector is monitored but has no injected CPU control in this suite. |
+| `CPU_TRACE`, `CPU_LINE_A`, `CPU_LINE_F` | Native vectors 9–11. **Review indicators**, since deliberate tracing and software traps may use them. |
 | `TAP_GAP`, `OBSERVER_ERROR`, `TRACE_OVERFLOW` | Observation continuity or integrity is not established. These prevent qualification. |
 
 The watchdog recognises the low byte of a word write and mirrored addresses.
@@ -112,7 +145,7 @@ MVS runs retain MAME's `error.log` for causal messages such as
 the bus trace without enabling `-log`: the unmapped AES watchdog writes in
 0.276 can otherwise create hundreds of megabytes of irrelevant logging.
 
-Each detailed event includes emulated time, frame, PC, SR, DMACT, RASOK, game
+Each detailed bus event includes emulated time, frame, PC, SR, DMACT, RASOK, game
 phase/stage and derived beam position. Byte values are normalised using the
 actual active lane; MAME can supply a duplicated byte and an even callback
 address for an odd-byte access.
@@ -123,6 +156,46 @@ coordinates do not establish cycle-accurate VRAM access latency. Existing
 raster probes have their own coordinate conventions and must not silently be
 treated as interchangeable with this observer's coordinates.
 
+### Contents of the actual ROM windows
+
+`hardware_banks.lua` reads seven words in the bank window and seven in the
+fixed window on each armed frame. It never writes a bank selector. A selector
+write alone is not evidence that the requested contents were mapped. MAME's
+write tap runs before the underlying handler, so comparison happens later in
+the frame callback. Invalid byte/alias writes clear the last canonical request.
+
+After reset or remapping, the sampler pauses until a new valid canonical
+request. Paused frames are counted, linked to the recorded interruption and
+never replaced by invented samples. This avoids comparing a BIOS-selected
+empty MVS slot against WHPR's ROM. Unknown windows outside such a pause fail.
+The gate checks that every armed frame is either sampled or explicitly paused.
+
+These are **identity samples**, not an exhaustive ROM checksum: corruption
+outside the sampled words and a wrong bank selected then left between two
+frame samples remain outside this sensor's coverage.
+
+### Exceptions that do not visibly stop the game
+
+`hardware_exceptions.lua` installs native debugger exceptionpoints for vectors
+2–11. Ordinary reads of their vector addresses do not count as exceptions.
+Vector 47 / `TRAP #15`, used by normal game dispatch, is deliberately excluded.
+Both ordinary vector reads and an executed/recovered `TRAP #15` have controls.
+
+The native hook supplies `CURPC`, pipeline `PC`, SR, supervisor SP, IR,
+screen-frame/beam and CPU-cycle context. JSON `frame`/`time` identify the later
+Lua collection point; they are not labelled as the exact CPU fault time.
+Startup and armed counts remain separate. The first 16 details per vector are
+retained, while native debugger counters continue counting subsequent events.
+Lost console records, missing counter replies, counter regressions, changed
+exceptionpoints or cleanup errors make the observation incomplete.
+
+The diagnostic handlers fix their own synthetic exception frames and return
+via `RTE`. Recovery is witnessed separately from detection. The control for an
+illegal instruction at frame 400 proves that startup faults survive armament
+at frame 500. Positive CPU controls exercise vectors 3–11; **vector 2 bus error
+is NOT EXERCISED**. An ordinary unmapped Neo Geo read is not a valid way to
+manufacture that external bus condition.
+
 ## Evidence and verdicts
 
 `report.json` is the complete machine-readable report; `report.md` is its
@@ -131,9 +204,11 @@ The report records emulator version/binary SHA-256, source hashes, available
 BIOS archive hashes, profile, session and repetition. Game runs additionally
 record the input set, software list and concatenated program hashes.
 
-The JSONL protocol has a versioned header, an arm event, sequentially numbered
+The JSONL protocol is now **schema 2**; older traces do not qualify against
+the expanded gate. It has a versioned header, an arm event, sequentially numbered
 events and heartbeats, and a final footer. Up to 16 detailed occurrences per
-event code are kept while the total occurrence count remains exact. A global
+event code are kept, with a separate 64-detail budget for mapping gaps, while
+the total occurrence count remains exact. A global
 trace limit is explicit. Frame/time progression, counts, session identity,
 duplicate JSON keys, truncation, missing heartbeats and emulator termination
 are checked independently of any printed `PASS` marker.
@@ -153,7 +228,10 @@ retain both concrete violations and an integrity error, even when its verdict
 is `INCOMPLETE`.
 
 Basic coverage requires at least 120 distinct observed frames, bank writes,
-actual VRAM data writes, and valid watchdog recharges. A stream of interrupt
+actual VRAM data writes, valid watchdog recharges, actual ROM-window samples
+and at least one requested/observed bank comparison. Native exception counters
+and bounded details must agree and remain healthy through final collection.
+A stream of interrupt
 acknowledgements alone is not VRAM data coverage. Continue cases also require
 DM combat frames, Continue frames and two mode entries.
 
@@ -161,12 +239,15 @@ In the MVS reset and watchdog-starvation **synthetic controls**, the expected
 outcome includes the BIOS changing its memory mapping after the reset. The
 observation correctly stays `INCOMPLETE`. Only the control can pass, and only
 if the expected reset/fault is seen, every mapping-gap detail follows that
-reset, every reason is `write_mapping_changed`, all such details are retained,
+reset, every reason/mode is a matching read or write mapping change, all such details are retained,
 and there is no other integrity or coverage error. This explicit fixture
 expectation never makes an incomplete game observation pass.
 
-The observer installs its taps at frame 400 and arms at frame 500 by default.
-It **does not qualify the earlier boot interval**. Use the existing
+The observer installs its bus taps at frame 400 and arms the bus/window
+contracts at frame 500 by default. It **does not qualify earlier boot MMIO or
+bank traffic**. Native exceptions are observed from registration, including
+startup, with the actual starting frame/time recorded; execution before that
+registration is not claimed. Use the existing
 [startup/title bench](STARTUP_LOGO_VALIDATION.md) for that separate scope.
 Source files are hashed at suite entry and checked again after every run;
 editing the bench while it runs invalidates its observation.
@@ -177,7 +258,7 @@ The new scenario requires this ordered route:
 
 1. First character cursor and mode entry, followed by the selector's return
    to bank 0 and an active DM combat.
-2. At least 120 combat frames, then the documented accelerated-defeat setup
+2. At least 120 **consecutive** active combat frames, then the documented accelerated-defeat setup
    already used by `crom_deathmatch.lua`.
 3. An actual Continue state with DM active. Start is sent only after this is
    observed.
@@ -199,6 +280,8 @@ that the dark text or corrupt background is fixed.
 python tools/build/audit_release.py --report work/release-audit.json
 python tools/mame/test_raster_probe.py
 python tools/mame/test_hardware_watch.py
+python tools/mame/test_hardware_banks.py
+python tools/mame/test_hardware_exceptions.py
 python tools/mame/test_hardware_continue.py
 ```
 
@@ -243,3 +326,8 @@ and complementary. They do not remove these limits.
 - [MAME Lua memory API](https://docs.mamedev.org/luascript/ref-mem.html).
   The online documentation tracks newer versions; actual 0.276 runs are needed
   to verify API availability and lifetime behaviour.
+- [MAME exceptionpoint documentation](https://docs.mamedev.org/debugger/exceptionpoint.html),
+  checked against [the 0.276 debugger dispatcher](https://github.com/mamedev/mame/blob/mame0276/src/emu/debug/debugcpu.cpp)
+  and [the 0.276 68000 generator](https://github.com/mamedev/mame/blob/mame0276/src/devices/cpu/m68000/m68000gen.py).
+- [MAME 0.276 passthrough handlers](https://github.com/mamedev/mame/blob/mame0276/src/emu/emumem_het.cpp):
+  write taps precede the underlying write handler.

@@ -140,6 +140,10 @@ return function(h)
         defeated = true
         enter('wait_continue')
       end
+    elseif phase == 'fight_first' then
+      -- A flickering or interrupted fight must not accumulate isolated active
+      -- frames until the scenario forces a loss and conceals the instability.
+      fight_frames = 0
     elseif phase == 'wait_continue' and state == 9 and bank >= 2 and bank <= 6 then
       continued = true
       enter('continue')

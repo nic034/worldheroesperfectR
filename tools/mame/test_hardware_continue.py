@@ -62,6 +62,7 @@ local function fight()
   bytes[0x10b004]=2;bytes[0x105f02]=4;bytes[0x105f00]=1
   bytes[0x10c120]=0;bytes[0x10600c]=128
 end
+local return_path=CASE~='missing_continue' and CASE~='interrupted_first_fight'
 for f=0,2500 do
   frame=f
   for _,e in ipairs(scheduled) do if e.f==f then e.fn() end end
@@ -73,12 +74,15 @@ for f=0,2500 do
   end
   if f==840 then bank(0) end
   if f==850 then fight() end
-  if f==1100 and CASE~='missing_continue' then bytes[0x10b004]=9 end
-  if f==1200 and CASE~='missing_continue' and CASE~='missing_return_cursor' then cursor() end
-  if f==1299 and CASE~='missing_continue' then bank(1) end
-  if f==1300 and CASE~='missing_continue' and CASE~='missing_return_mode' then mode() end
+  if f==1100 and return_path then bytes[0x10b004]=9 end
+  if f==1200 and return_path and CASE~='missing_return_cursor' then cursor() end
+  if f==1299 and return_path then bank(1) end
+  if f==1300 and return_path and CASE~='missing_return_mode' then mode() end
   if f==1440 and CASE~='missing_selector_exit' then bank(0) end
-  if f==1450 and CASE~='missing_continue' and CASE~='missing_second_fight' then fight() end
+  if f==1450 and return_path and CASE~='missing_second_fight' then fight() end
+  if CASE=='interrupted_first_fight' and f>=850 then
+    bytes[0x10c120]=(f%2==0) and 1 or 0
+  end
   if CASE=='interrupted_second_fight' and f>=1450 then
     bytes[0x10c120]=(f%60==0) and 1 or 0
   end
@@ -162,6 +166,14 @@ class ContinueScenarioTests(unittest.TestCase):
         output = run_case(self.runtime, "interrupted_second_fight")
         self.assertIn("WHPR_RESULT continue_solo FAIL", output)
         self.assertIn("frame deadline in fight_return", output)
+
+    def test_first_fight_requires_consecutive_frames_before_forcing_loss(self):
+        output = run_case(self.runtime, "interrupted_first_fight")
+        self.assertIn("WHPR_RESULT continue_solo FAIL", output)
+        self.assertIn("frame deadline in fight_first", output)
+        self.assertIn("accelerated=false", output)
+        self.assertNotIn("WRITE8 ", output)
+        self.assertNotIn("WRITE32 ", output)
 
     def test_stale_fight_variables_cannot_replace_selector_exit(self):
         output = run_case(self.runtime, "missing_selector_exit")

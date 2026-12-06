@@ -17,16 +17,19 @@ from test_raster_probe import LuaRuntime
 
 
 SOURCE = Path(__file__).with_name("hardware_watch.lua").read_text(encoding="utf-8")
+BANK_SOURCE = Path(__file__).with_name("hardware_banks.lua").read_text(encoding="utf-8")
 HOST = r'''
 local frame, output, logs, scheduled, frame_callbacks = 0, {}, {}, {}, {}
 local taps, reset_callback, stop_callback, mapping_callback = {}, nil, nil, nil
 local removed, reinstalled, unsubscribed, non_nil = 0, 0, 0, 0
 local fail_memory, closing, beam_v, beam_h = false, false, 0, 0
 local bytes = {}
+local selected_bank = 0
 local state = {CURPC={value=0x10e080},SR={value=0x2700}}
 local env = {
   WHPR_HW_TRACE='memory-trace',WHPR_HW_SESSION='fresh-session',
-  WHPR_HW_CASE=CASE,WHPR_HW_PROFILE='aes:unibios40',WHPR_HW_ARM_FRAME='500'
+  WHPR_HW_CASE=CASE,WHPR_HW_PROFILE='aes:unibios40',WHPR_HW_ARM_FRAME='500',
+  WHPR_HW_PROGRAM='memory-program'
 }
 os.getenv=function(k) return env[k] end
 print=function(...)
@@ -50,7 +53,13 @@ function stream:close()
   if CASE=='io_close' then return nil,'injected close failure' end
   return true
 end
-io.open=function()
+io.open=function(path,mode)
+  if path=='memory-program' and mode=='rb' then
+    local parts={}
+    for bank=0,7 do parts[#parts+1]=string.rep(string.pack('<I2',0xb000+bank),0x80000) end
+    local program=table.concat(parts)
+    return {read=function(_,n) return program:sub(1,n) end,close=function() return true end}
+  end
   if CASE=='io_open' then return nil,'injected open failure' end
   return stream
 end
@@ -58,6 +67,11 @@ local function subscription(fn)
   return {unsubscribe=function() unsubscribed=unsubscribed+1 end}
 end
 local mem={}
+function mem:read_u16(a)
+  if fail_memory then error('injected memory accessor failure') end
+  if a>=0x200000 and a<=0x2fffff then return 0xb001+selected_bank end
+  return 0xb000
+end
 function mem:read_u8(a)
   if fail_memory then error('injected memory accessor failure') end
   return bytes[a] or 0
@@ -97,6 +111,14 @@ local function bus(addr,data,mask)
       if tap.fn(addr,data,mask)~=nil then non_nil=non_nil+1 end
     end
   end
+  if addr>=0x2ffff0 and addr<=0x2fffff then
+    selected_bank=data & 7
+    if selected_bank==7 then selected_bank=0 end
+  end
+end
+dofile=function(path)
+  assert(path:match('hardware_banks.lua$'),'unexpected module '..path)
+  return assert(load(BANK_PROBE,'hardware_banks.lua'))()
 end
 local installed,problem=pcall(function() assert(load(PROBE,'hardware_watch.lua'))()(h) end)
 if not installed then print('[LUA ERROR] '..tostring(problem)) end
@@ -145,6 +167,8 @@ if installed then
         fail_memory=true;bus(0x2ffff0,1,0xffff);fail_memory=false
       elseif CASE=='mapping_write' then mapping_callback('w')
       elseif CASE=='mapping_read' then mapping_callback('r')
+      elseif CASE=='mapping_storm' then
+        for i=1,25 do mapping_callback(i%2==0 and 'r' or 'rw') end
       elseif CASE=='reset' then reset_callback()
       elseif CASE=='palette_active' then
         beam_v,beam_h=100,100;bus(0x400002,0x1234,0xffff);beam_v,beam_h=0,0
@@ -177,6 +201,7 @@ def execute_host(runtime, case):
     while "]" + separator + "]" in SOURCE:
         separator += "="
     source = ("local CASE='" + case + "'\nlocal PROBE=[" + separator + "[" + SOURCE
+              + "]" + separator + "]\nlocal BANK_PROBE=[" + separator + "[" + BANK_SOURCE
               + "]" + separator + "]\n" + HOST).encode("utf-8")
     lib = runtime.lib
     state = lib.luaL_newstate()
@@ -214,6 +239,7 @@ class HardwareObserverTests(unittest.TestCase):
             result = bench.validate_trace(
                 path, session="fresh-session", case=case, profile="aes:unibios40",
                 runtime_error="observer runtime error" if bench.RUNTIME_ERROR.search(log) else None,
+                require_exceptions=False,  # This host exercises bus/bank sensors; native hooks have their own tests.
             )
         rows = [json.loads(line) for line in raw.splitlines()]
         metrics = {k: int(v) for k, v in re.findall(r"(\w+)=(\d+)", host)}
@@ -325,7 +351,9 @@ class HardwareObserverTests(unittest.TestCase):
         self.assertIn("TAP_GAP", result["event_counts"])
         self.assertEqual(host["reinstalled"], 5)
         result, _, _, host = self.run_case("mapping_read")
-        self.assertEqual(result["status"], "PASS", result)
+        self.assertEqual(result["status"], "INCOMPLETE", result)
+        self.assertEqual(result["events"][0]["reason"], "read_mapping_changed")
+        self.assertGreater(result["counts"]["bank_window_paused_frames"], 0)
         self.assertEqual(host["reinstalled"], 0)
 
     def test_guarded_accessor_exception_is_visible_and_incomplete(self):
@@ -333,6 +361,13 @@ class HardwareObserverTests(unittest.TestCase):
         self.assertEqual(result["status"], "INCOMPLETE", result)
         self.assertIn("OBSERVER_ERROR", result["event_counts"])
         self.assertIn("HARDWARE_OBSERVER_ERROR", log)
+
+    def test_mapping_storm_preserves_all_25_reset_mapping_details(self):
+        result, rows, _, _ = self.run_case("mapping_storm")
+        self.assertEqual(result["status"], "INCOMPLETE")
+        self.assertEqual(result["event_counts"]["TAP_GAP"], 25)
+        self.assertEqual(sum(row.get("code") == "TAP_GAP" for row in rows), 25)
+        self.assertEqual(rows[-1]["details_suppressed"], 0)
 
     def test_reset_before_observation_is_separate_from_unexpected_reset(self):
         result, _, _, _ = self.run_case("reset_before_arm")

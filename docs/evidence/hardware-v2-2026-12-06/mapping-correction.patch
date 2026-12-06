@@ -1,0 +1,100 @@
+--- a/tools/mame/hardware_bench.py
++++ b/tools/mame/hardware_bench.py
+@@ -338,7 +338,9 @@
+         resets = [e for e in result["events"] if e["code"] == "UNEXPECTED_RESET"]
+         gaps = [e for e in result["events"] if e["code"] == "TAP_GAP"]
+         explicit_gap = (resets and gaps and result["event_counts"].get("TAP_GAP") == len(gaps)
+-                        and all(e.get("reason") == "write_mapping_changed" and
++                        and all((e.get("reason"), e.get("mode")) in {
++                                    ("write_mapping_changed", "w"), ("write_mapping_changed", "rw"),
++                                    ("read_mapping_changed", "r")} and
+                                 e["time"] >= resets[0]["time"] for e in gaps))
+         if explicit_gap:
+             integrity = [error for error in integrity
+--- a/tools/mame/hardware_watch.lua
++++ b/tools/mame/hardware_watch.lua
+@@ -16,6 +16,7 @@
+   local case = os.getenv('WHPR_HW_CASE') or ''
+   local profile = os.getenv('WHPR_HW_PROFILE') or ''
+   local LIMIT, DETAIL_LIMIT, HEARTBEAT = 10000, 16, 60
++  local GAP_DETAIL_LIMIT = 64 -- MVS slot scans can report 25 read/write remaps after reset.
+   local WATCHDOG_BUDGET = 0.100
+   local MAME_MVS_WATCHDOG = 3244030 / 24000000
+   local install_frame = math.max(0, arm_frame - 100)
+@@ -121,7 +122,8 @@
+       suppressed = suppressed + amount
+       return
+     end
+-    if (detail_counts[code] or 0) >= DETAIL_LIMIT then
++    local detail_limit = code == 'TAP_GAP' and GAP_DETAIL_LIMIT or DETAIL_LIMIT
++    if (detail_counts[code] or 0) >= detail_limit then
+       suppressed = suppressed + amount
+       return
+     end
+@@ -407,6 +409,7 @@
+   header.mame_mvs_watchdog_seconds = MAME_MVS_WATCHDOG
+   header.watchdog_model = H.aes and 'AES: no watchdog device in MAME 0.276' or 'MVS: emulated watchdog'
+   header.event_detail_limit, header.trace_line_limit, header.heartbeat_frames = DETAIL_LIMIT, LIMIT, HEARTBEAT
++  header.mapping_gap_detail_limit = GAP_DETAIL_LIMIT
+   header.frame_basis = 'drive.lua H.frame; armed_frames counts distinct frame_done observations'
+   header.beam_basis = 'derived from MAME time_until_pos and screen periods; active-palette indicator uses 384x264 NTSC bounds'
+   header.bank_contract = 'WHPR 8 MiB: word 0x2ffff0, selectors 0..6; observe all PORT writes'
+--- a/tools/mame/test_hardware_bench.py
++++ b/tools/mame/test_hardware_bench.py
+@@ -314,7 +314,7 @@
+     def test_mvs_reset_control_requires_explicit_post_reset_mapping_loss(self):
+         rows = add_event(trace_rows(), "UNEXPECTED_RESET")
+         rows.insert(3, {"kind": "event", "frame": 521, "time": 521 / 60, "code": "TAP_GAP",
+-                        "reason": "write_mapping_changed", "pc": 0xc00000, "sr": 0x2700})
++                        "reason": "write_mapping_changed", "mode": "rw", "pc": 0xc00000, "sr": 0x2700})
+         rows[-1]["event_counts"]["TAP_GAP"] = 1
+         spec = {"name": "reset", "expected_codes": ["UNEXPECTED_RESET"], "expected_reset_mapping_gap": True}
+         witness = "HW_FIXTURE_RESULT case=reset synthetic=1 cpu_executed=1 loops_seen=30 resets_requested=1 PASS"
+@@ -338,6 +338,22 @@
+                     damaged["events"] = damaged["events"][1:]
+                 self.assertEqual(bench.check_control(damaged, spec, witness)["status"], "FAIL")
+ 
++    def test_reset_control_requires_every_read_and_write_mapping_detail(self):
++        rows = add_event(trace_rows(), "UNEXPECTED_RESET")
++        for i in range(25):
++            rows.insert(3+i, {"kind": "event", "frame": 521, "time": 521 / 60 + i / 1000000,
++                            "code": "TAP_GAP", "reason": "read_mapping_changed" if i % 2 else "write_mapping_changed",
++                            "mode": "r" if i % 2 else "rw", "pc": 0xc00000, "sr": 0x2700})
++        rows[-1]["event_counts"]["TAP_GAP"] = 25
++        result = self.validate(rows)
++        spec = {"name": "reset", "expected_codes": ["UNEXPECTED_RESET"], "expected_reset_mapping_gap": True}
++        witness = "HW_FIXTURE_RESULT case=reset synthetic=1 cpu_executed=1 loops_seen=30 resets_requested=1 PASS"
++        self.assertEqual(result["status"], "INCOMPLETE")
++        self.assertEqual(bench.check_control(result, spec, witness)["status"], "PASS")
++        # A labelled read with a write-only mode is not evidence of this expected interruption.
++        result["events"][2]["mode"] = "w"
++        self.assertEqual(bench.check_control(result, spec, witness)["status"], "FAIL")
++
+     def test_previous_failure_cannot_be_erased_by_later_incomplete(self):
+         self.assertEqual(bench.aggregate(["PASS", "FAIL", "INCOMPLETE"]), "FAIL")
+         self.assertEqual(bench.aggregate([]), "NOT_OBSERVED")
+--- a/tools/mame/test_hardware_watch.py
++++ b/tools/mame/test_hardware_watch.py
+@@ -167,6 +167,8 @@
+         fail_memory=true;bus(0x2ffff0,1,0xffff);fail_memory=false
+       elseif CASE=='mapping_write' then mapping_callback('w')
+       elseif CASE=='mapping_read' then mapping_callback('r')
++      elseif CASE=='mapping_storm' then
++        for i=1,25 do mapping_callback(i%2==0 and 'r' or 'rw') end
+       elseif CASE=='reset' then reset_callback()
+       elseif CASE=='palette_active' then
+         beam_v,beam_h=100,100;bus(0x400002,0x1234,0xffff);beam_v,beam_h=0,0
+@@ -360,6 +362,13 @@
+         self.assertIn("OBSERVER_ERROR", result["event_counts"])
+         self.assertIn("HARDWARE_OBSERVER_ERROR", log)
+ 
++    def test_mapping_storm_preserves_all_25_reset_mapping_details(self):
++        result, rows, _, _ = self.run_case("mapping_storm")
++        self.assertEqual(result["status"], "INCOMPLETE")
++        self.assertEqual(result["event_counts"]["TAP_GAP"], 25)
++        self.assertEqual(sum(row.get("code") == "TAP_GAP" for row in rows), 25)
++        self.assertEqual(rows[-1]["details_suppressed"], 0)
++
+     def test_reset_before_observation_is_separate_from_unexpected_reset(self):
+         result, _, _, _ = self.run_case("reset_before_arm")
+         self.assertEqual(result["status"], "PASS", result)

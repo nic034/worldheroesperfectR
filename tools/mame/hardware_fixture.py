@@ -40,6 +40,16 @@ CASES = {
         "expected_codes": ["BANK_IRQ_ACTIVE"],
         "description": "Select bank 1 with DMACT=2, RASOK=1 and 68000 SR=0x2000.",
     },
+    "bank_window": {
+        "expected_codes": ["BANK_WINDOW_MISMATCH"],
+        "fault_address": 0x201010,
+        "description": "Explicit emulator fault injection corrupts one sampled bank ROM word, then restores it; not a CPU ROM write.",
+    },
+    "fixed_window": {
+        "expected_codes": ["FIXED_WINDOW_MISMATCH"],
+        "fault_address": 0x1010,
+        "description": "Explicit emulator fault injection corrupts one sampled fixed ROM word, then restores it; not a CPU ROM write.",
+    },
     "vram_byte": {
         "expected_codes": ["VRAM_BYTE"],
         "description": "High-byte write to the VRAM data port at 0x3c0002.",
@@ -55,6 +65,38 @@ CASES = {
         "expected_reset_mapping_gap_systems": ["neogeo"],
         "description": "Request a MAME soft reset without declaring it to the observer.",
     },
+}
+
+# The debugger's native hook observes vectors 2..11. BUS_ERROR needs an
+# external bus-error source; an ordinary unmapped Neo Geo read is not one.
+# It is reported if seen, but the selftest does not claim to exercise it.
+EXCEPTION_CASES = {
+    "cpu_address": (3, "CPU_ADDRESS_ERROR"),
+    "cpu_illegal": (4, "CPU_ILLEGAL_INSTRUCTION"),
+    "cpu_divide": (5, "CPU_DIVIDE_BY_ZERO"),
+    "cpu_chk": (6, "CPU_CHK"),
+    "cpu_trapv": (7, "CPU_TRAPV"),
+    "cpu_privilege": (8, "CPU_PRIVILEGE_VIOLATION"),
+    "cpu_trace": (9, "CPU_TRACE"),
+    "cpu_line_a": (10, "CPU_LINE_A"),
+    "cpu_line_f": (11, "CPU_LINE_F"),
+    "cpu_illegal_startup": (4, "CPU_ILLEGAL_INSTRUCTION"),
+}
+for _name, (_vector, _code) in EXCEPTION_CASES.items():
+    CASES[_name] = {
+        "expected_codes": [_code] if _vector <= 8 else [],
+        "expected_review_codes": [_code] if _vector >= 9 else [],
+        "exception_vector": _vector,
+        "exception_phase": "startup" if _name.endswith("_startup") else "armed",
+        "description": "CPU takes vector %d and recovers via the original synthetic handler and RTE." % _vector,
+    }
+CASES["vector_reads"] = {
+    "expected_codes": [],
+    "description": "CPU reads exception vectors as data; no exception may be reported.",
+}
+CASES["trap15"] = {
+    "expected_codes": [], "exception_vector": 47,
+    "description": "CPU executes TRAP #15 and recovers; normal game dispatch is excluded from fault monitoring.",
 }
 
 
@@ -77,6 +119,8 @@ def _program() -> bytes:
     data[:8] = _long(0x10FFF0) + _long(0x200)
     for vector in range(2, 64):
         data[vector * 4 : vector * 4 + 4] = _long(0x300)
+    for vector in (*range(2, 12), 47):
+        data[vector * 4 : vector * 4 + 4] = _long(0x10e800 + vector * 0x20)
 
     # Minimal original cartridge header and entry stubs.  The test does not
     # claim to exercise a normal game boot: Lua redirects the CPU at frame 500.
@@ -100,8 +144,8 @@ def _program() -> bytes:
     branch = len(code)
     code += _word(0x6000) + _word((loop - (branch + 2)) & 0xFFFF)
     data[0x200 : 0x200 + len(code)] = code
-    # All exception vectors point at an IRQ acknowledge + RTE.  The fixture
-    # never intentionally raises a synchronous exception.
+    # Interrupt vectors acknowledge the LSPC and RTE. The exception controls
+    # install original recovery handlers in RAM before redirecting the CPU.
     data[0x300:0x30A] = bytes.fromhex("33fc 0007 003c000c 4e73")
     return bytes(data)
 
@@ -166,6 +210,8 @@ def build_fixture(output: Path) -> dict:
         xml.append("      </dataarea>")
     xml += ["    </part>", "  </software>", "</softwarelist>"]
     (hashpath / "neogeo.xml").write_text("\n".join(xml) + "\n", encoding="utf-8")
+    program_path = output / "program.bin"
+    program_path.write_bytes(parts["diag-p.bin"])
 
     result = {
         "synthetic": True,
@@ -174,10 +220,12 @@ def build_fixture(output: Path) -> dict:
         "hashpath": str(hashpath),
         "cartridge": CARTRIDGE,
         "zip": str(zip_path),
+        "program": str(program_path),
         "sha256": hashlib.sha256(zip_path.read_bytes()).hexdigest(),
         "program_size": PROGRAM_SIZE,
         "valid_bank_selectors": list(range(7)),
         "cases": CASES,
+        "native_exception_vectors_not_exercised": [2],
         "files": {
             name: {"size": len(payload), "sha256": hashlib.sha256(payload).hexdigest()}
             for name, payload in parts.items()

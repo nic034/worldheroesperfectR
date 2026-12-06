@@ -1,0 +1,3 @@
+﻿Soft reset
+[:audiocpu] ':audiocpu' (0104): unmapped io memory write to 01C0 = 01 & FF
+[:audiocpu] ':audiocpu' (0104): unmapped io memory write to 01C0 = 01 & FF

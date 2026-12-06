@@ -23,17 +23,29 @@ import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
 import test_modes
+from hardware_inputs import capture_inputs, check_inputs
+from hardware_assets import stage_assets, check_assets
 
 SCRIPTS = Path(__file__).resolve().parent
 ROOT = SCRIPTS.parents[1]
 ERROR_CODES = {
     "BANK_PORT_ALIAS", "BANK_BYTE", "BANK_RANGE", "BANK_IRQ_ACTIVE",
+    "BANK_WINDOW_MISMATCH", "FIXED_WINDOW_MISMATCH",
     "VRAM_BYTE", "WATCHDOG_GAP", "UNEXPECTED_RESET",
+    "CPU_BUS_ERROR", "CPU_ADDRESS_ERROR", "CPU_ILLEGAL_INSTRUCTION", "CPU_DIVIDE_BY_ZERO",
+    "CPU_CHK", "CPU_TRAPV", "CPU_PRIVILEGE_VIOLATION",
 }
-REVIEW_CODES = {"VRAM_MIRROR", "PALETTE_ACTIVE_ACCESS"}
+REVIEW_CODES = {"VRAM_MIRROR", "PALETTE_ACTIVE_ACCESS", "CPU_TRACE", "CPU_LINE_A", "CPU_LINE_F"}
+EXCEPTION_CODES = {
+    "CPU_BUS_ERROR": 2, "CPU_ADDRESS_ERROR": 3, "CPU_ILLEGAL_INSTRUCTION": 4,
+    "CPU_DIVIDE_BY_ZERO": 5, "CPU_CHK": 6, "CPU_TRAPV": 7,
+    "CPU_PRIVILEGE_VIOLATION": 8, "CPU_TRACE": 9, "CPU_LINE_A": 10, "CPU_LINE_F": 11,
+}
 INCOMPLETE_CODES = {"OBSERVER_ERROR", "TAP_GAP", "TRACE_OVERFLOW"}
 KNOWN_CODES = ERROR_CODES | REVIEW_CODES | INCOMPLETE_CODES
-BASE_COVERAGE = {"bank_writes": 1, "vram_writes": 1, "vram_data_writes": 1, "watchdog_kicks": 1}
+BASE_COVERAGE = {"bank_writes": 1, "vram_writes": 1, "vram_data_writes": 1, "watchdog_kicks": 1,
+                 "bank_window_samples": 1, "bank_window_resolved": 1, "bank_window_compared": 1,
+                 "fixed_window_samples": 1}
 CONTINUE_CASES = ("continue_solo", "continue_versus")
 GAME_CASES = tuple(dict.fromkeys((
     *test_modes.SCENARIOS, test_modes.NORMAL_MATCH, *test_modes.STAGE_BANKS,
@@ -78,8 +90,53 @@ def _unique_object(pairs):
     return result
 
 
+def validate_exceptions(header, footer, events, counts, event_counts, errors):
+    """Require both native counters and bounded details, including startup."""
+    data = footer.get("cpu_exceptions")
+    if (header.get("cpu_exceptions_enabled") is not True or not isinstance(data, dict)
+            or data.get("enabled") is not True or data.get("healthy") is not True
+            or data.get("closed") is not True or data.get("startup_closed") is not True
+            or type(data.get("observer_errors")) is not int or data["observer_errors"] != 0
+            or data.get("backend") != "mame-epset" or data.get("context_time") != "lua_collection"):
+        errors.append("native exception observation is absent, incomplete or unhealthy")
+        return
+    mappings = [data.get(key) for key in ("native_counts", "startup_counts", "armed_counts", "detail_counts")]
+    if any(not isinstance(value, dict) or set(value) != set(EXCEPTION_CODES)
+           or any(not _integer(n) for n in value.values()) for value in mappings):
+        errors.append("invalid native exception counters")
+        return
+    native, startup, armed, details = mappings
+    observed_details = Counter(e["code"] for e in events if e["code"] in EXCEPTION_CODES)
+    observed_startup = Counter(e["code"] for e in events if e["code"] in EXCEPTION_CODES
+                              and e.get("observation_phase") == "startup")
+    observed_armed = Counter(e["code"] for e in events if e["code"] in EXCEPTION_CODES
+                            and e.get("observation_phase") == "armed")
+    for code in EXCEPTION_CODES:
+        if (native[code] != startup[code] + armed[code] or native[code] != event_counts.get(code, 0)
+                or details[code] != min(native[code], 16) or details[code] != observed_details[code]
+                or observed_startup[code] > startup[code] or observed_armed[code] > armed[code]):
+            errors.append("native exception event/count mismatch: " + code)
+    expected_counts = {
+        "cpu_exceptions": sum(native.values()), "cpu_exceptions_startup": sum(startup.values()),
+        "cpu_exceptions_armed": sum(armed.values()), "cpu_exception_details": sum(details.values()),
+        "cpu_exception_details_suppressed": sum(native.values()) - sum(details.values()),
+    }
+    if any(counts.get(key) != value for key, value in expected_counts.items()):
+        errors.append("native exception summary counters disagree")
+    start, start_time = data.get("coverage_start_frame"), data.get("coverage_start_time")
+    if (not _integer(start) or not _number(start_time) or not _integer(header.get("frame"))
+            or start != header["frame"] or start_time != header.get("time")
+            or data.get("arm_frame") != header.get("arm_frame")
+            or data.get("last_poll_frame") != footer.get("frame")
+            or data.get("last_poll_time") != footer.get("time")
+            or data.get("detail_limit") != 16 or not _integer(footer.get("armed_frames"))
+            or not _integer(counts.get("cpu_exception_polls"))
+            or counts["cpu_exception_polls"] < footer.get("armed_frames", 0)):
+        errors.append("native exception coverage does not match the recorded interval")
+
+
 def validate_trace(path, *, session, case, profile, min_frames=120,
-                   required=None, returncode=0, runtime_error=None):
+                   required=None, returncode=0, runtime_error=None, require_exceptions=True):
     """Recompute the verdict from complete evidence, never trust a PASS string.
 
 INCOMPLETE means the observation cannot support a conclusion. NOT_OBSERVED
@@ -112,7 +169,7 @@ REVIEW is reserved for indicators that are not established hardware failures.
         return result
 
     header, footer = rows[0], rows[-1]
-    if header.get("kind") != "header" or type(header.get("schema")) is not int or header["schema"] != 1:
+    if header.get("kind") != "header" or type(header.get("schema")) is not int or header["schema"] != 2:
         errors.append("missing or unsupported header")
     if footer.get("kind") != "footer":
         errors.append("missing final footer")
@@ -156,11 +213,22 @@ REVIEW is reserved for indicators that are not established hardware failures.
             if not isinstance(code, str) or code not in KNOWN_CODES:
                 errors.append("unknown event code: " + str(code))
                 continue
-            if not arms:
+            startup_exception = (code in EXCEPTION_CODES and row.get("observation_phase") == "startup"
+                                 and _integer(frame) and _integer(header.get("arm_frame")) and frame <= header["arm_frame"])
+            if not arms and not startup_exception:
                 errors.append("event before arm")
             if not _integer(row.get("pc")) or not _integer(row.get("sr")):
                 errors.append("event lacks CPU context")
             details[code] += 1
+            if code in EXCEPTION_CODES:
+                if (row.get("source") != "native_exception_hook" or row.get("vector") != EXCEPTION_CODES[code]
+                        or not isinstance(row.get("observation_phase"), str)
+                        or row["observation_phase"] not in {"startup", "armed"}
+                        or row.get("native_occurrence") != details[code]
+                        or row.get("context_time") != "lua_collection"):
+                    errors.append("invalid native exception detail: " + code)
+                elif row.get("observation_phase") == "startup" and not startup_exception:
+                    errors.append("startup exception collected after the startup boundary")
             result["events"].append(row)
 
     if len(arms) != 1:
@@ -177,6 +245,8 @@ REVIEW is reserved for indicators that are not established hardware failures.
         errors.append("invalid event counters")
         event_counts = {}
     result["counts"], result["event_counts"] = counts, event_counts
+    if require_exceptions:
+        validate_exceptions(header, footer, result["events"], counts, event_counts, errors)
     for code in details.keys() | event_counts.keys():
         if event_counts.get(code, 0) < details[code] or event_counts.get(code, 0) and not details[code]:
             errors.append("event detail/count mismatch: " + code)
@@ -218,7 +288,29 @@ REVIEW is reserved for indicators that are not established hardware failures.
             errors.append("missing observation counter: " + counter)
         elif counts[counter] < minimum:
             result["missing_coverage"].append("%s: %s < %s" % (counter, counts[counter], minimum))
-    for counter, codes in (("bank_writes", {c for c in ERROR_CODES if c.startswith("BANK_")}),
+    bank_metadata = footer.get("bank_sampling")
+    if not isinstance(bank_metadata, dict) or bank_metadata.get("reference_ok") is not True:
+        errors.append("bank reference was not validated")
+    bank_fields = ("bank_window_samples", "bank_window_resolved", "bank_window_compared",
+                   "bank_window_unknown", "bank_window_mismatches", "bank_window_paused_frames",
+                   "fixed_window_samples", "fixed_window_mismatches")
+    if any(key not in counts for key in bank_fields):
+        errors.append("missing bank sampling counters")
+    else:
+        samples, paused = counts["bank_window_samples"], counts["bank_window_paused_frames"]
+        if (samples + paused != armed_frames or counts["fixed_window_samples"] != samples
+                or counts["bank_window_resolved"] + counts["bank_window_unknown"] != samples
+                or counts["bank_window_compared"] > counts["bank_window_resolved"]
+                or not counts["bank_window_unknown"] <= counts["bank_window_mismatches"] <=
+                counts["bank_window_unknown"] + counts["bank_window_compared"]):
+            errors.append("bank sampling counters contradict measured frames")
+        if paused and not (event_counts.get("UNEXPECTED_RESET") or event_counts.get("TAP_GAP")):
+            errors.append("bank sampling paused without an observed interruption")
+        for prefix, code in (("bank_window", "BANK_WINDOW_MISMATCH"), ("fixed_window", "FIXED_WINDOW_MISMATCH")):
+            mismatch = counts[prefix + "_mismatches"]
+            if mismatch > samples or mismatch != event_counts.get(code, 0):
+                errors.append("bank sampling event/count mismatch: " + code)
+    for counter, codes in (("bank_writes", {"BANK_PORT_ALIAS", "BANK_BYTE", "BANK_RANGE", "BANK_IRQ_ACTIVE"}),
                            ("vram_writes", {"VRAM_BYTE"})):
         if max((event_counts.get(c, 0) for c in codes), default=0) > counts.get(counter, 0):
             errors.append("event count exceeds observed " + counter)
@@ -246,7 +338,9 @@ def check_control(result, spec, log):
         resets = [e for e in result["events"] if e["code"] == "UNEXPECTED_RESET"]
         gaps = [e for e in result["events"] if e["code"] == "TAP_GAP"]
         explicit_gap = (resets and gaps and result["event_counts"].get("TAP_GAP") == len(gaps)
-                        and all(e.get("reason") == "write_mapping_changed" and
+                        and all((e.get("reason"), e.get("mode")) in {
+                                    ("write_mapping_changed", "w"), ("write_mapping_changed", "rw"),
+                                    ("read_mapping_changed", "r")} and
                                 e["time"] >= resets[0]["time"] for e in gaps))
         if explicit_gap:
             integrity = [error for error in integrity
@@ -259,17 +353,36 @@ def check_control(result, spec, log):
         reasons.append("expected fault not detected: " + ", ".join(sorted(expected - actual)))
     if actual - allowed:
         reasons.append("unexpected fault: " + ", ".join(sorted(actual - allowed)))
-    if result["review"]:
-        reasons.append("unexpected review indicator")
+    expected_review = set(spec.get("expected_review_codes", []))
+    if set(result["review"]) != expected_review:
+        reasons.append("missing or unexpected review indicator")
     markers = [line for line in log.splitlines() if line.startswith("HW_FIXTURE_RESULT ")]
     marker = re.fullmatch(r"HW_FIXTURE_RESULT case=" + re.escape(spec["name"]) +
                           r" synthetic=1 cpu_executed=1 loops_seen=([1-9][0-9]*) resets_requested=([01]) PASS",
                           markers[0]) if len(markers) == 1 else None
     if marker is None or int(marker[2]) != int(spec["name"] == "reset"):
         reasons.append("CPU execution witness absent or duplicated")
+    if "fault_address" in spec:
+        fault_markers = [line for line in log.splitlines() if line.startswith("HW_FIXTURE_INJECTION ")]
+        expected_marker = ("HW_FIXTURE_INJECTION case=%s origin=emulator_fault_injection "
+                           "address=%06x restored=1 PASS" % (spec["name"], spec["fault_address"]))
+        if fault_markers != [expected_marker]:
+            reasons.append("explicit synthetic ROM corruption/recovery witness absent or duplicated")
+    if "exception_vector" in spec:
+        expected_marker = ("HW_FIXTURE_EXCEPTION case=%s vector=%d phase=%s recovered=1 PASS" %
+                           (spec["name"], spec["exception_vector"], spec.get("exception_phase", "armed")))
+        markers = [line for line in log.splitlines() if line.startswith("HW_FIXTURE_EXCEPTION ")]
+        if markers != [expected_marker]:
+            reasons.append("CPU exception handler/recovery witness absent or duplicated")
+        wanted = expected | expected_review
+        phase = spec.get("exception_phase", "armed")
+        for code in wanted & EXCEPTION_CODES.keys():
+            if not any(e["code"] == code and e.get("observation_phase") == phase for e in result["events"]):
+                reasons.append("exception was not observed in the required phase: " + phase)
     return {"status": "FAIL" if reasons else "PASS", "reasons": reasons,
             "expected_codes": sorted(expected), "observed_codes": sorted(actual),
-            "expected_observation_status": "INCOMPLETE" if expected_gap else "FAIL" if expected else "PASS"}
+            "expected_review_codes": sorted(expected_review),
+            "expected_observation_status": "INCOMPLETE" if expected_gap else "FAIL" if expected else "REVIEW" if expected_review else "PASS"}
 
 
 def profile(value):
@@ -293,6 +406,7 @@ def command(executable, selected_profile, cartridge, rompath, hashpath, seconds)
             *(["-cart", cartridge] if system == "aes" else [cartridge]),
             "-rompath", rompath, "-hashpath", str(hashpath), "-noreadconfig", "-noautosave",
             "-skip_gameinfo", "-video", "none", "-sound", "none", "-nothrottle",
+            "-debug", "-debugger", "none",
             "-autoboot_delay", "0", "-seconds_to_run", str(seconds),
             *(["-log"] if system == "neogeo" else []),
             "-autoboot_script", str(SCRIPTS / "drive.lua")]
@@ -333,11 +447,15 @@ def write_report(dest, report):
              "Scope: " + report["scope"], "",
              "Physical AES/MVS, NeoSD, BackBit and MiSTer: **NOT RUN**.", "",
              "The synthetic controls validate sensors; they do not execute or qualify WHPR.", ""]
+    lines += ["Bus and bank contracts begin at frame 500. Native CPU exceptions are retained from observer registration, including the startup interval.",
+              "Bank identity uses seven sampled words per window per frame; this is not full-ROM integrity or between-frame coverage.",
+              "Native bus-error vector 2 is monitored but has no injected CPU control in this suite; it is **NOT EXERCISED**.", ""]
     if report.get("error"):
         lines += ["Error: " + report["error"], ""]
-    lines += ["| Profile | Case | Verdict | Trace |", "|---|---|---|---|"]
+    lines += ["| Profile | Case | Run/control verdict | Raw observation | Evidence |", "|---|---|---|---|---|"]
     for row in report.get("runs", []):
-        lines.append("| %s | %s | %s | %s |" % (row["profile"], row["case"], row["status"], row["evidence"]))
+        lines.append("| %s | %s | %s | %s | %s |" % (row["profile"], row["case"], row["status"],
+                     row.get("observation", {}).get("status", "NOT RECORDED"), row["evidence"]))
     lines += ["", "## Evidence and limits", "",
               "Each run preserves raw JSONL observations, the MAME log, CPU context, coverage and source hashes.",
               "PASS requires complete tracing, measured activity and the scenario's own assertions.",
@@ -365,14 +483,16 @@ def prepare_game(args, dest):
     program_path.write_bytes(program)
     return {"rompath": ";".join(map(str, paths)), "hashpath": str(xml.parent),
             "zip": str(archive), "sha256": sha256(archive), "program": str(program_path),
-            "program_sha256": hashlib.sha256(program).hexdigest(), "xml_sha256": sha256(xml)}
+            "xml": str(xml), "program_sha256": hashlib.sha256(program).hexdigest(), "xml_sha256": sha256(xml)}
 
 
 def run_bench(args, dest, report):
     executable = shutil.which(args.mame)
     if executable is None:
         raise ValueError("MAME executable not found: " + args.mame)
-    executable = str(Path(executable).resolve())
+    # Keep the configured path so later rechecks also detect a symlink target
+    # changing to a different executable with otherwise identical bytes.
+    executable = str(Path(executable).absolute())
     version = subprocess.check_output([executable, "-version"], env=environment({}),
                                       text=True, timeout=30).strip()
     report["mame"] = {"path": executable, "version": version, "sha256": sha256(executable),
@@ -399,8 +519,18 @@ def run_bench(args, dest, report):
     report["bios_sha256"] = {str(candidate): sha256(candidate)
                             for directory in rompath.split(";") for name in ("aes.zip", "neogeo.zip")
                             for candidate in (Path(directory) / name,) if candidate.is_file()}
+    assets = fixture if args.mode == "selftest" else game
     selected = list(dict.fromkeys(selected))
     profiles = list(dict.fromkeys(args.profile or ["aes:unibios40", "neogeo:euro"]))
+    staged = stage_assets(dest / "runtime-assets", cartridge_zip=assets["zip"],
+                          software_list=Path(hashpath) / "neogeo.xml", program=assets["program"],
+                          bios_paths=[Path(p) for p in rompath.split(";")], profiles=profiles)
+    report["assets"] = staged
+    rompath, hashpath = staged["rompath"], staged["hashpath"]
+    report["inputs"] = capture_inputs({"emulator": executable})
+    report["input_check_scope"] = (
+        "Closed ROM/hash paths, full origin/runtime file hashes, runtime inventory and configured/resolved paths before and after each run; "
+        "does not detect a temporary change fully restored between checks or identify host shared libraries.")
     if args.mode == "run":
         # A game verdict depends on functioning sensors in this exact MAME /
         # BIOS environment. Re-run the controls, rather than accepting a stale
@@ -430,10 +560,15 @@ def run_bench(args, dest, report):
                 session = uuid.uuid4().hex
                 trace = out / "trace.jsonl"
                 extra = {"WHPR_HW_TRACE": str(trace), "WHPR_HW_SESSION": session, "WHPR_HW_CASE": case,
-                         "WHPR_HW_PROFILE": selected_profile, "WHPR_HW_ARM_FRAME": "500"}
+                         "WHPR_HW_PROFILE": selected_profile, "WHPR_HW_ARM_FRAME": "500",
+                         "WHPR_HW_PROGRAM": staged["program"], "WHPR_HW_EXCEPTIONS": "1"}
                 required = dict(BASE_COVERAGE)
                 scenario_error = None
-                if args.mode == "selftest":
+                inputs_before = check_inputs(report["inputs"]) + check_assets(staged)
+                if inputs_before:
+                    code, cmd, log = None, None, ""
+                    error = "input identity changed before this run; execution blocked"
+                elif args.mode == "selftest":
                     extra["DRIVE_SCRIPT"] = str(SCRIPTS / "hardware_fixture.lua")
                     cmd = command(executable, selected_profile, fixture["cartridge"], rompath, hashpath, 20)
                     code, error, log = execute(cmd, out, environment(extra), args.timeout)
@@ -453,7 +588,7 @@ def run_bench(args, dest, report):
                     scenario_error = test_modes.run_scenario(
                         case, executable, rompath, out, args.timeout, raster_pc,
                         hashpath=Path(hashpath), system=system, bios=bios,
-                        stage_banks=test_modes.COMPACT_STAGE_BANKS, program=Path(game["program"]),
+                        stage_banks=test_modes.COMPACT_STAGE_BANKS, program=Path(staged["program"]),
                         extra_env=extra, execution=execution)
                     log_path = out / (case + ".log")
                     log = log_path.read_text(encoding="utf-8", errors="replace") if log_path.is_file() else ""
@@ -461,6 +596,7 @@ def run_bench(args, dest, report):
                     if RUNTIME_ERROR.search(log):
                         error = "Lua/emulator runtime error; see scenario log"
                     cmd = execution.get("command")
+                inputs_after = check_inputs(report["inputs"]) + check_assets(staged)
                 observation = validate_trace(trace, session=session, case=case, profile=selected_profile,
                                              required=required, returncode=code, runtime_error=error)
                 current_sources = source_hashes()
@@ -469,6 +605,9 @@ def run_bench(args, dest, report):
                 if changed_sources:
                     observation["integrity_errors"].append("bench sources changed during this suite")
                     observation["status"] = "INCOMPLETE"
+                if inputs_before or inputs_after:
+                    observation["integrity_errors"].append("execution input identity changed during this suite")
+                    observation["status"] = "INCOMPLETE"
                 watchdog_messages = 0
                 for log_file in out.glob("*mame-error.log"):
                     watchdog_messages += log_file.read_text(encoding="utf-8", errors="replace").count(
@@ -476,6 +615,7 @@ def run_bench(args, dest, report):
                 row = {"profile": selected_profile, "case": case, "repetition": repetition,
                        "session": session, "evidence": name, "command": cmd, "returncode": code,
                        "observation": observation, "changed_sources": changed_sources,
+                       "input_changes_before": inputs_before, "input_changes_after": inputs_after,
                        "mame_watchdog_log_messages": watchdog_messages,
                        "reset_cause_note": "Log messages concern the whole run; individual reset callbacks remain unattributed."}
                 if args.mode == "selftest":
@@ -495,6 +635,8 @@ def run_bench(args, dest, report):
                 report["status"] = aggregate([r["status"] for r in report["runs"]])
                 write_report(dest, report)
                 print("%s: %s (trace=%s)" % (name, row["status"], observation["status"]), flush=True)
+                if inputs_before or inputs_after:
+                    raise ValueError("input identity changed; remaining executions blocked, see recorded input changes")
 
 
 def main(argv=None):

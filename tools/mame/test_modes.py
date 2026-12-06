@@ -178,6 +178,8 @@ def run_scenario(name, executable, rompath, output, timeout, raster_pc=None, *,
     ]
     if extra_env and extra_env.get("WHPR_HW_TRACE") and system == "neogeo":
         command.append("-log")
+    if extra_env and extra_env.get("WHPR_HW_EXCEPTIONS") == "1":
+        command.extend(["-debug", "-debugger", "none"])
     log_path = output / f"{name}.log"
     if execution is not None:
         execution.update(command=command, returncode=None, error=None)

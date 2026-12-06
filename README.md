@@ -71,5 +71,7 @@ Floor lettering can shift during Death Match on Exploding Spike and Skinhead. Th
 - [IPS kit verification](docs/PATCHER_VALIDATION.md)
 - [Gameplay reports and open work](docs/SUITE.md)
 - [Hardware compatibility and silent-failure bench](docs/HARDWARE_BENCH.md):
-  original CPU fault controls, read-only bus monitoring, measured coverage and
-  Continue return scenarios. The runner validates its sensors before the game.
+  44 AES/MVS sensor controls, native 68000 exceptions including startup,
+  actual ROM-window samples, fixed input identity and Continue return scenarios.
+  The runner validates its sensors before the game; physical work uses the
+  [field procedure](docs/HARDWARE_FIELD_TEST.md).
