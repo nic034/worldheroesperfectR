@@ -19,6 +19,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 CARTRIDGE = "whprdiag"
 PROGRAM_SIZE = 0x800000
+SPRITE_BYTES = 0x100000
 CASES = {
     "baseline": {
         "expected_codes": [],
@@ -98,6 +99,16 @@ CASES["trap15"] = {
     "expected_codes": [], "exception_vector": 47,
     "description": "CPU executes TRAP #15 and recovers; normal game dispatch is excluded from fault monitoring.",
 }
+VIDEO_CASES = {
+    "video_integrity": {"expected_codes": [], "description": "Known words in FIX and SCB1-4, with VRAM modulo and wraps."},
+    "vram_readback": {"expected_codes": ["VRAM_READBACK_MISMATCH"],
+                      "description": "Explicit emulator corruption in SCB1 and FIX, restored separately."},
+    "sprite_range": {"expected_codes": [], "expected_review_codes": ["SPRITE_TILE_RANGE"],
+                     "description": "68000 writes a tile beyond the synthetic C ROM to an enabled strip."},
+    "vram_address": {"expected_codes": ["VRAM_ADDRESS_MISMATCH"],
+                     "description": "Explicit emulator offset divergence, with unchanged VRAM contents."},
+}
+CASES.update(VIDEO_CASES)
 
 
 def _word(value: int) -> bytes:
@@ -170,7 +181,7 @@ def build_fixture(output: Path) -> dict:
         "diag-m.bin": m1,
         "diag-va.bin": bytes(0x80000),
         "diag-vb.bin": bytes(0x80000),
-        "diag-c.bin": bytes(0x100000),
+        "diag-c.bin": bytes(SPRITE_BYTES),
     }
     zip_path = output / f"{CARTRIDGE}.zip"
     with ZipFile(zip_path, "w", compression=ZIP_DEFLATED, compresslevel=9) as archive:

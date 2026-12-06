@@ -29,7 +29,7 @@ return function(H)
   local counts = {bank_writes=0, vram_writes=0, watchdog_kicks=0,
     palette_writes=0, irq_acks=0, dm_frames=0, continue_frames=0,
     mode_entries=0, continue_returns=0, vram_data_writes=0,
-    palette_bank_writes=0, mapping_changes=0, resets=0, bank_window_paused_frames=0}
+    palette_bank_writes=0, palette_bios_reset_writes=0, mapping_changes=0, resets=0, bank_window_paused_frames=0}
   local event_counts, detail_counts = {}, {}
   local seq, suppressed, errors, armed_frames = 0, 0, 0, 0
   local armed, stopped, overflow, io_failed, installing = false, false, false, false, false
@@ -39,7 +39,7 @@ return function(H)
   local last_bank_request, palette_bank = nil, nil
   local reinstall, install_taps
   local taps_dirty, taps_installed = false, false
-  local banks, exceptions
+  local banks, exceptions, vram
 
   local function quote(s)
     return '"' .. tostring(s):gsub('[%z\1-\31\\"]', function(c)
@@ -161,6 +161,7 @@ return function(H)
     if armed or H.frame() < arm_frame then return end
     if not taps_installed then install_taps() end
     if taps_dirty then reinstall() end
+    if vram then vram.seed() end
     armed, arm_time = true, now()
     last_heartbeat = H.frame()
     emit({kind='arm', frame=H.frame(), time=arm_time})
@@ -233,6 +234,7 @@ return function(H)
     if x.mask ~= 0xffff then event('VRAM_BYTE', x) end
     if x.word_address ~= x.register then event('VRAM_MIRROR', x) end
     if x.register == 0x3c0002 then counts.vram_data_writes = counts.vram_data_writes + 1 end
+    if vram then vram.write(x) end
     -- MAME ignores the low lane for these LSPC registers.
     if x.register == 0x3c000c and (x.mask & 0xff00) ~= 0 then counts.irq_acks = counts.irq_acks + 1 end
   end
@@ -249,10 +251,18 @@ return function(H)
     local v, h = beam()
     -- This is only an indicative scan-position observation for mame0276's
     -- 384x264 Neo Geo raster; it does not assert visible noise on hardware.
-    if screen.width == 384 and screen.height == 264 and v >= 16 and v < 240 and h >= 28 and h < 348 then
+    local columns = math.floor(screen.scan_period / screen.pixel_period + 0.5)
+    local lines = math.floor(screen.frame_period / screen.scan_period + 0.5)
+    if columns == 384 and lines == 264 and v >= 16 and v < 240 and h >= 28 and h < 348 then
       local x = transfer(addr, data, mask)
       x.canonical_address = 0x400000 | (x.word_address & 0x1ffe)
       x.palette_bank = palette_bank
+      if counts.resets > 0 then
+        local pc = cpu.state.CURPC.value
+        if pc >= 0xc00000 and pc < 0xc20000 then
+          counts.palette_bios_reset_writes = counts.palette_bios_reset_writes + 1
+        end
+      end
       event('PALETTE_ACTIVE_ACCESS', x)
     end
   end
@@ -293,7 +303,9 @@ return function(H)
       end
     end
     check_watchdog(state)
+    if vram then vram.check_recent_writes() end
     if f - last_heartbeat >= HEARTBEAT then
+      if vram then vram.sample() end
       state.kind, state.armed_frames, state.last_bank_request = 'heartbeat', armed_frames, last_bank_request
       emit(state)
       last_heartbeat = f
@@ -317,6 +329,7 @@ return function(H)
       counts.mapping_changes = counts.mapping_changes + 1
       event('TAP_GAP', {reason=writes and 'write_mapping_changed' or 'read_mapping_changed', mode=mode})
       if banks then banks.reset() end
+      if vram then vram.seed() end
     end
     last_bank_request = nil
     -- Do not mutate handlers reentrantly while MAME is changing its map.
@@ -329,6 +342,7 @@ return function(H)
       counts.resets = counts.resets + 1
       event('UNEXPECTED_RESET', {cause='not_determined'})
       if banks then banks.reset() end
+      if vram then vram.seed() end
       flush()
     end
     mode_open, continue_pending, last_bank_request, palette_bank = false, false, nil, nil
@@ -365,6 +379,10 @@ return function(H)
     if armed then
       local checked, why = pcall(check_watchdog, state)
       if not checked then observer_error('stop watchdog', why) end
+      if vram then
+        checked, why = pcall(vram.sample)
+        if not checked then observer_error('stop VRAM', why) end
+      end
     end
     local exception_report = {enabled=false}
     if exceptions then
@@ -415,6 +433,7 @@ return function(H)
   header.bank_contract = 'WHPR 8 MiB: word 0x2ffff0, selectors 0..6; observe all PORT writes'
   header.bank_sampling = 'seven words in each window per armed frame; pause after reset/remapping until a canonical valid bank request; not full ROM or between-frame coverage'
   header.cpu_exceptions_enabled = os.getenv('WHPR_HW_EXCEPTIONS') == '1'
+  header.sprite_rom_tiles = tonumber(os.getenv('WHPR_HW_SPRITE_TILES'))
   header.startup_scope = 'native exceptions from observer registration; bus and bank contracts begin at arm_frame; no claim about instructions before registration'
   header.vram_writes_counter = 'all LSPC write bus transfers; vram_data_writes counts data-port transfers'
   header.scope = 'read-only bus/state observation; no physical hardware certification or VRAM timing guarantee'
@@ -425,6 +444,9 @@ return function(H)
     local source = debug.getinfo(1, 'S').source:sub(2)
     local directory = source:match('^(.*[/\\])') or ''
     banks = dofile(directory .. 'hardware_banks.lua')(H, event, counts, os.getenv('WHPR_HW_PROGRAM'))
+    if header.sprite_rom_tiles then
+      vram = dofile(directory .. 'hardware_vram.lua')(H, event, counts, header.sprite_rom_tiles)
+    end
     if header.cpu_exceptions_enabled then
       exceptions = dofile(directory .. 'hardware_exceptions.lua')(H, event, counts)
     end

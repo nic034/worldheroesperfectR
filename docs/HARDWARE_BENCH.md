@@ -32,10 +32,9 @@ From the repository root, with MAME on PATH and BIOS archives in `bios`:
 python tools/mame/hardware_bench.py selftest --bios-dir bios --output work/hardware-controls
 ```
 
-The defaults are **22 controls per profile**, AES with UniBIOS 4.0 and MVS with
-the Europe BIOS: **44 executions**. Supply `aes.zip` and `neogeo.zip`; loose
-BIOS files and 7z-only layouts are explicitly unsupported by this runner. Override
-them explicitly when testing another BIOS:
+The defaults are **26 controls per profile**, AES with UniBIOS 4.0 and MVS with
+the Europe BIOS, for **52 executions**. Supply `aes.zip` and `neogeo.zip`.
+The runner requires ZIP archives. Override the defaults when testing another BIOS.
 
 ```sh
 python tools/mame/hardware_bench.py selftest --mame /path/to/mame --bios-dir bios --profile aes:unibios40 --profile neogeo:euro --repeat 3 --output work/hardware-controls-repeat
@@ -100,6 +99,12 @@ software list and program reference into a new closed runtime directory.
 Only that directory is passed to MAME. Adding a different BIOS to an external
 search directory cannot change a later repetition's input.
 
+Before running the sensors or the game, `run` checks the size, CRC32 and SHA-1
+of each ROM declared for `whpdm` against the staged ZIP. It also checks the
+compact P1/P2 load offsets and word order, then verifies that the sampled
+program reference comes from those same ROM bytes. A stale XML or altered ROM
+stops qualification and identifies the affected chip.
+
 Before and after every execution, SHA-256 checks reread the entire emulator,
 original assets and runtime copies. The check also tracks configured paths,
 resolved symlink targets and unexpected files/directories in the runtime.
@@ -125,9 +130,13 @@ explicitly accelerates a defeat.
 | `BANK_WINDOW_MISMATCH` | Seven sampled words identify a different bank from the canonical request, or identify none of the seven reference banks. The reference signatures must be unique. |
 | `FIXED_WINDOW_MISMATCH` | A sampled fixed-ROM word differs from the reference; the BIOS/cart vector overlay is excluded. |
 | `VRAM_BYTE` | Byte-lane transfer to an LSPC video register. Both lanes are examined, including a write that MAME ignores. |
+| `VRAM_ADDRESS_MISMATCH` | The current LSPC address or modulo differs from the value predicted from the observed CPU register writes. |
+| `VRAM_READBACK_MISMATCH` | A VRAM word differs from the last observed write or initial snapshot. The trace records the first differing address and the number of differing words at that sample. |
 | `WATCHDOG_GAP` | No valid low-lane watchdog recharge for over the 100 ms software budget. The maximum measured gap and last kick context are retained. |
 | `UNEXPECTED_RESET` | Machine reset after the observation is armed. The callback alone does not identify its cause. |
 | `VRAM_MIRROR` | Noncanonical LSPC register mirror. **Review indicator**, not proof of an invalid physical access. |
+| `SPRITE_LIST_INDEX` | A sampled even/odd active-list entry decodes to a sprite index beyond 380. **Review indicator**. |
+| `SPRITE_TILE_RANGE` | An enabled strip references a tile or an auto-animation variant beyond the staged C ROM capacity. **Review indicator** because aliasing can produce a defined result for a particular cartridge. |
 | `PALETTE_ACTIVE_ACCESS` | Palette write during the derived active display interval. **Review indicator**, not proof of visible snow or a wrong colour. |
 | `CPU_BUS_ERROR`, `CPU_ADDRESS_ERROR`, `CPU_ILLEGAL_INSTRUCTION`, `CPU_DIVIDE_BY_ZERO`, `CPU_CHK`, `CPU_TRAPV`, `CPU_PRIVILEGE_VIOLATION` | Native 68000 exception hook observed vectors 2–8, even when a handler recovers and execution continues. Unexpected synchronous exceptions fail this diagnostic contract. The bus-error vector is monitored but has no injected CPU control in this suite. |
 | `CPU_TRACE`, `CPU_LINE_A`, `CPU_LINE_F` | Native vectors 9–11. **Review indicators**, since deliberate tracing and software traps may use them. |
@@ -155,6 +164,33 @@ Coordinates are derived from `time_until_pos` and the screen periods. These
 coordinates do not establish cycle-accurate VRAM access latency. Existing
 raster probes have their own coordinate conventions and must not silently be
 treated as interchangeable with this observer's coordinates.
+
+### VRAM and sprites
+
+In game runs, the observer tracks the LSPC address, data and modulo writes,
+including negative steps, lower and upper bank wrap, and upper-bank mirroring.
+It compares words written since the previous frame at every frame boundary.
+Every 60 frames and at shutdown, it compares all **34,560 words** outside the
+sprite-list rows maintained by the video device. For the two active lists at
+`0x8600` and `0x8680` it samples the first 96 indices of each. It decodes the
+SCB1 tile number and automatic animation attributes using SCB3 height and
+chaining. The report counts data writes by VRAM region, including FIX and each
+of SCB1 through SCB4.
+
+Four video controls per profile check known FIX and sprite words, inject and
+restore separate SCB1 and FIX corruptions, create an out-of-range sprite tile
+through the CPU, and alter the emulated LSPC address independently of CPU
+writes. The checks read emulator state without writing to the LSPC. Only the
+synthetic fixtures inject faults. Writes correctly executed at an unintended
+game address and changes overwritten between observations require comparison
+with the intended scene or examination of the game code. The observer samples
+the active lists at frame boundaries. Electrical timing requires hardware tests.
+
+On 2026-12-06, all 52 synthetic MAME 0.276 traces qualified when reviewed
+with the reset-aware validator. In both profiles the probe found the injected
+SCB1 change at `0x0040`, FIX change at `0x7123`, address change to `0x7123`,
+and the out-of-range tile `0x2000` on strip 1. This run used the diagnostic
+cartridge. The WHPR selector and arena replay still requires the game ROM set.
 
 ### Contents of the actual ROM windows
 
@@ -235,13 +271,25 @@ A stream of interrupt
 acknowledgements alone is not VRAM data coverage. Continue cases also require
 DM combat frames, Continue frames and two mode entries.
 
+The Continue cases require a PNG and a state dump at the first mode selector,
+the Continue screen and the returning selector. A missing capture makes an
+otherwise successful run incomplete. The dumps record the FIX map, current
+palette words, palette and shadow latches when exposed by MAME, sprite strip
+geometry, tile indices, attributes and the two active lists. Use the paired
+captures to examine the colours and background reported in issue #7.
+[GitHub issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
+The report records that the visual appearance still needs manual assessment.
+
 In the MVS reset and watchdog-starvation **synthetic controls**, the expected
 outcome includes the BIOS changing its memory mapping after the reset. The
 observation correctly stays `INCOMPLETE`. Only the control can pass, and only
 if the expected reset/fault is seen, every mapping-gap detail follows that
 reset, every reason/mode is a matching read or write mapping change, all such details are retained,
-and there is no other integrity or coverage error. This explicit fixture
-expectation never makes an incomplete game observation pass.
+and there is no other integrity or coverage error. During the declared AES and
+MVS reset controls, the BIOS can reinitialize the palette during active display.
+The raw indicator is retained. The control tolerates it only when the full
+observer count and the retained details place all such writes in BIOS code
+after the reset.
 
 The observer installs its bus taps at frame 400 and arms the bus/window
 contracts at frame 500 by default. It **does not qualify earlier boot MMIO or
@@ -268,11 +316,7 @@ The new scenario requires this ordered route:
 Leftover combat variables do not substitute for the second selector exit.
 The versus variant must actually reach the same route; a different game flow
 does not count as a successful Continue test. The defeat is explicitly marked
-as accelerated, not natural play. FIX map and active palette dumps plus PNGs
-are captured at the first mode selector, Continue screen and second selector.
-They help investigate [issue #7](https://github.com/nic034/worldheroesperfectR/issues/7),
-but there is no approved colour reference in this test, so they do not prove
-that the dark text or corrupt background is fixed.
+as accelerated, not natural play.
 
 ## Tests and remaining physical work
 

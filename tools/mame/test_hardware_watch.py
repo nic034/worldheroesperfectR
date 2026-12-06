@@ -88,7 +88,7 @@ function mem:install_write_tap(a,b,name,fn)
   return t
 end
 local pixel=1/6000000
-local screen={width=384,height=264,pixel_period=pixel,
+local screen={width=320,height=224,pixel_period=pixel,
   scan_period=384*pixel,frame_period=384*264*pixel}
 function screen:time_until_pos(v,h)
   assert(v==0 and h==0)

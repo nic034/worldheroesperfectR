@@ -3,6 +3,7 @@
 
 import copy
 import argparse
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -11,7 +12,8 @@ from types import SimpleNamespace
 import unittest
 from unittest import mock
 import xml.etree.ElementTree as ET
-from zipfile import ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile
+from zlib import crc32
 
 import hardware_bench as bench
 from hardware_fixture import build_fixture, CASES
@@ -87,6 +89,17 @@ class EvidenceTests(unittest.TestCase):
 
     def test_complete_observation_passes(self):
         self.assertEqual(self.validate(trace_rows())["status"], "PASS")
+
+    def test_vram_qualification_requires_all_word_and_sprite_list_samples(self):
+        rows = trace_rows()
+        rows[0]["sprite_rom_tiles"] = 0x80000
+        samples = len(rows) - 2
+        counts = rows[-1]["counts"]
+        counts.update(vram_audit_samples=samples, vram_words_compared=samples * 0x8700,
+                      vram_sprite_lists_checked=samples * 2, vram_dirty_words_compared=50, vram_tiles_checked=42)
+        self.assertEqual(self.validate(rows, sprite_tiles=0x80000)["status"], "PASS")
+        counts["vram_words_compared"] -= 1
+        self.assertEqual(self.validate(rows, sprite_tiles=0x80000)["status"], "INCOMPLETE")
 
     def test_missing_trace_is_incomplete(self):
         self.assertEqual(self.validate()["status"], "INCOMPLETE")
@@ -354,6 +367,31 @@ class EvidenceTests(unittest.TestCase):
         result["events"][2]["mode"] = "w"
         self.assertEqual(bench.check_control(result, spec, witness)["status"], "FAIL")
 
+    def test_only_bios_palette_writes_after_a_declared_reset_are_expected(self):
+        rows = add_event(trace_rows(), "UNEXPECTED_RESET")
+        rows.insert(3, {"kind": "event", "frame": 521, "time": 521 / 60, "code": "TAP_GAP",
+                        "reason": "write_mapping_changed", "mode": "rw", "pc": 0xc00000, "sr": 0x2700})
+        rows.insert(4, {"kind": "event", "frame": 522, "time": 522 / 60, "code": "PALETTE_ACTIVE_ACCESS",
+                        "pc": 0xc13146, "sr": 0x2700})
+        rows[-1]["event_counts"].update(TAP_GAP=1, PALETTE_ACTIVE_ACCESS=100)
+        rows[-1]["counts"]["palette_bios_reset_writes"] = 100
+        rows[-1]["details_suppressed"] = 99
+        spec = {"name": "reset", "expected_codes": ["UNEXPECTED_RESET"], "expected_reset_mapping_gap": True}
+        witness = "HW_FIXTURE_RESULT case=reset synthetic=1 cpu_executed=1 loops_seen=30 resets_requested=1 PASS"
+        result = self.validate(rows)
+        self.assertIn("PALETTE_ACTIVE_ACCESS", result["review"])
+        self.assertEqual(bench.check_control(result, spec, witness)["status"], "PASS")
+        result["counts"]["palette_bios_reset_writes"] -= 1
+        self.assertEqual(bench.check_control(result, spec, witness)["status"], "FAIL")
+
+        rows.pop(3)
+        rows[-1]["event_counts"].pop("TAP_GAP")
+        aes = self.validate(rows)
+        self.assertEqual(aes["status"], "FAIL")
+        self.assertEqual(bench.check_control(aes, dict(spec, expected_reset_mapping_gap=False), witness)["status"], "PASS")
+        self.assertEqual(bench.check_control(aes, dict(spec, expected_codes=[], expected_reset_mapping_gap=False),
+                                            witness)["status"], "FAIL")
+
     def test_previous_failure_cannot_be_erased_by_later_incomplete(self):
         self.assertEqual(bench.aggregate(["PASS", "FAIL", "INCOMPLETE"]), "FAIL")
         self.assertEqual(bench.aggregate([]), "NOT_OBSERVED")
@@ -389,10 +427,84 @@ class SyntheticFixtureTests(unittest.TestCase):
         for case, spec in CASES.items():
             expected = set(spec["expected_codes"])
             self.assertTrue(expected <= bench.ERROR_CODES)
-            if case not in {"baseline", "vector_reads", "trap15"}:
+            if case not in {"baseline", "vector_reads", "trap15", "video_integrity"}:
                 self.assertTrue(expected or spec.get("expected_review_codes"))
             covered.update(expected)
         self.assertEqual(covered, bench.ERROR_CODES - {"CPU_BUS_ERROR"})
+
+
+class GameMediaTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        directory = Path(temp.name)
+        self.staged = {"zip": directory / "whpdm.zip", "hashpath": directory,
+                       "program": directory / "program.bin"}
+        self.chips = {name: bytes([index]) * size for index, (name, size) in enumerate(bench.GAME_PROGRAM_CHIPS)}
+        self.chips["whpr-c1.c1"] = b"synthetic sprite"
+        self.staged["program"].write_bytes(b"".join(self.chips[name] for name, _ in bench.GAME_PROGRAM_CHIPS))
+        root = ET.Element("softwarelist", name="neogeo")
+        part = ET.SubElement(ET.SubElement(root, "software", name="whpdm"), "part", interface="neo_cart")
+        ET.SubElement(part, "feature", name="slot", value="rom")
+        program = ET.SubElement(part, "dataarea", name="maincpu", size="0x800000")
+        sprites = ET.SubElement(part, "dataarea", name="sprites", size="0x80")
+        self.nodes = []
+        for name, data in self.chips.items():
+            is_program = name != "whpr-c1.c1"
+            area = program if is_program else sprites
+            node = ET.SubElement(area, "rom", name=name, size=hex(len(data)), crc=f"{crc32(data):08x}",
+                                 sha1=hashlib.sha1(data).hexdigest())
+            if is_program:
+                node.attrib.update(offset="0x200000" if name.endswith(".p2") else "0x0", loadflag="load16_word_swap")
+            self.nodes.append(node)
+        self.tree = ET.ElementTree(root)
+        self.write_inputs()
+
+    def write_inputs(self):
+        self.tree.write(self.staged["hashpath"] / "neogeo.xml")
+        with ZipFile(self.staged["zip"], "w", compression=ZIP_DEFLATED) as archive:
+            for name, data in self.chips.items():
+                archive.writestr(name, data)
+
+    def test_matching_archive_and_xml(self):
+        self.assertEqual(bench.verify_game_media(self.staged), (3, 1))
+
+    def test_same_size_sprite_with_stale_xml_digest_is_refused(self):
+        chip = "whpr-c1.c1"
+        self.chips[chip] = b"Synthetic sprite"
+        # A matching CRC alone must not qualify a stale SHA-1.
+        self.nodes[-1].set("crc", f"{crc32(self.chips[chip]):08x}")
+        self.write_inputs()
+        with self.assertRaisesRegex(ValueError, "CRC32/SHA-1: whpr-c1.c1"):
+            bench.verify_game_media(self.staged)
+
+    def test_wrong_program_reference_or_swapped_load_offset_is_refused(self):
+        with self.staged["program"].open("r+b") as program:
+            program.write(b"\xff")
+        with self.assertRaisesRegex(ValueError, "program reference differs"):
+            bench.verify_game_media(self.staged)
+        self.nodes[1].set("offset", "0x0")
+        self.write_inputs()
+        with self.assertRaisesRegex(ValueError, "program layout.*whpr-p2.p2"):
+            bench.verify_game_media(self.staged)
+
+
+class ContinueCaptureTests(unittest.TestCase):
+    def test_each_checkpoint_requires_one_completion_marker_and_two_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            tags = bench.CONTINUE_CAPTURES
+            lines = [f"CONTINUE_EVENT case=continue_solo event=capture_{tag} frame=780 phase=0" for tag in tags]
+            for tag in tags:
+                (directory / (tag + ".png")).write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\x00IEND\xaeB`\x82")
+                (directory / (tag + ".txt")).write_bytes(b"frame=780 phase=0\nEND WHPR CAPTURE\n")
+            self.assertEqual(bench.missing_continue_captures(directory, "\n".join(lines), "continue_solo"), [])
+            stale = "\n".join(lines).replace("frame=780", "frame=781", 1)
+            self.assertEqual(bench.missing_continue_captures(directory, stale, "continue_solo"), [tags[0]])
+            (directory / (tags[1] + ".txt")).write_bytes(b"frame=780 phase=0\n")
+            (directory / (tags[-1] + ".png")).unlink()
+            self.assertEqual(bench.missing_continue_captures(directory, "\n".join(lines + lines[:1]), "continue_solo"),
+                             list(tags))
 
 
 class OrchestrationTests(unittest.TestCase):
@@ -454,6 +566,7 @@ class OrchestrationTests(unittest.TestCase):
             with mock.patch("hardware_bench.shutil.which", return_value=str(executable)), mock.patch(
                     "hardware_bench.subprocess.check_output", return_value="0.276"), mock.patch(
                     "hardware_bench.prepare_game", return_value=game), mock.patch(
+                    "hardware_bench.verify_game_media", return_value=(24, 0x80000)), mock.patch(
                     "hardware_bench.execute", side_effect=sensor_run), mock.patch(
                     "test_modes.run_scenario") as play, mock.patch("sys.stdout", new_callable=io.StringIO):
                 with self.assertRaisesRegex(ValueError, "sensor controls failed"):

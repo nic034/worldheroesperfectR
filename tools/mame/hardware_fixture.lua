@@ -8,11 +8,16 @@ return function(h)
                vram_byte=6,watchdog_gap=7,reset=8,bank_window=9,fixed_window=10,
                cpu_illegal=11,cpu_address=12,cpu_divide=13,cpu_privilege=14,
                cpu_chk=15,cpu_trapv=16,cpu_trace=17,cpu_line_a=18,cpu_line_f=19,
-               vector_reads=20,trap15=21,cpu_illegal_startup=22}
+               vector_reads=20,trap15=21,cpu_illegal_startup=22,
+               video_integrity=23,vram_readback=24,sprite_range=25,vram_address=26}
   local vectors = {cpu_address=3,cpu_illegal=4,cpu_divide=5,cpu_chk=6,cpu_trapv=7,
     cpu_privilege=8,cpu_trace=9,cpu_line_a=10,cpu_line_f=11,cpu_illegal_startup=4,trap15=47}
   assert(ids[name], 'unknown WHPR_HW_CASE: '..name)
   local mem, cpu = h.mem, h.cpu
+  local video = ids[name] >= 23
+  local video_words = {[0x40]=name == 'sprite_range' and 0x2000 or 0x12, [0x41]=0x0300,
+    [0x7123]=0x4077, [0x8000]=0x0fed, [0x8001]=0x0fff, [0x8201]=0xf801, [0x8401]=0x0500,
+    [0x7fff]=0x1357, [0x0000]=0x2468, [0x87ff]=0xaaaa}
   local base, mailbox = 0x10e000, 0x10fd00
   local injected, observed, max_loops, reset_requested = false, false, 0, false
   local identified = false
@@ -45,6 +50,19 @@ return function(h)
   -- Keep the valid bank mapped across a real frame sample before any fault.
   -- ~34 ms at 12 MHz, below the 100 ms kick budget, executed by the CPU.
   word(0x343c); word(0x9fff); word(0x51ca); word(0xfffe)
+  if video then
+    local function address(a) move_w(a, 0x3c0000) end
+    local function data(a) move_w(video_words[a], 0x3c0002) end
+    address(0x40); data(0x40); data(0x41)
+    address(0x7123); data(0x7123)
+    address(0x8001); data(0x8001)
+    address(0x8201); data(0x8201)
+    address(0x8401); data(0x8401)
+    address(0x7fff); data(0x7fff); data(0)
+    -- Upper VRAM aliases 0xffff to 0x87ff and wraps only within that bank.
+    address(0xffff); data(0x87ff); data(0x8000)
+    move_w(0xffff, 0x3c0004); address(0x8000); data(0x8000); data(0x87ff)
+  end
 
   if name == 'port_alias' then move_w(1, 0x2fffe0)
   elseif name == 'bank_byte' then move_b(1, 0x2ffff1)
@@ -184,9 +202,38 @@ return function(h)
         name, address))
     end)
   end
+  local video_ram
+  if video then
+    local items = h.m.devices[':spritegen'].items
+    video_ram = emu.item(items['0/m_videoram'])
+    if name == 'vram_readback' then
+      for i, address in ipairs({0x0040, 0x7123}) do
+        local start = 530 + (i-1)*60
+        h.at(start, function()
+          assert(is_fixture() and video_ram:read(address) == video_words[address])
+          video_ram:write(address, video_words[address] ~ 1)
+          assert(video_ram:read(address) == (video_words[address] ~ 1))
+        end)
+        h.at(start + 40, function()
+          assert(is_fixture()); video_ram:write(address, video_words[address])
+          print(string.format('HW_FIXTURE_VRAM_INJECTION address=%04x restored=1', address))
+        end)
+      end
+    elseif name == 'vram_address' then
+      h.at(530, function()
+        assert(is_fixture()); emu.item(items['0/m_vram_offset']):write(0, 0x7123)
+      end)
+    end
+  end
   emu.register_frame_done(sample)
   h.at(900, function()
     sample()
+    if video then
+      for address, expected in pairs(video_words) do
+        assert(video_ram:read(address) == expected, string.format('fixture VRAM %04x differs', address))
+      end
+      print('HW_FIXTURE_VIDEO case=' .. name .. ' fixed_and_sprite_words=10 PASS')
+    end
     if vectors[name] then
       local vector = startup_code and startup_recovered and 4 or mem:read_u16(mailbox + 0x10)
       local recovered = vector == vectors[name] and observed and max_loops > 0

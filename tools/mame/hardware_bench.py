@@ -21,6 +21,7 @@ import tempfile
 import uuid
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
+from zlib import crc32
 
 import test_modes
 from hardware_inputs import capture_inputs, check_inputs
@@ -31,11 +32,12 @@ ROOT = SCRIPTS.parents[1]
 ERROR_CODES = {
     "BANK_PORT_ALIAS", "BANK_BYTE", "BANK_RANGE", "BANK_IRQ_ACTIVE",
     "BANK_WINDOW_MISMATCH", "FIXED_WINDOW_MISMATCH",
-    "VRAM_BYTE", "WATCHDOG_GAP", "UNEXPECTED_RESET",
+    "VRAM_BYTE", "VRAM_ADDRESS_MISMATCH", "VRAM_READBACK_MISMATCH", "WATCHDOG_GAP", "UNEXPECTED_RESET",
     "CPU_BUS_ERROR", "CPU_ADDRESS_ERROR", "CPU_ILLEGAL_INSTRUCTION", "CPU_DIVIDE_BY_ZERO",
     "CPU_CHK", "CPU_TRAPV", "CPU_PRIVILEGE_VIOLATION",
 }
-REVIEW_CODES = {"VRAM_MIRROR", "PALETTE_ACTIVE_ACCESS", "CPU_TRACE", "CPU_LINE_A", "CPU_LINE_F"}
+REVIEW_CODES = {"VRAM_MIRROR", "PALETTE_ACTIVE_ACCESS", "SPRITE_LIST_INDEX", "SPRITE_TILE_RANGE",
+                "CPU_TRACE", "CPU_LINE_A", "CPU_LINE_F"}
 EXCEPTION_CODES = {
     "CPU_BUS_ERROR": 2, "CPU_ADDRESS_ERROR": 3, "CPU_ILLEGAL_INSTRUCTION": 4,
     "CPU_DIVIDE_BY_ZERO": 5, "CPU_CHK": 6, "CPU_TRAPV": 7,
@@ -47,6 +49,8 @@ BASE_COVERAGE = {"bank_writes": 1, "vram_writes": 1, "vram_data_writes": 1, "wat
                  "bank_window_samples": 1, "bank_window_resolved": 1, "bank_window_compared": 1,
                  "fixed_window_samples": 1}
 CONTINUE_CASES = ("continue_solo", "continue_versus")
+CONTINUE_CAPTURES = ("mode-before-continue", "continue-screen", "mode-after-continue")
+GAME_PROGRAM_CHIPS = (("whpr-p1.p1", 0x200000), ("whpr-p2.p2", 0x600000))
 GAME_CASES = tuple(dict.fromkeys((
     *test_modes.SCENARIOS, test_modes.NORMAL_MATCH, *test_modes.STAGE_BANKS,
     *test_modes.TRAP_CASES, *test_modes.SERIES_CASES, *test_modes.MUSIC_CASES,
@@ -136,7 +140,7 @@ def validate_exceptions(header, footer, events, counts, event_counts, errors):
 
 
 def validate_trace(path, *, session, case, profile, min_frames=120,
-                   required=None, returncode=0, runtime_error=None, require_exceptions=True):
+                   required=None, returncode=0, runtime_error=None, require_exceptions=True, sprite_tiles=None):
     """Recompute the verdict from complete evidence, never trust a PASS string.
 
 INCOMPLETE means the observation cannot support a conclusion. NOT_OBSERVED
@@ -247,6 +251,14 @@ REVIEW is reserved for indicators that are not established hardware failures.
     result["counts"], result["event_counts"] = counts, event_counts
     if require_exceptions:
         validate_exceptions(header, footer, result["events"], counts, event_counts, errors)
+    if sprite_tiles is not None:
+        samples = counts.get("vram_audit_samples", 0)
+        if (header.get("sprite_rom_tiles") != sprite_tiles or samples != len(heartbeats) + 1
+                or counts.get("vram_words_compared") != samples * 0x8700
+                or counts.get("vram_sprite_lists_checked") != samples * 2
+                or not _integer(counts.get("vram_dirty_words_compared"))
+                or not _integer(counts.get("vram_tiles_checked"))):
+            errors.append("incomplete VRAM readback or sprite coverage")
     for code in details.keys() | event_counts.keys():
         if event_counts.get(code, 0) < details[code] or event_counts.get(code, 0) and not details[code]:
             errors.append("event detail/count mismatch: " + code)
@@ -314,6 +326,8 @@ REVIEW is reserved for indicators that are not established hardware failures.
                            ("vram_writes", {"VRAM_BYTE"})):
         if max((event_counts.get(c, 0) for c in codes), default=0) > counts.get(counter, 0):
             errors.append("event count exceeds observed " + counter)
+    if counts.get("palette_bios_reset_writes", 0) > event_counts.get("PALETTE_ACTIVE_ACCESS", 0):
+        errors.append("post-reset BIOS palette count exceeds observed active palette writes")
     result["violations"] = sorted(code for code in ERROR_CODES if event_counts.get(code, 0))
     result["review"] = sorted(code for code in REVIEW_CODES if event_counts.get(code, 0))
     result["integrity_errors"] = list(dict.fromkeys(errors))
@@ -331,11 +345,12 @@ def check_control(result, spec, log):
     reasons = []
     integrity = list(result["integrity_errors"])
     expected_gap = bool(spec.get("expected_reset_mapping_gap"))
+    review = set(result["review"])
+    resets = [e for e in result["events"] if e["code"] == "UNEXPECTED_RESET"]
     if expected_gap:
         # A reset intentionally destroys the continuity of the MVS map. The
         # *control* must detect this interruption; the observation remains
         # INCOMPLETE and can never qualify a game. No unrelated error is waived.
-        resets = [e for e in result["events"] if e["code"] == "UNEXPECTED_RESET"]
         gaps = [e for e in result["events"] if e["code"] == "TAP_GAP"]
         explicit_gap = (resets and gaps and result["event_counts"].get("TAP_GAP") == len(gaps)
                         and all((e.get("reason"), e.get("mode")) in {
@@ -347,6 +362,14 @@ def check_control(result, spec, log):
                          if error != "instrumentation continuity failure: TAP_GAP"]
         else:
             reasons.append("expected reset/mapping interruption not fully witnessed")
+    if resets and ("UNEXPECTED_RESET" in expected or expected_gap):
+        palette = [e for e in result["events"] if e["code"] == "PALETTE_ACTIVE_ACCESS"]
+        total = result["event_counts"].get("PALETTE_ACTIVE_ACCESS", 0)
+        if (palette and result["counts"].get("palette_bios_reset_writes") == total
+                and all(e["time"] >= resets[0]["time"] and 0xc00000 <= e["pc"] < 0xc20000 for e in palette)):
+            # A planned reset can reinitialize video on either profile.
+            # Retain the indicator in the raw observation.
+            review.discard("PALETTE_ACTIVE_ACCESS")
     if integrity or result["missing_coverage"]:
         reasons.append("control observation is incomplete")
     if not expected <= actual:
@@ -354,7 +377,7 @@ def check_control(result, spec, log):
     if actual - allowed:
         reasons.append("unexpected fault: " + ", ".join(sorted(actual - allowed)))
     expected_review = set(spec.get("expected_review_codes", []))
-    if set(result["review"]) != expected_review:
+    if review != expected_review:
         reasons.append("missing or unexpected review indicator")
     markers = [line for line in log.splitlines() if line.startswith("HW_FIXTURE_RESULT ")]
     marker = re.fullmatch(r"HW_FIXTURE_RESULT case=" + re.escape(spec["name"]) +
@@ -379,6 +402,17 @@ def check_control(result, spec, log):
         for code in wanted & EXCEPTION_CODES.keys():
             if not any(e["code"] == code and e.get("observation_phase") == phase for e in result["events"]):
                 reasons.append("exception was not observed in the required phase: " + phase)
+    if spec.get("video"):
+        marker = f"HW_FIXTURE_VIDEO case={spec['name']} fixed_and_sprite_words=10 PASS"
+        if log.splitlines().count(marker) != 1:
+            reasons.append("synthetic FIX and sprite word checks are absent or duplicated")
+        if spec["name"] == "vram_readback":
+            for address in (0x0040, 0x7123):
+                marker = f"HW_FIXTURE_VRAM_INJECTION address={address:04x} restored=1"
+                if log.splitlines().count(marker) != 1 or not any(
+                        e["code"] == "VRAM_READBACK_MISMATCH" and e.get("vram_address") == address
+                        for e in result["events"]):
+                    reasons.append(f"synthetic corruption not witnessed and restored at {address:04x}")
     return {"status": "FAIL" if reasons else "PASS", "reasons": reasons,
             "expected_codes": sorted(expected), "observed_codes": sorted(actual),
             "expected_review_codes": sorted(expected_review),
@@ -476,14 +510,94 @@ def prepare_game(args, dest):
     if software is None or software.find("./part/feature[@name='slot'][@value='rom']") is None:
         raise ValueError("software list must declare whpdm slot=rom; use the kit's neogeo.xml")
     with ZipFile(archive) as chips:
-        program = chips.read("whpr-p1.p1") + chips.read("whpr-p2.p2")
-    if len(program) != 0x800000:
-        raise ValueError("this bench profile requires the compact 8 MiB WHPR program")
+        for name, size in GAME_PROGRAM_CHIPS:
+            if chips.getinfo(name).file_size != size:
+                raise ValueError("this bench profile requires the compact 8 MiB WHPR program: " + name)
+        program = b"".join(chips.read(name) for name, _ in GAME_PROGRAM_CHIPS)
     program_path = dest / "program.bin"
     program_path.write_bytes(program)
     return {"rompath": ";".join(map(str, paths)), "hashpath": str(xml.parent),
             "zip": str(archive), "sha256": sha256(archive), "program": str(program_path),
             "xml": str(xml), "program_sha256": hashlib.sha256(program).hexdigest(), "xml_sha256": sha256(xml)}
+
+
+def verify_game_media(staged):
+    """Check actual staged ROM bytes against the software list MAME will load."""
+    xml = Path(staged["hashpath"]) / "neogeo.xml"
+    software = ET.parse(xml).getroot().findall("./software[@name='whpdm']")
+    if len(software) != 1:
+        raise ValueError("neogeo.xml must contain exactly one whpdm entry")
+    parts = software[0].findall("./part")
+    if len(parts) != 1 or parts[0].get("interface") != "neo_cart":
+        raise ValueError("neogeo.xml must contain a single Neo Geo cart part for whpdm")
+    part = parts[0]
+    slots = part.findall("./feature[@name='slot']")
+    if len(slots) != 1 or slots[0].get("value") != "rom":
+        raise ValueError("software list must declare whpdm slot=rom; use the kit's neogeo.xml")
+    program_area = part.find("./dataarea[@name='maincpu']")
+    expected_offset = 0
+    program_nodes = [] if program_area is None else program_area.findall("./rom")
+    if len(program_nodes) != len(GAME_PROGRAM_CHIPS) or int(program_area.get("size", "0"), 0) != 0x800000:
+        raise ValueError("invalid compact program layout in neogeo.xml")
+    for node, (name, size) in zip(program_nodes, GAME_PROGRAM_CHIPS):
+        if (node.get("name") != name or int(node.get("size", "0"), 0) != size
+                or int(node.get("offset", "-1"), 0) != expected_offset
+                or node.get("loadflag") != "load16_word_swap"):
+            raise ValueError("invalid compact program layout in neogeo.xml: " + name)
+        expected_offset += size
+    entries = part.findall("./dataarea/rom")
+    names = [node.get("name") for node in entries]
+    if not all(names) or len(names) != len(set(names)):
+        raise ValueError("duplicate or unnamed ROM in the whpdm software-list entry")
+    program = hashlib.sha256()
+    with ZipFile(staged["zip"]) as chips:
+        members = Counter(info.filename for info in chips.infolist() if not info.is_dir())
+        for node, name in zip(entries, names):
+            if members[name] != 1:
+                raise ValueError("expected exactly one member in whpdm.zip: " + name)
+            size = int(node.get("size", "0"), 0)
+            if size <= 0 or chips.getinfo(name).file_size != size:
+                raise ValueError("whpdm.zip and neogeo.xml disagree on size: " + name)
+            data = chips.read(name)
+            if (f"{crc32(data):08x}" != node.get("crc", "").lower()
+                    or hashlib.sha1(data).hexdigest() != node.get("sha1", "").lower()):
+                raise ValueError("whpdm.zip and neogeo.xml disagree on CRC32/SHA-1: " + name)
+            if node in program_nodes:
+                program.update(data)
+    if program.hexdigest() != sha256(staged["program"]):
+        raise ValueError("staged program reference differs from the verified cartridge")
+    sprites = part.find("./dataarea[@name='sprites']")
+    size = int(sprites.get("size", "0"), 0) if sprites is not None else 0
+    if size <= 0 or size % 128:
+        raise ValueError("invalid sprite ROM capacity in neogeo.xml")
+    return len(entries), size // 128
+
+
+def missing_continue_captures(directory, log, case):
+    """Require both artefacts and the matching Lua completion marker."""
+    markers = re.findall(rf"^CONTINUE_EVENT case={re.escape(case)} event=capture_(\S+) frame=(\d+) ", log, re.M)
+    png_end = b"\x00\x00\x00\x00IEND\xaeB`\x82"
+    dump_end = b"END WHPR CAPTURE\n"
+    missing = []
+    for tag in CONTINUE_CAPTURES:
+        frames = [frame for label, frame in markers if label == tag]
+        if len(frames) != 1:
+            missing.append(tag)
+            continue
+        try:
+            with (directory / (tag + ".png")).open("rb") as image:
+                png_ok = image.read(8) == b"\x89PNG\r\n\x1a\n"
+                image.seek(-len(png_end), os.SEEK_END)
+                png_ok = png_ok and image.read() == png_end
+            with (directory / (tag + ".txt")).open("rb") as dump:
+                dump_ok = dump.readline().startswith(f"frame={frames[0]} ".encode("ascii"))
+                dump.seek(-len(dump_end), os.SEEK_END)
+                dump_ok = dump_ok and dump.read() == dump_end
+        except OSError:
+            png_ok = dump_ok = False
+        if not png_ok or not dump_ok:
+            missing.append(tag)
+    return missing
 
 
 def run_bench(args, dest, report):
@@ -499,7 +613,7 @@ def run_bench(args, dest, report):
                       "validated_api_reference": "0.276", "reference_version": version.startswith("0.276")}
     report["source_sha256"] = source_hashes()
     if args.mode == "selftest":
-        from hardware_fixture import build_fixture, CASES
+        from hardware_fixture import build_fixture, CASES, VIDEO_CASES, SPRITE_BYTES
         fixture = build_fixture(dest / "fixture")
         report["fixture"] = fixture
         selected = args.case or list(CASES)
@@ -532,6 +646,8 @@ def run_bench(args, dest, report):
         "Closed ROM/hash paths, full origin/runtime file hashes, runtime inventory and configured/resolved paths before and after each run; "
         "does not detect a temporary change fully restored between checks or identify host shared libraries.")
     if args.mode == "run":
+        members, game_sprite_tiles = verify_game_media(staged)
+        report["game"].update(verified_rom_members=members, sprite_rom_tiles=game_sprite_tiles)
         # A game verdict depends on functioning sensors in this exact MAME /
         # BIOS environment. Re-run the controls, rather than accepting a stale
         # report from another executable, script revision or BIOS profile.
@@ -563,7 +679,16 @@ def run_bench(args, dest, report):
                          "WHPR_HW_PROFILE": selected_profile, "WHPR_HW_ARM_FRAME": "500",
                          "WHPR_HW_PROGRAM": staged["program"], "WHPR_HW_EXCEPTIONS": "1"}
                 required = dict(BASE_COVERAGE)
+                sprite_tiles = None
+                if args.mode == "run" or case in VIDEO_CASES:
+                    sprite_tiles = game_sprite_tiles if args.mode == "run" else SPRITE_BYTES // 128
+                    extra["WHPR_HW_SPRITE_TILES"] = sprite_tiles
+                    required.update(vram_audit_samples=2, vram_address_checks=1, vram_dirty_words_compared=1)
+                    if args.mode == "selftest":
+                        required.update(vram_tiles_checked=1, **{f"vram_writes_{region}": 1
+                                                              for region in ("scb1", "scb2", "scb3", "scb4", "fix")})
                 scenario_error = None
+                missing_captures = None
                 inputs_before = check_inputs(report["inputs"]) + check_assets(staged)
                 if inputs_before:
                     code, cmd, log = None, None, ""
@@ -580,6 +705,7 @@ def run_bench(args, dest, report):
                     cmd = command(executable, selected_profile, "whpdm", rompath, hashpath, 220)
                     code, error, log = execute(cmd, out, environment(extra), args.timeout)
                     scenario_error = test_modes.scenario_result(case, log.splitlines())
+                    missing_captures = missing_continue_captures(capture, log, case)
                     required.update(dm_frames=240, continue_frames=1, mode_entries=2)
                 else:
                     system, bios = selected_profile.split(":", 1)
@@ -598,7 +724,7 @@ def run_bench(args, dest, report):
                     cmd = execution.get("command")
                 inputs_after = check_inputs(report["inputs"]) + check_assets(staged)
                 observation = validate_trace(trace, session=session, case=case, profile=selected_profile,
-                                             required=required, returncode=code, runtime_error=error)
+                                             required=required, returncode=code, runtime_error=error, sprite_tiles=sprite_tiles)
                 current_sources = source_hashes()
                 changed_sources = sorted(key for key in report["source_sha256"].keys() | current_sources.keys()
                                          if report["source_sha256"].get(key) != current_sources.get(key))
@@ -619,7 +745,7 @@ def run_bench(args, dest, report):
                        "mame_watchdog_log_messages": watchdog_messages,
                        "reset_cause_note": "Log messages concern the whole run; individual reset callbacks remain unattributed."}
                 if args.mode == "selftest":
-                    spec = {**CASES[case], "name": case,
+                    spec = {**CASES[case], "name": case, "video": case in VIDEO_CASES,
                             "expected_reset_mapping_gap": selected_profile.split(":", 1)[0] in
                             CASES[case].get("expected_reset_mapping_gap_systems", [])}
                     row["control"] = check_control(observation, spec, log)
@@ -629,6 +755,10 @@ def run_bench(args, dest, report):
                     row["status"] = observation["status"]
                     if scenario_error:
                         row["status"] = aggregate([row["status"], "FAIL" if code == 0 and not error else "INCOMPLETE"])
+                    if missing_captures is not None:
+                        row["continue_visuals"] = {"missing": missing_captures, "colour_and_background": "NOT ASSESSED"}
+                        if missing_captures:
+                            row["status"] = aggregate([row["status"], "INCOMPLETE"])
                 row["evidence_sha256"] = {str(p.relative_to(out)): sha256(p) for p in sorted(out.rglob("*")) if p.is_file()}
                 (out / "result.json").write_text(json.dumps(row, indent=2) + "\n", encoding="utf-8")
                 report["runs"].append(row)

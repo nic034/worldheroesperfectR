@@ -44,14 +44,36 @@ return function(h)
 
   local function capture(tag)
     if not capture_dir or capture_dir == '' or finished then return end
-    local file = assert(io.open(capture_dir .. '/' .. tag .. '.txt', 'w'))
-    file:write('Observed FIX map and currently selected palette window; no expected-colour oracle.\n')
-    file:write(string.format('frame=%d DMACT=%d RASOK=%d phase=%d stage=%02x\n',
-      h.frame(), value(0x105f02), value(0x105f0d), value(0x10b004), value(0x10b005)))
     local vram = emu.item(h.m.devices[':spritegen'].items['0/m_videoram'])
-    for a = 0x7000, 0x74ff do file:write(string.format('FIX %04x %04x\n', a, vram:read(a))) end
-    for a = 0, 0x1ffe, 2 do file:write(string.format('PAL %04x %04x\n', a // 2, mem:read_u16(0x400000 + a))) end
-    file:close()
+    local root = h.m.devices[':']
+    local items = root and root.items or {}
+    local function state(name)
+      local index = items['0/' .. name]
+      return index and tostring(emu.item(index):read(0)) or 'unavailable'
+    end
+    local file = assert(io.open(capture_dir .. '/' .. tag .. '.txt', 'wb'))
+    assert(file:write(string.format('frame=%d DMACT=%d RASOK=%d phase=%d stage=%02x palette_base=%s shadow=%s\n',
+      h.frame(), value(0x105f02), value(0x105f0d), value(0x10b004), value(0x10b005),
+      state('m_palette_bank'), state('m_screen_shadow'))))
+    for a = 0x7000, 0x74ff do assert(file:write(string.format('FIX %04x %04x\n', a, vram:read(a)))) end
+    for a = 0, 0x1ffe, 2 do
+      assert(file:write(string.format('PAL %04x %04x\n', a // 2, mem:read_u16(0x400000 + a))))
+    end
+    -- SCB2/3/4 retain zoom, Y/height/link and X for each strip. SCB1
+    -- retains tiles and attributes (including palette) of active strips.
+    local height = 0
+    for strip = 0, 380 do
+      local zoom, control, x = vram:read(0x8000 + strip), vram:read(0x8200 + strip), vram:read(0x8400 + strip)
+      assert(file:write(string.format('SCB234 %03x %04x %04x %04x\n', strip, zoom, control, x)))
+      if control & 0x40 == 0 then height = math.min(control & 0x3f, 32) end
+      for row = 0, height - 1 do
+        local a = 64 * strip + 2 * row
+        assert(file:write(string.format('SCB1 %03x %02x %04x %04x\n', strip, row, vram:read(a), vram:read(a + 1))))
+      end
+    end
+    for a = 0x8600, 0x86ff do assert(file:write(string.format('SPRITE_LIST %04x %04x\n', a, vram:read(a)))) end
+    assert(file:write('END WHPR CAPTURE\n'))
+    assert(file:close())
     local err = h.m.screens[':screen']:snapshot(capture_dir .. '/' .. tag .. '.png')
     assert(not err, tostring(err))
     mark('capture_' .. tag)
@@ -68,7 +90,7 @@ return function(h)
     h.p1(f + 115, 'A', 8)
     if versus then h.p2(f + 60, 'Right', 8); h.p2(f + 125, 'A', 8) end
     h.at(f + 80, function()
-      if modes == index and (phase == 'mode_first' or phase == 'mode_return') then
+      if modes == index and pending_open and (phase == 'mode_first' or phase == 'mode_return') then
         capture(index == 1 and 'mode-before-continue' or 'mode-after-continue')
       end
     end)

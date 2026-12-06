@@ -21,6 +21,9 @@ local env = {
   WHPR_HW_CASE=CASE=='complete_versus' and 'continue_versus' or 'continue_solo',
   WHPR_HW_CONTINUE_LIMIT_F='2500'
 }
+if CASE=='complete_with_capture' or CASE=='selector_closes_before_capture' then
+  env.WHPR_HW_CAPTURE_DIR='captures'
+end
 os.getenv=function(k) return env[k] end
 print=function(...)
   local a={...};for i,v in ipairs(a) do a[i]=tostring(v) end
@@ -28,6 +31,7 @@ print=function(...)
 end
 local mem={}
 function mem:read_u8(a) return bytes[a] or 0 end
+function mem:read_u16(a) return a==0x400002 and 0x7fff or 0 end
 function mem:write_u8(a,v) bytes[a]=v;print(string.format('WRITE8 %x %x',a,v)) end
 function mem:write_u32(a,v) print(string.format('WRITE32 %x %x',a,v)) end
 function mem:install_write_tap(a,b,name,fn) taps[name]=fn;return fn end
@@ -39,9 +43,23 @@ function h.start2(f) print('START2',f,'requested_at',frame) end
 function h.coin(f) print('COIN',f) end
 function h.p1(f,name) print('P1',name,f) end
 function h.p2(f,name) print('P2',name,f) end
-h.m={exit=function() stopped=true end}
+local vram_values={[0x8201]=1,[0x8202]=0x40,[0x40]=0x1234,[0x41]=0x2500,[0x80]=0x5678,[0x81]=0x3400}
+local vram={read=function(_,a) return vram_values[a] or 0 end}
+local shadow={read=function() return 1 end}
+local palette_bank={read=function() return 0x1000 end}
+h.m={exit=function() stopped=true end,
+  devices={[':spritegen']={items={['0/m_videoram']=vram}},
+    [':']={items={['0/m_palette_bank']=palette_bank,['0/m_screen_shadow']=shadow}}},
+  screens={[':screen']={snapshot=function(_,p) print('SNAPSHOT',p) end}}}
+io.open=function()
+  return {write=function(_, text)
+    if text:match('^SCB1 ') or text:match('^frame=') or text:match('^PAL 0001 ') then print(text:sub(1,-2)) end
+    return true
+  end,close=function() return true end}
+end
 local stop_callback
 emu={
+  item=function(item) return item end,
   register_frame_done=function(fn) callbacks[#callbacks+1]=fn end,
   add_machine_stop_notifier=function(fn) stop_callback=fn;return fn end,
 }
@@ -78,6 +96,7 @@ for f=0,2500 do
   if f==1200 and return_path and CASE~='missing_return_cursor' then cursor() end
   if f==1299 and return_path then bank(1) end
   if f==1300 and return_path and CASE~='missing_return_mode' then mode() end
+  if f==1375 and CASE=='selector_closes_before_capture' then bank(0) end
   if f==1440 and CASE~='missing_selector_exit' then bank(0) end
   if f==1450 and return_path and CASE~='missing_second_fight' then fight() end
   if CASE=='interrupted_first_fight' and f>=850 then
@@ -135,6 +154,20 @@ class ContinueScenarioTests(unittest.TestCase):
         self.assertIn("WHPR_RESULT continue_versus PASS", output)
         self.assertIn("START2 560 requested_at 500", output)
         self.assertIn("P2 Right 1360", output)
+
+    def test_capture_records_palette_latches_and_linked_sprite_rows(self):
+        output = run_case(self.runtime, "complete_with_capture")
+        self.assertIn("WHPR_RESULT continue_solo PASS", output)
+        self.assertIn("frame=1380 DMACT=4 RASOK=0 phase=9 stage=00 palette_base=4096 shadow=1", output)
+        self.assertIn("PAL 0001 7fff", output)
+        self.assertIn("SCB1 001 00 1234 2500", output)
+        self.assertIn("SCB1 002 00 5678 3400", output)
+        self.assertEqual(output.count("SNAPSHOT "), 3)
+
+    def test_closed_selector_is_not_captured_as_the_return_menu(self):
+        output = run_case(self.runtime, "selector_closes_before_capture")
+        self.assertIn("event=mode_exit frame=1375", output)
+        self.assertNotIn("capture_mode-after-continue", output)
 
     def test_missing_continue_never_passes_or_sends_continue_start(self):
         output = run_case(self.runtime, "missing_continue")
