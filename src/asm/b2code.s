@@ -1106,6 +1106,7 @@ getup:  lea     -0x8000(%a6),%a0
 | L'appel 0xFF2C précède le dessin de SAVE DATA et GAME OVER.
 B2_RESULTS_EXIT:
         pea     0x14664                 | routine native après la restauration du SR
+B2_LEAVE_DM:
         move.w  %sr,-(%sp)
         ori.w   #0x0700,%sr
         clr.b   (0x105f02-0x108000)(%a6)

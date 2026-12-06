@@ -68,10 +68,7 @@ if (( context_size > 0xf000 )); then
     exit 1
 fi
 m68k-linux-gnu-nm enter.elf > enter.sym
-ms_enter=$(awk '$3 == "ms_enter" {print "0x" $1; found = 1} END {if (!found) exit 1}' enter.sym)
-ms_exit=$(awk '$3 == "ms_exit" {print "0x" $1; found = 1} END {if (!found) exit 1}' enter.sym)
-assemble stub --defsym "MS_ENTER=$ms_enter" --defsym "MS_EXIT=$ms_exit"
-section stub .c4 c4.bin
+ms_run=$(awk '$3 == "ms_run" {print "0x" $1; found = 1} END {if (!found) exit 1}' enter.sym)
 assemble title -I "$WHPR_WORK_DIR/c"
 section title .c5 c5.bin
 section title .c6 c6.bin
@@ -92,6 +89,8 @@ m68k-linux-gnu-nm dmsw.elf > dmsw.sym
 python3 "$build/dm/build_dm.py"
 
 read -r -a symbols < dm/b2syms.txt
+assemble stub --defsym "MS_RUN=$ms_run" "${symbols[@]}"
+section stub .c4 c4.bin
 assemble stg --defsym FIGHTRET=0x10028 "${symbols[@]}"
 section stg .c7 c7.bin
 python3 "$build/mkp.py"

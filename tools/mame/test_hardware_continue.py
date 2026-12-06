@@ -15,7 +15,7 @@ from test_raster_probe import LuaRuntime
 SOURCE = Path(__file__).with_name("hardware_continue.lua").read_text(encoding="utf-8")
 HOST = r'''
 local frame, output, taps, callbacks, scheduled, stopped = 0, {}, {}, {}, {}, false
-local bytes = {[0x10b408]=CASE=='complete_versus' and 3 or 1}
+local bytes = {[0x10b408]=0}
 local state = {CURPC={value=0},SR={value=0x2000}}
 local env = {
   WHPR_HW_CASE=CASE=='complete_versus' and 'continue_versus' or 'continue_solo',
@@ -70,7 +70,7 @@ local function cursor()
 end
 local function mode()
   state.CURPC.value=0x24220a
-  taps.hardware_continue_mode(0x10e204,0,0xffff)
+  taps.hardware_continue_mode(0x10e204,0,0xff00)
 end
 local function bank(value)
   state.CURPC.value=0x4d780
@@ -83,6 +83,7 @@ end
 local return_path=CASE~='missing_continue' and CASE~='interrupted_first_fight'
 for f=0,2500 do
   frame=f
+  if f==550 then bytes[0x10b408]=CASE=='complete_versus' and 3 or 1 end
   for _,e in ipairs(scheduled) do if e.f==f then e.fn() end end
   if f==600 then cursor() end
   if f==699 then bank(1) end
