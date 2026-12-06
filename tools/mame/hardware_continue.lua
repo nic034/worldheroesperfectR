@@ -115,7 +115,8 @@ return function(h)
       elseif phase == 'continue' then cursors = cursors + 1; resumed = true; enter('characters_return') end
     end)
     mode_tap = mem:install_write_tap(0x10e204, 0x10e205, 'hardware_continue_mode', function(_, _, mask)
-      if finished or mask ~= 0xffff or h.cpu.state.CURPC.value ~= 0x24220a then return end
+      -- The selector's first instruction clears this byte via the high lane.
+      if finished or (mask & 0xff00) == 0 or h.cpu.state.CURPC.value ~= 0x24220a then return end
       if phase == 'characters_first' or phase == 'characters_return' then select_mode()
       elseif phase ~= 'mode_first' and phase ~= 'mode_return' then
         finish('mode entry without the required character-selection event')
@@ -129,7 +130,12 @@ return function(h)
     local f = h.frame()
     if f >= limit then finish('frame deadline in ' .. phase); return end
     if f < 500 then return end
-    if phase == 'boot' and f - last_start >= 180 then
+    if phase == 'boot' and value(0x10b408) == requested_players and f - last_confirm >= 45 then
+      -- AES can wait indefinitely at Level Select before drawing a cursor.
+      last_confirm = f
+      h.p1(f + 1, 'A', 8)
+      if versus then h.p2(f + 10, 'A', 8) end
+    elseif phase == 'boot' and f - last_start >= 180 then
       last_start = f
       if not h.aes then h.coin(f + 1); if versus then h.coin(f + 14) end end
       h.start1(f + 30, 8)
@@ -137,12 +143,19 @@ return function(h)
     elseif (phase == 'characters_first' or phase == 'characters_return') and f - last_confirm >= 45 then
       last_confirm = f
       h.p1(f + 1, 'A', 8)
-      if versus then h.p2(f + 10, 'A', 8) end
+      if versus then
+        if phase == 'characters_return' and value(0x10b408) == 1 then
+          if not h.aes then h.coin(f + 2) end
+          h.start2(f + 9, 8)
+        end
+        h.p2(f + 25, 'A', 8)
+      end
     elseif phase == 'continue' and f - phase_at >= 30 and f - last_start >= 120 then
       -- No Continue input before an actual Continue phase has been observed.
       last_start = f
-      if not h.aes then h.coin(f + 1) end
+      if not h.aes then h.coin(f + 1); if versus then h.coin(f + 14) end end
       h.start1(f + 20, 8)
+      if versus then h.start2(f + 20, 8) end
     end
 
     local bank, state = value(0x105f02), value(0x10b004)

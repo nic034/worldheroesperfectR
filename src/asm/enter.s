@@ -87,3 +87,8 @@ ms_pal: .incbin "wh2_ms_pal.bin"
         .include "env_tables.s"
         .balign 2
 env_vram: .incbin "env_vram.bin"
+        .balign 2
+ms_run:
+        jsr     ms_enter
+        jsr     0x24220a
+        jmp     ms_exit
