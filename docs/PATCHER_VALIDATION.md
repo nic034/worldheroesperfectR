@@ -86,11 +86,11 @@ Physical NeoSD and NeoSD Pro qualification is pending.
 
 ### Compact NeoSD C32 export
 
-The patcher option `--neosd` adds `WHPR_NeoSD_C32.neo`. It translates the sprite tile numbers in the selector snapshot and writers, the eight Death Match arenas and the imported sprite frames. The original C data is copied into three unused ranges below 32 MiB. The NEO header retains the 64 MiB C region and the original NGH. See the [C-ROM bench](CROM_DEATHMATCH_BENCH.md) for the alias simulation.
+The patcher selects NeoSD C32 by default in the GUI when the kit includes the C32 overlay. The command-line option `--neosd` adds the same `WHPR_NeoSD_C32.neo` export. It translates the sprite tile numbers in the selector snapshot and writers, the eight Death Match arenas and the imported sprite frames. The original C data is copied into three unused ranges below 32 MiB. The NEO header retains the 64 MiB C region and the original NGH. See the [C-ROM bench](CROM_DEATHMATCH_BENCH.md) for the alias simulation.
 
 | File | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `8ae212e31aaaab1e4bae270c92fd8de4f16d364237b78d309d97206038e231aa` |
+| `WHPR_IPS.zip` | `a171dd10485c7cac3f2875dea62ffc825beb26fbaf8bb1f7d6c9d43884c86faf` |
 | `WHPR_NeoSD_C32.neo` | `4ad0096c3bbb42fef12b506da0346d9e269035cbb5869bbb3662a4f6b39fdf09` |
 
 The kit contains the C32 P2 overlay. The patcher verifies its digest and base P2, then recreates the sprite copies from the verified ROM components and checks the resulting NEO digest. The stock-mode MAME, BackBit and Darksoft output layouts still use the standard P2 and C data.

@@ -11,7 +11,7 @@ import tempfile
 import threading
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from zipfile import ZipFile, ZIP_DEFLATED
+from zipfile import BadZipFile, ZipFile, ZIP_DEFLATED
 from zlib import crc32
 
 ROOT = Path(__file__).resolve().parent
@@ -457,6 +457,14 @@ def patch_rom(source, pack=PACK, output=OUT, report=print, *, backbit=False, dar
     return output
 
 
+def has_neosd_overlay(pack):
+    try:
+        with ZipFile(pack) as bundle:
+            return NEOSD_PATCH in bundle.namelist()
+    except (OSError, BadZipFile):
+        return False
+
+
 def gui():
     import tkinter as tk
     from tkinter import ttk,filedialog,messagebox
@@ -479,7 +487,7 @@ def gui():
     darksoft=tk.BooleanVar(value=False)
     ttk.Checkbutton(frame,text='Include Darksoft Neo Geo Multi export',
                     variable=darksoft).pack(anchor='w')
-    neosd=tk.BooleanVar(value=False)
+    neosd=tk.BooleanVar(value=has_neosd_overlay(PACK))
     ttk.Checkbutton(frame,text='Include NeoSD C32 export (sprite tile compatibility)',
                     variable=neosd).pack(anchor='w')
     progress=ttk.Progressbar(frame,maximum=48);progress.pack(fill='x',pady=8)

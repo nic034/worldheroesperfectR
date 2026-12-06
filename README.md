@@ -25,7 +25,11 @@ mame neogeo -bios euro whpdm -hashpath OUT -rompath 'OUT;bios'
 
 ### NeoSD / Geolith / MiSTer
 
-For NeoSD, select **Include NeoSD C32 export (sprite tile compatibility)**, then flash `WHPR_NeoSD_C32.neo` from the cartridge menu. For Geolith and MiSTer, use `WHPR.neo`. A single-module MiSTer setup requires 128 MiB SDRAM for this layout. See the [startup logo qualification bench](docs/STARTUP_LOGO_VALIDATION.md) for physical MiSTer verification.
+For NeoSD, keep the patcher's **Include NeoSD C32 export (sprite tile compatibility)** option checked, then flash `WHPR_NeoSD_C32.neo` from the cartridge menu. The current kit enables this option by default in the GUI. For Geolith and MiSTer, use `WHPR.neo`. A single-module MiSTer setup requires 128 MiB SDRAM for this layout. See the [startup logo qualification bench](docs/STARTUP_LOGO_VALIDATION.md) for physical MiSTer verification.
+
+#### NeoSD Pro sprite corruption
+
+The leading hypothesis is that NeoSD Pro ignores bit 18 of the sprite tile index when reading the C-ROMs. Reads at or above 32 MiB then wrap into the first 32 MiB and fetch the wrong tiles. This explains the mosaic corruption on the MODE SELECT screen and in Death Match backgrounds. The C32 patch moves the affected tiles below 32 MiB. The corruption was reproduced in MAME by simulating this address alias. The cause still needs to be confirmed on a physical cartridge.
 
 ### Darksoft and BackBit
 

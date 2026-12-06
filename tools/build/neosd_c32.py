@@ -293,13 +293,13 @@ def repack(source, path, neo, patch, corrected):
     }
     entries.update({'release.json': (json.dumps(metadata, separators=(',', ':')) + '\n').encode(),
                     'neosd_c32.ips': patch, 'WHPR_Patcher.py': (ASM.parents[2] / 'patches/WHPR_Patcher.py').read_bytes()})
-    readme = entries['README.txt'].decode('utf-8')
-    if 'Include NeoSD C32 export' not in readme:
-        readme += ('\nNeoSD sprite compatibility\n'
-                   'Select Include NeoSD C32 export, or run WHPR_Patcher.py --apply WHP.zip --neosd.\n'
-                   'Copy OUT/WHPR_NeoSD_C32.neo to your NeoSD microSD card and flash it from the menu.\n'
-                   'The C32 export was tested in MAME. Physical NeoSD qualification is pending.\n')
-        entries['README.txt'] = readme.encode('utf-8')
+    readme = entries['README.txt'].decode('utf-8').partition('\nNeoSD sprite compatibility\n')[0]
+    readme = (readme.rstrip('\n') + '\n\nNeoSD sprite compatibility\n'
+              'The GUI checks Include NeoSD C32 export by default. You can uncheck it before patching.\n'
+              'From the terminal, run WHPR_Patcher.py --apply WHP.zip --neosd.\n'
+              'Copy OUT/WHPR_NeoSD_C32.neo to your NeoSD microSD card and flash it from the menu.\n'
+              'The C32 export was tested in MAME. Physical NeoSD qualification is pending.\n')
+    entries['README.txt'] = readme.encode('utf-8')
     with ZipFile(path, 'x', ZIP_DEFLATED) as kit:
         for name, data in entries.items():
             info = ZipInfo(name, (2026, 12, 6, 0, 0, 0))
