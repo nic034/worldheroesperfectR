@@ -26,6 +26,9 @@ BLOCK_SIZE = 1024 * 1024
 def _stat_identity(value):
     # These are race checks, not a cache key. Identical metadata never avoids
     # hashing, and atime is excluded because reading may legitimately update it.
+    # Compare values from the same API only: on Windows CPython 3.12, stat(path)
+    # preserves birthtime in ctime while fstat(fd) can expose metadata ChangeTime.
+    # See https://github.com/python/cpython/issues/157671.
     return (value.st_dev, value.st_ino, value.st_size,
             value.st_mtime_ns, value.st_ctime_ns)
 
@@ -38,17 +41,23 @@ def _read_identity(path):
     digest, size = hashlib.sha256(), 0
     with path.open("rb") as source:
         opened = os.fstat(source.fileno())
-        if _stat_identity(opened) != _stat_identity(before_path):
-            raise OSError(errno.EBUSY, "input changed before hashing", str(path))
+        if not stat.S_ISREG(opened.st_mode):
+            raise OSError(errno.EINVAL, "opened input is not a regular file", str(path))
         for block in iter(lambda: source.read(BLOCK_SIZE), b""):
             digest.update(block)
             size += len(block)
         after_read = os.fstat(source.fileno())
-    after_path = path.stat()
-    if (path.resolve(strict=True) != resolved or size != after_read.st_size
-            or _stat_identity(opened) != _stat_identity(after_read)
-            or _stat_identity(after_read) != _stat_identity(after_path)):
-        raise OSError(errno.EBUSY, "input changed while hashing", str(path))
+        # Reopen the configured path while the original descriptor is still
+        # alive. Comparing fstat with fstat binds the bytes read to the current
+        # path without assuming stat(path) reports identical timestamp fields.
+        with path.open("rb") as current:
+            reopened = os.fstat(current.fileno())
+            after_path = path.stat()
+            if (path.resolve(strict=True) != resolved or size != after_read.st_size
+                    or _stat_identity(before_path) != _stat_identity(after_path)
+                    or _stat_identity(opened) != _stat_identity(after_read)
+                    or _stat_identity(after_read) != _stat_identity(reopened)):
+                raise OSError(errno.EBUSY, "input changed while hashing", str(path))
     return {"resolved_path": str(resolved), "sha256": digest.hexdigest(), "size": size}
 
 

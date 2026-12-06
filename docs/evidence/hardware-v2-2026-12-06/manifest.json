@@ -31,6 +31,7 @@
     "test_hardware_watch.py"
   ],
   "path_normalization": "Report paths replaced with <run>, <checkout>, <bios>, <bios-source>, <mame-0.276>. Raw logs/JSONL copied byte-for-byte; report evidence hashes verified. Original report SHA-256 retained above.",
-  "source_reconstruction": "mapping-correction.patch transforms the four initial source files into the final source revision; reverse in a separate final checkout to reconstruct the initial revision. Both source hashes were checked against run manifests.",
-  "omitted": "No ROM, BIOS, program.bin, generated ZIP, or runtime asset copies included."
+  "source_reconstruction": "mapping-correction.patch transforms the four initial source files into the measured MAME revision f08be477ec91af3701df4640fb95dfeedc80b63e; reverse it in a separate checkout of that revision to reconstruct the initial revision. Both source hashes were checked against run manifests. Later host-only compatibility corrections are documented separately.",
+  "omitted": "No ROM, BIOS, program.bin, generated ZIP, or runtime asset copies included.",
+  "measured_revision_after_mapping_correction": "f08be477ec91af3701df4640fb95dfeedc80b63e"
 }

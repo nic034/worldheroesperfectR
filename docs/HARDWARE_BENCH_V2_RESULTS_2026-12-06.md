@@ -26,9 +26,11 @@ rapports sont normalisés ; leurs empreintes originales et celles des copies
 publiées figurent dans le [manifeste](evidence/hardware-v2-2026-12-06/manifest.json).
 Aucune ROM, aucun BIOS et aucune copie du répertoire d'exécution n'est publié.
 
+Les mesures MAME après correction correspondent à la révision
+[`f08be47`](https://github.com/nic034/worldheroesperfectR/commit/f08be477ec91af3701df4640fb95dfeedc80b63e).
 Le [patch de correction](evidence/hardware-v2-2026-12-06/mapping-correction.patch)
 permet de reconstruire les quatre fichiers de sources de la première série,
-en l'appliquant à l'envers dans une copie séparée du checkout final. Les
+en l'appliquant à l'envers dans une copie séparée de cette révision. Les
 empreintes des deux états ont été vérifiées contre les rapports. Les autres
 sources du banc sont identiques entre les séries.
 
@@ -106,16 +108,38 @@ exécutés. Les originaux, copies, manifeste, cibles des liens et inventaire
 runtime sont contrôlés. Les tests couvrent notamment taille et date
 inchangées, fichiers supprimés, copie corrompue et ajout inattendu.
 
+## Compatibilité Windows du banc
+
+La [première CI de cette révision](https://github.com/nic034/worldheroesperfectR/actions/runs/47644484320)
+a réussi sur Linux et Windows/Python 3.9, mais a refusé à tort une archive
+fraîchement générée sur **Windows/Python 3.12**. Le banc comparait les tuples
+complets de `stat(path)` et `fstat(fd)`.
+
+Dans [CPython 3.12.10](https://github.com/python/cpython/blob/v3.12.10/Modules/posixmodule.c),
+le premier chemin copie la date de création dans `ctime`, alors que
+[le chemin des descripteurs](https://github.com/python/cpython/blob/v3.12.10/Python/fileutils.c)
+conserve la date de changement des métadonnées. Ces valeurs peuvent donc
+différer sans modification pendant le hachage.
+
+La correction compare les `stat` avant/après entre eux, et les `fstat`
+avant/après lecture et après une seconde ouverture entre eux. Le premier
+descripteur reste ouvert pendant la vérification. Les contrôles d'identité,
+taille, dates, cible de lien et SHA-256 sont conservés. Cinq nouveaux tests
+acceptent les dates Windows distinctes mais stables et refusent les véritables
+changements ou remplacements. Cette adaptation de l'hôte est postérieure aux
+mesures MAME référencées plus haut ; elle ne modifie aucun observateur Lua et
+n'a pas entraîné une nouvelle campagne MAME.
+
 ## Validation sans ROM commerciale
 
-**159 tests locaux passent** sur les sources finales :
+**164 tests locaux passent** sur les sources finales :
 
 | Suite | Tests |
 |---|---:|
 | Patcher et exports | 5 |
 | Résultats des scénarios existants | 12 |
 | Validateur, fixtures et orchestration matériel | 44 |
-| Identité des fichiers d'entrée | 13 |
+| Identité des fichiers d'entrée | 18 |
 | Copie et inventaire des assets MAME | 14 |
 | Sonde raster Lua | 9 |
 | Observateur bus et intégration des banques Lua | 23 |

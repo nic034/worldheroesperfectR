@@ -14,6 +14,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 
@@ -57,6 +58,96 @@ class InputIdentityTests(unittest.TestCase):
         self.assertEqual(len(changes), 1)
         self.assertEqual(changes[0]["status"], "changed")
         self.assertEqual(changes[0]["fields"], ["sha256"])
+
+    @staticmethod
+    def stat_with_ctime(value, ctime):
+        fields = {name: getattr(value, name) for name in (
+            "st_mode", "st_dev", "st_ino", "st_size", "st_mtime_ns", "st_ctime_ns")}
+        return SimpleNamespace(**{**fields, "st_ctime_ns": ctime})
+
+    def test_stable_windows_stat_and_fstat_ctime_difference_is_allowed(self):
+        # CPython 3.12 Windows can report creation time through stat(path) and
+        # metadata ChangeTime through fstat(fd). A stable file is still valid.
+        fstat = os.fstat
+
+        def descriptor_stat(fd):
+            value = fstat(fd)
+            return self.stat_with_ctime(value, value.st_ctime_ns + 1000000)
+
+        with mock.patch.object(inputs.os, "fstat", side_effect=descriptor_stat):
+            snapshot = self.snapshot()
+            self.assertEqual(inputs.check_inputs(snapshot), [])
+        self.assertEqual(snapshot[0]["sha256"], hashlib.sha256(self.file.read_bytes()).hexdigest())
+
+    def test_descriptor_ctime_change_during_read_is_still_rejected(self):
+        fstat, calls = os.fstat, 0
+
+        def descriptor_stat(fd):
+            nonlocal calls
+            calls += 1
+            value = fstat(fd)
+            return self.stat_with_ctime(value, value.st_ctime_ns + (1000000 if calls > 1 else 0))
+
+        with mock.patch.object(inputs.os, "fstat", side_effect=descriptor_stat):
+            with self.assertRaisesRegex(OSError, "input changed while hashing"):
+                self.snapshot()
+
+    def test_path_ctime_change_during_read_is_still_rejected(self):
+        path_stat, calls = Path.stat, 0
+
+        def current_stat(path, *args, **kwargs):
+            nonlocal calls
+            value = path_stat(path, *args, **kwargs)
+            if path == self.file:
+                calls += 1
+                if calls > 1:
+                    return self.stat_with_ctime(value, value.st_ctime_ns + 1000000)
+            return value
+
+        with mock.patch.object(Path, "stat", new=current_stat):
+            with self.assertRaisesRegex(OSError, "input changed while hashing"):
+                self.snapshot()
+
+    def test_atomic_replacement_before_first_open_is_rejected(self):
+        replacement = self.root / "replacement.zip"
+        replacement.write_bytes(self.file.read_bytes())
+        previous = self.file.stat()
+        os.utime(replacement, ns=(previous.st_atime_ns, previous.st_mtime_ns))
+        path_open, replaced = Path.open, False
+
+        def open_after_replacement(path, *args, **kwargs):
+            nonlocal replaced
+            if path == self.file and not replaced:
+                replaced = True
+                os.replace(replacement, self.file)
+            return path_open(path, *args, **kwargs)
+
+        with mock.patch.object(Path, "open", new=open_after_replacement):
+            with self.assertRaisesRegex(OSError, "input changed while hashing"):
+                self.snapshot()
+        self.assertTrue(replaced)
+
+    def test_reopened_path_must_refer_to_the_hashed_file(self):
+        other = self.root / "other.zip"
+        other.write_bytes(self.file.read_bytes())
+        previous = self.file.stat()
+        os.utime(other, ns=(previous.st_atime_ns, previous.st_mtime_ns))
+        path_open, opens = Path.open, 0
+
+        def replaced_open(path, *args, **kwargs):
+            nonlocal opens
+            if path == self.file:
+                opens += 1
+                if opens == 2:
+                    return path_open(other, *args, **kwargs)
+            return path_open(path, *args, **kwargs)
+
+        # Keep path stats unchanged to ensure the reopened descriptor check,
+        # rather than a path-metadata comparison, catches the replacement.
+        with mock.patch.object(Path, "open", new=replaced_open):
+            with self.assertRaisesRegex(OSError, "input changed while hashing"):
+                self.snapshot()
+        self.assertEqual(opens, 2)
 
     def test_size_change_is_recorded_with_new_hash(self):
         snapshot = self.snapshot()

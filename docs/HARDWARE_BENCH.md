@@ -18,7 +18,7 @@ The [first validation](HARDWARE_BENCH_RESULTS_2026-12-06.md) records the origina
 16 controls and 92 tests. The expanded bench adds native exceptions, actual
 ROM-window samples and protected runtime inputs. The [v2 results](HARDWARE_BENCH_V2_RESULTS_2026-12-06.md)
 retain the 42/44 initial result and four successful targeted runs after the
-mapping-evidence correction, plus 159 local tests. Game and physical
+mapping-evidence correction, plus 164 local tests after the host Windows correction. Game and physical
 qualification are always recorded separately. For console testing, use the
 [field procedure](HARDWARE_FIELD_TEST.md).
 
