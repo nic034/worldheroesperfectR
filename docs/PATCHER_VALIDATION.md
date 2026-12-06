@@ -84,6 +84,25 @@ Use `-autoboot_script tools/mame/verify_stage_banking.lua` and add `-autoboot_de
 
 Physical NeoSD and NeoSD Pro qualification is pending.
 
+### Compact NeoSD C32 export
+
+The patcher option `--neosd` adds `WHPR_NeoSD_C32.neo`. It translates the sprite tile numbers in the selector snapshot and writers, the eight Death Match arenas and the imported sprite frames. The original C data is copied into three unused ranges below 32 MiB. The NEO header retains the 64 MiB C region and the original NGH. See the [C-ROM bench](CROM_DEATHMATCH_BENCH.md) for the alias simulation.
+
+| File | SHA-256 |
+|---|---|
+| `WHPR_IPS.zip` | `8ae212e31aaaab1e4bae270c92fd8de4f16d364237b78d309d97206038e231aa` |
+| `WHPR_NeoSD_C32.neo` | `4ad0096c3bbb42fef12b506da0346d9e269035cbb5869bbb3662a4f6b39fdf09` |
+
+The kit contains the C32 P2 overlay. The patcher verifies its digest and base P2, then recreates the sprite copies from the verified ROM components and checks the resulting NEO digest. The stock-mode MAME, BackBit and Darksoft output layouts still use the standard P2 and C data.
+
+To regenerate the overlay and package from the corresponding standard `WHPR.neo`, install GNU 68000 binutils and run:
+
+```sh
+python3 tools/build/neosd_c32.py OUT/WHPR.neo c32-build --kit patches/WHPR_IPS.zip
+```
+
+Physical NeoSD and NeoSD Pro qualification is pending.
+
 ### MAME cold-boot software list
 
 The compact kit with explicit standard cartridge selection has SHA-256 `10ba1a1cd2cbd9a8828e9b02096e96266f880727172baeed3f866658e2f944cc`. It reproduces the same verified NEO hash above. Use its `neogeo.xml` with MAME 0.276. The updated patcher adds the cartridge declaration when unpacking older kits. See the [reset trace and comparison](STARTUP_LOGO_VALIDATION.md#mvs-cold-boot).

@@ -87,11 +87,15 @@ def audit():
     with ZipFile(path) as z:
         names = read_archive(z)
         check(names == {"base.zip", "final.zip", "release.json", "WHPR_Patcher.py",
-                        "neogeo.xml", "README.txt"}, "Unexpected release ZIP contents")
+                        "neogeo.xml", "README.txt", API['NEOSD_PATCH']}, "Unexpected release ZIP contents")
         for n in ("WHPR_Patcher.py", "neogeo.xml"):
             check(z.read(n) == (PATCHES / n).read_bytes(), "Published copy mismatch: " + n)
         meta = json.loads(z.read("release.json"))
         check(meta["format"] == "whpr-stock-v1", "Invalid format")
+        c32 = meta['neosd_c32']
+        overlay = z.read(API['NEOSD_PATCH'])
+        check(sha(overlay) == c32['ips_sha256'], 'NeoSD C32 overlay checksum mismatch')
+        ips_records(overlay)
         base, bc, _ = stage(z.read("base.zip"), meta["base_sha256"])
         final, fc, xml = stage(z.read("final.zip"), meta["final_sha256"])
         check(xml == z.read("neogeo.xml"), "Final XML mismatch")
@@ -117,7 +121,7 @@ def audit():
     check(digest in (ROOT / "docs/PATCHER_VALIDATION.md").read_text(encoding="utf-8"),
           "Published kit SHA-256 absent from validation documentation")
     return {"kit_sha256": digest, "base_ips": bc, "final_ips": fc, "p1": p1, "p2": p2,
-            "neo_sha256": meta["neo_sha256"], "components": len(final)}
+            "neo_sha256": meta["neo_sha256"], "neosd_c32_sha256": c32['neo_sha256'], "components": len(final)}
 
 
 def run(cmd):
@@ -129,13 +133,14 @@ def rebuild(stock, work, expected):
     pack = PATCHES / "WHPR_IPS.zip"
     output = work / "OUT"
     source_hash = sha(stock.read_bytes())
-    API["patch_rom"](stock, pack, output, backbit=True, darksoft=True)
+    API["patch_rom"](stock, pack, output, backbit=True, darksoft=True, neosd=True)
     check(sha(stock.read_bytes()) == source_hash, "Stock input changed")
     check(sha((output / "WHPR.neo").read_bytes()) == expected["neo_sha256"], "NEO fingerprint mismatch")
+    check(sha((output / API['NEOSD_NAME']).read_bytes()) == expected['neosd_c32_sha256'], 'NeoSD C32 fingerprint mismatch')
     run([sys.executable, ROOT / "tools/build/verify_exports.py", output])
     hashes = {p.name: sha(p.read_bytes()) for p in output.iterdir() if p.is_file()}
     try:
-        API["patch_rom"](stock, pack, output, backbit=True, darksoft=True)
+        API["patch_rom"](stock, pack, output, backbit=True, darksoft=True, neosd=True)
     except FileExistsError:
         pass
     except ValueError as exc:
