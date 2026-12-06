@@ -1,6 +1,6 @@
 # Banc ROM C de WHP R — Death Match
 
-Le banc ouvre deux fichiers `.neo`, la référence WHP R à C de 64 Mio et le candidat qui relocalise ses graphismes Death Match dans les 32 premiers Mio. Il inventorie l’intégralité des régions C, puis charge en MAME quatre cartouches temporaires issues de ces deux fichiers. Les ROM et les BIOS sont fournis séparément par l’utilisateur.
+Le banc ouvre deux fichiers `.neo`, la référence WHP R à C de 64 Mio et la version qui relocalise les graphismes du MODE SELECT et de Death Match dans les 32 premiers Mio. Il inventorie l’intégralité des régions C, puis charge en MAME quatre cartouches temporaires issues de ces deux fichiers. Les ROM et les BIOS sont fournis séparément par l’utilisateur.
 
 | Variante | Lecture C simulée |
 |---|---|
@@ -13,10 +13,10 @@ Le banc ouvre deux fichiers `.neo`, la référence WHP R à C de 64 Mio et le ca
 
 Python 3.10 ou plus récent et MAME compilé avec Lua. Le banc a été exécuté avec MAME 0.276 et UniBIOS 4.0. Placer les archives BIOS `aes.zip` et, pour le profil MVS, `neogeo.zip` dans le même dossier. Le dossier de résultats doit être nouveau. Les fichiers d’entrée restent en lecture seule.
 
-Depuis le dépôt, lancer `tools/mame/crom_deathmatch.py`. Dans le ZIP autonome, lancer `crom_deathmatch.py` depuis le dossier `banc` en conservant les Lua à côté.
+Avec le kit compact, générer les deux fichiers `.neo` depuis le même `WHP.zip` avec l’option `--neosd` du patcheur. Le banc accepte également les anciens programmes de 9 Mio. Les empreintes du kit compact figurent dans [PATCHER_VALIDATION.md](PATCHER_VALIDATION.md#compact-neosd-c32-export).
 
 ```powershell
-py -3.10 crom_deathmatch.py --reference WHPR.neo --c32 WHPR_NeoSD_C32_Test.neo --bios-dir C:\MAME\roms --mame C:\MAME\mame.exe --output resultats-aes --extended --jobs 2
+py -3.10 tools/mame/crom_deathmatch.py --reference WHPR.neo --c32 WHPR_NeoSD_C32.neo --bios-dir C:\MAME\roms --mame C:\MAME\mame.exe --output resultats-aes --extended --jobs 2
 ```
 
 Sans `--extended`, le banc rejoue l’introduction, la marche, les sauts, le décompte, le résultat et le bonus des huit arènes. Le scénario provoque un K.-O. en écrivant dans la RAM de test afin d’atteindre le résultat en temps borné. Avec `--extended`, il rejoue également les cinq pièges et vérifie leurs réactions et dégâts. Le profil AES ajoute le tirage à deux joueurs et la défaite avec carte virtuelle, jusqu’à Data Save, Game Over et Best Heroes.

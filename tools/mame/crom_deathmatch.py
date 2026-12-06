@@ -38,7 +38,7 @@ def load_neo(path):
     if len(data) < 4096 or data[:4] != b'NEO\x01':
         raise ValueError(f'{path.name} : fichier .neo v1 attendu')
     sizes = struct.unpack_from('<6I', data, 4)
-    if sizes[:5] != (9 * MIB, 0x20000, 0x40000, 8 * MIB, 0) or sizes[5] not in (HALF, 2 * HALF):
+    if sizes[0] not in (8 * MIB, 9 * MIB) or sizes[1:5] != (0x20000, 0x40000, 8 * MIB, 0) or sizes[5] not in (HALF, 2 * HALF):
         raise ValueError(f'{path.name} : en-tête WHP R avec C de 32 ou 64 Mio attendu')
     if len(data) != 4096 + sum(sizes):
         raise ValueError(f'{path.name} : taille différente de celle déclarée dans l’en-tête')
@@ -63,6 +63,7 @@ def write_csv(path, columns, rows):
 def audit_binary(out, inputs):
     original, old_c = inputs['reference']
     updated, new_c = inputs['c32']
+    program_size = struct.unpack_from('<I', original, 4)[0]
     if len(old_c) != 2 * HALF:
         raise ValueError('La référence doit fournir les 64 Mio de C-ROM avant la relocalisation')
     expected = bytearray(old_c[:HALF])
@@ -73,11 +74,13 @@ def audit_binary(out, inputs):
         checks[f'copie_{first:05x}_{last - 1:05x}'] = new_c[dest] == old_c[span(first, last)]
         expected[dest] = old_c[span(first, last)]
     checks['tuiles_transparentes_source_50000_503ff'] = not any(old_c[span(0x50000, 0x50400)])
-    checks['tuile_transparente_destination_28200_28207'] = not any(new_c[span(0x28200, 0x28208)])
+    blank = 0x18240 if program_size == 8 * MIB else 0x28200
+    checks['tuiles_transparentes_destination'] = not any(new_c[span(blank, blank+8)])
     checks['ensemble_C_sous_32_Mio'] = expected == new_c[:HALF]
     checks['ancien_C_superieur_preserve_ou_absent'] = len(new_c) == HALF or old_c[HALF:] == new_c[HALF:]
-    checks['P1_S_M_V_identiques'] = (original[4096:4096 + 2 * MIB] == updated[4096:4096 + 2 * MIB]
-                                  and original[4096 + 9 * MIB:-len(old_c)] == updated[4096 + 9 * MIB:-len(new_c)])
+    checks['P1_S_M_V_identiques'] = (struct.unpack_from('<I', updated, 4)[0] == program_size
+                                  and original[4096:4096 + 2 * MIB] == updated[4096:4096 + 2 * MIB]
+                                  and original[4096 + program_size:-len(old_c)] == updated[4096 + program_size:-len(new_c)])
     lanes = []
     pages = []
     for name, (_, data) in inputs.items():
@@ -110,9 +113,11 @@ def mame_set(directory, data, crom):
     for key in ('release', 'compatibility'):
         ET.SubElement(software, 'sharedfeat', name=key, value='MVS,AES')
     part = ET.SubElement(software, 'part', name='cart', interface='neo_cart')
+    ET.SubElement(part, 'feature', name='slot', value='rom')
+    program_size = struct.unpack_from('<I', data, 4)[0]
     memory = memoryview(data)[4096:]
     specifications = (
-        ('maincpu', 9 * MIB, [('p1', 0, 2 * MIB), ('p2', 2 * MIB, 7 * MIB)], 'load16_word_swap'),
+        ('maincpu', program_size, [('p1', 0, 2 * MIB), ('p2', 2 * MIB, program_size - 2 * MIB)], 'load16_word_swap'),
         ('fixed', 0x20000, [('s1', 0, 0x20000)], None),
         ('audiocpu', 0x40000, [('m1', 0, 0x40000)], None),
         ('ymsnd:adpcma', 8 * MIB, [(f'v{i + 1}', i * 2 * MIB, 2 * MIB) for i in range(4)], None),
@@ -170,7 +175,7 @@ def run_mame(args, path, rom, variant, label, scenario, stage, *, program=None):
     env.pop('TILES', None)
     if program is not None:
         env['WHPR_CROM_PROGRAM'] = str(program)
-        env['WHPR_CROM_COMPACT'] = '1' if variant == 'compact' else '0'
+        env['WHPR_CROM_COMPACT'] = '1' if program.stat().st_size == 8 * MIB else '0'
     log = path / 'mame.log'
     with log.open('wb') as stream:
         try:
@@ -212,14 +217,15 @@ def run_mame(args, path, rom, variant, label, scenario, stage, *, program=None):
             'traces': checksums, 'demarrage_incomplet': 'CROM_ERROR mode-select' in text and not phases}
 
 
-def run_scenario(args, out, rom, variant, label, scenario, stage):
+def run_scenario(args, out, rom, variant, label, scenario, stage, program):
     path = out / 'scenarios' / label / variant
-    result = run_mame(args, path, rom, variant, label, scenario, stage)
-    if result.get('demarrage_incomplet'):
-        # Preserve the first log and captures when MAME misses the opening inputs.
-        path.rename(path.with_name(path.name + '-demarrage-incomplet'))
-        result = run_mame(args, path, rom, variant, label, scenario, stage)
-        result['relance'] = True
+    result = run_mame(args, path, rom, variant, label, scenario, stage, program=program)
+    for retry in range(1, 3):
+        if not result.get('demarrage_incomplet'):
+            break
+        path.rename(path.with_name(f'{path.name}-demarrage-incomplet-{retry}'))
+        result = run_mame(args, path, rom, variant, label, scenario, stage, program=program)
+        result['relance'] = retry
     return result
 
 
@@ -279,7 +285,7 @@ def md_report(out, args, fingerprints, checks, runs, comparisons, issues):
              f'| Vérifications statiques | {sum(checks.values())}/{len(checks)} |']
     if runs:
         lines.extend([f'| Exécutions MAME | {len(runs) - len(failed)}/{len(runs)} |',
-                      f"| Relances pour démarrage incomplet | {sum(r.get('relance', False) for r in runs)} |",
+                      f"| Relances pour démarrage incomplet | {sum(r.get('relance', 0) for r in runs)} |",
                       f'| Captures C32 identiques avec et sans alias | {count_equal}/{len(selected)} |',
                       f'| Scénarios avec traces SCB1 et placement C32 identiques avec et sans alias | {equal_traces}/{len(alias)} |',
                       f'| Captures de référence modifiées par l’alias | {len(before)} |',
@@ -331,9 +337,13 @@ def main():
         with tempfile.TemporaryDirectory(prefix='whpr-crom-') as temp:
             for variant in VARIANTS:
                 raw, c = inputs['reference' if variant.startswith('reference') else 'c32']
-                mame_set(Path(temp) / variant, raw, sprite_rom(c, variant.endswith('_alias')))
+                media = Path(temp) / variant
+                mame_set(media, raw, sprite_rom(c, variant.endswith('_alias')))
+                program_size = struct.unpack_from('<I', raw, 4)[0]
+                (media / 'program.bin').write_bytes(raw[4096:4096+program_size])
             with ThreadPoolExecutor(max_workers=args.jobs) as executor:
-                tasks = [executor.submit(run_scenario, args, out, Path(temp) / variant, variant, label, case, stage)
+                tasks = [executor.submit(run_scenario, args, out, Path(temp) / variant, variant, label, case, stage,
+                                         Path(temp) / variant / 'program.bin')
                          for label, (case, stage) in scenarios(args).items() for variant in VARIANTS]
                 for task in tasks:
                     report = task.result()

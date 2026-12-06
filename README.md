@@ -25,11 +25,11 @@ mame neogeo -bios euro whpdm -hashpath OUT -rompath 'OUT;bios'
 
 ### NeoSD / Geolith / MiSTer
 
-Use the generated `WHPR.neo`. On a single-module MiSTer, the 64 MiB C region and its loader offset require 128 MiB SDRAM. See the [compact build checksums and test scope](docs/PATCHER_VALIDATION.md#backbit-platinum-mvs). The current compact image has not yet been qualified for title rendering on a physical MiSTer; use the [startup logo qualification bench](docs/STARTUP_LOGO_VALIDATION.md).
+For NeoSD, select **Include NeoSD C32 export (sprite tile compatibility)**, then flash `WHPR_NeoSD_C32.neo` from the cartridge menu. For Geolith and MiSTer, use `WHPR.neo`. A single-module MiSTer setup requires 128 MiB SDRAM for this layout. See the [startup logo qualification bench](docs/STARTUP_LOGO_VALIDATION.md) for physical MiSTer verification.
 
 ### Darksoft and BackBit
 
-Enable the matching patcher option for Darksoft MultiAES/MultiMVS or BackBit Platinum MVS. Both exports contain the same 8 MiB program as the MAME and NeoSD Pro outputs. See the [installation paths](patches/README.md) and [format and banking tests](docs/PATCHER_VALIDATION.md#cross-format-verification).
+Enable the matching patcher option for Darksoft MultiAES/MultiMVS or BackBit Platinum MVS. Both exports contain the same 8 MiB program as the MAME set and `WHPR.neo`. See the [installation paths](patches/README.md) and [format and banking tests](docs/PATCHER_VALIDATION.md#cross-format-verification).
 
 ## ROM architecture
 

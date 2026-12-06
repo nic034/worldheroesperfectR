@@ -27,6 +27,8 @@ KIT_NEO_HASHES = {
         'ccdf8dc6a7bc97bcb2646d74c0e4e70a9d3b16ebff330becd7f8e30b0eaa4642',
     '10ba1a1cd2cbd9a8828e9b02096e96266f880727172baeed3f866658e2f944cc':
         'ccdf8dc6a7bc97bcb2646d74c0e4e70a9d3b16ebff330becd7f8e30b0eaa4642',
+    '8ae212e31aaaab1e4bae270c92fd8de4f16d364237b78d309d97206038e231aa':
+        'ccdf8dc6a7bc97bcb2646d74c0e4e70a9d3b16ebff330becd7f8e30b0eaa4642',
 }
 
 
@@ -46,11 +48,14 @@ def audit():
     require(neo_hash is not None, 'Unexpected kit revision; qualify its hashes first')
     with ZipFile(io.BytesIO(raw)) as z:
         require(z.testzip() is None and len(z.namelist()) == len(set(z.namelist())), 'Bad outer ZIP')
-        require(set(z.namelist()) == {'base.zip', 'final.zip', 'release.json',
-                                     'WHPR_Patcher.py', 'neogeo.xml', 'README.txt'}, 'Unexpected kit members')
+        meta = json.loads(z.read('release.json'))
+        expected = {'base.zip', 'final.zip', 'release.json', 'WHPR_Patcher.py', 'neogeo.xml', 'README.txt'}
+        if 'neosd_c32' in meta:
+            expected.add('neosd_c32.ips')
+            require(sha(z.read('neosd_c32.ips')) == meta['neosd_c32']['ips_sha256'], 'Bad NeoSD C32 overlay')
+        require(set(z.namelist()) == expected, 'Unexpected kit members')
         for name in ('WHPR_Patcher.py', 'neogeo.xml'):
             require(z.read(name) == (PATCHES / name).read_bytes(), 'Bundled copy differs: ' + name)
-        meta = json.loads(z.read('release.json'))
         require(meta['neo_sha256'] == neo_hash, 'Unexpected NEO identity')
         for stage in ('base', 'final'):
             payload = z.read(stage + '.zip')

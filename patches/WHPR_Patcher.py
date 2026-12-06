@@ -21,6 +21,8 @@ P1_UPDATE_NAME = 'WHPR_IPS.ips'
 LIMIT = 1 << 24
 M = 1 << 20
 NAMES = ('whpdm.zip', 'neogeo.xml', 'WHPR.neo')
+NEOSD_NAME = 'WHPR_NeoSD_C32.neo'
+NEOSD_PATCH = 'neosd_c32.ips'
 BACKBIT_NAME = 'WHPR_BackBit.zip'
 DARKSOFT_NAME = 'WHPR_Darksoft.zip'
 BACKBIT_PROM_LIMIT = 8 * M
@@ -191,6 +193,37 @@ def make_neo(path, result, ordered, expected_hash):
     if expected_hash is not None:
         require(neo_hash == expected_hash, 'NEO SHA-256 mismatch')
     return neo_hash
+
+
+def make_neosd_c32(path, result, ordered, bundle, metadata):
+    c32 = metadata.get('neosd_c32')
+    require(isinstance(c32, dict) and NEOSD_PATCH in bundle.namelist(),
+            'This IPS kit does not contain the NeoSD C32 option.')
+    p2 = ordered[0][1]
+    source = result[p2]
+    require(len(source) == 6*M and hashlib.sha256(source).hexdigest() == c32.get('p2_sha256'),
+            'This program does not match the NeoSD C32 overlay.')
+    overlay = bundle.read(NEOSD_PATCH)
+    require(hashlib.sha256(overlay).hexdigest() == c32.get('ips_sha256'), 'NeoSD C32 overlay checksum mismatch.')
+    patched = dict(result)
+    patched[p2] = apply_ips(source, overlay)
+    require(len(patched[p2]) == len(source), 'NeoSD C32 changed the program size.')
+    # One C pair contains 65,536 tiles. Each chip in the pair stores half of
+    # each 128-byte tile. The verified relocation stays within those pairs.
+    chips = ordered[4]
+    for first, last, target in ((0x40000, 0x48000, 0x28000), (0x48000, 0x50000, 0x38000),
+                                (0x50400, 0x58000, 0x18400)):
+        length = (last-first)*64
+        src_offset, dst_offset = (first & 0xFFFF)*64, (target & 0xFFFF)*64
+        for lane in (0, 1):
+            src = result[chips[2*(first >> 16) + lane]]
+            dst_name = chips[2*(target >> 16) + lane]
+            dst = result[dst_name]
+            require(not any(dst[dst_offset:dst_offset+length]), 'NeoSD C32 destination is occupied.')
+            patched[dst_name] = dst[:dst_offset] + src[src_offset:src_offset+length] + dst[dst_offset+length:]
+    expected = c32.get('neo_sha256')
+    require(isinstance(expected, str) and len(expected) == 64, 'Missing NeoSD C32 NEO checksum.')
+    return make_neo(path, patched, ordered, expected)
 
 
 def backbit_program_banks(program):
@@ -367,12 +400,12 @@ def standard_mame_xml(xml):
     return MAME_XML_HEADER + ET.tostring(root, encoding='utf-8') + b'\n'
 
 
-def patch_rom(source, pack=PACK, output=OUT, report=print, *, backbit=False, darksoft=False):
+def patch_rom(source, pack=PACK, output=OUT, report=print, *, backbit=False, darksoft=False, neosd=False):
     source,pack,output=map(Path,(source,pack,output))
     exports = [(name, writer) for enabled, name, writer in (
         (backbit, BACKBIT_NAME, make_backbit), (darksoft, DARKSOFT_NAME, make_darksoft)
     ) if enabled]
-    outputs = NAMES + tuple(name for name, _ in exports)
+    outputs = NAMES + tuple(name for name, _ in exports) + ((NEOSD_NAME,) if neosd else ())
     require(source.name.lower()=='whp.zip','Select the original WHP.zip (rename an authentic repacked copy if necessary).')
     require(source.is_file(),'WHP.zip not found');require(pack.is_file(),'WHPR_IPS.zip not found beside the script')
     if output.is_symlink():raise ValueError('OUT must not be a symbolic link')
@@ -402,6 +435,9 @@ def patch_rom(source, pack=PACK, output=OUT, report=print, *, backbit=False, dar
                     require(z.testzip() is None and all(z.read(n)==b for n,b in result.items()),'ZIP round-trip failed')
                 (temp/'neogeo.xml').write_bytes(standard_mame_xml(xml))
                 make_neo(temp/'WHPR.neo',result,ordered,neo_hash)
+                if neosd:
+                    c32_hash = make_neosd_c32(temp / NEOSD_NAME, result, ordered, bundle, meta)
+                    report(f'NeoSD C32 verified (SHA-256 {c32_hash}).')
             created=[]
             try:
                 for n in outputs:
@@ -424,7 +460,7 @@ def patch_rom(source, pack=PACK, output=OUT, report=print, *, backbit=False, dar
 def gui():
     import tkinter as tk
     from tkinter import ttk,filedialog,messagebox
-    root=tk.Tk();root.title('WHPR | ROM Patcher');root.geometry('760x460');root.resizable(False,False)
+    root=tk.Tk();root.title('WHPR | ROM Patcher');root.geometry('760x490');root.resizable(False,False)
     frame=ttk.Frame(root,padding=18);frame.pack(fill='both',expand=True)
     ttk.Label(frame,text='WORLD HEROES PERFECT R',font=('Segoe UI',19,'bold')).pack(anchor='w')
     ttk.Label(frame,text='WHP.zip → MAME + NeoSD / Geolith / MiSTer').pack(anchor='w',pady=(0,12))
@@ -443,6 +479,9 @@ def gui():
     darksoft=tk.BooleanVar(value=False)
     ttk.Checkbutton(frame,text='Include Darksoft Neo Geo Multi export',
                     variable=darksoft).pack(anchor='w')
+    neosd=tk.BooleanVar(value=False)
+    ttk.Checkbutton(frame,text='Include NeoSD C32 export (sprite tile compatibility)',
+                    variable=neosd).pack(anchor='w')
     progress=ttk.Progressbar(frame,maximum=48);progress.pack(fill='x',pady=8)
     log=tk.Text(frame,height=9,state='disabled');log.pack(fill='both',expand=True)
     status=tk.StringVar(value='Ready' if PACK.is_file() else 'Missing WHPR_IPS.zip');ttk.Label(frame,textvariable=status,wraplength=710).pack(anchor='w')
@@ -456,10 +495,11 @@ def gui():
         if not path:messagebox.showerror('Missing input','Select WHP.zip.');return
         include_backbit=backbit.get()
         include_darksoft=darksoft.get()
+        include_neosd=neosd.get()
         running=True;button.configure(state='disabled');progress['value']=0;status.set('Patching and verifying…')
         def work():
             try:messages.put(('done',str(patch_rom(path,report=lambda s:messages.put(('log',s)),
-                                                  backbit=include_backbit,darksoft=include_darksoft))))
+                                                  backbit=include_backbit,darksoft=include_darksoft,neosd=include_neosd))))
             except Exception as exc:messages.put(('error',str(exc)))
         threading.Thread(target=work,daemon=True).start()
     def poll():
@@ -485,12 +525,13 @@ if __name__=='__main__':
     parser.add_argument('--apply',metavar='WHP.zip')
     parser.add_argument('--backbit',action='store_true',help='Also export for BackBit Platinum MVS if the program fits.')
     parser.add_argument('--darksoft',action='store_true',help='Also export for Darksoft Neo Geo Multi from the compact kit.')
+    parser.add_argument('--neosd',action='store_true',help='Also export the NeoSD C32 sprite compatibility build.')
     args=parser.parse_args()
     if args.apply:
         try:
-            patch_rom(args.apply,backbit=args.backbit,darksoft=args.darksoft)
+            patch_rom(args.apply,backbit=args.backbit,darksoft=args.darksoft,neosd=args.neosd)
         except (OSError, ValueError) as exc:
             parser.exit(1,f'{exc}\n')
-    elif args.backbit or args.darksoft:
+    elif args.backbit or args.darksoft or args.neosd:
         parser.error('Export options require --apply WHP.zip; use the checkboxes in the graphical interface.')
     else:gui()
