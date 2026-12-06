@@ -37,13 +37,14 @@ return function(h)
   errors:write('frame\tline\tpc\tsr\tactual_x\texpected_x\terror_px\twritten\tusp\n')
   resumes:write('frame\tline\tinterrupted_pc\taccess_pc\taccess\texpected_address\tactual_address\n')
 
-  local taps, counts, bad_frames = {}, {}, {}
+  local taps, counts, bad_frames, measured_frames = {}, {}, {}, {}
   run.taps = taps
   local sample, pending
   local samples, skipped, errors_gt2, max_error, bad_a6 = 0, 0, 0, 0, 0
   local outside_table, outside_table_writes = 0, 0
   local address_writes, data_accesses, bad_resumes = 0, 0, 0
   local reloads, max_write_cycles = {}, 0
+  local unmeasured_samples = 0
 
   local function cpu_cycles(seconds)
     return math.floor(seconds * CPU_CLOCK + 0.5)
@@ -65,6 +66,7 @@ return function(h)
     local bin = counts[key] or {0, 0, 0, 0}
     counts[key] = bin
     samples = samples + 1
+    measured_frames[line.frame] = true
     bin[1] = bin[1] + 1
     if not line.written then
       skipped = skipped + 1
@@ -105,8 +107,14 @@ return function(h)
     local frame = h.frame()
     local now = h.m.time:as_double()
     local scanline = (mem:read_u16(0x3c0006) >> 7) - 0xf8
-    if sample and sample.expected and sample.frame == frame and scanline == sample.scanline + 1 then
-      finish_line(sample)
+    if sample and sample.expected then
+      if sample.frame == frame and scanline == sample.scanline + 1 then
+        finish_line(sample)
+      else
+        -- No next-line observation: this coordinate was not measured. Keep
+        -- the gap visible instead of counting it as a correct floor position.
+        unmeasured_samples = unmeasured_samples + 1
+      end
     end
     sample = nil
     if not active() or scanline < 24 or scanline >= 239 then return end
@@ -157,8 +165,10 @@ return function(h)
     run.reset = true
   end)
   run.stop_notifier = emu.add_machine_stop_notifier(function()
-    local bad_count = 0
+    local bad_count, measured_count = 0, 0
     for _ in pairs(bad_frames) do bad_count = bad_count + 1 end
+    for _ in pairs(measured_frames) do measured_count = measured_count + 1 end
+    if sample and sample.expected then unmeasured_samples = unmeasured_samples + 1 end
     local keys = {}
     for key in pairs(counts) do keys[#keys + 1] = key end
     table.sort(keys)
@@ -174,15 +184,19 @@ return function(h)
     table.sort(periods)
     print(string.format('RASTER_TIMING timer_reload=%s max_ack_to_write=%d',
       table.concat(periods, ','), max_write_cycles))
+    print(string.format('RASTER_COVERAGE measured_frames=%d unmeasured_samples=%d',
+      measured_count, unmeasured_samples))
     local complete = samples > 0 and address_writes + data_accesses > 0
     if packed_palettes then print('RASTER_PALETTE reserved_attr_writes=' .. reserved_palette_writes) end
     local pass = complete and not run.reset and bad_a6 == 0 and bad_resumes == 0 and reserved_palette_writes == 0
     local reset = run.reset and 1 or 0
     print(string.format('RASTER_RESULT %s stage=%02x reset=%d', pass and 'PASS' or 'FAIL', stage, reset))
     if decor then
-      local floor_ok = pass and bad_count == 0 and outside_table_writes == 0
-      print(string.format('RASTER_FLOOR_RESULT %s stage=%02x samples=%d max_px=%d bad_frames_gt8=%d outside_table_writes=%d',
-        floor_ok and 'PASS' or 'FAIL', stage, samples, max_error, bad_count, outside_table_writes))
+      -- Match bgcheck's minimum active-frame coverage with actual floor
+      -- measurements. One surviving clean sample must not qualify a replay.
+      local floor_ok = pass and measured_count >= 900 and bad_count == 0 and outside_table_writes == 0
+      print(string.format('RASTER_FLOOR_RESULT %s stage=%02x samples=%d max_px=%d bad_frames_gt8=%d outside_table_writes=%d measured_frames=%d',
+        floor_ok and 'PASS' or 'FAIL', stage, samples, max_error, bad_count, outside_table_writes, measured_count))
     end
   end)
   inner(h)

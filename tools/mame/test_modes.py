@@ -48,6 +48,43 @@ TOSS_CASES = {"toss_d0": ("toss", 0), "toss_d7": ("toss", 7), "toss_d13": ("toss
 BACKGROUND_CASES = tuple(f"decor_{stage:02x}" for stage in range(0x15, 0x1d))
 
 
+def scenario_result(name, lines):
+    """Reject incomplete or contradictory probe output before accepting PASS."""
+    if any("[LUA ERROR]" in line for line in lines):
+        return "erreur d’exécution Lua"
+    markers = [line.strip() for line in lines if line.startswith("WHPR_RESULT ")]
+    if name in BACKGROUND_CASES:
+        stage = name.removeprefix("decor_")
+        raster = [line.strip() for line in lines if line.startswith("RASTER_RESULT ")]
+        floor = [line.strip() for line in lines if line.startswith("RASTER_FLOOR_RESULT ")]
+        probe = re.fullmatch(rf"RASTER_RESULT (PASS|FAIL) stage={stage} reset=([01])", raster[0]) if len(raster) == 1 else None
+        result = re.fullmatch(
+            rf"RASTER_FLOOR_RESULT (PASS|FAIL) stage={stage} samples=([0-9]+) max_px=([0-9]+) "
+            r"bad_frames_gt8=([0-9]+) outside_table_writes=([0-9]+) measured_frames=([0-9]+)",
+            floor[0]) if len(floor) == 1 else None
+        if probe is None or result is None:
+            return "résultat raster absent ou incohérent"
+        status = result[1]
+        samples, max_px, bad_frames, outside, measured_frames = map(int, result.groups()[1:])
+        if (measured_frames > 1021 or measured_frames > samples or bad_frames > measured_frames
+                or max_px > 256 or (max_px > 8) != (bad_frames > 0)
+                or (probe[1] == "PASS" and probe[2] != "0")):
+            return "résultat raster absent ou incohérent"
+        if status == "PASS" and (probe[1] != "PASS" or samples == 0
+                                 or measured_frames < 900 or max_px > 8 or outside != 0):
+            return "résultat raster absent ou incohérent"
+        if status == "FAIL":
+            if markers == [f"WHPR_RESULT {name} FAIL"]:
+                return "échec des assertions décor et raster"
+            if markers == [f"WHPR_RESULT {name} PASS"]:
+                return "échec des assertions raster"
+    if markers == [f"WHPR_RESULT {name} PASS"]:
+        return None
+    if markers == [f"WHPR_RESULT {name} FAIL"]:
+        return "échec des assertions Lua"
+    return "résultat Lua absent ou incohérent"
+
+
 def raster_pc_in_release(archive):
     """Locate the floor write in the released P2 when build symbols are absent."""
     with ZipFile(archive) as chips:
@@ -142,24 +179,7 @@ def run_scenario(name, executable, rompath, output, timeout, raster_pc=None, *,
         return f"MAME a quitté avec le code {result.returncode}"
 
     lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
-    if any(line.startswith("[LUA ERROR]") for line in lines):
-        return "erreur d’exécution Lua"
-    markers = [line.strip() for line in lines if line.startswith("WHPR_RESULT ")]
-    if name in BACKGROUND_CASES:
-        stage = name.removeprefix("decor_")
-        floor = [line for line in lines if line.startswith("RASTER_FLOOR_RESULT ")]
-        if len(floor) != 1 or not re.match(rf"RASTER_FLOOR_RESULT (PASS|FAIL) stage={stage} ", floor[0]):
-            return "résultat raster absent ou incohérent"
-        if floor[0].startswith("RASTER_FLOOR_RESULT FAIL "):
-            if markers == [f"WHPR_RESULT {name} FAIL"]:
-                return "échec des assertions décor et raster"
-            if markers == [f"WHPR_RESULT {name} PASS"]:
-                return "échec des assertions raster"
-    if markers == [f"WHPR_RESULT {name} PASS"]:
-        return None
-    if markers == [f"WHPR_RESULT {name} FAIL"]:
-        return "échec des assertions Lua"
-    return "résultat Lua absent ou incohérent"
+    return scenario_result(name, lines)
 
 
 def main():

@@ -169,6 +169,7 @@ def main():
         report["fingerprints"] = audit()
         report["static"] = "PASS"
         run([sys.executable, ROOT / "tools/build/test_backbit.py"])
+        run([sys.executable, ROOT / "tools/mame/test_mode_results.py"])
         report["unit"] = "PASS"
         if args.bios_dir and not args.stock:
             raise ValueError("--bios-dir requires --stock")

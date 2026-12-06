@@ -12,7 +12,8 @@
 - [ ] Audit every character-indexed table for IDs 17–19, including both player sides, CPU AI and ending dispatch.
 - [ ] Fix Japanese victory dialogue corruption and verify portraits, VS screens and all languages.
 - [x] Verify title entry, warm reset and both game modes on AES and MVS using the published kit. Check all eight Death Match arenas on AES. [Release tests](RELEASE_RESTORATION.md#title-reveal-release).
-- [ ] Re-run the complete 38-scenario regression suite against the current release.
+- [x] Re-run the complete 38-scenario regression suite against the published compact release: 30/38 scenarios passed per platform on 5 December; the eight background/raster cases reported anomalies. This is a completed replay, not a fully passing release. [Results](../patches/README.md).
+- [ ] Re-run the eight arena background/raster cases on both platforms with the corrected measured-frame coverage checks. [Probe correction](ARENA_RASTER_ASSERTIONS.md).
 
 ## P1 — Gameplay corrections
 
@@ -39,6 +40,7 @@
 
 - [ ] Fix intermittent saw-stage background disappearance and ring-floor clipping; compare equal camera/player positions with WH2.
 - [ ] Verify ring crowd sprites, raster CPU budget and per-line sprite limits. Keep the experimental safe-return classification opt-in until qualified.
+- [ ] Reproduce the dark Level/Credits text and the corrupted MODE SELECT after Continue in Death Match ([issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)). The existing selector tests do not cover a Continue return. Trace the active DM bank, raster flags, timer and palettes before changing the ROM.
 - [ ] Verify all transformed fighters and their hazard reactions.
 - [ ] Complete mode-select music if feasible. Existing WH2 Deathmatch music and SSG effects remain integrated.
 

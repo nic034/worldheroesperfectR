@@ -1,5 +1,51 @@
 # MAME arena background and raster assertions
 
+## Probe correction, 6 December 2026
+
+The probe now requires floor measurements on at least **900 distinct active
+frames** within the 1,021-frame background replay. This uses the background
+probe's existing coverage requirement. Previously a single clean coordinate,
+or hundreds of coordinates from one frame, could produce `RASTER_FLOOR_RESULT
+PASS` while the background probe counted a longer fight independently.
+
+`RASTER_COVERAGE` records `measured_frames` and `unmeasured_samples`. The latter
+counts a pending coordinate for which no observation on the next scanline was
+obtained, including one still pending at shutdown. These coordinates are not
+treated as zero-error samples. They remain outside the reported `max_px`, so
+the measured maximum is not a bound on every rendered line. The counter is
+diagnostic; it does not by itself establish a displacement or a game defect.
+
+The Python runner requires one complete floor result and one consistent raster
+probe result for the requested stage. Missing fields, duplicated markers,
+impossible counters, a reset or probe failure accompanying a floor PASS, and
+insufficient measured-frame coverage are rejected. A Lua error also prevents
+acceptance. The original 8-pixel measured-error limit and the rejection of
+outside-table writes are retained.
+
+Reproduce the ROM-free checks from the repository root:
+
+```sh
+python3 tools/mame/test_mode_results.py
+python3 tools/mame/test_raster_probe.py
+python3 tools/build/audit_release.py
+```
+
+The second command requires the Lua 5.4 shared library (`liblua5.4-0` on Debian
+and Ubuntu). It executes the actual Lua probe with an in-memory host: 0, 1,
+899 and 900 measured frames; repeated measurements within one frame; displaced
+floor coordinates; outside-table writes; resets; and unmeasured scanline gaps.
+It tests the observer and its verdict, **not MAME, the game or hardware**.
+The Python parser tests run on Linux and Windows CI; the Lua probe tests also
+run on Linux CI.
+
+The published IPS kit and ROM code are unchanged by this correction. The
+historical game measurements below were not replayed on 6 December: the WHP
+and WH2 inputs were unavailable in that session. Their aggregate sample counts
+do not establish the newly required measured-frame coverage. A fresh AES/MVS
+run is required before assigning current pass counts.
+
+## Recorded arena replay, 5 December 2026
+
 ROM from published WHPR_IPS.zip on main (720e295). MAME 0.276, AES with UniBIOS 4.0, MVS with the Europe BIOS.
 
 The background replay measures frames in the intended active fight. The raster probe checks floor X against the game table at consecutive raster IRQs. The older base-to-raster timing count is retained for diagnosis. A floor assertion fails on a measured displacement above 8 px, a raster write sourced outside the floor table, or a failed raster probe. The probe also reports mismatched VRAM address restoration independently.

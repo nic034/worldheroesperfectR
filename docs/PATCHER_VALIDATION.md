@@ -4,7 +4,7 @@ Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [install
 
 ## Current main release audit
 
-The compact payload published after merge commit `3fba95d6aa4425f7be8846f40912f336fb76740c` is the audit target. The outer archive contains six files, the base stage references 19 IPS files and the final stage references 16. The two manifests have 24 unique target entries each. The archive members were independently decompressed and their ZIP CRCs checked; the top-level patcher and both XML copies matched the standalone files byte for byte. No new ROM reconstruction or runtime execution is implied by these checks.
+The audit examines the kit in the checked-out revision. The local check on 6 December 2026 used the published kit from `720e295eeab00bbfcba0b7fcd3da805880ed1cf7`, with SHA-256 `10ba1a1cd2cbd9a8828e9b02096e96266f880727172baeed3f866658e2f944cc`. The outer archive contains six files, the base stage references 19 IPS files and the final stage references 16. The two manifests have 24 unique target entries each. The archive members were independently decompressed and their ZIP CRCs checked; the top-level patcher and both XML copies matched the standalone files byte for byte. No new ROM reconstruction or runtime execution is implied by these checks.
 
 From a clean checkout, run:
 
@@ -14,7 +14,7 @@ python tools/build/audit_release.py --stock /path/to/WHP.zip
 python tools/build/audit_release.py --stock /path/to/WHP.zip --bios-dir /path/to/bios
 ```
 
-The first command checks the kit and manifest SHA-256 values, IPS syntax and bounds, source slices, XML identities, compact program fingerprints and documentation, then runs the ROM-free export unit tests. The second reconstructs all output formats, independently decodes them, and checks overwrite protection and rejection of a damaged stage. The third adds the MAME software audit and the existing all-scenario AES/MVS replay suite. Install MAME 0.276 and supply the matching BIOS archives (including UniBIOS 4.0 for AES). The script records the checkout SHA and individual statuses in `release-audit.json`; omitted tests are NOT_RUN, not PASS. MAME logs are stored locally under `release-audit-logs`. Original ROMs and generated ROM images must not be uploaded to CI.
+The first command checks the kit and manifest SHA-256 values, IPS syntax and bounds, source slices, XML identities, compact program fingerprints and documentation, then runs the ROM-free export and MAME result-parser unit tests. The second reconstructs all output formats, independently decodes them, and checks overwrite protection and rejection of a damaged stage. The third adds the MAME software audit and the existing all-scenario AES/MVS replay suite, including the [measured-frame raster coverage check](ARENA_RASTER_ASSERTIONS.md). Install MAME 0.276 and supply the matching BIOS archives (including UniBIOS 4.0 for AES). The script records the checkout SHA and individual statuses in `release-audit.json`; omitted tests are NOT_RUN, not PASS. MAME logs are stored locally under `release-audit-logs`. Original ROMs and generated ROM images must not be uploaded to CI.
 
 The GitHub Actions workflow runs the ROM-free checks on Windows and Linux with Python 3.9 and 3.12. This is not a replacement for the differential, live sprite-list, floor raster and physical cartridge checks described below. Floor lettering offsets, sprite-list truncation and the reported title-screen display issue need dedicated visual validation; no claim of resolution is made.
 
