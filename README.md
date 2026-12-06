@@ -70,3 +70,6 @@ Floor lettering can shift during Death Match on Exploding Spike and Skinhead. Th
 - [Death Match graphics and floor raster measurements](docs/CROM_DEATHMATCH_BENCH.md#décalage-du-texte-au-sol-des-rings)
 - [IPS kit verification](docs/PATCHER_VALIDATION.md)
 - [Gameplay reports and open work](docs/SUITE.md)
+- [Hardware compatibility and silent-failure bench](docs/HARDWARE_BENCH.md):
+  original CPU fault controls, read-only bus monitoring, measured coverage and
+  Continue return scenarios. The runner validates its sensors before the game.

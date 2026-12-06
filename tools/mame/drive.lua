@@ -32,6 +32,13 @@ H.exit = function(f) H.at(f, function() m:exit() end) end
 H.mem = m.devices[":maincpu"].spaces["program"]
 H.cpu = m.devices[":maincpu"]
 H.m = m
+-- Optional, read-only hardware observer. Install it before the scenario so
+-- scenario failures cannot silently disable instrumentation.
+if os.getenv("WHPR_HW_TRACE") then
+  local source = debug.getinfo(1, "S").source:sub(2)
+  local directory = source:match("^(.*[/\\])") or ""
+  dofile(directory .. "hardware_watch.lua")(H)
+end
 local fn = dofile(os.getenv("DRIVE_SCRIPT"))
 fn(H)
 -- TILES=préfixe : relevé des tuiles de WH2 affichées (numéro >= 0x40000), écrit à la sortie (outil d'élagage des C-ROM)

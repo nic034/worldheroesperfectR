@@ -31,6 +31,11 @@ jobs:
       - name: Check raster probe coverage without game ROMs
         if: runner.os == 'Linux'
         run: python tools/mame/test_raster_probe.py
+      - name: Check hardware sensors and Continue coverage without game ROMs
+        if: runner.os == 'Linux'
+        run: |
+          python tools/mame/test_hardware_watch.py
+          python tools/mame/test_hardware_continue.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

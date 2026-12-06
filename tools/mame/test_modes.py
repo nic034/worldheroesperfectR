@@ -126,27 +126,31 @@ def raster_write_pc(paths):
 
 
 def run_scenario(name, executable, rompath, output, timeout, raster_pc=None, *,
-                 hashpath=ROOT / "hash", system="aes", bios="unibios40", stage_banks=STAGE_BANKS, program=None):
+                 hashpath=ROOT / "hash", system="aes", bios="unibios40", stage_banks=STAGE_BANKS, program=None,
+                 extra_env=None, execution=None):
+    base_env = os.environ if extra_env is None else {
+        k: v for k, v in os.environ.items() if not k.startswith("WHPR_") and k not in {
+            "DRIVE_SCRIPT", "OUT", "TILES", "MODE", "GAME", "S", "T", "TAG", "CASE", "D", "DM"}}
     stage_case = TRAP_CASES.get(name, name)
     if name == NORMAL_MATCH:
-        env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_normal.lua"), WHPR_REFERENCE="0")
+        env = dict(base_env, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_normal.lua"), WHPR_REFERENCE="0")
     elif name in TOSS_CASES:
         kind, delay = TOSS_CASES[name]
-        env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "toss.lua"), GAME="whp", CASE=kind,
+        env = dict(base_env, DRIVE_SCRIPT=str(MAME_SCRIPTS / "toss.lua"), GAME="whp", CASE=kind,
                    D=str(delay), TAG=name, OUT=str(output / f"{name}.csv"))
     elif name in BACKGROUND_CASES:
         raster_output = output / f"{name}-raster"
         raster_output.mkdir(exist_ok=True)
-        env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "raster_detail.lua"), GAME="whp",
+        env = dict(base_env, DRIVE_SCRIPT=str(MAME_SCRIPTS / "raster_detail.lua"), GAME="whp",
                    S=name.removeprefix("decor_"), OUT=str(output / f"{name}-details"), TAG=name, T="2300",
                    WHPR_FINE_SCRIPT=str(MAME_SCRIPTS / "bgcheck.lua"), WHPR_DECOR_RASTER_DIR=str(raster_output),
                    WHPR_RSLOW_PC=f"{raster_pc:x}")
     elif name in SERIES_CASES:
-        env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_series.lua"), WHPR_SERIES_CASE=name)
+        env = dict(base_env, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_series.lua"), WHPR_SERIES_CASE=name)
     elif name in MUSIC_CASES:
-        env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_music.lua"), WHPR_MUSIC_CASE=name)
+        env = dict(base_env, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_music.lua"), WHPR_MUSIC_CASE=name)
     elif stage_case in STAGE_BANKS:
-        env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_stage.lua"),
+        env = dict(base_env, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_stage.lua"),
                    WHPR_STAGE_CASE=name, WHPR_STAGE_BANK=str(stage_banks[stage_case]),
                    WHPR_SCENARIO=str(MAME_SCRIPTS / ("stgtrap.lua" if name in TRAP_CASES else "stg.lua")),
                    GAME="whp", S=stage_case.removeprefix("stage_"), T="2600", TAG=name)
@@ -154,8 +158,16 @@ def run_scenario(name, executable, rompath, output, timeout, raster_pc=None, *,
         if program is not None:
             env["WHPR_BANK_IMAGE"] = str(program)
     else:
-        env = dict(os.environ, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_mode.lua"),
+        env = dict(base_env, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_mode.lua"),
                    WHPR_MODE_CASE=name, WHPR_SCENARIO=str(MAME_SCRIPTS / SCENARIOS[name]), DM="0")
+    if extra_env is not None:
+        # A caller can explicitly remove inherited settings as well as add
+        # evidence paths. Existing standalone invocations retain their API.
+        for key, value in extra_env.items():
+            if value is None:
+                env.pop(key, None)
+            else:
+                env[key] = str(value)
     cart = ["-cart", "whpdm"] if system == "aes" else ["whpdm"]
     command = [
         executable, system, "-bios", bios, *cart,
@@ -164,17 +176,32 @@ def run_scenario(name, executable, rompath, output, timeout, raster_pc=None, *,
         "-sound", "none", "-nothrottle", "-seconds_to_run", "135" if name == NORMAL_MATCH else "75",
         "-autoboot_script", str(MAME_SCRIPTS / "drive.lua"),
     ]
+    if extra_env and extra_env.get("WHPR_HW_TRACE") and system == "neogeo":
+        command.append("-log")
     log_path = output / f"{name}.log"
+    if execution is not None:
+        execution.update(command=command, returncode=None, error=None)
     try:
         with tempfile.TemporaryDirectory(prefix="whpr-mame-") as cwd:
-            with log_path.open("wb") as log:
-                result = subprocess.run(command, cwd=cwd, env=env, stdout=log,
-                                        stderr=subprocess.STDOUT, timeout=timeout, check=False)
+            try:
+                with log_path.open("wb") as log:
+                    result = subprocess.run(command, cwd=cwd, env=env, stdout=log,
+                                            stderr=subprocess.STDOUT, timeout=timeout, check=False)
+            finally:
+                emulator_log = Path(cwd) / "error.log"
+                if extra_env and extra_env.get("WHPR_HW_TRACE") and emulator_log.is_file():
+                    shutil.copyfile(emulator_log, output / f"{name}-mame-error.log")
     except subprocess.TimeoutExpired:
+        if execution is not None:
+            execution["error"] = "MAME real-time timeout"
         return f"délai réel dépassé ({timeout:g} s)"
     except OSError as exc:
+        if execution is not None:
+            execution["error"] = str(exc)
         return str(exc)
 
+    if execution is not None:
+        execution["returncode"] = result.returncode
     if result.returncode != 0:
         return f"MAME a quitté avec le code {result.returncode}"
 
