@@ -3,11 +3,13 @@
 A Neo Geo AES and MVS mod for World Heroes Perfect, featuring eight World Heroes 2 Death Match arenas, an animated title and 19 selectable fighters, including Zeus, NEO-DIO and Son Gokuu. It also includes targeted infinite-combo fixes, a throw fix for Son Gokuu and one cursor sound per change in MODE SELECT.
 
 > [!IMPORTANT]
-> **NeoSD Pro minimum validated firmware: `1.06 R10 40`.**
+> **Minimum verified NeoSD firmware for WHP R gameplay — `1.06 R10 40`.**
 >
-> On **December 8, 2026**, nic034 reported that this firmware **completely resolved the previously observed in-game graphical glitches** on a real NeoSD Pro with the then-current GitHub version of WHP R.
+> In the **December 8, 2026** hardware test, this firmware resolved all previously observed in-game graphics glitches in the published WHP R build. The title screen still appeared black.
 >
-> Tested update file: `BF0DA6_update.upd`. Download the firmware for your registered cartridge from [Terraonion's download area](https://downloads.terraonion.com/).
+> A fix that spaces title-screen VRAM accesses passed the title, reset and game start tests in MAME 0.276. NeoSD hardware validation of this fix is pending.
+>
+> The tested update file was `BF0DA6_update.upd`. Download the firmware for your registered NeoSD from [Terraonion's download area](https://downloads.terraonion.com/).
 
 ## Install
 
@@ -33,9 +35,11 @@ mame aes -bios unibios40 -cart whpdm -hashpath OUT -rompath 'OUT;bios'
 mame neogeo -bios euro whpdm -hashpath OUT -rompath 'OUT;bios'
 ```
 
-### NeoSD / Geolith / MiSTer
+### NeoSD
 
-For NeoSD, keep **Include NeoSD C32 export (sprite tile compatibility)** checked, then flash `WHPR_NeoSD_C32.neo` from the cartridge menu. **On NeoSD Pro, update the firmware to the minimum version shown above before playing.**
+Keep **Include NeoSD C32 export (sprite tile compatibility)** checked, then flash `WHPR_NeoSD_C32.neo` from the cartridge menu. The firmware and title-screen status above apply to NeoSD.
+
+### Geolith / MiSTer
 
 For Geolith and MiSTer, use `WHPR.neo`. A single-module MiSTer setup requires **128 MiB SDRAM** for this layout.
 
@@ -56,8 +60,6 @@ python3 tools/build/export_rom.py build-stage/whpdm.zip build-stage/neogeo.xml n
 ```
 
 ## Validation
-
-The NeoSD Pro firmware result above is a real-hardware report from nic034. Detailed automated checks, hardware procedures and historical results are documented separately:
 
 - [ROM architecture and memory map](docs/ARCHITECTURE.md)
 - [Patcher, export and release validation](docs/PATCHER_VALIDATION.md)
