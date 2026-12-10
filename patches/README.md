@@ -13,6 +13,8 @@ The terminal command builds the standard outputs. Add `--neosd` to also export N
 python WHPR_Patcher.py --apply /path/to/WHP.zip
 ```
 
+The current kit includes the title-screen VRAM timing fix and the restored flare on the R. The updated patcher verifies the new output hashes. [Title-screen release results](../docs/PATCHER_VALIDATION.md#title-screen-fix)
+
 | Target | File and installation |
 |---|---|
 | MAME AES and MVS | Keep `whpdm.zip` and `neogeo.xml` together. [Launch commands](../README.md#mame) |
@@ -22,7 +24,7 @@ python WHPR_Patcher.py --apply /path/to/WHP.zip
 
 ## Flash cartridge exports
 
-The NeoSD C32 option relocates the imported MODE SELECT and Death Match sprite tiles below 32 MiB to avoid the address alias reproduced in the MAME bench. It keeps the 8 MiB compact PROM and the 64 MiB C region declared in the NEO header. Physical qualification is pending. The GUI option corresponds to `--neosd` on the command line.
+The NeoSD C32 option relocates the imported MODE SELECT and Death Match sprite tiles below 32 MiB to avoid the address alias reproduced in the MAME bench. It keeps the 8 MiB compact PROM and the 64 MiB C region declared in the NEO header. [NeoSD firmware and hardware notes](../README.md#neosd)
 
 ```sh
 python WHPR_Patcher.py --apply /path/to/WHP.zip --neosd
@@ -75,7 +77,7 @@ See the [compact kit checksums and test coverage](../docs/PATCHER_VALIDATION.md)
 
 ### MAME regression results
 
-The published IPS kit was tested with MAME 0.276 on AES with UniBIOS 4.0 and on MVS with the Europe BIOS. The title animation, both game modes, program banking, all eight Death Match arenas and all five offensive trap scenarios passed. Twelve additional cold boots and four warm resets also passed.
+The earlier compact IPS kit was tested with MAME 0.276 on AES with UniBIOS 4.0 and on MVS with the Europe BIOS. The title animation, both game modes, program banking, all eight Death Match arenas and all five offensive trap scenarios passed. Twelve additional cold boots and four warm resets also passed.
 
 The historical regression suite passed 30 of 38 scenarios per platform. All eight arena background and raster scenarios still reported anomalies. In a separate 1,500-frame active combat replay per ring and platform, the maximum floor text displacement was 10 px (AES) and 37 px (MVS) on Exploding Spike, and 15 px (AES) and 90 px (MVS) on Skinhead. These results cover emulation. Physical NeoSD validation remains open.
 

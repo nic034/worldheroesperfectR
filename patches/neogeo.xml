@@ -13,8 +13,8 @@
     <part name="cart" interface="neo_cart">
       <feature name="slot" value="rom" />
       <dataarea name="maincpu" width="16" endianness="big" size="0x800000">
-        <rom name="whpr-p1.p1" offset="0x0" size="0x200000" crc="f4463ef8" sha1="38de2337ab71aa42b252844db062f59248c34a70" loadflag="load16_word_swap" />
-        <rom name="whpr-p2.p2" offset="0x200000" size="0x600000" crc="2c1f80cc" sha1="124b236d7488059a84bd7b6d04a88b0d8256fb40" loadflag="load16_word_swap" />
+        <rom name="whpr-p1.p1" offset="0x0" size="0x200000" crc="453e9193" sha1="12ffe428f07ba2219792616ac2d2b187fb8048d8" loadflag="load16_word_swap" />
+        <rom name="whpr-p2.p2" offset="0x200000" size="0x600000" crc="64f3416a" sha1="b2c87484d291e3efb0d5bc7300a9984047cde9d2" loadflag="load16_word_swap" />
       </dataarea>
       <dataarea name="fixed" size="0x20000">
         <rom name="whpr-s1.s1" offset="0x0" size="0x20000" crc="4a2b507a" sha1="e139c1c28baa3c021e136f9eea07f24b6804c64f" />
@@ -31,8 +31,8 @@
       <dataarea name="sprites" size="0x4000000">
         <rom name="whpr-c1.c1" offset="0x0" size="0x400000" crc="cd30ed9b" sha1="839c20f7ff31251acc875ae402b5d267e55510c7" loadflag="load16_byte" />
         <rom name="whpr-c2.c2" offset="0x1" size="0x400000" crc="10eed5ee" sha1="12131b1c8c017ea77a98c044b392a5db6aad0143" loadflag="load16_byte" />
-        <rom name="whpr-c3.c3" offset="0x800000" size="0x400000" crc="43806f7a" sha1="2050c70d728eb8d3d30566febaf3e023b00dae81" loadflag="load16_byte" />
-        <rom name="whpr-c4.c4" offset="0x800001" size="0x400000" crc="8fb91254" sha1="1cdc24130966b2aa37ef93c08cdcb9f2e795eb08" loadflag="load16_byte" />
+        <rom name="whpr-c3.c3" offset="0x800000" size="0x400000" crc="ca904981" sha1="03c93d68b2aa7b9b1b53de095839e42361422913" loadflag="load16_byte" />
+        <rom name="whpr-c4.c4" offset="0x800001" size="0x400000" crc="6da748d9" sha1="e5dec0b37f353bd48cedeb61c2f37dec904d7e5d" loadflag="load16_byte" />
         <rom name="whpr-c5.c5" offset="0x1000000" size="0x400000" crc="b009bbbf" sha1="6d5b9f3d145969a5e6e30d52942b9918aff638ac" loadflag="load16_byte" />
         <rom name="whpr-c6.c6" offset="0x1000001" size="0x400000" crc="1fb8f781" sha1="21c8f686ea94b682404f4523a40b66b99226a361" loadflag="load16_byte" />
         <rom name="whpr-c7.c7" offset="0x1800000" size="0x400000" crc="26749767" sha1="329c45e6ff7e05db233632c885b948504a70ede1" loadflag="load16_byte" />

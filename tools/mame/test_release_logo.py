@@ -31,6 +31,8 @@ KIT_NEO_HASHES = {
         'ccdf8dc6a7bc97bcb2646d74c0e4e70a9d3b16ebff330becd7f8e30b0eaa4642',
     'a171dd10485c7cac3f2875dea62ffc825beb26fbaf8bb1f7d6c9d43884c86faf':
         'ccdf8dc6a7bc97bcb2646d74c0e4e70a9d3b16ebff330becd7f8e30b0eaa4642',
+    '2a08d3639eeb7b247f72e8ac95720653cf42ef6e9e39edc846dbe9819546bf9a':
+        '09340176eeb546885c8c26e4fc8def4be74e5cc7b931bccd8bbca29e632529e2',
 }
 
 

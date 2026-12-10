@@ -5,9 +5,9 @@ A Neo Geo AES and MVS mod for World Heroes Perfect, featuring eight World Heroes
 > [!IMPORTANT]
 > **Minimum verified NeoSD firmware for WHP R gameplay — `1.06 R10 40`.**
 >
-> In the **December 8, 2026** hardware test, this firmware resolved all previously observed in-game graphics glitches in the published WHP R build. The title screen still appeared black.
+> In the **December 8, 2026** hardware test, this firmware resolved all previously observed in-game graphics glitches.
 >
-> A fix that spaces title-screen VRAM accesses passed the title, reset and game start tests in MAME 0.276. NeoSD hardware validation of this fix is pending.
+> The current IPS kit includes the VRAM timing fix that restored the title screen on NeoSD. It also restores the full flare on the right of the R, verified across 256 frames in MAME 0.276.
 >
 > The tested update file was `BF0DA6_update.upd`. Download the firmware for your registered NeoSD from [Terraonion's download area](https://downloads.terraonion.com/).
 
@@ -37,7 +37,7 @@ mame neogeo -bios euro whpdm -hashpath OUT -rompath 'OUT;bios'
 
 ### NeoSD
 
-Keep **Include NeoSD C32 export (sprite tile compatibility)** checked, then flash `WHPR_NeoSD_C32.neo` from the cartridge menu. The firmware and title-screen status above apply to NeoSD.
+Build a fresh `WHPR_NeoSD_C32.neo` with the current IPS kit. The GUI selects **Include NeoSD C32 export (sprite tile compatibility)** by default. Flash the generated `.neo` from the cartridge menu. [Release checksums and test coverage](docs/PATCHER_VALIDATION.md#title-screen-fix)
 
 ### Geolith / MiSTer
 

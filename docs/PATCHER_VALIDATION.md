@@ -2,6 +2,18 @@
 
 Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [installation guide](../patches/README.md). Current compact fingerprints are listed below; older fingerprints are recorded in [release restoration](RELEASE_RESTORATION.md). The [startup logo qualification bench](STARTUP_LOGO_VALIDATION.md) pins the compact IPS and NEO hashes and separates MAME from MiSTer rendering evidence.
 
+## Title-screen fix
+
+The compact kit spaces the title routine's VRAM reads and writes and updates sprite tile pairs only as the highlight advances. Four C-ROM tiles restore the rays on the right of the R. The fix is included in the standard build and the NeoSD C32 export.
+
+The timing build restored the title on NeoSD with firmware `1.06 R10 40`. The flare comparison in MAME 0.276 covered 256 matched AES frames. All pixel changes were confined to the flare. The C32 export below matches the flare test image byte for byte.
+
+| File | SHA-256 |
+|---|---|
+| `WHPR_IPS.zip` | `2a08d3639eeb7b247f72e8ac95720653cf42ef6e9e39edc846dbe9819546bf9a` |
+| `WHPR.neo` | `09340176eeb546885c8c26e4fc8def4be74e5cc7b931bccd8bbca29e632529e2` |
+| `WHPR_NeoSD_C32.neo` | `c462426ca0124835f5755ee35bcf4c2498ccfb394ec0ed8d1318c50dc1d190dc` |
+
 ## Current main release audit
 
 The audit examines the kit in the checked-out revision. The local check on 6 December 2026 used the published kit from `720e295eeab00bbfcba0b7fcd3da805880ed1cf7`, with SHA-256 `10ba1a1cd2cbd9a8828e9b02096e96266f880727172baeed3f866658e2f944cc`. The outer archive contains six files, the base stage references 19 IPS files and the final stage references 16. The two manifests have 24 unique target entries each. The archive members were independently decompressed and their ZIP CRCs checked; the top-level patcher and both XML copies matched the standalone files byte for byte. No new ROM reconstruction or runtime execution is implied by these checks.
@@ -82,7 +94,7 @@ Use `-autoboot_script tools/mame/verify_stage_banking.lua` and add `-autoboot_de
 | `WHPR_IPS.zip` | `fc5d0ea4283d86cff6c62da31ca2c013b9208a6dfef5901cb8b699d9a178b765` |
 | `WHPR.neo` | `ccdf8dc6a7bc97bcb2646d74c0e4e70a9d3b16ebff330becd7f8e30b0eaa4642` |
 
-Physical NeoSD and NeoSD Pro qualification is pending.
+See the [title-screen fix](#title-screen-fix) for the current NeoSD results.
 
 ### Compact NeoSD C32 export
 
@@ -101,7 +113,7 @@ To regenerate the overlay and package from the corresponding standard `WHPR.neo`
 python3 tools/build/neosd_c32.py OUT/WHPR.neo c32-build --kit patches/WHPR_IPS.zip
 ```
 
-Physical NeoSD and NeoSD Pro qualification is pending.
+This table identifies the first C32 kit. The [title-screen fix](#title-screen-fix) identifies the current kit and its NeoSD test coverage.
 
 ### MAME cold-boot software list
 

@@ -223,6 +223,8 @@ def make_neosd_c32(path, result, ordered, bundle, metadata):
             patched[dst_name] = dst[:dst_offset] + src[src_offset:src_offset+length] + dst[dst_offset+length:]
     expected = c32.get('neo_sha256')
     require(isinstance(expected, str) and len(expected) == 64, 'Missing NeoSD C32 NEO checksum.')
+    if metadata.get('neo_sha256') == TITLE_FIX_NEO_SHA256:
+        require(expected == TITLE_FIX_C32_SHA256, 'Incorrect NeoSD C32 hash for the title fix.')
     return make_neo(path, patched, ordered, expected)
 
 
@@ -329,6 +331,10 @@ ZEUS_SATURN_NEO_SHA256 = '58d334a3dd81bc7338c12a932d884976101185f967f69408e7b253
 COMPACT_P1 = (2097152, '4cd5620d', '4696c2c8d3286baa0ac5a949c4199e4f7dfbd218')
 STAGE_BANKING_P1 = (2097152, 'f4463ef8', '38de2337ab71aa42b252844db062f59248c34a70')
 COMPACT_P2 = (6291456, '2c1f80cc', '124b236d7488059a84bd7b6d04a88b0d8256fb40')
+TITLE_FIX_P1 = (2097152, '453e9193', '12ffe428f07ba2219792616ac2d2b187fb8048d8')
+TITLE_FIX_P2 = (6291456, '64f3416a', 'b2c87484d291e3efb0d5bc7300a9984047cde9d2')
+TITLE_FIX_NEO_SHA256 = '09340176eeb546885c8c26e4fc8def4be74e5cc7b931bccd8bbca29e632529e2'
+TITLE_FIX_C32_SHA256 = 'c462426ca0124835f5755ee35bcf4c2498ccfb394ec0ed8d1318c50dc1d190dc'
 COMPACT_RELEASES = {
     (COMPACT_P1, (6291456, '48fc34f7', 'ad6fef4f2b883e266844a44573edaaa097049f27')):
         '8709c0d43a9f5df62a9591806870e094355f989fb1b85948da18e0556e0beeb8',
@@ -336,6 +342,7 @@ COMPACT_RELEASES = {
         '36dd8f6951c0624f9675b764256e33a295831492c3a8294f20637a46fc0ed2f2',
     (STAGE_BANKING_P1, COMPACT_P2):
         'ccdf8dc6a7bc97bcb2646d74c0e4e70a9d3b16ebff330becd7f8e30b0eaa4642',
+    (TITLE_FIX_P1, TITLE_FIX_P2): TITLE_FIX_NEO_SHA256,
 }
 RELEASE_P1_IPS = bytes.fromhex('5041544348010c000001b9010c0100014e010c02000104010c040001de010c050001d704d7de00013904d7df00011004d7e000011004d7e100010004d7e200018804d7e30001fd04d7e500010c04d7e600016304d7e700010004d7e800010404d7e900016304d7ea00013c04d7eb00011004d7ec00016304d7ed00010004d7ee00017504d7ef00014e07945200010c07948200010c0794b200010c0794e400010c0829160001090a93be0001040af8e100010c0c4d0e0001050d5e5c00011a454f46')
 
@@ -362,10 +369,15 @@ def enforce_release(pack, result, xml, metadata, report):
         require(identity(result['whpr-p1.p1']) == RESTORED_P1, 'Release P1 verification failed')
         report(f'Release update: seven P1 corrections restored (31 bytes, {patch_source}).')
     final_p1 = identity(result['whpr-p1.p1'])
-    if final_p1 in (COMPACT_P1, STAGE_BANKING_P1):
+    compact_revisions = {
+        COMPACT_P1: 'Compact banking',
+        STAGE_BANKING_P1: 'Compact banking with IRQ-safe stage loading',
+        TITLE_FIX_P1: 'Title-screen VRAM timing and restored logo flare',
+    }
+    if final_p1 in compact_revisions:
         neo_hash = COMPACT_RELEASES.get((final_p1, identity(result['whpr-p2.p2'])))
         require(neo_hash is not None, 'Compact P2 verification failed')
-        revision = 'Compact banking with IRQ-safe stage loading' if final_p1 == STAGE_BANKING_P1 else 'Compact banking'
+        revision = compact_revisions[final_p1]
     elif identity(result['whpr-p1.p1']) == NEOSD_TEST_P1:
         p2 = identity(result['whpr-p2.p2'])
         if p2 == ZEUS_SATURN_P2:

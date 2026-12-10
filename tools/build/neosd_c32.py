@@ -25,6 +25,7 @@ RELOCATIONS = ((0x40000, 0x48000, 0x28000), (0x48000, 0x50000, 0x38000),
 SOURCES = {
     '36dd8f6951c0624f9675b764256e33a295831492c3a8294f20637a46fc0ed2f2',
     'ccdf8dc6a7bc97bcb2646d74c0e4e70a9d3b16ebff330becd7f8e30b0eaa4642',
+    '09340176eeb546885c8c26e4fc8def4be74e5cc7b931bccd8bbca29e632529e2',
 }
 
 
@@ -298,7 +299,7 @@ def repack(source, path, neo, patch, corrected):
               'The GUI checks Include NeoSD C32 export by default. You can uncheck it before patching.\n'
               'From the terminal, run WHPR_Patcher.py --apply WHP.zip --neosd.\n'
               'Copy OUT/WHPR_NeoSD_C32.neo to your NeoSD microSD card and flash it from the menu.\n'
-              'The C32 export was tested in MAME. Physical NeoSD qualification is pending.\n')
+              'See the NeoSD hardware notes at https://github.com/nic034/worldheroesperfectR#neosd.\n')
     entries['README.txt'] = readme.encode('utf-8')
     with ZipFile(path, 'x', ZIP_DEFLATED) as kit:
         for name, data in entries.items():

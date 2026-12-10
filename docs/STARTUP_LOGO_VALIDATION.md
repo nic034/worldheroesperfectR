@@ -1,5 +1,7 @@
 # Compact release startup logo qualification
 
+The [title-screen fix](PATCHER_VALIDATION.md#title-screen-fix) records the current kit fingerprints, the NeoSD timing test and the flare comparison. The first compact build is documented below.
+
 ## Scope and pinned artifact
 
 The merge at `3fba95d6aa4425f7be8846f40912f336fb76740c` publishes the 8 MiB compact PROM. The following SHA-256 values identify the ROM payload independently of later documentation-only commits.
@@ -11,7 +13,7 @@ The merge at `3fba95d6aa4425f7be8846f40912f336fb76740c` publishes the 8 MiB comp
 
 The compact builder copies the first 1 MiB of the old P2 unchanged and replaces the Death Match banks that follow it. The title code and palettes reside in selector 1, and its C-ROM data is retained. The historical MAME title test does not qualify the current image on MiSTer hardware.
 
-The runner also accepts the [stage banking candidate](PATCHER_VALIDATION.md#death-match-stage-banking). Use the SHA-256 recorded for the revision being compared.
+The runner also accepts the [stage banking candidate](PATCHER_VALIDATION.md#death-match-stage-banking) and the [title-screen fix](PATCHER_VALIDATION.md#title-screen-fix). Use the SHA-256 recorded for the revision being compared.
 
 ## Repeatable automated bench
 
