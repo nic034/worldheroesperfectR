@@ -51,6 +51,10 @@ The first command checks the kit and manifest SHA-256 values, IPS syntax and bou
 
 The audit also checks the three public download checksums. The GitHub Actions workflow runs the ROM-free checks on Windows and Linux with Python 3.9 and 3.12. Linux also runs the raster, hardware-observer and Continue Lua scripts in an in-memory host. The hardware bench passed 52 synthetic MAME checks on AES and MVS. WHPR gameplay and physical cartridge checks require their own runs. [Download checksums](../patches/SHA256SUMS) · [Hardware bench](HARDWARE_BENCH.md)
 
+### A/B checks for future releases
+
+When releasing a change to the game or the patcher, update the shared IPS kit and verify both source inputs. Rebuild all exports from version A (`WHP.zip`) and version B (`whp_v2.zip`) with the same options. Compare the resulting `.neo` files, XML and decompressed ZIP members. Run the MAME software-list audit on both generated `whpdm` sets and replay any affected gameplay before publishing. [Source fingerprints](../patches/README.md#supported-whp-inputs) · [MAME audit command](../README.md#mame)
+
 ## BackBit Platinum MVS
 
 The compact build places Exploding Spike and Jungle in the same Death Match bank. Both stages share the flame reaction data and retain their own scenery, objects and trap entry points. Jungle's collision lookup checks the bounds of the five consecutive offensive frames and selects either their shared box or the empty box. The stage palette loader keeps slot `0xd7` available for the native sprite engine. The compact bank retains 352 bytes in its main data area.
