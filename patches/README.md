@@ -1,10 +1,17 @@
 # WHP R patch kit
 
-Use [WHPR_IPS.zip](WHPR_IPS.zip) with your original `WHP.zip`. The kit contains both IPS stages, their manifest, the Python patcher, the MAME software list and a short installation guide.
+Use [WHPR_IPS.zip](WHPR_IPS.zip) with your original WHP ZIP. The kit contains both IPS stages, their manifest, the Python patcher, the MAME software list and a short installation guide.
+
+| Input version | Original ROM archive |
+|---|---|
+| A | Legacy dump, for example `WHP.zip` |
+| B | MAME dump with the normalized C1–C6 sprite ROMs, for example `whp_v2.zip` |
+
+The patcher detects the version by the ROM contents and logs it after verification. Both versions produce the same WHP R data.
 
 1. Install Python 3.9 or later with Tkinter for the graphical patcher.
 2. Keep `WHPR_IPS.zip` in a writable folder. Extract `WHPR_Patcher.py` from it to the same folder.
-3. Open `WHPR_Patcher.py`, use **Browse** to select your original `WHP.zip`, and click **PATCH & VERIFY ROM**.
+3. Open `WHPR_Patcher.py`, use **Browse** to select your original WHP ZIP, and click **PATCH & VERIFY ROM**.
 4. After **PASS**, open `OUT` next to the script. It contains `whpdm.zip`, `neogeo.xml`, `WHPR.neo` and the selected optional exports. The GUI selects the NeoSD C32 export by default when the kit supports it.
 
 The terminal command builds the standard outputs. Add `--neosd` to also export NeoSD C32.
@@ -13,7 +20,7 @@ The terminal command builds the standard outputs. Add `--neosd` to also export N
 python WHPR_Patcher.py --apply /path/to/WHP.zip
 ```
 
-The current kit includes the title-screen VRAM timing fix and the restored flare on the R. The updated patcher verifies the new output hashes. [Title-screen release results](../docs/PATCHER_VALIDATION.md#title-screen-fix)
+The kit includes the title-screen VRAM timing fix, the restored flare on the R and the Death Match Continue fix. [Validation results](../docs/PATCHER_VALIDATION.md#death-match-continue)
 
 | Target | File and installation |
 |---|---|
@@ -64,7 +71,8 @@ in PowerShell and compare the results with `SHA256SUMS`.
 | Message | What to check |
 |---|---|
 | `WHPR_IPS.zip not found beside the script` | Place the complete kit next to the script under that filename. |
-| `expected one source CRC` | Use an original WHP ROM archive. The patcher identifies each chip by its CRC32. |
+| `Incomplete or unsupported WHP C-ROM set` | Use a complete original version A or B archive. |
+| `expected one source CRC` | Check that the selected archive contains one copy of each required source ROM. |
 | `IPS bundle integrity failure` | Download the kit again and compare its SHA-256 with the release checksums. |
 | `OUT already contains a release file` | Move the previous `OUT` folder before applying the kit again. |
 | `Cannot write OUT or read input` | Move the kit and stock archive to a writable folder, such as Documents. |
@@ -88,8 +96,8 @@ The tested `WHPR_IPS.zip` has SHA-256 `10ba1a1cd2cbd9a8828e9b02096e96266f8807271
 The hardware bench passed 52 synthetic controls under MAME 0.276 on AES and
 MVS. The controls detected injected VRAM corruption, an inconsistent LSPC
 address and an out-of-range sprite tile. These results validate the bench.
-The IPS kit retains the same game payload, including the build used in the
-historical results above. [Hardware bench and evidence](../docs/HARDWARE_BENCH.md#vram-and-sprites)
+The current IPS kit adds the Death Match Continue fix to the title-screen build.
+[Hardware bench and evidence](../docs/HARDWARE_BENCH.md#vram-and-sprites)
 
 To capture the selector before and after Continue, rebuild the kit into `OUT`,
 put the matching BIOS archives in `bios`, and run from the repository root.
@@ -98,9 +106,10 @@ put the matching BIOS archives in `bios`, and run from the repository root.
 python tools/mame/hardware_bench.py run --rompath "OUT;bios" --hashpath OUT --case continue_solo --case continue_versus --output work/hardware-continue
 ```
 
-Use a new output directory for each run. Both WHPR replays and physical
-verification of the reported background corruption and dark text are pending.
-[GitHub issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
+Use a new output directory for each run. The AES and MVS solo and versus Continue
+routes pass in MAME. The MVS LEVEL/CREDIT contrast issue is visible before and
+after Continue. Physical verification remains open.
+[Version B replay](../docs/PATCHER_VALIDATION.md#version-b-mame-replay) · [GitHub issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
 
 ### SCB1 v2 validation
 

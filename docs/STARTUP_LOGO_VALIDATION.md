@@ -1,6 +1,6 @@
 # Compact release startup logo qualification
 
-The [title-screen fix](PATCHER_VALIDATION.md#title-screen-fix) records the current kit fingerprints, the NeoSD timing test and the flare comparison. The first compact build is documented below.
+See the [current kit fingerprints](PATCHER_VALIDATION.md#death-match-continue) and the [title-screen fix](PATCHER_VALIDATION.md#title-screen-fix) for the NeoSD timing test and flare comparison. The first compact build is documented below.
 
 ## Scope and pinned artifact
 

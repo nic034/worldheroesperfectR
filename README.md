@@ -13,9 +13,11 @@ A Neo Geo AES and MVS mod for World Heroes Perfect, featuring eight World Heroes
 
 ## Install
 
-1. Download [WHPR_IPS.zip](patches/WHPR_IPS.zip) and prepare your original `WHP.zip`.
+1. Download [WHPR_IPS.zip](patches/WHPR_IPS.zip) and prepare your original WHP ZIP. The patcher detects version A (legacy dump) or version B (MAME dump).
 2. Follow the [installation guide](patches/README.md) to run the Python patcher.
 3. After **PASS**, open `OUT` next to the patcher and use the output for your platform.
+
+The kit fixes returning to character selection after a Death Match loss and Continue. It restores the normal program bank and disables the Death Match raster before the selection opens. [Validation](docs/PATCHER_VALIDATION.md#death-match-continue)
 
 | Platform | Output |
 |---|---|
@@ -37,7 +39,7 @@ mame neogeo -bios euro whpdm -hashpath OUT -rompath 'OUT;bios'
 
 ### NeoSD
 
-Build a fresh `WHPR_NeoSD_C32.neo` with the current IPS kit. The GUI selects **Include NeoSD C32 export (sprite tile compatibility)** by default. Flash the generated `.neo` from the cartridge menu. [Release checksums and test coverage](docs/PATCHER_VALIDATION.md#title-screen-fix)
+Build a fresh `WHPR_NeoSD_C32.neo` with the current IPS kit. The GUI selects **Include NeoSD C32 export (sprite tile compatibility)** by default. Flash the generated `.neo` from the cartridge menu. [Release checksums and test coverage](docs/PATCHER_VALIDATION.md#death-match-continue)
 
 ### Geolith / MiSTer
 

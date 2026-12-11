@@ -6,13 +6,34 @@ Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [install
 
 The compact kit spaces the title routine's VRAM reads and writes and updates sprite tile pairs only as the highlight advances. Four C-ROM tiles restore the rays on the right of the R. The fix is included in the standard build and the NeoSD C32 export.
 
-The timing build restored the title on NeoSD with firmware `1.06 R10 40`. The flare comparison in MAME 0.276 covered 256 matched AES frames. All pixel changes were confined to the flare. The C32 export below matches the flare test image byte for byte.
+The timing build restored the title on NeoSD with firmware `1.06 R10 40`. The flare comparison in MAME 0.276 covered 256 matched AES frames. All pixel changes were confined to the flare. The current standard and C32 exports include both title fixes.
+
+## Death Match Continue
+
+The character selector now shuts down the Death Match raster and restores program bank 0 before entering the native WHP selection routine. The previous kit triggered a native 68000 address error on `$10082001` when continuing from Satellite Beam. The corrected program returns to character selection and the next fight under MAME. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
 
 | File | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `2a08d3639eeb7b247f72e8ac95720653cf42ef6e9e39edc846dbe9819546bf9a` |
-| `WHPR.neo` | `09340176eeb546885c8c26e4fc8def4be74e5cc7b931bccd8bbca29e632529e2` |
-| `WHPR_NeoSD_C32.neo` | `c462426ca0124835f5755ee35bcf4c2498ccfb394ec0ed8d1318c50dc1d190dc` |
+| `WHPR_IPS.zip` | `4ffc7693bd88506ea764806a30f3b224759014979683f19ddb265aa119432057` |
+| `WHPR.neo` | `93e1d772a8ddf03d25a1cca3b925f0199113c44f7a7859823ae5644fed1ae060` |
+| `WHPR_NeoSD_C32.neo` | `df2cc637e6c2efa7060f2984e654279be0d4e1ec440bdff07413af9e49533d0d` |
+
+The kit accepts version A (the legacy `WHP.zip` dump) and version B (the MAME WHP set, tested as `whp_v2.zip`). The six differing C-ROMs determine the version. The patcher transforms the legacy C-ROMs and verifies the already normalized MAME C-ROMs by size, CRC32 and SHA-1. Both inputs produced matching contents in all six output files through the graphical patcher and the CLI. MAME verified all 24 chips in each rebuilt `whpdm` set. A damaged C-ROM, a mixed A/B set and a duplicate required chip were rejected.
+
+### Version B MAME replay
+
+MAME 0.276 ran the kit reconstructed from B on AES with UniBIOS 4.0 and on MVS with the Europe BIOS. The title test checked the reveal, the flare and the title's sprite cleanup. The start replays entered NORMAL and Death Match and verified the fixed program window and selectors 0–6 on both systems.
+
+| Check | Observation |
+|---|---|
+| Menus and transitions | Captures cover character selection, MODE SELECT, the VS portraits and the arena intro. The MVS LEVEL/CREDIT text is dark at the bottom of MODE SELECT. At the sampled frame, the entire screen matched the previous kit pixel for pixel and matched again after Continue. |
+| Eight Death Match arenas | All stages `0x15`–`0x1C` opened in the expected bank on AES and MVS. All five offensive trap tests passed on each system. |
+| Wins and losses | All 32 replays passed, one win and one loss in every arena on each system. The fixture selected the stage and accelerated the knockdown. The game drew the victory, bonus and loss screens. The loss replays pressed Continue, returned through character and mode selection and sustained 120 frames of the next fight. The exception observer recorded zero address or illegal-instruction errors. The four separate AES and MVS solo and versus Continue routes also passed. |
+| Natural loss | As a separate MVS replay, an unforced defeat in Satellite Beam returned to the next fight after Continue. An expiry replay verified Game Over with selector 0 and the Death Match raster disabled. |
+
+The 38-scenario suite passed 31 checks on AES and 30 on MVS. The same background and raster assertions failed on the previous title kit with both sources, seven on AES and eight on MVS. The measured floor displacement reached 17 px on AES and 37 px on MVS. The `0x1C` failure on MVS was a write outside the floor table. The three music checks in the suite passed on each system. The separately reported Satellite Beam sound issue remains open.
+
+These are emulator results. Native MiSTer FPGA and flash-cartridge testing of the combined kit remains open.
 
 ## Current main release audit
 
@@ -113,7 +134,7 @@ To regenerate the overlay and package from the corresponding standard `WHPR.neo`
 python3 tools/build/neosd_c32.py OUT/WHPR.neo c32-build --kit patches/WHPR_IPS.zip
 ```
 
-This table identifies the first C32 kit. The [title-screen fix](#title-screen-fix) identifies the current kit and its NeoSD test coverage.
+This table identifies the first C32 kit. The [current fingerprints](#death-match-continue) identify the combined release. The [title-screen fix](#title-screen-fix) records the NeoSD title test.
 
 ### MAME cold-boot software list
 

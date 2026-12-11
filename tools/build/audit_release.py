@@ -165,7 +165,7 @@ def rebuild(stock, work, expected):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stock", type=Path, help="Original WHP.zip")
+    parser.add_argument("--stock", type=Path, help="Original WHP version A or B ZIP")
     parser.add_argument("--bios-dir", type=Path, help="Directory with user-owned BIOS archives")
     parser.add_argument("--mame", default="mame")
     parser.add_argument("--report", type=Path, default=Path("release-audit.json"))
@@ -179,6 +179,7 @@ def main():
         report["fingerprints"] = audit()
         report["static"] = "PASS"
         run([sys.executable, ROOT / "tools/build/test_backbit.py"])
+        run([sys.executable, ROOT / "tools/build/test_stock_versions.py"])
         run([sys.executable, ROOT / "tools/mame/test_mode_results.py"])
         run([sys.executable, ROOT / "tools/mame/test_hardware_bench.py"])
         run([sys.executable, ROOT / "tools/mame/test_hardware_inputs.py"])

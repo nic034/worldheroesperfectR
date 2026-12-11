@@ -33,6 +33,8 @@ KIT_NEO_HASHES = {
         'ccdf8dc6a7bc97bcb2646d74c0e4e70a9d3b16ebff330becd7f8e30b0eaa4642',
     '2a08d3639eeb7b247f72e8ac95720653cf42ef6e9e39edc846dbe9819546bf9a':
         '09340176eeb546885c8c26e4fc8def4be74e5cc7b931bccd8bbca29e632529e2',
+    '4ffc7693bd88506ea764806a30f3b224759014979683f19ddb265aa119432057':
+        '93e1d772a8ddf03d25a1cca3b925f0199113c44f7a7859823ae5644fed1ae060',
 }
 
 
@@ -143,7 +145,7 @@ def qualify(args, report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True, help='New evidence directory')
-    parser.add_argument('--stock', type=Path, help='Original WHP.zip; omit for artifact audit only')
+    parser.add_argument('--stock', type=Path, help='Original WHP version A or B ZIP; omit for artifact audit only')
     parser.add_argument('--bios-dir', type=Path, help='Directory containing user-supplied Neo Geo BIOS')
     parser.add_argument('--mame', default='mame')
     parser.add_argument('--timeout', type=int, default=240)

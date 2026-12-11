@@ -28,6 +28,9 @@ DARKSOFT_NAME = 'WHPR_Darksoft.zip'
 BACKBIT_PROM_LIMIT = 8 * M
 BACKBIT_PAGE = 0x20000
 MAME_XML_HEADER = b'<?xml version="1.0"?>\n<!DOCTYPE softwarelist SYSTEM "softwarelist.dtd">\n'
+WHP_VERSIONED_C_ROMS = frozenset({
+    '090-c1.c1', '090-c2.c2', '064-c3.c3', '064-c4.c4', '064-c5.c5', '064-c6.c6',
+})
 
 
 def require(ok, message):
@@ -98,17 +101,36 @@ def stock_stage(src, base, report=print):
     for info in src.infolist():
         if not info.is_dir() and info.file_size <= LIMIT:
             by_crc.setdefault(f'{info.CRC:08x}', []).append(info)
+
+    version = 'A'
+    versioned = {e['cible']: e for e in entries if e['cible'] in WHP_VERSIONED_C_ROMS}
+    if versioned.keys() == WHP_VERSIONED_C_ROMS:
+        legacy = all(e.get('source_crc32', e['cible_crc32']) in by_crc for e in versioned.values())
+        if not legacy:
+            require(all(e['cible_crc32'] in by_crc for e in versioned.values()),
+                    'Incomplete or unsupported WHP C-ROM set. Use a complete version A (legacy) or version B (MAME) ZIP.')
+            version = 'B'
+
     result = {}
     for i, e in enumerate(entries, 1):
+        name = e['cible']
+        normalized = version == 'B' and name in versioned
         if e['source'] == '(fichier vide)':
             data = b''
         else:
-            crc = e.get('source_crc32', e['cible_crc32'])
+            crc = e['cible_crc32'] if normalized else e.get('source_crc32', e['cible_crc32'])
             candidates = by_crc.get(crc, [])
-            require(len(candidates) == 1, f'WHP.zip: expected one source CRC {crc} for {e["cible"]}; found {len(candidates)}')
+            require(len(candidates) == 1,
+                    f'WHP version {version}: expected one source CRC {crc} for {name}; found {len(candidates)}')
             data = src.read(candidates[0])
-        result[e['cible']] = verify_patch(base, e, data)
-        report(f'[{i:02d}/48] Base: {e["cible"]} verified')
+        # Version B already contains the six normalized MAME sprite ROMs.
+        if normalized:
+            require(identity(data) == wanted(e), 'Size/CRC32/SHA-1 mismatch: ' + name)
+        else:
+            data = verify_patch(base, e, data)
+        result[name] = data
+        report(f'[{i:02d}/48] Base: {name} verified')
+    report(f'WHP source version {version} verified.')
     return result
 
 
@@ -225,6 +247,8 @@ def make_neosd_c32(path, result, ordered, bundle, metadata):
     require(isinstance(expected, str) and len(expected) == 64, 'Missing NeoSD C32 NEO checksum.')
     if metadata.get('neo_sha256') == TITLE_FIX_NEO_SHA256:
         require(expected == TITLE_FIX_C32_SHA256, 'Incorrect NeoSD C32 hash for the title fix.')
+    elif metadata.get('neo_sha256') == CONTINUE_NEO_SHA256:
+        require(expected == CONTINUE_C32_SHA256, 'Incorrect NeoSD C32 hash for the Continue fix.')
     return make_neo(path, patched, ordered, expected)
 
 
@@ -335,6 +359,10 @@ TITLE_FIX_P1 = (2097152, '453e9193', '12ffe428f07ba2219792616ac2d2b187fb8048d8')
 TITLE_FIX_P2 = (6291456, '64f3416a', 'b2c87484d291e3efb0d5bc7300a9984047cde9d2')
 TITLE_FIX_NEO_SHA256 = '09340176eeb546885c8c26e4fc8def4be74e5cc7b931bccd8bbca29e632529e2'
 TITLE_FIX_C32_SHA256 = 'c462426ca0124835f5755ee35bcf4c2498ccfb394ec0ed8d1318c50dc1d190dc'
+CONTINUE_P1 = (2097152, '7a0e4874', '78905447cb5de499d8d385c1039208c631051b86')
+CONTINUE_P2 = (6291456, 'f07e6b8a', 'a3c9a70e438b7553f881e98cbffa66429c3b0389')
+CONTINUE_NEO_SHA256 = '93e1d772a8ddf03d25a1cca3b925f0199113c44f7a7859823ae5644fed1ae060'
+CONTINUE_C32_SHA256 = 'df2cc637e6c2efa7060f2984e654279be0d4e1ec440bdff07413af9e49533d0d'
 COMPACT_RELEASES = {
     (COMPACT_P1, (6291456, '48fc34f7', 'ad6fef4f2b883e266844a44573edaaa097049f27')):
         '8709c0d43a9f5df62a9591806870e094355f989fb1b85948da18e0556e0beeb8',
@@ -343,6 +371,7 @@ COMPACT_RELEASES = {
     (STAGE_BANKING_P1, COMPACT_P2):
         'ccdf8dc6a7bc97bcb2646d74c0e4e70a9d3b16ebff330becd7f8e30b0eaa4642',
     (TITLE_FIX_P1, TITLE_FIX_P2): TITLE_FIX_NEO_SHA256,
+    (CONTINUE_P1, CONTINUE_P2): CONTINUE_NEO_SHA256,
 }
 RELEASE_P1_IPS = bytes.fromhex('5041544348010c000001b9010c0100014e010c02000104010c040001de010c050001d704d7de00013904d7df00011004d7e000011004d7e100010004d7e200018804d7e30001fd04d7e500010c04d7e600016304d7e700010004d7e800010404d7e900016304d7ea00013c04d7eb00011004d7ec00016304d7ed00010004d7ee00017504d7ef00014e07945200010c07948200010c0794b200010c0794e400010c0829160001090a93be0001040af8e100010c0c4d0e0001050d5e5c00011a454f46')
 
@@ -373,6 +402,7 @@ def enforce_release(pack, result, xml, metadata, report):
         COMPACT_P1: 'Compact banking',
         STAGE_BANKING_P1: 'Compact banking with IRQ-safe stage loading',
         TITLE_FIX_P1: 'Title-screen VRAM timing and restored logo flare',
+        CONTINUE_P1: 'Death Match Continue fix',
     }
     if final_p1 in compact_revisions:
         neo_hash = COMPACT_RELEASES.get((final_p1, identity(result['whpr-p2.p2'])))
@@ -418,8 +448,9 @@ def patch_rom(source, pack=PACK, output=OUT, report=print, *, backbit=False, dar
         (backbit, BACKBIT_NAME, make_backbit), (darksoft, DARKSOFT_NAME, make_darksoft)
     ) if enabled]
     outputs = NAMES + tuple(name for name, _ in exports) + ((NEOSD_NAME,) if neosd else ())
-    require(source.name.lower()=='whp.zip','Select the original WHP.zip (rename an authentic repacked copy if necessary).')
-    require(source.is_file(),'WHP.zip not found');require(pack.is_file(),'WHPR_IPS.zip not found beside the script')
+    require(source.suffix.lower() == '.zip', 'Select a WHP ROM ZIP (version A or B).')
+    require(source.is_file(), 'WHP ROM ZIP not found')
+    require(pack.is_file(), 'WHPR_IPS.zip not found beside the script')
     if output.is_symlink():raise ValueError('OUT must not be a symbolic link')
     try:
         output.mkdir(parents=True,exist_ok=True)
@@ -465,7 +496,7 @@ def patch_rom(source, pack=PACK, output=OUT, report=print, *, backbit=False, dar
                 raise
     except PermissionError as exc:
         raise PermissionError('Cannot write OUT or read input. Move the script, IPS and WHP.zip to a writable user folder (e.g. Documents). Administrator rights are not normally needed; no automatic UAC elevation is performed.') from exc
-    report(f'PASS: 24 final ROM components verified. Output: {", ".join(outputs)}. WHP.zip unchanged.')
+    report(f'PASS: 24 final ROM components verified. Output: {", ".join(outputs)}.')
     return output
 
 
@@ -483,10 +514,11 @@ def gui():
     root=tk.Tk();root.title('WHPR | ROM Patcher');root.geometry('760x490');root.resizable(False,False)
     frame=ttk.Frame(root,padding=18);frame.pack(fill='both',expand=True)
     ttk.Label(frame,text='WORLD HEROES PERFECT R',font=('Segoe UI',19,'bold')).pack(anchor='w')
-    ttk.Label(frame,text='WHP.zip → MAME + NeoSD / Geolith / MiSTer').pack(anchor='w',pady=(0,12))
+    ttk.Label(frame,text='WHP version A or B → MAME + NeoSD / Geolith / MiSTer').pack(anchor='w',pady=(0,12))
     row=ttk.Frame(frame);row.pack(fill='x');row.columnconfigure(1,weight=1)
-    source=tk.StringVar(value=str(ROOT/'WHP.zip') if (ROOT/'WHP.zip').is_file() else '')
-    ttk.Label(row,text='Original WHP.zip').grid(row=0,column=0,padx=(0,8));ttk.Entry(row,textvariable=source).grid(row=0,column=1,sticky='ew')
+    default_source = next((ROOT / name for name in ('WHP.zip', 'whp_v2.zip') if (ROOT / name).is_file()), '')
+    source=tk.StringVar(value=str(default_source))
+    ttk.Label(row,text='Original WHP ZIP').grid(row=0,column=0,padx=(0,8));ttk.Entry(row,textvariable=source).grid(row=0,column=1,sticky='ew')
     def browse():
         value=filedialog.askopenfilename(filetypes=[('ZIP archives','*.zip')]);
         if value:source.set(value)
@@ -512,7 +544,7 @@ def gui():
         nonlocal running
         if running:return
         path=source.get().strip()
-        if not path:messagebox.showerror('Missing input','Select WHP.zip.');return
+        if not path:messagebox.showerror('Missing input','Select the original WHP ROM ZIP.');return
         include_backbit=backbit.get()
         include_darksoft=darksoft.get()
         include_neosd=neosd.get()
@@ -542,7 +574,7 @@ def gui():
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--apply',metavar='WHP.zip')
+    parser.add_argument('--apply', metavar='WHP_ZIP', help='Original WHP version A or B ZIP.')
     parser.add_argument('--backbit',action='store_true',help='Also export for BackBit Platinum MVS if the program fits.')
     parser.add_argument('--darksoft',action='store_true',help='Also export for Darksoft Neo Geo Multi from the compact kit.')
     parser.add_argument('--neosd',action='store_true',help='Also export the NeoSD C32 sprite compatibility build.')
@@ -553,5 +585,5 @@ if __name__=='__main__':
         except (OSError, ValueError) as exc:
             parser.exit(1,f'{exc}\n')
     elif args.backbit or args.darksoft or args.neosd:
-        parser.error('Export options require --apply WHP.zip; use the checkboxes in the graphical interface.')
+        parser.error('Export options require --apply WHP_ZIP. The graphical interface has export checkboxes.')
     else:gui()
