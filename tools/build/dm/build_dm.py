@@ -78,6 +78,15 @@ rasbin[WAVE-2-RASA:WAVE-RASA]=bytes.fromhex('4e75') if False else rasbin[WAVE-2-
 for o in range(0,0x20950c-0x20924e-6,2):        # tests de $300F (sens différent dans WHP) neutralisés, comme pour le panorama
     if rasbin[o:o+4]==bytes.fromhex('4a2e300f') and rasbin[o+4:o+6]==bytes.fromhex('6600'): rasbin[o+4:o+8]=bytes.fromhex('4e714e71')
 if len(refbin)&1: refbin+=b'\x00'
+floor_loop = slice(0x20941a - 0x20924e, 0x20948c - 0x20924e)
+floor_source = Path(__file__).resolve().parents[3] / 'src/asm/raster_floor.s'
+assert rasbin[floor_loop] == rd.B('wh2', 0x20941a, floor_loop.stop - floor_loop.start)
+subprocess.run(['m68k-linux-gnu-as', '-m68000', '-o', 'raster_floor.o', str(floor_source)], cwd='dm', check=True)
+subprocess.run(['m68k-linux-gnu-objcopy', '-O', 'binary', '-j', '.text',
+                'raster_floor.o', 'raster_floor.bin'], cwd='dm', check=True)
+floor_code = Path('dm/raster_floor.bin').read_bytes()
+assert len(floor_code) == floor_loop.stop - floor_loop.start, 'Unexpected raster floor code size'
+rasbin[floor_loop] = floor_code
 refbin+=bytes(rasbin)
 assert len(refbin)<=DATA-REFA,hex(len(refbin))
 open('dm/bcd2asc.bin','wb').write(rd.B('wh2',0xdeac,0xdee4-0xdeac))

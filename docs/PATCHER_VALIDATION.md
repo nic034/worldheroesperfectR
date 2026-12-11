@@ -8,6 +8,41 @@ The compact kit spaces the title routine's VRAM reads and writes and updates spr
 
 The timing build restored the title on NeoSD with firmware `1.06 R10 40`. The flare comparison in MAME 0.276 covered 256 matched AES frames. All pixel changes were confined to the flare. The current standard and C32 exports include both title fixes.
 
+## Combat performance
+
+The Death Match floor loop accumulates twice the camera step and masks off its fractional bits. The optimized loop produced the same position words for all 65,536 camera steps across all 79 computed lines. The TRAP #15 table retains its first entry and all target mappings and searches common combat calls earlier. The raster handler skips a floor write once the table is exhausted and can update the floor while the sprite sorter is working in RAM. The five compact Death Match banks use the same floor calculation and dispatch order.
+
+| File | SHA-256 |
+|---|---|
+| `WHPR_IPS.zip` | `f4fa665bc3234b6226acb71bd8ac68166a746309e512b9ddae2f6f72aa6874cd` |
+| `WHPR.neo` | `b23cb48899a6366735cb3e9d5e71d8633eb46c5e0f912d675bee91ef95a7d039` |
+| `WHPR_NeoSD_C32.neo` | `42973f8aeeda3902a8f3ff13eca9032636801e4eae5af11b79c6bd468edb1464` |
+
+### Measure combat cadence
+
+Run the probe with the patched MAME set, matching `neogeo.xml` and Neo Geo BIOS archives.
+
+```sh
+python tools/mame/test_combat_performance.py --rom OUT --bios-dir bios --output performance --jobs 4
+```
+
+The defaults cover 24 special-move routes across all 19 fighters on MVS, in NORMAL and on Exploding Spike (`0x17`) in Death Match. The fixture selects the fighters and arena. It then uses controller inputs and requires the expected move to enter a special state. Aerial Shark Kick uses its command-move state and attack ID. Use `--profile aes:unibios40` for AES, `--side 2` for the other controller, `--stage 19` for another Death Match arena or `--mirror` for two fighters executing the same move. `--max-missed 0` makes the probe fail when a replay misses any update.
+
+`cadence.csv` records the game's update marker, video IRQ acknowledgements and both hitstop timers separately for each active video frame. `results.json` reports the number of frames with zero updates, the observed special states and update timing in emulated 68000 cycles. The video timing in MAME at its nominal clock is about 59.186 Hz. A missed update means a video frame elapsed without the game's frame-service marker. The reported average is the rate of game updates. [Neo Geo display timing](https://wiki.neogeodev.org/index.php/Display_timing)
+
+| MVS special-move route | Misses on arena `0x17` | Misses on arena `0x19` |
+|---|---:|---:|
+| Kidd, Pirate Ship Blast | 3 → 2 | 6 → 3 |
+| Kidd, Shark Knuckle | 38 → 27 | 33 → 27 |
+| Zeus, Megaton Punch | 10 → 4 | 11 → 5 |
+| Son Gokuu, Rising Kick | 62 → 35 | 26 → 9 |
+
+Each pair uses 718 measured frames in MAME 0.276 with the Europe BIOS. The input sequence was held constant across both revisions. On AES with UniBIOS 4.0, Pirate Ship Blast went from 5 missed updates to 3 and Shark Knuckle from 65 to 59 on `0x17`. The heaviest scenes can still miss updates. Hardware cadence and video timing on the MiSTer core and physical Neo Geo remain open.
+
+The 48-route MVS comparison exercised a special move on all 19 fighters, including six Kidd moves. The 12,912 active Death Match frames per build went from 126 missed updates to 67 on Exploding Spike, with no route recording more misses. The 12,912 NORMAL frames per build showed zero missed updates. Both stock inputs generated matching contents in all six export files. MAME accepted both patched software sets. The version B startup replays passed the title, bank and mode transitions on AES and MVS.
+
+The eight arenas were replayed on both systems. The floor observer recorded zero writes sourced outside the table and zero VRAM address errors on resume in all 16 runs. Five runs passed the 8 px floor assertion, compared with one on the Continue kit. Other runs still showed brief floor offsets, with a measured maximum of 20 px. The standard AES and MVS exports and the C32 export returned to the next fight after a loss and Continue on Satellite Beam under MAME.
+
 ## Death Match Continue
 
 The character selector now shuts down the Death Match raster and restores program bank 0 before entering the native WHP selection routine. The previous kit triggered a native 68000 address error on `$10082001` when continuing from Satellite Beam. The corrected program returns to character selection and the next fight under MAME. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
@@ -85,7 +120,7 @@ Physical BackBit testing remains open. MAME exercises AES and MVS cartridge bank
 
 ### Reproduce the compact build and tests
 
-Use the original WHP and WH2 archives, the verified [9 MiB Zeus Saturn build](RELEASE_RESTORATION.md#zeus-saturn-and-mode-select-audio), GNU 68000 binutils and Capstone 5.0.7. The builder compares the source-generated DM banks with the verified 9 MiB reference before applying the compact layout.
+Run the reproduction with the source at the first compact release (`3fba95d6aa4425f7be8846f40912f336fb76740c`). Use the original WHP and WH2 archives, the verified [9 MiB Zeus Saturn build](RELEASE_RESTORATION.md#zeus-saturn-and-mode-select-audio), GNU 68000 binutils and Capstone 5.0.7. The builder compares the source-generated DM banks with the verified 9 MiB reference before applying the compact layout.
 
 ```sh
 python3 tools/build/compact_backbit.py WHP.zip wh2.zip zeus-out compact-out
@@ -138,7 +173,7 @@ To regenerate the overlay and package from the corresponding standard `WHPR.neo`
 python3 tools/build/neosd_c32.py OUT/WHPR.neo c32-build --kit patches/WHPR_IPS.zip
 ```
 
-This table identifies the first C32 kit. The [current fingerprints](#death-match-continue) identify the combined release. The [title-screen fix](#title-screen-fix) records the NeoSD title test.
+This table identifies the first C32 kit. The [current fingerprints](#combat-performance) identify the latest C32 release. The [title-screen fix](#title-screen-fix) records the NeoSD title test.
 
 ### MAME cold-boot software list
 

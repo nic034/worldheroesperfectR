@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Measure Neo Geo game updates against video frames in repeatable MAME fights."""
+
+import argparse
+import csv
+import hashlib
+import json
+import math
+import re
+import subprocess
+from concurrent.futures import ThreadPoolExecutor
+from itertools import product
+from pathlib import Path
+from statistics import median
+from typing import NamedTuple
+
+from hardware_bench import SCRIPTS, environment, execute
+from test_modes import COMPACT_STAGE_BANKS
+
+
+class Move(NamedTuple):
+    fighter: int
+    name: str
+    inputs: str
+    state: int
+    attack: int = 0
+
+
+# Directions use numpad notation with the fighter facing right.
+QCF_A = '2:4 3:4 6A:5'
+QCF_C = '2:4 3:4 6C:5'
+CHARGE_A = '4:70 6A:5'
+CHARGE_C = '4:70 6C:5'
+CASES = {
+    'dragon': Move(1, 'Leaping Foot Slice', QCF_C, 0x108),
+    'hanzou': Move(2, 'Dragon Wave', QCF_A, 0x100),
+    'muscle-power': Move(3, 'Muscle Bomber', CHARGE_C, 0x100),
+    'j-carn': Move(4, 'Charged punch', CHARGE_A, 0x100),
+    'janne': Move(5, 'Aura Bird', CHARGE_A, 0x100),
+    'rasputin': Move(6, 'Fireball', QCF_A, 0x100),
+    'fuuma': Move(7, 'Cyclone Slash', QCF_A, 0x100),
+    'brocken': Move(8, 'Rocket Punch', QCF_A, 0x100),
+    'shura': Move(9, 'Tiger Fang', CHARGE_A, 0x100),
+    'ryoko': Move(10, 'Bosatsu Sho', '2:4 1:4 4A:5', 0x100),
+    'kidd-ship': Move(11, 'Pirate Ship Blast', QCF_A, 0x10c),
+    'mudman': Move(12, 'Mud Attack', QCF_A, 0x100),
+    'erick': Move(13, 'Long Horn', CHARGE_A, 0x10c),
+    'j-maximum': Move(14, 'Shoulder Butt Crash', QCF_C, 0x100),
+    'jack': Move(15, 'Mixer Crush', QCF_A, 0x100),
+    'ryofu': Move(16, 'Sou Ran Bu', QCF_A, 0x10c),
+    'zeus': Move(17, 'Megaton Punch', QCF_A, 0x100),
+    'neo-dio': Move(18, 'Ground Saver', QCF_C, 0x104),
+    'gokuu': Move(19, 'Rising Kick', '6:4 2:4 3C:5', 0x100),
+    'kidd-knuckle': Move(11, 'Shark Knuckle', CHARGE_A, 0x100),
+    'kidd-spiral': Move(11, 'Spiral Kick', CHARGE_C, 0x108),
+    'kidd-upper': Move(11, 'Shark Upper', '2:70 8A:5', 0x104),
+    'kidd-hyper': Move(11, 'Hyper Dash Kick', '6:4 3:4 2:4 1:4 4C:5', 0x110),
+    'kidd-shark': Move(11, 'Aerial Shark Kick', '9:5 3CD:5', 0x8e, 0x0516),
+}
+PROFILES = ('aes:unibios40', 'neogeo:euro')
+VIDEO_RATE = 6_000_000 / (384 * 264)
+
+
+def read_run(path, move, mode, stage, frames):
+    with path.open(newline='', encoding='ascii') as stream:
+        rows = list(csv.DictReader(stream))
+    if len(rows) < frames * 0.8:
+        raise ValueError(f'only {len(rows)} active video frames captured')
+    frames_by_segment = {}
+    for row in rows:
+        group = frames_by_segment.setdefault(int(row['segment']), [])
+        group.append(int(row['frame']))
+        if mode == 'dm' and (row['stage'] != stage or
+                             int(row['bank']) != COMPACT_STAGE_BANKS[f'stage_{stage}']):
+            raise ValueError('unexpected Death Match stage or bank')
+        if mode == 'normal' and row['bank'] != '0':
+            raise ValueError('NORMAL should use the unbanked stage program')
+    for group in frames_by_segment.values():
+        if group != list(range(group[0], group[-1] + 1)):
+            raise ValueError('video frame trace contains a gap or duplicate')
+    special_frames = [row for row in rows if int(row['state'], 16) == move.state
+                      and (not move.attack or int(row['move'], 16) == move.attack)]
+    if not special_frames:
+        raise ValueError(f'{move.name} never reached state {move.state:#x}')
+    ticks = [int(row['updates']) for row in rows]
+    if any(value < 0 or value > 2 for value in ticks):
+        raise ValueError('invalid native combat update count')
+    offsets = sorted(int(row['update_offset_cycles']) for row in rows if int(row['updates']) == 1)
+    if not offsets or offsets[0] < 0:
+        raise ValueError('missing combat-update timing')
+    return {
+        'frames': len(rows), 'updates': sum(ticks), 'zero_update_frames': ticks.count(0),
+        'double_update_frames': ticks.count(2), 'average_updates_per_second': round(VIDEO_RATE * sum(ticks) / len(rows), 3),
+        'special_frames': len(special_frames), 'special_states': sorted({row['state'] for row in special_frames}),
+        'frames_without_video_irq_ack': sum(int(row['video_irqs']) == 0 for row in rows),
+        'hitstop_frames': sum(int(row['hitstop']) > 0 or int(row['opponent_hitstop']) > 0 for row in rows),
+        'zero_update_special_frames': sum(int(row['updates']) == 0 for row in special_frames),
+        'median_update_offset_cycles': int(median(offsets)),
+        'p95_update_offset_cycles': offsets[math.ceil(0.95 * len(offsets)) - 1],
+        'max_update_offset_cycles': offsets[-1],
+        'late_pc': [row['interrupted_pc'] for row in rows if int(row['updates']) == 0],
+    }
+
+
+def replay(args, job):
+    case, profile, mode, stage, side = job
+    move = CASES[case]
+    system, bios = profile.split(':', 1)
+    name = f'{system}-{mode}-{stage}-{case}-p{side}'
+    result = dict(case=case, fighter=move.fighter, move=move.name, profile=profile, mode=mode, stage=stage, side=side)
+    env = environment(dict(
+        DRIVE_SCRIPT=SCRIPTS/'combat_performance.lua', WHPR_STYLE='cadence', WHPR_MODE=mode, STAGE=stage,
+        WHPR_CHAR=move.fighter, WHPR_TARGET=move.fighter if args.mirror else 16, WHPR_SIDE=side,
+        WHPR_PERF_MIRROR=int(args.mirror), WHPR_PERF_DEFENSE=args.defense,
+        WHPR_FRAMES=args.frames, WHPR_PERF_SEQUENCE=move.inputs,
+        WHPR_PERF_PERIOD=max(80, 48+sum(int(token.split(':')[1]) for token in move.inputs.split())), REF='0',
+    ))
+    cmd = [args.mame, system, '-bios', bios, *(['-cart'] if system == 'aes' else []), 'whpdm',
+           '-rompath', f'{args.rom};{args.bios_dir}', '-hashpath', str(args.rom), '-noreadconfig', '-noautosave',
+           '-skip_gameinfo', '-video', 'none', '-sound', 'none', '-nothrottle', '-autoboot_delay', '0',
+           '-autoboot_script', str(SCRIPTS/'drive.lua'), '-seconds_to_run', str(115+args.frames//55)]
+    for attempt in (0, 60, 120):
+        path = args.output / f'{name}-{attempt}'
+        path.mkdir()
+        try:
+            code, error, log = execute(cmd, path, dict(env, OUT=str(path), WHPR_BOOT_OFFSET=str(attempt)), args.timeout)
+            fight = re.search(r'^FIGHT\s+', log, re.M)
+            if not fight and "Attempted to map non-existent port 'IN5'" in log:
+                continue
+            if code != 0 or error:
+                raise ValueError(error or f'MAME exited with {code}')
+            if not fight:
+                continue
+            if not re.search(r'^LOOP_RESULT\s+', log, re.M):
+                raise ValueError('fight did not reach the sampling deadline')
+            result.update(read_run(path / 'cadence.csv', move, mode, stage, args.frames))
+            if args.max_missed is not None and result['zero_update_frames'] > args.max_missed:
+                raise ValueError(f"{result['zero_update_frames']} missed updates exceed the limit of {args.max_missed}")
+            return dict(result, status='PASS', attempt=attempt, log=path.name)
+        except (OSError, ValueError) as exc:
+            return dict(result, status='FAIL', error=str(exc), log=path.name)
+    return dict(result, status='FAIL', error='fight did not start in three boot attempts')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for option in ('rom', 'bios-dir', 'output'):
+        parser.add_argument(f'--{option}', type=lambda value: Path(value).resolve(), required=True)
+    parser.add_argument('--mame', default='mame')
+    parser.add_argument('--case', action='append', choices=CASES)
+    parser.add_argument('--profile', action='append', choices=PROFILES)
+    parser.add_argument('--mode', action='append', choices=('normal', 'dm'))
+    parser.add_argument('--stage', action='append', choices=tuple(key[6:] for key in COMPACT_STAGE_BANKS))
+    parser.add_argument('--side', action='append', type=int, choices=(1, 2))
+    parser.add_argument('--frames', type=int, default=540)
+    parser.add_argument('--jobs', type=int, default=2)
+    parser.add_argument('--timeout', type=float, default=140)
+    parser.add_argument('--mirror', action='store_true', help='Both fighters execute the move')
+    parser.add_argument('--defense', choices=('guard', 'neutral'), default='guard')
+    parser.add_argument('--max-missed', type=int, help='Fail a replay above this number of video frames with no update')
+    args = parser.parse_args()
+    if not 240 <= args.frames <= 2400 or not 1 <= args.jobs <= 8 or not 0 < args.timeout < 500:
+        parser.error('expected 240–2400 frames, 1–8 jobs and a positive timeout below 500 seconds')
+    if args.max_missed is not None and args.max_missed < 0:
+        parser.error('--max-missed must be nonnegative')
+    if not all((args.rom / name).is_file() for name in ('whpdm.zip', 'neogeo.xml')) or not args.bios_dir.is_dir():
+        parser.error('supply the patched whpdm.zip, neogeo.xml and a BIOS folder')
+    mame_version = subprocess.check_output([args.mame, '-version'], timeout=30, text=True).strip()
+    args.output.mkdir(parents=True, exist_ok=False)
+    jobs = [(case, profile, mode, stage, side)
+            for case, profile, mode, side in product(args.case or CASES, args.profile or ['neogeo:euro'],
+                                                      args.mode or ['normal', 'dm'], args.side or [1])
+            for stage in (['00'] if mode == 'normal' else args.stage or ['17'])]
+    report = dict(mame_version=mame_version, rom_sha256=hashlib.sha256((args.rom / 'whpdm.zip').read_bytes()).hexdigest(),
+                  target_video_hz=round(VIDEO_RATE, 6), mirror=args.mirror, defense=args.defense, results=[])
+    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        for result in pool.map(lambda job: replay(args, job), jobs):
+            report['results'].append(result)
+            details = (f"{result['zero_update_frames']}/{result['frames']} missed updates, "
+                       f"states {','.join(result['special_states'])}" if result['status'] == 'PASS' else result['error'])
+            print(f"{result['status']} {result['profile']} {result['mode']}/{result['stage']} "
+                  f"{result['case']} P{result['side']}  {details}", flush=True)
+    (args.output / 'results.json').write_text(json.dumps(report, indent=2)+'\n', encoding='utf-8')
+    return int(any(row['status'] != 'PASS' for row in report['results']))
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

@@ -249,6 +249,8 @@ def make_neosd_c32(path, result, ordered, bundle, metadata):
         require(expected == TITLE_FIX_C32_SHA256, 'Incorrect NeoSD C32 hash for the title fix.')
     elif metadata.get('neo_sha256') == CONTINUE_NEO_SHA256:
         require(expected == CONTINUE_C32_SHA256, 'Incorrect NeoSD C32 hash for the Continue fix.')
+    elif metadata.get('neo_sha256') == COMBAT_NEO_SHA256:
+        require(expected == COMBAT_C32_SHA256, 'Incorrect NeoSD C32 hash for the combat timing update.')
     return make_neo(path, patched, ordered, expected)
 
 
@@ -363,6 +365,9 @@ CONTINUE_P1 = (2097152, '7a0e4874', '78905447cb5de499d8d385c1039208c631051b86')
 CONTINUE_P2 = (6291456, 'f07e6b8a', 'a3c9a70e438b7553f881e98cbffa66429c3b0389')
 CONTINUE_NEO_SHA256 = '93e1d772a8ddf03d25a1cca3b925f0199113c44f7a7859823ae5644fed1ae060'
 CONTINUE_C32_SHA256 = 'df2cc637e6c2efa7060f2984e654279be0d4e1ec440bdff07413af9e49533d0d'
+COMBAT_P2 = (6291456, '5ac9668a', '698922d392894313cdfceaee40f8a602b6f2eb58')
+COMBAT_NEO_SHA256 = 'b23cb48899a6366735cb3e9d5e71d8633eb46c5e0f912d675bee91ef95a7d039'
+COMBAT_C32_SHA256 = '42973f8aeeda3902a8f3ff13eca9032636801e4eae5af11b79c6bd468edb1464'
 COMPACT_RELEASES = {
     (COMPACT_P1, (6291456, '48fc34f7', 'ad6fef4f2b883e266844a44573edaaa097049f27')):
         '8709c0d43a9f5df62a9591806870e094355f989fb1b85948da18e0556e0beeb8',
@@ -372,6 +377,7 @@ COMPACT_RELEASES = {
         'ccdf8dc6a7bc97bcb2646d74c0e4e70a9d3b16ebff330becd7f8e30b0eaa4642',
     (TITLE_FIX_P1, TITLE_FIX_P2): TITLE_FIX_NEO_SHA256,
     (CONTINUE_P1, CONTINUE_P2): CONTINUE_NEO_SHA256,
+    (CONTINUE_P1, COMBAT_P2): COMBAT_NEO_SHA256,
 }
 RELEASE_P1_IPS = bytes.fromhex('5041544348010c000001b9010c0100014e010c02000104010c040001de010c050001d704d7de00013904d7df00011004d7e000011004d7e100010004d7e200018804d7e30001fd04d7e500010c04d7e600016304d7e700010004d7e800010404d7e900016304d7ea00013c04d7eb00011004d7ec00016304d7ed00010004d7ee00017504d7ef00014e07945200010c07948200010c0794b200010c0794e400010c0829160001090a93be0001040af8e100010c0c4d0e0001050d5e5c00011a454f46')
 
@@ -405,9 +411,10 @@ def enforce_release(pack, result, xml, metadata, report):
         CONTINUE_P1: 'Death Match Continue fix',
     }
     if final_p1 in compact_revisions:
-        neo_hash = COMPACT_RELEASES.get((final_p1, identity(result['whpr-p2.p2'])))
+        p2 = identity(result['whpr-p2.p2'])
+        neo_hash = COMPACT_RELEASES.get((final_p1, p2))
         require(neo_hash is not None, 'Compact P2 verification failed')
-        revision = compact_revisions[final_p1]
+        revision = 'Death Match cadence update' if p2 == COMBAT_P2 else compact_revisions[final_p1]
     elif identity(result['whpr-p1.p1']) == NEOSD_TEST_P1:
         p2 = identity(result['whpr-p2.p2'])
         if p2 == ZEUS_SATURN_P2:

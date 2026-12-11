@@ -1,5 +1,5 @@
 -- Two-player frame-data diagnostic. The fixture changes selection only, not physics/life/stun.
-return function(h)
+return function(h, controller)
  local m=h.mem;local cpu=h.cpu;local taps={};_G.looptaps=taps
  local attacker = tonumber(os.getenv('WHPR_SIDE') or '1')
  assert(attacker == 1 or attacker == 2, 'WHPR_SIDE must be 1 or 2')
@@ -128,6 +128,10 @@ return function(h)
  for _, key in ipairs({'Left','Right','Up','Down','A','B','C','D'}) do
   set(j1, 1, key, false)
   set(j2, 2, key, false)
+ end
+ if controller then
+  controller(t, set, j1, j2, right)
+  return
  end
  if special then
   local direction = right and 'Right' or 'Left'

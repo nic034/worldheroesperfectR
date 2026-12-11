@@ -21,17 +21,14 @@
         .equ    GETUP,0x105f0e          | état WHP de relevé (essai)
         .section .b2,"ax"
 | table du répartiteur TRAP #15 (adresse fixe 0x2F8800 dans toutes les banques DM) : cible WHP -> routine DM
-tbl:    .long   0xec60,B2_V1, 0xebe8,B2_V2, 0xf334,B2_H2L, 0xef9c,B2_H1L, 0xf3ec,B2_POSR
-        .long   0x17c0a,B2_OBJ, 0x1d33e,B2_TITLE, TH_LIFE,B2_LIFE, TH_DMG,B2_DMG
-        .long   TH_TICK,B2_TICK, TH_TINIT,B2_TINIT, 0xd1c2,B2_AFTPAL, TH_BARS,B2_BARS
-        .long   0x5c4a2,B2_RE, 0x4d2c4,LIFEA, 0x9caa,B2_VBL
+| Garder 0xec60 en tête pour la signature de rirq, puis placer les appels de combat fréquents.
+tbl:    .long   0xec60,B2_V1, 0x16078,B2_MOTION, 0x9caa,B2_VBL, 0x1ae4c,dm_no_fast_forward
+        .long   0x17c0a,B2_OBJ, TH_TICK,B2_TICK, 0x4d130,B2_REFR, TH_BARS,B2_BARS
+        .long   TH_LIFE,B2_LIFE, TH_DMG,B2_DMG, 0xf3ec,B2_POSR, 0xebe8,B2_V2
+        .long   0xf334,B2_H2L, 0xef9c,B2_H1L, 0x1d33e,B2_TITLE, TH_TINIT,B2_TINIT
+        .long   0xd1c2,B2_AFTPAL, 0x5c4a2,B2_RE, 0x4d2c4,LIFEA
         .long   0xf4ca,B2_LAYI, HRF,B2_INTRO, 0x120e0,B2_RES, THBON,B2_BON, THCIN,B2_CIN
-        .long   0x16078,B2_MOTION
-        .long   0x4d9cc,B2_NOFL
-        .long   0x10efc,B2_STGMUS
-        .long   0x4d130,B2_REFR
-        .long   0x14664,B2_RESULTS_EXIT
-        .long   0x1ae4c,dm_no_fast_forward
+        .long   0x4d9cc,B2_NOFL, 0x10efc,B2_STGMUS, 0x14664,B2_RESULTS_EXIT
         .long   0,0
         .org    0xe0
 | points d'entrée à adresse fixe (utilisés par le code WH2 relogé de l'arbitre)
@@ -1331,13 +1328,14 @@ sndtab: .incbin "sndtab.bin"
 | pointeur avance : la ligne garde le X de la dernière ligne écrite (mesuré : de 2 à 82 pixels d'écart sur une
 | série de lignes sautées) et la première ligne libre suivante reprend la bonne valeur.
 | Lignes du VBL : X et Y de départ de la couche à la place de la table (voir 6: ci-dessous).
-rinst:  move.w  0x10ea8a,%d1            | adresse VRAM écrite par WH2 0x2092C2 dans le code RAM d'origine
+        .equ    FLOOR_TABLE_END,0x108600+80*2
+rinst:  move.w  0x6a8a(%a6),%d1         | adresse VRAM écrite par WH2 0x2092C2 dans le code RAM d'origine
         lea     rirq(%pc),%a0
-        lea     0x10ea80,%a1
-        move.w  #(rend-rirq)/2-1,%d0
+        lea     0x6a80(%a6),%a1
+        moveq   #(rend-rirq)/2-1,%d0
 1:      move.w  (%a0)+,(%a1)+
         dbra    %d0,1b
-        move.w  %d1,0x10ea80+(radr-rirq)
+        move.w  %d1,0x6a80+(radr-rirq)(%a6)
         rts
 rirq:   move.w  #2,0x3c000c             | acquittement (WH2)
         movem.l %d0/%a0,-(%sp)
@@ -1349,14 +1347,17 @@ rirq:   move.w  #2,0x3c000c             | acquittement (WH2)
         bne.s   7f                      | routine VRAM de WHP en cours : B2_RSLOW si la plage est connue
         cmpi.w  #0xf800,0x3c0006        | compteur de lignes (bits 15-7) : 0x1F0-0x1FF = VBL
         bcc.s   6f
-        movem.l (%sp)+,%d0/%a0
+        move.l  %usp,%a0
+        cmpa.l  #FLOOR_TABLE_END,%a0   | si le VBL tarde, le timer peut dépasser la dernière ligne
+        bcc.s   .Lraster_restore
         .word   0x33fc                  | move.w #adr,0x3c0000
 radr:   .word   0x8432
         .long   0x3c0000
-        move.l  %usp,%a6
-        move.w  (%a6)+,0x3c0002
-        move.l  %a6,%usp
-        lea     0x108000,%a6
+        move.w  (%a0)+,0x3c0002
+.Lraster_consume:
+        move.l  %a0,%usp
+.Lraster_restore:
+        movem.l (%sp)+,%d0/%a0
         rte
 6:      move.w  radr(%pc),%d0           | VBL : X et Y de départ de la couche (B2_POS, a5 = a6+4) à la place de la
         move.w  %d0,0x3c0000            | table : si B2_VBL doit sauter B2_POS, le haut de l'image garde le X de
@@ -1365,13 +1366,13 @@ radr:   .word   0x8432
         move.w  %d0,0x3c0000
         move.w  0x108226,0x3c0002
 rskip:
-9:      movem.l (%sp)+,%d0/%a0          | ligne sautée ou VBL : entrée consommée
-        move.l  %usp,%a6
-        addq.l  #2,%a6
-        move.l  %a6,%usp
-        lea     0x108000,%a6
-        rte
-7:      cmpi.w  #0xec60,0x2f8802        | banque DM en place (1re entrée de tbl) : sinon pas de saut en ROM
+9:      move.l  %usp,%a0               | ligne sautée ou VBL : entrée consommée
+        addq.l  #2,%a0
+        bra.s   .Lraster_consume
+7:      move.l  %usp,%a0
+        cmpa.l  #FLOOR_TABLE_END,%a0   | protège aussi les chemins SCB1 et SCB3
+        bcc.s   .Lraster_restore
+        cmpi.w  #0xec60,0x2f8802        | banque DM en place (1re entrée de tbl) : sinon pas de saut en ROM
         bne.s   9b
         .word   0x4ef9                  | jmp B2_RSLOW (absolu long : taille fixe pour le test de longueur ci-dessous)
         .long   B2_RSLOW
@@ -1409,7 +1410,7 @@ B2_RSLOW:
         bcc.s   9f
         cmpi.w  #0xf800,0x3c0006        | lignes du VBL : inchangé
         bcc.s   9f
-        move.w  0x10ea80+(radr-rirq),0x3c0000   | ligne du sol (comme rirq)
+        move.w  0x6a80+(radr-rirq)(%a6),0x3c0000   | ligne du sol (comme rirq)
         move.l  %usp,%a0
 B2_RSLOW_WRITE:
         move.w  (%a0)+,0x3c0002
@@ -1518,7 +1519,7 @@ rsaddr: swap    %d1
 .Lrslow_apply:
         cmpi.w  #0xf800,0x3c0006        | aucune restauration pendant le VBL
         bcc.s   .Lrslow_skip
-        move.w  0x10ea80+(radr-rirq),0x3c0000
+        move.w  0x6a80+(radr-rirq)(%a6),0x3c0000
         move.l  %usp,%a0
         move.w  (%a0)+,0x3c0002
         move.l  %a0,%usp
@@ -1528,6 +1529,7 @@ rsaddr: swap    %d1
 1:      movem.l (%sp)+,%d0/%a0
         rte
 .Lrslow_return:
+        bmi.s   .Lrslow_ram_sort        | comparaison précédente négative : PC inférieur à 0xC39A
         cmpi.l  #0xfa14-0xc39a,%d0
         beq.s   1f
         .if     RASTER_COMPRESSED
@@ -1535,6 +1537,10 @@ rsaddr: swap    %d1
         .endif
 .Lrslow_skip:
         jmp     0x10ea80+(rskip-rirq)
+.Lrslow_ram_sort:
+        subi.w  #0x99de-0xc39a,%d0
+        cmpi.w  #0x9a68-0x99de,%d0      | tri des listes de sprites en RAM, avant la pose de l'adresse VRAM
+        bcc.s   .Lrslow_skip
 1:      moveq   #-2,%d0
         bra.s   .Lrslow_apply
         .if     RASTER_COMPRESSED

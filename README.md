@@ -50,7 +50,7 @@ mame neogeo -bios euro whpdm -hashpath OUT -rompath "OUT;bios"
 
 ### NeoSD
 
-Build a fresh `WHPR_NeoSD_C32.neo` with the current IPS kit. The GUI selects **Include NeoSD C32 export (sprite tile compatibility)** by default. Flash the generated `.neo` from the cartridge menu. [Release checksums and test coverage](docs/PATCHER_VALIDATION.md#death-match-continue)
+Build a fresh `WHPR_NeoSD_C32.neo` with the current IPS kit. The GUI selects **Include NeoSD C32 export (sprite tile compatibility)** by default. Flash the generated `.neo` from the cartridge menu. [Release checksums and test coverage](docs/PATCHER_VALIDATION.md#combat-performance)
 
 ### Geolith / MiSTer
 
@@ -76,6 +76,7 @@ python3 tools/build/export_rom.py build-stage/whpdm.zip build-stage/neogeo.xml n
 
 - [ROM architecture and memory map](docs/ARCHITECTURE.md)
 - [Patcher, export and release validation](docs/PATCHER_VALIDATION.md)
+- [Combat cadence and slowdown benchmark](docs/PATCHER_VALIDATION.md#combat-performance)
 - [Startup, title and menu tests](docs/STARTUP_LOGO_VALIDATION.md)
 - [Hardware compatibility bench](docs/HARDWARE_BENCH.md) and [field procedure](docs/HARDWARE_FIELD_TEST.md)
 - [Gameplay reports and open work](docs/SUITE.md)

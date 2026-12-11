@@ -93,15 +93,16 @@ def raster_pc_in_release(archive):
         raise ValueError("taille P2 invalide")
     program = bytearray(len(raw))
     program[::2], program[1::2] = raw[1::2], raw[::2]
-    # MOVE.L floor pointer to REG_VRAMADDR, MOVE USP,A0, MOVE.W (A0)+
-    # to REG_VRAMRW, MOVE A0,USP. The write begins 12 bytes into the sequence.
-    sequence = bytes.fromhex("33f90010eaae003c00004e6833d8003c00024e600440005a651e0440")
+    # MOVE.W from the RAM raster handler to REG_VRAMADDR, MOVE USP,A0,
+    # then write (A0)+ to REG_VRAMRW. Older builds use an absolute source.
+    sequence = re.compile(b"(?:\x33\xf9\x00\x10\xea[\x80-\xfe]|\x33\xee\x6a[\x80-\xfe])" +
+                          bytes.fromhex("003c00004e68") + b"(?P<write>\x33\xd8)" +
+                          bytes.fromhex("003c00024e600440005a651e0440"))
     candidates = set()
     for bank in range(0, len(program), 0x100000):
-        cursor = bank + 0xf8800
-        while (match := program.find(sequence, cursor, bank + 0xfa000)) >= 0:
-            candidates.add(0x200000 + match - bank + 12)
-            cursor = match + 2
+        for match in sequence.finditer(program, bank + 0xf8800, bank + 0xfa000):
+            if match.start() % 2 == 0:
+                candidates.add(0x200000 + match.start("write") - bank)
     if len(candidates) != 1:
         raise ValueError("signature B2_RSLOW_WRITE absente ou ambiguë")
     return candidates.pop()

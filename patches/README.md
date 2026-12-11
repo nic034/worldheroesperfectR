@@ -18,7 +18,7 @@ python WHPR_Patcher.py --apply "/path/to/WHP.zip"
 python WHPR_Patcher.py --apply "/path/to/whp_v2.zip"
 ```
 
-The kit includes the title-screen VRAM timing fix, the restored flare on the R and the Death Match Continue fix. [Validation results](../docs/PATCHER_VALIDATION.md#death-match-continue)
+The kit includes the NeoSD title fixes, the Death Match Continue fix and the Death Match combat timing update. [Release fingerprints and performance results](../docs/PATCHER_VALIDATION.md#combat-performance)
 
 | Target | File and installation |
 |---|---|
