@@ -2,22 +2,20 @@
 
 Use [WHPR_IPS.zip](WHPR_IPS.zip) with your original WHP ZIP. The kit contains both IPS stages, their manifest, the Python patcher, the MAME software list and a short installation guide.
 
-| Input version | Original ROM archive |
-|---|---|
-| A | Legacy dump, for example `WHP.zip` |
-| B | MAME dump with the normalized C1–C6 sprite ROMs, for example `whp_v2.zip` |
-
-The patcher detects the version by the ROM contents and logs it after verification. Both versions produce the same WHP R data.
+## Install
 
 1. Install Python 3.9 or later with Tkinter for the graphical patcher.
 2. Keep `WHPR_IPS.zip` in a writable folder. Extract `WHPR_Patcher.py` from it to the same folder.
 3. Open `WHPR_Patcher.py`, use **Browse** to select your original WHP ZIP, and click **PATCH & VERIFY ROM**.
 4. After **PASS**, open `OUT` next to the script. It contains `whpdm.zip`, `neogeo.xml`, `WHPR.neo` and the selected optional exports. The GUI selects the NeoSD C32 export by default when the kit supports it.
 
-The terminal command builds the standard outputs. Add `--neosd` to also export NeoSD C32.
+For the command line, choose the example that matches your input file. Add `--neosd` to also export NeoSD C32.
 
 ```sh
-python WHPR_Patcher.py --apply /path/to/WHP.zip
+# Version A
+python WHPR_Patcher.py --apply "/path/to/WHP.zip"
+# Version B
+python WHPR_Patcher.py --apply "/path/to/whp_v2.zip"
 ```
 
 The kit includes the title-screen VRAM timing fix, the restored flare on the R and the Death Match Continue fix. [Validation results](../docs/PATCHER_VALIDATION.md#death-match-continue)
@@ -28,6 +26,42 @@ The kit includes the title-screen VRAM timing fix, the restored flare on the R a
 | NeoSD / NeoSD Pro | Keep **Include NeoSD C32 export (sprite tile compatibility)** checked, then copy `WHPR_NeoSD_C32.neo` to the root of the FAT32 microSD card. Flash that file from the menu. [Terraonion manual](https://shop.terraonion.com/media/public/shop/products/manuals/NeoSD_PRO_AES_Manual.pdf#page=2) |
 | Darksoft MultiAES and MultiMVS | Enable Darksoft export, then copy the `whpr` folder from `WHPR_Darksoft.zip` to `games/` on the microSD card. [Darksoft guide](https://www.arcade-projects.com/threads/how-to-convert-files-to-work-with-neogeo-multi.24393/) |
 | BackBit Platinum MVS | Enable BackBit export, then extract the six files from `WHPR_BackBit.zip` to a game folder on the microSD card. [BackBit product specifications](https://store.backbit.io/product/backbit-platinum-mvs/) |
+
+## Supported WHP inputs
+
+Version A is the legacy dump tested as `WHP.zip`. Version B matches MAME's original World Heroes Perfect `whp` set and was tested as `whp_v2.zip`. The patcher accepts renamed ZIPs and detects the version from the six C-ROM checksums. Its log shows `WHP source version A verified.` or `WHP source version B verified.` after the base stage.
+
+The table lists the 14 uncompressed ROMs in each tested archive. P1, S1, M1, V1–V3, C7 and C8 are identical between the two dumps. The shared P1 SHA-1 is `83d122fddf17d4774353abf4a0655f3939f7b752`. [MAME Neo Geo software list](https://github.com/mamedev/mame/blob/master/hash/neogeo.xml)
+
+| ROM | Version A member | A size | A CRC-32 | Version B member | B size | B CRC-32 |
+|---|---|---:|---|---|---:|---|
+| P1 | `090-p1.rom` | 2 MiB | `afaa4702` | `090-p1.p1` | 2 MiB | `afaa4702` |
+| S1 | `090-s1.rom` | 128 KiB | `174a880f` | `090-s1.s1` | 128 KiB | `174a880f` |
+| M1 | `090-m1.rom` | 128 KiB | `28065668` | `090-m1.m1` | 128 KiB | `28065668` |
+| V1 | `090-v1.rom` | 2 MiB | `30cf2709` | `090-v1.v1` | 2 MiB | `30cf2709` |
+| V2 | `090-v2.rom` | 2 MiB | `b6527edd` | `064-v2.v2` | 2 MiB | `b6527edd` |
+| V3 | `090-v3.rom` | 2 MiB | `1908a7ce` | `090-v3.v3` | 2 MiB | `1908a7ce` |
+| C1 | `090-c1.rom` | 4 MiB | `aecd5bb1` | `090-c1.c1` | 4 MiB | `cd30ed9b` |
+| C2 | `090-c2.rom` | 4 MiB | `7566ffc0` | `090-c2.c2` | 4 MiB | `10eed5ee` |
+| C3 | `090-c3.rom` | 4 MiB | `52ac82aa` | `064-c3.c3` | 2 MiB | `436d1b31` |
+| C4 | `090-c4.rom` | 4 MiB | `e55832d1` | `064-c4.c4` | 2 MiB | `f9c8dd26` |
+| C5 | `090-c5.rom` | 4 MiB | `b3b49535` | `064-c5.c5` | 2 MiB | `8e34a9f4` |
+| C6 | `090-c6.rom` | 4 MiB | `360f3799` | `064-c6.c6` | 2 MiB | `a43e4766` |
+| C7 | `090-c7.rom` | 2 MiB | `59d97215` | `064-c7.c7` | 2 MiB | `59d97215` |
+| C8 | `090-c8.rom` | 2 MiB | `fc092367` | `064-c8.c8` | 2 MiB | `fc092367` |
+
+The base stage converts version A's C1–C6 to the MAME layout. For version B it verifies the six ROMs directly by size, CRC-32 and SHA-1. Both paths feed identical base data into the final IPS stage and produce the same output contents for the same export options. [Validation results](../docs/PATCHER_VALIDATION.md#death-match-continue)
+
+### MAME audit of the original set
+
+To audit version B in MAME 0.276, place a copy named `whp.zip` in `stock` and your `neogeo.zip` BIOS in `bios`.
+
+```sh
+mame -listroms whp
+mame -rompath "stock;bios" -verifyroms whp
+```
+
+Version B returns `romset whp [neogeo] is good`. With version A, this stock audit reports the six MAME C-ROMs as missing. To audit the patched output from either source, use `-verifysoftware neogeo` with the generated `neogeo.xml`. [MAME command-line reference](https://docs.mamedev.org/commandline/commandline-all.html) · [WHP R audit and launch commands](../README.md#mame)
 
 ## Flash cartridge exports
 
@@ -71,7 +105,7 @@ in PowerShell and compare the results with `SHA256SUMS`.
 | Message | What to check |
 |---|---|
 | `WHPR_IPS.zip not found beside the script` | Place the complete kit next to the script under that filename. |
-| `Incomplete or unsupported WHP C-ROM set` | Use a complete original version A or B archive. |
+| `Incomplete or unsupported WHP C-ROM set` | Match all six C-ROMs to the same version in the [CRC-32 table](#supported-whp-inputs). |
 | `expected one source CRC` | Check that the selected archive contains one copy of each required source ROM. |
 | `IPS bundle integrity failure` | Download the kit again and compare its SHA-256 with the release checksums. |
 | `OUT already contains a release file` | Move the previous `OUT` folder before applying the kit again. |

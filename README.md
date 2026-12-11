@@ -19,6 +19,17 @@ A Neo Geo AES and MVS mod for World Heroes Perfect, featuring eight World Heroes
 
 The kit fixes returning to character selection after a Death Match loss and Continue. It restores the normal program bank and disables the Death Match raster before the selection opens. [Validation](docs/PATCHER_VALIDATION.md#death-match-continue)
 
+### Supported WHP inputs
+
+| Version | Tested source archive | C1 CRC-32 | MAME 0.276 stock audit |
+|---|---|---|---|
+| A | `WHP.zip` (legacy dump) | `aecd5bb1` | Reports the six MAME C-ROMs missing |
+| B | `whp_v2.zip` (MAME `whp` set) | `cd30ed9b` | Passes as `whp.zip` |
+
+Each archive contains 14 ROMs. The two dumps share the 2 MiB P1 program (CRC-32 `afaa4702`) and differ in C1–C6. The patcher detects the version by the ROM contents and produces the same WHP R exports for either input. [Complete size and CRC-32 table](patches/README.md#supported-whp-inputs) · [Stock MAME audit](patches/README.md#mame-audit-of-the-original-set)
+
+### Output files
+
 | Platform | Output |
 |---|---|
 | MAME AES / MVS | `whpdm.zip` and `neogeo.xml` |
@@ -29,12 +40,12 @@ The kit fixes returning to character selection after a Death Match loss and Cont
 
 ### MAME
 
-Keep the generated `whpdm.zip` and `neogeo.xml` together in `OUT` and supply your own BIOS archives in `bios`.
+Keep the generated `whpdm.zip` and `neogeo.xml` together in `OUT` and supply your own BIOS archives in `bios`. The patched software-list entry is `whpdm`. The commands below were verified with MAME 0.276 on AES with UniBIOS 4.0 and on MVS with the Europe BIOS.
 
 ```sh
-mame -hashpath OUT -rompath 'OUT;bios' -verifysoftware neogeo
-mame aes -bios unibios40 -cart whpdm -hashpath OUT -rompath 'OUT;bios'
-mame neogeo -bios euro whpdm -hashpath OUT -rompath 'OUT;bios'
+mame -hashpath OUT -rompath "OUT;bios" -verifysoftware neogeo
+mame aes -bios unibios40 -cart whpdm -hashpath OUT -rompath "OUT;bios"
+mame neogeo -bios euro whpdm -hashpath OUT -rompath "OUT;bios"
 ```
 
 ### NeoSD
