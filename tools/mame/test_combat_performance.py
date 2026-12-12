@@ -93,12 +93,70 @@ def read_run(path, move, mode, stage, frames):
         'double_update_frames': ticks.count(2), 'average_updates_per_second': round(VIDEO_RATE * sum(ticks) / len(rows), 3),
         'special_frames': len(special_frames), 'special_states': sorted({row['state'] for row in special_frames}),
         'frames_without_video_irq_ack': sum(int(row['video_irqs']) == 0 for row in rows),
+        'misses_in_vblank_wait': sum(row['updates'] == '0' and row['interrupted_pc'] in ('eaca', 'eace')
+                                     for row in rows),
         'hitstop_frames': sum(int(row['hitstop']) > 0 or int(row['opponent_hitstop']) > 0 for row in rows),
         'zero_update_special_frames': sum(int(row['updates']) == 0 for row in special_frames),
         'median_update_offset_cycles': int(median(offsets)),
         'p95_update_offset_cycles': offsets[math.ceil(0.95 * len(offsets)) - 1],
         'max_update_offset_cycles': offsets[-1],
         'late_pc': [row['interrupted_pc'] for row in rows if int(row['updates']) == 0],
+    }
+
+
+def read_satellite_audio(path):
+    with path.open(newline='', encoding='ascii') as stream:
+        rows = list(csv.DictReader(stream))
+    bus = {kind: [(float(row['time']), int(row['value'], 16)) for row in rows if row['event'] == kind]
+           for kind in ('send', 'latch', 'reply')}
+    sent = [value for _, value in bus['send']]
+    if not any(sent[i:i + 3] == [0xfc, 0x04, 0x50] for i in range(len(sent))):
+        raise ValueError('Satellite Beam music command was not sent')
+    if any([value for _, value in bus[kind]] != sent for kind in ('latch', 'reply')):
+        raise ValueError('68000 sound writes differ from Z80 latch reads or replies')
+    reply_delays = [reply - send for (send, _), (reply, _) in zip(bus['send'], bus['reply'])]
+    if any(not send <= latch <= reply for (send, _), (latch, _), (reply, _) in
+           zip(bus['send'], bus['latch'], bus['reply'])):
+        raise ValueError('Satellite Beam sound bus events are out of order')
+
+    effects = {0xaa: (0x383d, 0x3855), 0xa3: (0x67ba, 0x67c3)}
+    decoded = {cue: 0 for cue in effects}
+    starts = {cue: [] for cue in effects}
+    registers = {}
+    cue, time = None, 0.0
+    for row in rows:
+        value = int(row['value'], 16)
+        when = float(row['time'])
+        if row['event'] == 'dispatch':
+            cue, time = value, when
+            if cue in decoded:
+                decoded[cue] += 1
+        elif row['event'] == 'adpcm_a':
+            register = int(row['register'], 16)
+            registers[register] = value
+            if register != 0 or value & 0x80 or cue not in effects or not 0 <= when - time <= 0.002:
+                continue
+            for channel in range(6):
+                if not value & (1 << channel):
+                    continue
+                sample = tuple(registers.get(base + 8 + channel, -256) * 256 +
+                               registers.get(base + channel, -1) for base in (0x10, 0x20))
+                if sample == effects[cue]:
+                    starts[cue].append((when, channel + 1))
+    for cue in effects:
+        if decoded[cue] < 2 or len(starts[cue]) < 2:
+            raise ValueError(f'Satellite Beam replay did not exercise sample {cue:02x}')
+    if len(starts[0xaa]) != decoded[0xaa]:
+        raise ValueError('Satellite Beam lost an AA sample start after the Z80 decoded it')
+    return {
+        'commands': len(sent),
+        'longest_reply_us': round(max(reply_delays) * 1_000_000, 1),
+        'effects': {
+            f'{cue:02x}': {
+                'decoded': decoded[cue], 'key_ons': len(starts[cue]),
+                'channels': sorted({channel for _, channel in starts[cue]}),
+            } for cue in effects
+        },
     }
 
 
@@ -112,6 +170,7 @@ def replay(args, job):
         DRIVE_SCRIPT=SCRIPTS/'combat_performance.lua', WHPR_STYLE='cadence', WHPR_MODE=mode, STAGE=stage,
         WHPR_CHAR=move.fighter, WHPR_TARGET=move.fighter if args.mirror else 16, WHPR_SIDE=side,
         WHPR_PERF_MIRROR=int(args.mirror), WHPR_PERF_DEFENSE=args.defense,
+        WHPR_SATELLITE_AUDIO=int(args.satellite_audio),
         WHPR_FRAMES=args.frames, WHPR_PERF_SEQUENCE=move.inputs,
         WHPR_PERF_PERIOD=max(80, 48+sum(int(token.split(':')[1]) for token in move.inputs.split())), REF='0',
     ))
@@ -134,6 +193,8 @@ def replay(args, job):
             if not re.search(r'^LOOP_RESULT\s+', log, re.M):
                 raise ValueError('fight did not reach the sampling deadline')
             result.update(read_run(path / 'cadence.csv', move, mode, stage, args.frames))
+            if args.satellite_audio:
+                result['satellite_audio'] = read_satellite_audio(path / 'satellite-audio.csv')
             if args.max_missed is not None and result['zero_update_frames'] > args.max_missed:
                 raise ValueError(f"{result['zero_update_frames']} missed updates exceed the limit of {args.max_missed}")
             return dict(result, status='PASS', attempt=attempt, log=path.name)
@@ -158,11 +219,18 @@ def main():
     parser.add_argument('--mirror', action='store_true', help='Both fighters execute the move')
     parser.add_argument('--defense', choices=('guard', 'neutral'), default='guard')
     parser.add_argument('--max-missed', type=int, help='Fail a replay above this number of video frames with no update')
+    parser.add_argument('--satellite-audio', action='store_true',
+                        help='Trace the Z80 and YM2610 on the 1200-frame Satellite Beam replay')
     args = parser.parse_args()
     if not 240 <= args.frames <= 2400 or not 1 <= args.jobs <= 8 or not 0 < args.timeout < 500:
         parser.error('expected 240–2400 frames, 1–8 jobs and a positive timeout below 500 seconds')
     if args.max_missed is not None and args.max_missed < 0:
         parser.error('--max-missed must be nonnegative')
+    if args.satellite_audio:
+        if (args.case or ['kidd-upper']) != ['kidd-upper'] or (args.stage or ['1a']) != ['1a'] or (
+                args.mode or ['dm']) != ['dm'] or (args.side or [1]) != [1] or args.mirror or args.defense != 'guard':
+            parser.error('--satellite-audio requires Kidd Shark Upper against a guarding P2 on Death Match stage 1a')
+        args.case, args.mode, args.stage, args.frames = ['kidd-upper'], ['dm'], ['1a'], max(args.frames, 1200)
     if not all((args.rom / name).is_file() for name in ('whpdm.zip', 'neogeo.xml')) or not args.bios_dir.is_dir():
         parser.error('supply the patched whpdm.zip, neogeo.xml and a BIOS folder')
     mame_version = subprocess.check_output([args.mame, '-version'], timeout=30, text=True).strip()

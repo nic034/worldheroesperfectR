@@ -4,6 +4,9 @@ return function(h)
   local output = assert(os.getenv('OUT'))
   local script = debug.getinfo(1, 'S').source:sub(2)
   local directory = assert(script:match('^(.*[/\\])'))
+  if os.getenv('WHPR_SATELLITE_AUDIO') == '1' then
+    dofile(directory .. 'satellite_audio.lua')(h, output)
+  end
   local csv = assert(io.open(output .. '/cadence.csv', 'w'))
   local sequence, duration = {}, 0
   local mirror = os.getenv('WHPR_PERF_MIRROR') == '1'

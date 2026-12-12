@@ -146,6 +146,19 @@ A separate probe added one eighth of Hanzou's forward walking velocity to the ho
 
 To reproduce the coverage, run `tools/mame/test_modes.py --compact-banks --background` for both BIOS profiles. For cadence, use `tools/mame/test_combat_performance.py --case kidd-knuckle --profile aes:unibios40 --profile neogeo:euro --mode dm --frames 720` and pass each arena ID `15` through `1c` using repeated `--stage` flags, with the rebuilt kit and BIOS paths.
 
+### Jungle raster isolation
+
+MAME 0.276, release kit `328c356`, Kidd's Shark Upper against a guarding Ryofu. Each replay measured 718 video frames and acknowledgements remained present for all VBlanks.
+
+| Profile | Exploding Spike | Jungle | Jungle with floor IRQ work bypassed |
+|---|---:|---:|---:|
+| AES, UniBIOS 4.0 | 7 missed updates | 107 | 1 |
+| MVS, Europe BIOS | 7 missed updates | 103 | 1 |
+
+The diagnostic replaced the first instruction after the raster acknowledgement at RAM `$10EA88` with `RTE`, after verifying the handler signature `33FC0002` at `$10EA80` and the saved-register opcode `48E7` at `$10EA88`. IRQ2 acknowledgements and the three flame-trap contacts remained observable on each Jungle replay. The per-line floor rendering was bypassed, and contact timing could therefore differ as the game ran faster. The shipping kit retains the floor handler.
+
+In the original Jungle runs, the VBlank interrupted the native wait at `$EACA` or `$EACE` on 209 of 210 missed-update frames. The increased cadence with the IRQ work bypassed identifies the floor handler as a major contributor under this load. It does not isolate a particular handler branch or establish correct floor rendering with reduced work. The cadence runner reports `misses_in_vblank_wait`. Use `--case kidd-upper --mode dm --stage 17 --stage 18 --frames 720` with both BIOS profiles for the stock timing comparison.
+
 ## Death Match Continue
 
 The character selector now shuts down the Death Match raster and restores program bank 0 before entering the native WHP selection routine. The previous kit triggered a native 68000 address error on `$10082001` when continuing from Satellite Beam. The corrected program returns to character selection and the next fight under MAME. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)

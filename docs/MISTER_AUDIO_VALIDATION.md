@@ -10,14 +10,28 @@ Rebuild from the same supported stock input with the corresponding IPS kit. Hash
 | --- | --- |
 | [Continue fix, before the cadence change](https://github.com/nic034/worldheroesperfectR/tree/208460553241c1881d223681074eee8d9d38e218/patches) | `93e1d772a8ddf03d25a1cca3b925f0199113c44f7a7859823ae5644fed1ae060` |
 | [Continue and cadence fixes](https://github.com/nic034/worldheroesperfectR/tree/2ed97624f509c78b6d686c0a971a98e058f589ff/patches) | `b23cb48899a6366735cb3e9d5e71d8633eb46c5e0f912d675bee91ef95a7d039` |
+| [Current kit with centered Zeus](https://github.com/nic034/worldheroesperfectR/tree/328c356/patches) | `dd4f73278e66c332467877132d50bc8226adc77263cd987ae604dcfaefd9a950` |
 
-Binary comparison: these builds contain the same 256 KiB Z80 program and 8 MiB ADPCM data, with no second ADPCM region. The 68000 program differs. Equal audio data does not rule out changes in when the 68000 sends sound commands, nor does it test the core's playback.
+The first two builds contain the same 256 KiB Z80 program and 8 MiB ADPCM data, with no second ADPCM region. The 68000 program differs. Equal audio data does not rule out changes in when the 68000 sends sound commands, nor does it test the core's playback.
+
+## Satellite Beam reference trace in MAME
+
+Run `tools/mame/test_combat_performance.py --satellite-audio --profile aes:unibios40 --profile neogeo:euro` with the rebuilt kit, BIOS and output paths. The trace logs the 68000 command, the Z80 latch read and reply, and YM2610 key-ons. It uses a 1,200-frame controller replay on Satellite Beam (`0x1A`) and retains the raw `satellite-audio.csv` in each run directory.
+
+All four MAME 0.276 combinations of stock input A/B and AES/MVS on kit `328c356` produced the same command and key-on counts. The Z80 read and acknowledged all 206 commands, including the music start sequence `FC 04 50`. The longest reply took 71.4 µs. YM2610 channels below are numbered from 1.
+
+| Effect command | Z80 dispatches | ADPCM-A key-ons | Channel | Sample bytes in the V region |
+| --- | ---: | ---: | ---: | --- |
+| `AA` | 10 | 10 | 4 | `0x383D00–0x3855FF` |
+| `A3` | 10 | 5 | 6 | `0x67BA00–0x67C3FF` |
+
+The first five `A3` dispatches arrived while a preceding sound was still within its playback window on channel 6. The later five restarted the expected sample. A missed audible `A3` by itself is therefore insufficient to identify a MiSTer-specific regression. Both sample addresses fit in the 8 MiB V region of the standard export. This checks command delivery and sample selection in MAME. The MiSTer core and its audio output still require the matched capture.
 
 ## Capture a matched pair
 
 1. Note the Neo Geo core build, AES/MVS setting, BIOS, PAL/NTSC mode and audio output. Keep them fixed between captures. Reset/reload the core between builds.
 2. In **Satellite Beam**, record music for a few seconds with no attacks, then stay near the hazard long enough to capture two laser bursts. If a different arena was reported, repeat its exact trigger as well. Capture the picture and sound together so the event can be aligned with the audio.
-3. Record one **NORMAL** control with the same fighters and output. If only one audio output, BIOS or core mode is affected, verify that with a separate run, changing only one setting.
+3. Record one **NORMAL** control with the same fighters and output. If only one audio output, BIOS or core mode is affected, verify that with a separate run, changing only one setting. If the core build exposes individual ADPCM-A toggles, use a second capture with channel 4 or 6 muted to identify the affected sound. Keep all channels enabled in the baseline. [Neo Geo core source](https://github.com/MiSTer-devel/NeoGeo_MiSTer/blob/master/neogeo.sv)
 4. Save the arena, trigger and timecode. Mark whether the music drops, the effect is missing or repeated, or the whole output crackles. Report what is audible; a regular delay is not equivalent to a missing channel.
 
 If only the later build reproduces the issue with the same settings, inspect game timing before changing the audio data. If both builds do, do not attribute it to the cadence patch. If the NORMAL control also drops audio, first compare another output or capture path. Do not mark the issue fixed until the affected path has been rechecked on MiSTer.
