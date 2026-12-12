@@ -14,7 +14,7 @@ The Death Match floor loop accumulates twice the camera step and masks off its f
 
 | File | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `f4fa665bc3234b6226acb71bd8ac68166a746309e512b9ddae2f6f72aa6874cd` |
+| `WHPR_IPS.zip` | `c1589fd1a5bd5919c093c28b4960324e9df19be2344a591caf495265f613bea8` |
 | `WHPR.neo` | `b23cb48899a6366735cb3e9d5e71d8633eb46c5e0f912d675bee91ef95a7d039` |
 | `WHPR_NeoSD_C32.neo` | `42973f8aeeda3902a8f3ff13eca9032636801e4eae5af11b79c6bd468edb1464` |
 
