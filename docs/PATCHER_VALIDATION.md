@@ -46,6 +46,23 @@ All 16 runs had zero writes outside the floor table and zero VRAM resume-address
 
 On MVS, Captain Kidd's Shark Knuckle still recorded 27 missed game updates on Exploding Spike and 79 on Jungle, each over 718 measured frames. MiSTer audio remains open. [FPGA capture procedure](MISTER_AUDIO_VALIDATION.md)
 
+#### Follow-up on the centered Zeus kit (`328c356`)
+
+All eight arena replays on AES and MVS reproduced the floor-offset counts above. The worst offsets were 15 px on AES and 17 px on MVS. Both `0x1C` replays completed with zero measured floor offset over 1,021 measured frames each. Neither profile recorded writes outside the floor table or VRAM resume-address errors.
+
+The MVS `0x16` decor alerts were two SCB4 writes from `$2F83D4` to foreground relay slot 300, at lines 26 and 25. The two-column chain measured 17 px wide. The writes moved its X from 436 to 438 and from 445 to 449. Both positions of the entire chain were outside the visible horizontal area. The observer records these events as `D_OFFSCREEN`. The floor observer still records two frames above 8 px, with a maximum of 13 px.
+
+Six Captain Kidd move replays in MVS NORMAL recorded zero missed updates each. The same routes on Jungle (`0x18`) recorded the following misses per 718 measured frames.
+
+| Move | Jungle missed updates |
+|---|---:|
+| Pirate Ship Blast | 23 |
+| Shark Knuckle | 79 |
+| Spiral Kick | 6 |
+| Shark Upper | 103 |
+| Hyper Dash Kick | 5 |
+| Aerial Shark Kick | 3 |
+
 ### Zeus and NEO-DIO versus damage
 
 One controller input per replay against an idle Ryofu at close range. Three standing inputs were tested for all 19 fighters on both sides in MVS NORMAL, and one special input was tested for nine fighters. The matched replays preceding the adjustment used `1485b1c`. With Ryofu at full life, the 17 comparison fighters dealt 6–20 for A, 19–41 for A+B and 22–46 for C+D. The seven comparison specials dealt 9–38.

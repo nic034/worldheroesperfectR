@@ -45,6 +45,19 @@ return function(h)
   local nslow=0
   local rasx={}                                  -- sprites dont le X est réécrit ligne à ligne (exclus du défaut C)
   local defD=0; local defE=0
+  local offscreenD=0
+  local function hidden_chain(slot, oldx, newx)
+    local left=math.min(oldx,newx)
+    if left<0x140 then return false end
+    local right=math.max(oldx,newx)
+    -- Neo Geo X is nine bits. Keep chains near the wrap boundary eligible.
+    for column=slot,380 do
+      if column~=slot and (vram:read(0x8200+column)&0x40)==0 then break end
+      right=right+((vram:read(0x8000+column)>>8)&15)+1
+      if right>0x1f0 then return false end
+    end
+    return true
+  end
   local function in_stage()
     return mem:read_u8(0x10b005)==S and mem:read_u8(0x10b004)==2
         and mem:read_u8(0x105f02)>=2 and mem:read_u8(0x10c120)==0
@@ -66,7 +79,18 @@ return function(h)
         local cur=vram:read(addr)
         local moved=(data>>7)~=(cur>>7)
         if addr<0x8400 and (data&0x40)~=0 then moved=false end      -- chaînée : sa position n'est pas affichée
-        if moved then defD=defD+1; if defD<=20 then log:write(string.format("D f%d emplacement %d ligne %d\n",f,sl,line)) end end
+        if moved then
+          if addr>=0x8400 and hidden_chain(sl,cur>>7,data>>7) then
+            offscreenD=offscreenD+1
+            if offscreenD<=20 then
+              log:write(string.format("D_OFFSCREEN f%d emplacement %d ligne %d X %d->%d PC %06x\n",
+                f,sl,line,cur>>7,data>>7,h.cpu.state.CURPC.value))
+            end
+          else
+            defD=defD+1
+            if defD<=20 then log:write(string.format("D f%d emplacement %d ligne %d\n",f,sl,line)) end
+          end
+        end
       end
     end
     -- défaut E : objet des pièges (emplacements 82-99, tête de chaîne) déplacé pendant que le faisceau est dans sa
@@ -157,7 +181,7 @@ return function(h)
     if TAG and g~="wh2" then
       print(string.format("couverture : stage %02x, %d images de combat, %d changements en combat",S,stage_frames,cage_changes))
       local ok=stage_frames>=900 and nline>0 and (measured_floor or defA==0) and defD==0 and defE==0 and poolmax<=100 and (S~=0x1c or cage_changes>=stage_frames-60)
-      print(string.format("proximité A %d, défauts D %d, E %d, pool < %d, couche a6+8 : %d changements",defA,defD,defE,poolmax,y8n))
+      print(string.format("proximité A %d, défauts D %d, E %d, D hors champ %d, pool < %d, couche a6+8 : %d changements",defA,defD,defE,offscreenD,poolmax,y8n))
       print(string.format("raster : %d lignes, %d via B2_RSLOW",nline,nslow))
       print("WHPR_RESULT "..TAG..(ok and " PASS" or " FAIL"))
     end
