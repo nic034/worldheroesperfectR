@@ -43,6 +43,16 @@ The 48-route MVS comparison exercised a special move on all 19 fighters, includi
 
 The eight arenas were replayed on both systems. The floor observer recorded zero writes sourced outside the table and zero VRAM address errors on resume in all 16 runs. Five runs passed the 8 px floor assertion, compared with one on the Continue kit. Other runs still showed brief floor offsets, with a measured maximum of 20 px. The standard AES and MVS exports and the C32 export returned to the next fight after a loss and Continue on Satellite Beam under MAME.
 
+### Eight-arena Death Match comparison (12 December 2026)
+
+[Per-arena results (CSV)](WHPR_DEATH_MATCH_2026-12-12.csv). This reproduction compares the Continue-fixed kit `2084605` (avant) with the cadence kit `2ed9762` (actuel), using MAME 0.276 on AES with UniBIOS 4.0 and MVS with the Europe BIOS. The two stock inputs rebuilt matching export contents, and `-verifysoftware neogeo` accepted both rebuilt sets.
+
+- **Cadence:** Shark Knuckle, player 1, same test inputs, 718 measured frames per arena and profile. Missed game updates fell from 786 to 635 across 11,488 frames; none of the 16 paired runs regressed. Jungle (`0x18`) remained the heaviest, with 80 misses on AES and 79 on MVS. These are game-update counts, not display FPS.
+- **Floor raster:** the 8 px assertion passed in 5/16 runs, versus 1/16 before. Jungle and Exploding Spike (`0x17`) both reached 20 px in MVS, despite fewer affected frames than before. Every sampled offset above 8 px in the current runs coincided with a skipped floor write. No writes from outside the floor table or VRAM resume-address mismatches were observed. One decor replay is not a bound for all gameplay paths.
+- **Coverage limit:** the separate hardware-contract run stopped at its MVS synthetic sensor controls. It does not provide a new gameplay qualification result. [MiSTer audio](MISTER_AUDIO_VALIDATION.md) still requires a capture from the FPGA core.
+
+To reproduce the coverage, run `tools/mame/test_modes.py --compact-banks --background` for both BIOS profiles. For cadence, use `tools/mame/test_combat_performance.py --case kidd-knuckle --profile aes:unibios40 --profile neogeo:euro --mode dm --frames 720` and pass each arena ID `15` through `1c` using repeated `--stage` flags, with the rebuilt kit and BIOS paths.
+
 ## Death Match Continue
 
 The character selector now shuts down the Death Match raster and restores program bank 0 before entering the native WHP selection routine. The previous kit triggered a native 68000 address error on `$10082001` when continuing from Satellite Beam. The corrected program returns to character selection and the next fight under MAME. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
