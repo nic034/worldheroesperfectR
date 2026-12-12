@@ -150,14 +150,14 @@ To reproduce the coverage, run `tools/mame/test_modes.py --compact-banks --backg
 
 MAME 0.276, release kit `328c356`, Kidd's Shark Upper against a guarding Ryofu. Each replay measured 718 video frames and acknowledgements remained present for all VBlanks.
 
-| Profile | Exploding Spike | Jungle | Jungle with floor IRQ work bypassed |
-|---|---:|---:|---:|
-| AES, UniBIOS 4.0 | 7 missed updates | 107 | 1 |
-| MVS, Europe BIOS | 7 missed updates | 103 | 1 |
+| Profile | Exploding Spike | Jungle | Jungle bypassing floor writes during sprite VRAM access | Jungle bypassing all floor IRQ work |
+|---|---:|---:|---:|---:|
+| AES, UniBIOS 4.0 | 7 missed updates | 107 | 22 | 1 |
+| MVS, Europe BIOS | 7 missed updates | 103 | 28 | 1 |
 
-The diagnostic replaced the first instruction after the raster acknowledgement at RAM `$10EA88` with `RTE`, after verifying the handler signature `33FC0002` at `$10EA80` and the saved-register opcode `48E7` at `$10EA88`. IRQ2 acknowledgements and the three flame-trap contacts remained observable on each Jungle replay. The per-line floor rendering was bypassed, and contact timing could therefore differ as the game ran faster. The shipping kit retains the floor handler.
+In both diagnostics the harness verified the handler signature `33FC0002` at `$10EA80`. The targeted bypass redirected the branch at `$10EA9C` from `$10EAF6` to `$10EAF0` (`6658` → `6652`). That change skipped the floor write and advanced the table cursor whenever the handler interrupted sprite VRAM access. The full bypass replaced the saved-register opcode `48E7` at `$10EA88` with `RTE` after the IRQ2 acknowledgement. IRQ2 acknowledgements and three flame-trap contacts remained observable on each Jungle replay. Both bypasses altered per-line floor rendering and could change contact timing. The shipping kit retains the floor handler.
 
-In the original Jungle runs, the VBlank interrupted the native wait at `$EACA` or `$EACE` on 209 of 210 missed-update frames. The increased cadence with the IRQ work bypassed identifies the floor handler as a major contributor under this load. It does not isolate a particular handler branch or establish correct floor rendering with reduced work. The cadence runner reports `misses_in_vblank_wait`. Use `--case kidd-upper --mode dm --stage 17 --stage 18 --frames 720` with both BIOS profiles for the stock timing comparison.
+In the original Jungle runs, the VBlank interrupted the native wait at `$EACA` or `$EACE` on 209 of 210 missed-update frames. The targeted bypass attributes most of the cadence effect under this load to handling the interrupt during sprite VRAM access. This gives a target for optimization that preserves both the floor write and the interrupted VRAM address. The cadence runner reports `misses_in_vblank_wait`. Use `--case kidd-upper --mode dm --stage 17 --stage 18 --frames 720` with both BIOS profiles for the stock timing comparison.
 
 ## Death Match Continue
 
