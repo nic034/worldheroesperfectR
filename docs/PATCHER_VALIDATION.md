@@ -6,9 +6,9 @@ Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [install
 
 | File | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `ba8b976603d7048e7e12d6f4a532bb3bbd41f44f8a595c77c1230d403ff54e53` |
-| `WHPR.neo` | `21ba299680a92de6f9e55faec4d3c578c5165be17a52cdd8218d5e084ce53246` |
-| `WHPR_NeoSD_C32.neo` | `05ae70d168977f4258dc6ba1c27e3de02e1b7a0e82ca54dc452f66e77a3fee45` |
+| `WHPR_IPS.zip` | `3ff4439fc16886d2829c01ae9c50309c472744aeefeb96622dcf2a1b7ad5f9cd` |
+| `WHPR.neo` | `ec32fdde63abcaf9fb097cd5a74f0a1cbe3dc3e591b41374fa3a9dc33fe549f5` |
+| `WHPR_NeoSD_C32.neo` | `94a2be6a2dc155054f3beb04c7cb0640ba345110886ea6936ab66c7507cafd86` |
 
 The MVS MODE SELECT printers for LEVEL, CREDIT and their digits use FIX palette 15. The imported palette had set the glyph fill colours to black in palette 0, which also supplies the black edge mask. In MAME 0.276, the pixel changes on MVS are confined to the caption row in solo and versus, before and after Continue. The corresponding AES menu captures are pixel-identical to the preceding kit. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
 
@@ -39,6 +39,23 @@ The table gives frames with a floor offset above 8 px across the same eight aren
 All 16 runs had zero writes outside the floor table and zero VRAM resume-address errors. MVS `0x16` still failed its separate variable-decor assertion. Two 1,500-frame MVS movement-and-jump replays, on Exploding Spike and Skinhead, also reported zero table or VRAM resume-address errors.
 
 On MVS, Captain Kidd's Shark Knuckle still recorded 27 missed game updates on Exploding Spike and 79 on Jungle, each over 718 measured frames. MiSTer audio remains open. [FPGA capture procedure](MISTER_AUDIO_VALIDATION.md)
+
+### Zeus and NEO-DIO versus damage
+
+One controller input per replay against an idle Ryofu at close range. Three standing inputs were tested for all 19 fighters on both sides in MVS NORMAL, and one special input was tested for nine fighters. The matched replays preceding the adjustment used `1485b1c`. With Ryofu at full life, the 17 comparison fighters dealt 6–20 for A, 19–41 for A+B and 22–46 for C+D. The seven comparison specials dealt 9–38.
+
+| Attack | NORMAL before → after | Death Match `0x1C` before → after |
+|---|---:|---:|
+| Zeus standing A | 30 → 23 | — |
+| Zeus standing A+B | 44 → 38 | — |
+| Zeus standing C+D | 64 → 49 | 39 → 31 |
+| Zeus Megaton Punch | 114 → 76 | 68 → 48 |
+| NEO-DIO standing A | 11 → 11 | — |
+| NEO-DIO standing A+B | 19 → 19 | — |
+| NEO-DIO standing C+D | 39 → 35 | 24 → 22 |
+| NEO-DIO Ground Saver | 54 → 46 | 34 → 29 |
+
+Each pair matched on J1 and J2, including hit frames, attack IDs and hit count. AES NORMAL reproduced the four post-adjustment C+D and special totals on both sides. Dragon's control inputs matched before and after. With Ryofu holding down-back in MVS NORMAL, the two specials still dealt two points per guarded impact. The change replaces 11 damage values in each combat bank. The game uses those values for both human and CPU fighters. The tests cover the inputs shown and one Death Match arena.
 
 ## Title-screen fix
 

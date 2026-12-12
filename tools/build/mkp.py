@@ -1,5 +1,6 @@
 import json
 import os
+import struct
 import zipfile
 from pathlib import Path
 
@@ -16,6 +17,28 @@ H=bytes.fromhex
 def patch(a,new,old=None):
     if old is not None: assert lo[a:a+len(old)]==old,(hex(a),lo[a:a+len(old)].hex())
     lo[a:a+len(new)]=new
+
+
+def balance_combat_bank(bank):
+    bank = bytearray(bank)
+    assert len(bank) == 0x100000
+    assert struct.unpack_from('>I', bank, 0xBC)[0] == 0x23645C
+    assert struct.unpack_from('>II', bank, 0x3645C + 16 * 4) == (0x23F7DC, 0x24009C)
+    changes = {
+        # Zeus: standing A, standing C+D, Megaton Punch and standing A+B.
+        0x0801: (15, 12), 0x0802: (15, 12),
+        0x0805: (24, 19), 0x0806: (38, 29),
+        0x081E: (31, 21), 0x081F: (38, 32),
+        # NEO-DIO: standing C+D and Ground Saver.
+        0x088E: (16, 15), 0x0890: (22, 20),
+        0x08A3: (16, 15), 0x08A4: (16, 14), 0x08A5: (36, 30),
+    }
+    for attack, (original, damage) in changes.items():
+        table = 0x3F7DC if attack < 0x0880 else 0x4009C
+        offset = table + 2 * (attack & 0x7F)
+        assert struct.unpack_from('>H', bank, offset)[0] == original, hex(attack)
+        struct.pack_into('>H', bank, offset, damage)
+    return bytes(bank)
 # USER (BIOS) warm reset: bank latch survives a soft reset. Disable IRQs and clear DM
 # before returning to the original startup, which sets SR=0x2000 at 0xD8FE.
 # 0x91E0..0x91FF is the zero-filled gap after the fixed jump table, before reset code.
@@ -145,9 +168,9 @@ assert lo[0xa939e:0xa93c2] == H('90f48c001801ffdc0011ffe004be000130cc8c000001fff
 patch(0xa93be,H('0004'),H('0000'))
 hi=apply_roster(lo,hi)
 zeus_c9,zeus_c10=portrait_bytes(work / "whp.zip", os.getenv("WHPR_ZEUS_PORTRAIT_PNG"))
-p1=word_swap(hi+bytes(lo))
+p1=word_swap(balance_combat_bank(hi)+bytes(lo))
 bank1=open('bank1.bin','rb').read()
-banks=b''.join(open(f'bank{n}.bin','rb').read() for n in range(2,8))
+banks=b''.join(balance_combat_bank(Path(f'bank{n}.bin').read_bytes()) for n in range(2,8))
 assert len(banks)==0x600000
 p2=word_swap(bank1+banks)
 with zipfile.ZipFile(work / 'whp.zip') as src, zipfile.ZipFile('whpdm.zip','w',zipfile.ZIP_DEFLATED) as z:

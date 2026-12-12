@@ -18,7 +18,7 @@ python WHPR_Patcher.py --apply "/path/to/WHP.zip"
 python WHPR_Patcher.py --apply "/path/to/whp_v2.zip"
 ```
 
-The kit includes the NeoSD title fixes, the Death Match Continue and combat timing fixes, and improved MVS MODE SELECT text contrast. The MVS raster fix reduces intermittent Death Match floor offsets. [Current release fingerprints and results](../docs/PATCHER_VALIDATION.md#current-compact-kit)
+The kit includes the NeoSD title fixes, the Death Match Continue and combat timing fixes, and improved MVS MODE SELECT text contrast. It reduces intermittent MVS floor offsets and lowers the damage of selected Zeus and NEO-DIO attacks. [Current release fingerprints and results](../docs/PATCHER_VALIDATION.md#current-compact-kit)
 
 | Target | File and installation |
 |---|---|
