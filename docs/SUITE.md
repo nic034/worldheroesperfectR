@@ -13,7 +13,7 @@
 - [ ] Fix Japanese victory dialogue corruption and verify portraits, VS screens and all languages.
 - [x] Verify title entry, warm reset and both game modes on AES and MVS using the published kit. Check all eight Death Match arenas on AES. [Release tests](RELEASE_RESTORATION.md#title-reveal-release).
 - [x] Re-run the complete 38-scenario regression suite against the published compact release: 30/38 scenarios passed per platform on 5 December; the eight background/raster cases reported anomalies. This is a completed replay, not a fully passing release. [Results](../patches/README.md).
-- [ ] Re-run the eight arena background/raster cases on both platforms with the corrected measured-frame coverage checks. [Probe correction](ARENA_RASTER_ASSERTIONS.md).
+- [x] Re-run the eight arena background/raster cases on both platforms with the corrected measured-frame coverage checks. The cadence kit passed the 8 px floor assertion in 5 of 16 replays. [Per-arena results](WHPR_DEATH_MATCH_2026-12-12.csv).
 
 ## P1 — Gameplay corrections
 
@@ -40,7 +40,8 @@
 
 - [ ] Fix intermittent saw-stage background disappearance and ring-floor clipping; compare equal camera/player positions with WH2.
 - [ ] Verify ring crowd sprites, raster CPU budget and per-line sprite limits. Keep the experimental safe-return classification opt-in until qualified.
-- [ ] Check the Death Match Continue fix on physical hardware and investigate the dark MVS LEVEL/CREDIT text. The fix restores bank 0 and shuts down the Death Match raster before character selection. The tested MAME routes passed on AES and MVS. The MVS menu still shows the dark text before and after Continue. [Version B replay](PATCHER_VALIDATION.md#version-b-mame-replay) · [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
+- [x] Restore contrast for MVS LEVEL/CREDIT in MODE SELECT. Test the solo and versus Continue routes in MAME and record both selection screens. [Current kit and checkpoints](PATCHER_VALIDATION.md#current-compact-kit).
+- [ ] Check the reported PLAYER SELECT mosaic after Continue on the player's hardware and collect the exact kit fingerprint. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7).
 - [ ] Verify all transformed fighters and their hazard reactions.
 - [ ] Complete mode-select music if feasible. Existing WH2 Deathmatch music and SSG effects remain integrated.
 

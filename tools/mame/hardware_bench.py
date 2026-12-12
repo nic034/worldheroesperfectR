@@ -49,7 +49,8 @@ BASE_COVERAGE = {"bank_writes": 1, "vram_writes": 1, "vram_data_writes": 1, "wat
                  "bank_window_samples": 1, "bank_window_resolved": 1, "bank_window_compared": 1,
                  "fixed_window_samples": 1}
 CONTINUE_CASES = ("continue_solo", "continue_versus")
-CONTINUE_CAPTURES = ("mode-before-continue", "continue-screen", "mode-after-continue")
+CONTINUE_CAPTURES = ("player-before-continue", "mode-before-continue", "continue-screen",
+                     "player-after-continue", "mode-after-continue")
 GAME_PROGRAM_CHIPS = (("whpr-p1.p1", 0x200000), ("whpr-p2.p2", 0x600000))
 GAME_CASES = tuple(dict.fromkeys((
     *test_modes.SCENARIOS, test_modes.NORMAL_MATCH, *test_modes.STAGE_BANKS,

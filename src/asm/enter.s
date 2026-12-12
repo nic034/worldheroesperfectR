@@ -83,7 +83,12 @@ ms_exit:
         movem.l (%sp)+,%d0-%d7/%a0-%a6
         rts
         .balign 2
-ms_pal: .incbin "wh2_ms_pal.bin"
+| MODE SELECT's MVS captions use palette 15 (see build_ms.py). Palette 0
+| still supplies the black edge mask through colour 2.
+ms_pal: .incbin "wh2_ms_pal.bin",0,0x1e0
+        .word   0x8000,0x8000,0x00d0,0x8000,0x00d0,0x8000,0x8000,0x8000
+        .word   0x8000,0x8000,0x7fff,0x8000,0x7fff,0x8000,0x8000,0x8000
+        .incbin "wh2_ms_pal.bin",0x200,0x1e00
         .include "env_tables.s"
         .balign 2
 env_vram: .incbin "env_vram.bin"

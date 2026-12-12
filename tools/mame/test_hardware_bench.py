@@ -504,7 +504,7 @@ class ContinueCaptureTests(unittest.TestCase):
             (directory / (tags[1] + ".txt")).write_bytes(b"frame=780 phase=0\n")
             (directory / (tags[-1] + ".png")).unlink()
             self.assertEqual(bench.missing_continue_captures(directory, "\n".join(lines + lines[:1]), "continue_solo"),
-                             list(tags))
+                             [tags[0], tags[1], tags[-1]])
 
 
 class OrchestrationTests(unittest.TestCase):

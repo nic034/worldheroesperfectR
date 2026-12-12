@@ -163,7 +163,9 @@ class ContinueScenarioTests(unittest.TestCase):
         self.assertIn("PAL 0001 7fff", output)
         self.assertIn("SCB1 001 00 1234 2500", output)
         self.assertIn("SCB1 002 00 5678 3400", output)
-        self.assertEqual(output.count("SNAPSHOT "), 3)
+        self.assertIn("event=capture_player-before-continue frame=690", output)
+        self.assertIn("event=capture_player-after-continue frame=1290", output)
+        self.assertEqual(output.count("SNAPSHOT "), 5)
 
     def test_closed_selector_is_not_captured_as_the_return_menu(self):
         output = run_case(self.runtime, "selector_closes_before_capture")

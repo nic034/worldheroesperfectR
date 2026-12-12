@@ -18,7 +18,7 @@ python WHPR_Patcher.py --apply "/path/to/WHP.zip"
 python WHPR_Patcher.py --apply "/path/to/whp_v2.zip"
 ```
 
-The kit includes the NeoSD title fixes, the Death Match Continue fix and the Death Match combat timing update. [Release fingerprints and performance results](../docs/PATCHER_VALIDATION.md#combat-performance)
+The kit includes the NeoSD title fixes, the Death Match Continue and combat timing fixes, and improved MVS MODE SELECT text contrast. [Current release fingerprints](../docs/PATCHER_VALIDATION.md#current-compact-kit)
 
 | Target | File and installation |
 |---|---|
@@ -142,8 +142,8 @@ python tools/mame/hardware_bench.py run --rompath "OUT;bios" --hashpath OUT --ca
 ```
 
 Use a new output directory for each run. The AES and MVS solo and versus Continue
-routes pass in MAME. The MVS LEVEL/CREDIT contrast issue is visible before and
-after Continue. Physical verification remains open.
+routes pass in MAME. The MVS LEVEL/CREDIT contrast is improved in the current kit.
+Physical verification remains open.
 [Version B replay](../docs/PATCHER_VALIDATION.md#version-b-mame-replay) · [GitHub issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
 
 ### SCB1 v2 validation

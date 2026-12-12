@@ -79,6 +79,13 @@ return function(h)
     mark('capture_' .. tag)
   end
 
+  local function select_character(next_phase, tag)
+    enter(next_phase)
+    h.at(h.frame() + 90, function()
+      if phase == next_phase then capture(tag) end
+    end)
+  end
+
   local function select_mode()
     if not pending_open then finish('mode entry without observed bank-1 selection'); return end
     modes = modes + 1
@@ -111,8 +118,14 @@ return function(h)
     end)
     cursor_tap = mem:install_write_tap(0x10b076, 0x10b077, 'hardware_continue_cursor', function(_, data, mask)
       if finished or mask ~= 0xffff or data ~= 0x027f or h.cpu.state.CURPC.value ~= 0x1d732 then return end
-      if phase == 'boot' then cursors = 1; enter('characters_first')
-      elseif phase == 'continue' then cursors = cursors + 1; resumed = true; enter('characters_return') end
+      if phase == 'boot' then
+        cursors = 1
+        select_character('characters_first', 'player-before-continue')
+      elseif phase == 'continue' then
+        cursors = cursors + 1
+        resumed = true
+        select_character('characters_return', 'player-after-continue')
+      end
     end)
     mode_tap = mem:install_write_tap(0x10e204, 0x10e205, 'hardware_continue_mode', function(_, _, mask)
       -- The selector's first instruction clears this byte via the high lane.

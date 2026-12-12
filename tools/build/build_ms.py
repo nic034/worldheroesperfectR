@@ -129,5 +129,14 @@ for addr, old, new in ((0x242bba,0x97,0x96), (0x242c9c,0x9d,0x9c)):
     bank1[o+5] = new
     bank1[o+9] = 0xf0
 
+# Keep the imported menu's black edge mask in palette 0. Only its MVS
+# CREDIT and LEVEL writers use palette 15, supplied by enter.s.
+for addr, opcode, tile_base in ((0x20bb70, 0x323c, 0x0500),
+                                 (0x20bc14, 0x303c, 0x0300),
+                                 (0x20bc2e, 0x0640, 0x0500)):
+    offset = addr - 0x200000
+    assert bank1[offset:offset+4] == struct.pack('>HH', opcode, tile_base), hex(addr)
+    struct.pack_into('>H', bank1, offset+2, tile_base | 0xf000)
+
 open('bank1.bin','wb').write(bank1)
 open('reloc.log','w').write('\n'.join(map(str,log)))

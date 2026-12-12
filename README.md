@@ -56,7 +56,7 @@ Build a fresh `WHPR_NeoSD_C32.neo` with the current IPS kit. The GUI selects **I
 
 For Geolith and MiSTer, use `OUT/WHPR.neo`, not the NeoSD C32 export. A single-module MiSTer setup requires **128 MiB SDRAM** for this layout. On MiSTer, put the file in `games/NeoGeo` and load it with the [Neo Geo core](https://github.com/MiSTer-devel/NeoGeo_MiSTer#installation).
 
-Use the [current WHPR.neo SHA-256](docs/PATCHER_VALIDATION.md#combat-performance) to identify the build. Death Match audio, including the Satellite Beam laser effects, is not yet qualified on MiSTer. See the [MiSTer audio test](docs/MISTER_AUDIO_VALIDATION.md) for a comparison procedure and what to record.
+Use the [current WHPR.neo SHA-256](docs/PATCHER_VALIDATION.md#current-compact-kit) to identify the build. Death Match audio, including the Satellite Beam laser effects, is not yet qualified on MiSTer. See the [MiSTer audio test](docs/MISTER_AUDIO_VALIDATION.md) for a comparison procedure and what to record.
 
 ### Darksoft and BackBit
 

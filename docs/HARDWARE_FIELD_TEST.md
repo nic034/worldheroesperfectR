@@ -64,8 +64,9 @@ modification d'alimentation ni mesure sous tension n'est demandée ici.
 | Continue solo | 10 passages | Défaite → Continue → personnages → mode → combat suivant. | NOT RUN |
 | Continue après versus | 10 passages | Même chaîne ; noter le perdant, qui appuie Start et les joueurs présents à chaque sélection. | NOT RUN |
 
-Pour Continue, filmer particulièrement le fond du sélecteur, NORMAL/DEATH MATCH
-et les textes Level/Credits. Si le parcours attendu n'est pas atteint, noter
+Pour Continue, filmer le fond de PLAYER SELECT avant la première partie puis
+après la reprise. Filmer aussi NORMAL/DEATH MATCH et les textes Level/Credits
+sur MODE SELECT. Si le parcours attendu n'est pas atteint, noter
 `NOT OBSERVED` ; ne pas compter l'essai comme réussi. Une défaite obtenue en
 modifiant la RAM doit être étiquetée « accélérée » et séparée du jeu naturel.
 

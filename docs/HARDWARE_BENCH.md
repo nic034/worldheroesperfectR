@@ -271,8 +271,8 @@ A stream of interrupt
 acknowledgements alone is not VRAM data coverage. Continue cases also require
 DM combat frames, Continue frames and two mode entries.
 
-The Continue cases require a PNG and a state dump at the first mode selector,
-the Continue screen and the returning selector. A missing capture makes an
+The Continue cases require a PNG and a state dump at PLAYER SELECT and
+MODE SELECT on both visits, and at the Continue screen. A missing capture makes an
 otherwise successful run incomplete. The dumps record the FIX map, current
 palette words, palette and shadow latches when exposed by MAME, sprite strip
 geometry, tile indices, attributes and the two active lists. Use the paired

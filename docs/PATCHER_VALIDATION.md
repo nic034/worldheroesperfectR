@@ -2,6 +2,22 @@
 
 Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [installation guide](../patches/README.md). Current compact fingerprints are listed below; older fingerprints are recorded in [release restoration](RELEASE_RESTORATION.md). The [startup logo qualification bench](STARTUP_LOGO_VALIDATION.md) pins the compact IPS and NEO hashes and separates MAME from MiSTer rendering evidence.
 
+## Current compact kit
+
+| File | SHA-256 |
+|---|---|
+| `WHPR_IPS.zip` | `fa9b79119027941dad85c152815b007bdd8f79c46fafe58543cae6362309898c` |
+| `WHPR.neo` | `f890874f2bea692c7185e16926b97d1f775d9441a12262e125bf5b46e1b7723a` |
+| `WHPR_NeoSD_C32.neo` | `3ffec05caec062b63476b08fb874f4f3d385358bd390f53fcbb72a7f9d222217` |
+
+The MVS MODE SELECT printers for LEVEL, CREDIT and their digits use FIX palette 15. The imported palette had set the glyph fill colours to black in palette 0, which also supplies the black edge mask. In MAME 0.276, the pixel changes on MVS are confined to the caption row in solo and versus, before and after Continue. The corresponding AES menu captures are pixel-identical to the preceding kit. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
+
+### Continue visual checkpoints
+
+The Continue driver captures both PLAYER SELECT and MODE SELECT before and after the return. The standard kit completed the solo and versus routes in MAME 0.276 on AES with UniBIOS 4.0 and MVS with the Europe BIOS. In MVS solo replays on Exploding Spike and Satellite Beam, the simulated 32 MiB C-ROM alias reproduced corruption in MODE SELECT with the standard export. The corresponding PLAYER SELECT captures were pixel-identical with and without the alias, including a separate Exploding Spike run that navigated to Zeus using the controller. With the C32 export, the alias changed none of the captured screens in these solo replays or in the AES and MVS versus replays on Exploding Spike.
+
+The earlier title kit `ca3390d` failed to complete the same solo Continue sequence on Satellite Beam. The client photograph shows a different checkpoint, PLAYER SELECT. Its hardware and kit revision are unknown, and the mosaic shown there was not reproduced in the checked PLAYER SELECT frames. The replays accelerate the defeat and sample specific frames. Physical validation remains open.
+
 ## Title-screen fix
 
 The compact kit spaces the title routine's VRAM reads and writes and updates sprite tile pairs only as the highlight advances. Four C-ROM tiles restore the rays on the right of the R. The fix is included in the standard build and the NeoSD C32 export.
