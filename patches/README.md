@@ -23,6 +23,7 @@ The kit includes the NeoSD title fixes, the Death Match Continue fix and the Dea
 | Target | File and installation |
 |---|---|
 | MAME AES and MVS | Keep `whpdm.zip` and `neogeo.xml` together. [Launch commands](../README.md#mame) |
+| MiSTer FPGA | Copy `OUT/WHPR.neo` to `games/NeoGeo` and load it with the Neo Geo core. Do not select the NeoSD C32 export. [MiSTer setup and known test limits](../README.md#geolith--mister) |
 | NeoSD / NeoSD Pro | Keep **Include NeoSD C32 export (sprite tile compatibility)** checked, then copy `WHPR_NeoSD_C32.neo` to the root of the FAT32 microSD card. Flash that file from the menu. [Terraonion manual](https://shop.terraonion.com/media/public/shop/products/manuals/NeoSD_PRO_AES_Manual.pdf#page=2) |
 | Darksoft MultiAES and MultiMVS | Enable Darksoft export, then copy the `whpr` folder from `WHPR_Darksoft.zip` to `games/` on the microSD card. [Darksoft guide](https://www.arcade-projects.com/threads/how-to-convert-files-to-work-with-neogeo-multi.24393/) |
 | BackBit Platinum MVS | Enable BackBit export, then extract the six files from `WHPR_BackBit.zip` to a game folder on the microSD card. [BackBit product specifications](https://store.backbit.io/product/backbit-platinum-mvs/) |

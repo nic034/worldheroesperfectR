@@ -154,6 +154,8 @@ def build_release(base, stock, target, xml, output):
         'PASS verifies 24 ROM components, the XML and WHPR.neo.\n'
         'Find whpdm.zip, neogeo.xml and WHPR.neo in OUT next to the script.\n'
         'For MAME, keep whpdm.zip and neogeo.xml together and supply your own BIOS.\n'
+        'For MiSTer FPGA, copy OUT/WHPR.neo to games/NeoGeo and load it with the Neo Geo core.\n'
+        'Do not use the NeoSD C32 export on MiSTer.\n'
         'For a compatible BackBit Platinum MVS build, enable BackBit export or add --backbit.\n'
         'Extract WHPR_BackBit.zip into a game folder on the BackBit microSD card.\n'
         'For the compact Darksoft Neo Geo Multi build, enable Darksoft export or add --darksoft.\n'

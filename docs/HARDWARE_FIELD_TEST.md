@@ -46,7 +46,7 @@ Get-FileHash .\WHPR.neo -Algorithm SHA256
 Pour NeoSD/NeoSD Pro, préciser le modèle et la machine hôte. Pour BackBit,
 préciser le modèle, l'adaptateur éventuel et l'export utilisé. Pour MiSTer,
 identifier le cœur chargé : sa réussite ne démontre pas le comportement
-électrique d'une carte AES/MVS.
+électrique d'une carte AES/MVS. Pour le son en Death Match, suivre le [protocole MiSTer dédié](MISTER_AUDIO_VALIDATION.md).
 
 ## 2. Exécuter une première passe
 
