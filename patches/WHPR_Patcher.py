@@ -253,6 +253,8 @@ def make_neosd_c32(path, result, ordered, bundle, metadata):
         require(expected == COMBAT_C32_SHA256, 'Incorrect NeoSD C32 hash for the combat timing update.')
     elif metadata.get('neo_sha256') == MODE_SELECT_NEO_SHA256:
         require(expected == MODE_SELECT_C32_SHA256, 'Incorrect NeoSD C32 hash for the MODE SELECT contrast fix.')
+    elif metadata.get('neo_sha256') == MVS_RASTER_NEO_SHA256:
+        require(expected == MVS_RASTER_C32_SHA256, 'Incorrect NeoSD C32 hash for the MVS floor raster fix.')
     return make_neo(path, patched, ordered, expected)
 
 
@@ -373,6 +375,9 @@ COMBAT_C32_SHA256 = '42973f8aeeda3902a8f3ff13eca9032636801e4eae5af11b79c6bd468ed
 MODE_SELECT_P2 = (6291456, '694ff5f8', 'e101d7fb76049b231a1cfbeda1250f72a6ba068a')
 MODE_SELECT_NEO_SHA256 = 'f890874f2bea692c7185e16926b97d1f775d9441a12262e125bf5b46e1b7723a'
 MODE_SELECT_C32_SHA256 = '3ffec05caec062b63476b08fb874f4f3d385358bd390f53fcbb72a7f9d222217'
+MVS_RASTER_P1 = (2097152, 'e2f677fe', 'dc94befec2f6f42416f4c417e068f1bf045f77c8')
+MVS_RASTER_NEO_SHA256 = '21ba299680a92de6f9e55faec4d3c578c5165be17a52cdd8218d5e084ce53246'
+MVS_RASTER_C32_SHA256 = '05ae70d168977f4258dc6ba1c27e3de02e1b7a0e82ca54dc452f66e77a3fee45'
 COMPACT_RELEASES = {
     (COMPACT_P1, (6291456, '48fc34f7', 'ad6fef4f2b883e266844a44573edaaa097049f27')):
         '8709c0d43a9f5df62a9591806870e094355f989fb1b85948da18e0556e0beeb8',
@@ -384,6 +389,7 @@ COMPACT_RELEASES = {
     (CONTINUE_P1, CONTINUE_P2): CONTINUE_NEO_SHA256,
     (CONTINUE_P1, COMBAT_P2): COMBAT_NEO_SHA256,
     (CONTINUE_P1, MODE_SELECT_P2): MODE_SELECT_NEO_SHA256,
+    (MVS_RASTER_P1, MODE_SELECT_P2): MVS_RASTER_NEO_SHA256,
 }
 RELEASE_P1_IPS = bytes.fromhex('5041544348010c000001b9010c0100014e010c02000104010c040001de010c050001d704d7de00013904d7df00011004d7e000011004d7e100010004d7e200018804d7e30001fd04d7e500010c04d7e600016304d7e700010004d7e800010404d7e900016304d7ea00013c04d7eb00011004d7ec00016304d7ed00010004d7ee00017504d7ef00014e07945200010c07948200010c0794b200010c0794e400010c0829160001090a93be0001040af8e100010c0c4d0e0001050d5e5c00011a454f46')
 
@@ -415,15 +421,16 @@ def enforce_release(pack, result, xml, metadata, report):
         STAGE_BANKING_P1: 'Compact banking with IRQ-safe stage loading',
         TITLE_FIX_P1: 'Title-screen VRAM timing and restored logo flare',
         CONTINUE_P1: 'Death Match Continue fix',
+        MVS_RASTER_P1: 'MVS Death Match floor raster fix',
     }
     if final_p1 in compact_revisions:
         p2 = identity(result['whpr-p2.p2'])
         neo_hash = COMPACT_RELEASES.get((final_p1, p2))
         require(neo_hash is not None, 'Compact P2 verification failed')
         revision = {
-            COMBAT_P2: 'Death Match cadence update',
-            MODE_SELECT_P2: 'MODE SELECT text contrast fix',
-        }.get(p2, compact_revisions[final_p1])
+            (CONTINUE_P1, COMBAT_P2): 'Death Match cadence update',
+            (CONTINUE_P1, MODE_SELECT_P2): 'MODE SELECT text contrast fix',
+        }.get((final_p1, p2), compact_revisions[final_p1])
     elif identity(result['whpr-p1.p1']) == NEOSD_TEST_P1:
         p2 = identity(result['whpr-p2.p2'])
         if p2 == ZEUS_SATURN_P2:

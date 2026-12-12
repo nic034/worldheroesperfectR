@@ -25,6 +25,10 @@ assert len(reset_hook)==0x1c
 # 0x91EA switches to bank 0, and 0x91FC restores the saved SR after leaving DM.
 patch(0x91e0,reset_hook+H('46df4e75'),bytes(0x20))
 patch(0xd8de,H('4eb9000091e04e71'),H('33fc0000003c0006'))
+# The MVS credit writer returns through the existing $FA14 raster-safe
+# checkpoint. Interrupts stay masked until the shared SR restore at $FA12.
+assert lo[0xfa12:0xfa16] == H('46df4e75')
+patch(0xfa04, H('600c4e75'), H('46df4e75'))
 patch(0x48aee,H('4e714e714e71'),H('086e000030cd'))
 c4=open('c4.bin','rb').read(); assert len(c4)<=58 and lo[0x4d766:0x4d76a]==H('4a2e30cd')
 patch(0x4d76c,c4)

@@ -6,9 +6,9 @@ Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [install
 
 | File | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `fa9b79119027941dad85c152815b007bdd8f79c46fafe58543cae6362309898c` |
-| `WHPR.neo` | `f890874f2bea692c7185e16926b97d1f775d9441a12262e125bf5b46e1b7723a` |
-| `WHPR_NeoSD_C32.neo` | `3ffec05caec062b63476b08fb874f4f3d385358bd390f53fcbb72a7f9d222217` |
+| `WHPR_IPS.zip` | `ba8b976603d7048e7e12d6f4a532bb3bbd41f44f8a595c77c1230d403ff54e53` |
+| `WHPR.neo` | `21ba299680a92de6f9e55faec4d3c578c5165be17a52cdd8218d5e084ce53246` |
+| `WHPR_NeoSD_C32.neo` | `05ae70d168977f4258dc6ba1c27e3de02e1b7a0e82ca54dc452f66e77a3fee45` |
 
 The MVS MODE SELECT printers for LEVEL, CREDIT and their digits use FIX palette 15. The imported palette had set the glyph fill colours to black in palette 0, which also supplies the black edge mask. In MAME 0.276, the pixel changes on MVS are confined to the caption row in solo and versus, before and after Continue. The corresponding AES menu captures are pixel-identical to the preceding kit. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
 
@@ -17,6 +17,28 @@ The MVS MODE SELECT printers for LEVEL, CREDIT and their digits use FIX palette 
 The Continue driver captures both PLAYER SELECT and MODE SELECT before and after the return. The standard kit completed the solo and versus routes in MAME 0.276 on AES with UniBIOS 4.0 and MVS with the Europe BIOS. In MVS solo replays on Exploding Spike and Satellite Beam, the simulated 32 MiB C-ROM alias reproduced corruption in MODE SELECT with the standard export. The corresponding PLAYER SELECT captures were pixel-identical with and without the alias, including a separate Exploding Spike run that navigated to Zeus using the controller. With the C32 export, the alias changed none of the captured screens in these solo replays or in the AES and MVS versus replays on Exploding Spike.
 
 The earlier title kit `ca3390d` failed to complete the same solo Continue sequence on Satellite Beam. The client photograph shows a different checkpoint, PLAYER SELECT. Its hardware and kit revision are unknown, and the mosaic shown there was not reproduced in the checked PLAYER SELECT frames. The replays accelerate the defeat and sample specific frames. Physical validation remains open.
+
+### MVS floor raster
+
+The MVS credit writer keeps interrupts masked until the shared status-register restore at `$FA12`. This returns through the existing raster checkpoint at `$FA14`, where the VRAM address can be restored. Only the MVS credit writer's return instruction changes in P1. The preceding kit for this comparison is `fab07c6`.
+
+The table gives frames with a floor offset above 8 px across the same eight arena replays on each system in MAME 0.276. The maximum measured MVS offset went from 20 to 17 px. The number of replays within the 8 px limit went from 5 to 6 of 16. The AES counts and maximum offsets matched for every arena.
+
+| Arena | MVS before | MVS after | AES before and after |
+|---|---:|---:|---:|
+| `0x15` | 21 | 6 | 0 |
+| `0x16` | 27 | 2 | 0 |
+| `0x17` | 13 | 8 | 1 |
+| `0x18` | 49 | 5 | 4 |
+| `0x19` | 27 | 5 | 1 |
+| `0x1A` | 15 | 0 | 1 |
+| `0x1B` | 18 | 1 | 0 |
+| `0x1C` | 0 | 0 | 0 |
+| **Total** | **170** | **27** | **7** |
+
+All 16 runs had zero writes outside the floor table and zero VRAM resume-address errors. MVS `0x16` still failed its separate variable-decor assertion. Two 1,500-frame MVS movement-and-jump replays, on Exploding Spike and Skinhead, also reported zero table or VRAM resume-address errors.
+
+On MVS, Captain Kidd's Shark Knuckle still recorded 27 missed game updates on Exploding Spike and 79 on Jungle, each over 718 measured frames. MiSTer audio remains open. [FPGA capture procedure](MISTER_AUDIO_VALIDATION.md)
 
 ## Title-screen fix
 

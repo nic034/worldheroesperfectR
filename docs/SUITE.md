@@ -42,6 +42,8 @@
 - [ ] Verify ring crowd sprites, raster CPU budget and per-line sprite limits. Keep the experimental safe-return classification opt-in until qualified.
 - [x] Restore contrast for MVS LEVEL/CREDIT in MODE SELECT. Test the solo and versus Continue routes in MAME and record both selection screens. [Current kit and checkpoints](PATCHER_VALIDATION.md#current-compact-kit).
 - [ ] Check the reported PLAYER SELECT mosaic after Continue on the player's hardware and collect the exact kit fingerprint. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7).
+- [x] Route the MVS credit writer through the existing raster checkpoint. Across eight replays per system, floor offsets above 8 px fell from 170 to 27 frames on MVS and stayed at seven on AES. [Per-arena comparison](PATCHER_VALIDATION.md#mvs-floor-raster).
+- [ ] Resolve the remaining floor offsets and the MVS `0x16` decor assertion. Capture the reported Satellite Beam audio issue on MiSTer. [FPGA capture procedure](MISTER_AUDIO_VALIDATION.md).
 - [ ] Verify all transformed fighters and their hazard reactions.
 - [ ] Complete mode-select music if feasible. Existing WH2 Deathmatch music and SSG effects remain integrated.
 
