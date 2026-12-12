@@ -159,6 +159,17 @@ In both diagnostics the harness verified the handler signature `33FC0002` at `$1
 
 In the original Jungle runs, the VBlank interrupted the native wait at `$EACA` or `$EACE` on 209 of 210 missed-update frames. The targeted bypass attributes most of the cadence effect under this load to handling the interrupt during sprite VRAM access. This gives a target for optimization that preserves both the floor write and the interrupted VRAM address. The cadence runner reports `misses_in_vblank_wait`. Use `--case kidd-upper --mode dm --stage 17 --stage 18 --frames 720` with both BIOS profiles for the stock timing comparison.
 
+Two experimental selector-4 programs retained the floor write, VRAM address restoration and skip conditions. The first used one table byte per interrupted instruction in the normal and compressed SCB1 routines. It calculated the resume address from the saved `D0`, avoiding the general decoder call and its `D1` save. The second also routed the common SCB1 range directly to that decoder before taking the existing SCB3 path.
+
+| Profile and arena | Release | Direct SCB1 table | Direct table and early SCB1 dispatch |
+|---|---:|---:|---:|
+| AES, Exploding Spike | 7 | 3 | 7 |
+| AES, Jungle | 107 | 83 | 106 |
+| MVS, Exploding Spike | 7 | 6 | 12 |
+| MVS, Jungle | 103 | 104 | 121 |
+
+Values count missed updates over 718 video frames with the same controller replay. On the separate Jungle decor replay, the direct-table build had zero VRAM resume-address errors, but MVS frames with a floor offset over 8 px increased from 5 to 9. Neither variant consistently improved both profiles. Both remain outside the release.
+
 ## Death Match Continue
 
 The character selector now shuts down the Death Match raster and restores program bank 0 before entering the native WHP selection routine. The previous kit triggered a native 68000 address error on `$10082001` when continuing from Satellite Beam. The corrected program returns to character selection and the next fight under MAME. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)

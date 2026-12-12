@@ -25,7 +25,9 @@ All four MAME 0.276 combinations of stock input A/B and AES/MVS on kit `328c356`
 | `AA` | 10 | 10 | 4 | `0x383D00–0x3855FF` |
 | `A3` | 10 | 5 | 6 | `0x67BA00–0x67C3FF` |
 
-The first five `A3` dispatches arrived while a preceding sound was still within its playback window on channel 6. The later five restarted the expected sample. A missed audible `A3` by itself is therefore insufficient to identify a MiSTer-specific regression. Both sample addresses fit in the 8 MiB V region of the standard export. This checks command delivery and sample selection in MAME. The MiSTer core and its audio output still require the matched capture.
+The first five `A3` dispatches arrived while a preceding sound was still within its playback window on channel 6. In an isolated MVS replay, replacing only the preceding `65` command with zero at frame 2,509 restored all five key-ons at frames 2,526–2,534. The unmodified replay reproduces the voice conflict in MAME. The release keeps the preceding sound and the existing channel rules.
+
+The `AA` and `A3` primary command entries match the supplied stock WH2 dump, and the 6,400-byte and 2,560-byte ADPCM samples match it byte for byte in the standard `WHPR.neo` rebuilt from either stock input. Both addresses fit in the 8 MiB V region. These checks cover command delivery, voice allocation in the emulator and the exported samples. The MiSTer core and its physical audio output still require the matched capture.
 
 ## Capture a matched pair
 
