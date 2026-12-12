@@ -257,6 +257,8 @@ def make_neosd_c32(path, result, ordered, bundle, metadata):
         require(expected == MVS_RASTER_C32_SHA256, 'Incorrect NeoSD C32 hash for the MVS floor raster fix.')
     elif metadata.get('neo_sha256') == BOSS_DAMAGE_NEO_SHA256:
         require(expected == BOSS_DAMAGE_C32_SHA256, 'Incorrect NeoSD C32 hash for the boss damage adjustment.')
+    elif metadata.get('neo_sha256') == CENTER_ZEUS_NEO_SHA256:
+        require(expected == CENTER_ZEUS_C32_SHA256, 'Incorrect NeoSD C32 hash for the centered Zeus slot.')
     return make_neo(path, patched, ordered, expected)
 
 
@@ -384,6 +386,9 @@ BOSS_DAMAGE_P1 = (2097152, 'f2a755df', 'bda283eba9fb3df7b01c5ea4b0e1a1af45a188ec
 BOSS_DAMAGE_P2 = (6291456, '5d3f1b25', '8678b9f357429a8af9a3d04955d2204e6efd4808')
 BOSS_DAMAGE_NEO_SHA256 = 'ec32fdde63abcaf9fb097cd5a74f0a1cbe3dc3e591b41374fa3a9dc33fe549f5'
 BOSS_DAMAGE_C32_SHA256 = '94a2be6a2dc155054f3beb04c7cb0640ba345110886ea6936ab66c7507cafd86'
+CENTER_ZEUS_P1 = (2097152, '77872bbf', 'e5ca1803c8ec49b329589f499e929633facdf92c')
+CENTER_ZEUS_NEO_SHA256 = 'dd4f73278e66c332467877132d50bc8226adc77263cd987ae604dcfaefd9a950'
+CENTER_ZEUS_C32_SHA256 = 'cd40740019695ca8060b7f9d86c8c589f0ab86b8f2b733fdd5fed89795a95a42'
 COMPACT_RELEASES = {
     (COMPACT_P1, (6291456, '48fc34f7', 'ad6fef4f2b883e266844a44573edaaa097049f27')):
         '8709c0d43a9f5df62a9591806870e094355f989fb1b85948da18e0556e0beeb8',
@@ -397,6 +402,7 @@ COMPACT_RELEASES = {
     (CONTINUE_P1, MODE_SELECT_P2): MODE_SELECT_NEO_SHA256,
     (MVS_RASTER_P1, MODE_SELECT_P2): MVS_RASTER_NEO_SHA256,
     (BOSS_DAMAGE_P1, BOSS_DAMAGE_P2): BOSS_DAMAGE_NEO_SHA256,
+    (CENTER_ZEUS_P1, BOSS_DAMAGE_P2): CENTER_ZEUS_NEO_SHA256,
 }
 RELEASE_P1_IPS = bytes.fromhex('5041544348010c000001b9010c0100014e010c02000104010c040001de010c050001d704d7de00013904d7df00011004d7e000011004d7e100010004d7e200018804d7e30001fd04d7e500010c04d7e600016304d7e700010004d7e800010404d7e900016304d7ea00013c04d7eb00011004d7ec00016304d7ed00010004d7ee00017504d7ef00014e07945200010c07948200010c0794b200010c0794e400010c0829160001090a93be0001040af8e100010c0c4d0e0001050d5e5c00011a454f46')
 
@@ -430,6 +436,7 @@ def enforce_release(pack, result, xml, metadata, report):
         CONTINUE_P1: 'Death Match Continue fix',
         MVS_RASTER_P1: 'MVS Death Match floor raster fix',
         BOSS_DAMAGE_P1: 'Zeus and NEO-DIO damage adjustment',
+        CENTER_ZEUS_P1: 'Centered Zeus slot',
     }
     if final_p1 in compact_revisions:
         p2 = identity(result['whpr-p2.p2'])

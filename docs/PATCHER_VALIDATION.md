@@ -6,9 +6,9 @@ Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [install
 
 | File | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `3ff4439fc16886d2829c01ae9c50309c472744aeefeb96622dcf2a1b7ad5f9cd` |
-| `WHPR.neo` | `ec32fdde63abcaf9fb097cd5a74f0a1cbe3dc3e591b41374fa3a9dc33fe549f5` |
-| `WHPR_NeoSD_C32.neo` | `94a2be6a2dc155054f3beb04c7cb0640ba345110886ea6936ab66c7507cafd86` |
+| `WHPR_IPS.zip` | `1b98e9adf384541f4d34dc0da26e69dd9d4834e2c0a5d66e3a52f7cdcca530f7` |
+| `WHPR.neo` | `dd4f73278e66c332467877132d50bc8226adc77263cd987ae604dcfaefd9a950` |
+| `WHPR_NeoSD_C32.neo` | `cd40740019695ca8060b7f9d86c8c589f0ab86b8f2b733fdd5fed89795a95a42` |
 
 The MVS MODE SELECT printers for LEVEL, CREDIT and their digits use FIX palette 15. The imported palette had set the glyph fill colours to black in palette 0, which also supplies the black edge mask. In MAME 0.276, the pixel changes on MVS are confined to the caption row in solo and versus, before and after Continue. The corresponding AES menu captures are pixel-identical to the preceding kit. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
 
@@ -17,6 +17,12 @@ The MVS MODE SELECT printers for LEVEL, CREDIT and their digits use FIX palette 
 The Continue driver captures both PLAYER SELECT and MODE SELECT before and after the return. The standard kit completed the solo and versus routes in MAME 0.276 on AES with UniBIOS 4.0 and MVS with the Europe BIOS. In MVS solo replays on Exploding Spike and Satellite Beam, the simulated 32 MiB C-ROM alias reproduced corruption in MODE SELECT with the standard export. The corresponding PLAYER SELECT captures were pixel-identical with and without the alias, including a separate Exploding Spike run that navigated to Zeus using the controller. With the C32 export, the alias changed none of the captured screens in these solo replays or in the AES and MVS versus replays on Exploding Spike.
 
 The earlier title kit `ca3390d` failed to complete the same solo Continue sequence on Satellite Beam. The client photograph shows a different checkpoint, PLAYER SELECT. Its hardware and kit revision are unknown, and the mosaic shown there was not reproduced in the checked PLAYER SELECT frames. The replays accelerate the defeat and sample specific frames. Physical validation remains open.
+
+### Centered Zeus slot
+
+Two P1 coordinates move the existing Zeus thumbnail and cursor 12 display pixels to the left. With a 320 px viewport the 24 px cell now spans columns 148–171. Four paired Exploding Spike replays reached Zeus through normal controller inputs on AES and MVS, with J1 in solo and J2 in versus, before and after Continue. Every PLAYER SELECT difference was inside the old and new Zeus slot bounds. MODE SELECT and Continue captures matched `b65a959` pixel for pixel in those replays.
+
+The final C32 export also completed the MVS solo replay on Exploding Spike. All seven captured frames matched in the paired run with the 32 MiB address alias enabled.
 
 ### MVS floor raster
 
@@ -97,6 +103,21 @@ Each pair uses 718 measured frames in MAME 0.276 with the Europe BIOS. The input
 The 48-route MVS comparison exercised a special move on all 19 fighters, including six Kidd moves. The 12,912 active Death Match frames per build went from 126 missed updates to 67 on Exploding Spike, with no route recording more misses. The 12,912 NORMAL frames per build showed zero missed updates. Both stock inputs generated matching contents in all six export files. MAME accepted both patched software sets. The version B startup replays passed the title, bank and mode transitions on AES and MVS.
 
 The eight arenas were replayed on both systems. The floor observer recorded zero writes sourced outside the table and zero VRAM address errors on resume in all 16 runs. Five runs passed the 8 px floor assertion, compared with one on the Continue kit. Other runs still showed brief floor offsets, with a measured maximum of 20 px. The standard AES and MVS exports and the C32 export returned to the next fight after a loss and Continue on Satellite Beam under MAME.
+
+### Turbo feasibility
+
+The MVS bench measured pairs of 718 video frames with Kidd's Shark Knuckle and Zeus's Megaton Punch. The temporary probe changed the value returned by the VBlank counter read at `$EACA` once per eight native frame services, only while the normal comparison would wait. Both NORMAL replays executed 89 such bypasses and still recorded 718 frame services. The number of video IRQ acknowledgements and the frame period of 202,752 emulated 68000 cycles matched the control runs.
+
+| Death Match replay | Services at standard timing | Services with the experimental wait bypass |
+|---|---:|---:|
+| Kidd, `0x17` | 691 | 697 |
+| Kidd, `0x18` | 639 | 644 |
+| Zeus, `0x17` | 714 | 716 |
+| Zeus, `0x18` | 710 | 708 |
+
+The Jungle Zeus run lost two services and the Exploding Spike Zeus run contained two frames with a double service. These runs do not establish a consistent higher combat cadence. The wait bypass is a MAME diagnostic and is absent from the patch kit.
+
+A separate probe added one eighth of Hanzou's forward walking velocity to the horizontal write at `$9C58`. Over the same 28 movement updates, the distance increased from 38 to 43.25 px in NORMAL and from 42 to 47.25 px on Death Match `0x1C`. J1 and J2 matched. The test covers open-space movement. A playable option still needs both directions, corner and guard contacts, dash states, throws, and the water-stage glide path tested with the same input and collision rules.
 
 ### Eight-arena Death Match comparison (12 December 2026)
 

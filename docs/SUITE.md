@@ -33,6 +33,7 @@
 - [ ] Reproduce Muscle Power's separate documented whiff Dropkick loop against a crouching Ryofu on cartridge. [Cartridge test results](ANTI_LOOPS_DROPKICK_2026-11-29.md).
 - [ ] Expand Muscle and NEO-DIO matchup and legitimate combo validation, including alternate hops and the throw-to-Super route.
 - [x] Measure grounded Zeus and NEO-DIO damage against the rest of the cast and tune selected attacks. Verify both sides in NORMAL and selected Death Match replays. [Damage measurements](PATCHER_VALIDATION.md#zeus-and-neo-dio-versus-damage).
+- [ ] Add a Normal / Turbo speed setting alongside the game-mode choice. Validate movement, input, hitstop, collisions and audio at the native display cadence. [Prototype measurements](PATCHER_VALIDATION.md#turbo-feasibility).
 - [ ] Audit boss hitboxes and projectile priority; distinguish intended mechanics from defects.
 - [x] Reject out-of-range MVS round duration before BCD conversion; preserve valid settings (14 comparison sessions, 3 regression tests). See [stock bug audit](KNOWN_BUGS_2026-11-29.md).
 - [ ] Investigate remaining MVS backup RAM symptoms, other invalid soft-DIP values, projectile reflection and introduction tile corruption. CD-specific crashes are reference-only, not cartridge bugs.
@@ -56,6 +57,19 @@
 - [x] Publish the reproducible IPS kit with the matching patcher, manifest and MAME software list. [Published-file audit](PATCHER_VALIDATION.md#title-reveal-kit-verification).
 - [ ] Publish the approved title artwork used by the source build.
 - [ ] Translate remaining historical reports and user-facing documentation into English without changing recorded results.
+
+## Roster expansion
+
+- [x] Center the existing Zeus slot. Verify the portrait and cursor for both controllers before and after Continue. [Replay results](PATCHER_VALIDATION.md#centered-zeus-slot).
+
+### Twentieth fighter (Neo Geegus request)
+
+- [ ] Relocate the four cursor direction tables at `0x1E462`, `0x1E476`, `0x1E48A` and `0x1E49E`. Each has 20 bytes for IDs `0–19`, including the reserved ID `0`. Appending ID `20` in place overwrites the next table. Relocate the 20 position records at `0x1E4B2` and update their reader at `0x1E318`.
+- [ ] Allocate the new fighter's `0x180` class entries and `0x180` script pointers. The class table at `0x59C84` ends immediately before the damage-resistance data at `0x5B904`. Qualify the new tables in the normal program window and all five Death Match combat banks. Include knockdowns, fire, electricity, wall and floor traps.
+- [ ] Allocate newly authored portrait, animation, collision, palette and audio resources. Confirm that the standard and C32 exports resolve every sprite reference and remain within the compact bank and sprite-address limits.
+- [ ] Validate both controllers, the CPU opponent and stage dispatch, joins, Continue, attract, endings and save handling for the new ID. Enable the slot only after its combat data and presentation are complete.
+
+The supplied WH2 archive passed MAME 0.276's `wh2` ROM audit. Its P1 CRC is `65a891d9`. The expansion plan covers the slot and the data required by the engine.
 
 ## Historical references
 

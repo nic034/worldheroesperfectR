@@ -36,7 +36,7 @@ return function(h)
   csv:write('state,opponent_state,hitstop,opponent_hitstop,life,opponent_life,move,opponent_move\n')
   local step = mem:install_write_tap(0x300000, 0x300001, 'whpr-combat-update', function(_, _, mask)
     if prev and mask & 0xff ~= 0 and cpu.state.CURPC.value == 0xe7b2 then
-      -- The native frame service kicks the watchdog once per completed update.
+      -- The native frame service kicks the watchdog on entry at $E7B2.
       ticks = ticks + 1
       last_step = machine.time:as_double()
     end

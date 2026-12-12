@@ -17,11 +17,13 @@ def apply_roster(lo,hi):
         patch(lo,a,struct.pack('>I',old),struct.pack('>I',0x1e452))
     for a,old in ((0x1dd20,'6700f94a'),(0x1dd2c,'6700f93e')):
         patch(lo,a,bytes.fromhex(old),bytes.fromhex('4e714e71'))
-    # 17 = Zeus. Place below ID 7; leave the 18 existing cells and portraits intact.
+    # 17 = Zeus. Keep the route from ID 7 and center the new third-row cell.
     for a,old,new in ((0x1e476+7,5,17),(0x1e462+17,0,7),(0x1e476+17,0,5),(0x1e48a+17,0,2),(0x1e49e+17,0,3)):
         patch(lo,a,bytes([old]),bytes([new]))
-    patch(lo,0x1e4b2+17*4,bytes(4),bytes.fromhex('70009800'))
+    patch(lo,0x1e4b2+17*4,bytes(4),bytes.fromhex('70009200'))
     # Reuse stock no-op portrait object for Zeus. New image descriptor in bank 0 padding.
+    # Shift the portrait and cursor left by six position units (12 display pixels).
+    patch(lo,0x1dca0+6,bytes.fromhex('9000'),bytes.fromhex('8a00'))
     patch(lo,0x1dca0+10,bytes.fromhex('000c'),bytes.fromhex('db34'))
     patch(hi,0x62800+0xdb34,bytes.fromhex('00272800'),bytes.fromhex('002627b0'))
     patch(hi,0x627b0,bytes(16),bytes.fromhex('040000000101030034108230002e9a9e'))
