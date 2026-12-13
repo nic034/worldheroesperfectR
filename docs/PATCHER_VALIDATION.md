@@ -271,6 +271,22 @@ The reported MiSTer symptom also appears under MAME 0.276. The original HUD firs
 
 The frame probe in `tools/mame/round_intro.lua` captured four pairs on the water arena (`0x15`), Jungle (`0x18`) and Satellite Beam (`0x1A`). Jungle was checked with AES and MVS. The displayed `199` moved 96 frames later in each replay. All 990 paired snapshots matched outside the clock area, and the internal first decrement and the frame enabling combat matched in every replay. All four patched replays also displayed `198` on the next decrement. The playtest remains available for capture on a physical MiSTer.
 
+A follow-up checked all eight Death Match arenas on each BIOS. At the first visible `199` the stage and both fighters were visible in all 16 captures. The FIX cells displayed `198` at the next internal decrement in each replay.
+
+`round_clock_continue.lua` reuses the accelerated Continue scenario and observes the timer reset, the first visible `199` and the next tick to `198`. All four routes passed (AES/MVS, solo/versus), including both fights on either side of Continue. The versus routes each exercised an intermediate fight as well, for ten verified intros. With the published kit as a negative control, the MVS solo Continue route still completed, and the clock observer rejected both early draws.
+
+To reproduce the MVS solo run from the repository root with MAME 0.276, build the `intro` overlay into `OUT_Intro` and use a new capture directory. The run is successful when both `WHPR_RESULT continue_solo PASS` and `CONTINUE_CLOCK_RESULT PASS` appear in the log. For versus, set `WHPR_HW_CASE=continue_versus`. For AES, use `aes -bios unibios40 -cart whpdm` in place of `neogeo -bios euro whpdm`.
+
+```sh
+mkdir -p work/clock-continue
+DRIVE_SCRIPT="$PWD/tools/mame/round_clock_continue.lua" \
+  WHPR_HW_CASE=continue_solo WHPR_HW_CAPTURE_DIR="$PWD/work/clock-continue" \
+  mame neogeo -bios euro whpdm -hashpath OUT_Intro -rompath "OUT_Intro;bios" \
+  -noreadconfig -noautosave -skip_gameinfo -video none -sound none -nothrottle \
+  -autoboot_delay 0 -autoboot_script "$PWD/tools/mame/drive.lua" -seconds_to_run 210 \
+  > work/clock-continue/run.log 2>&1
+```
+
 ### A/B checks for future releases
 
 When releasing a change to the game or the patcher, update the shared IPS kit and verify both source inputs. Rebuild all exports from version A (`WHP.zip`) and version B (`whp_v2.zip`) with the same options. Compare the resulting `.neo` files, XML and decompressed ZIP members. Run the MAME software-list audit on both generated `whpdm` sets and replay any affected gameplay before publishing. [Source fingerprints](../patches/README.md#supported-whp-inputs) · [MAME audit command](../README.md#mame)

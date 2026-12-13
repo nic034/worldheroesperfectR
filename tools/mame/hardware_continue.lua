@@ -31,6 +31,7 @@ return function(h)
   local function enter(next_phase)
     phase, phase_at = next_phase, h.frame()
     mark(next_phase)
+    if h.on_continue_phase then h.on_continue_phase(next_phase) end
   end
   local function finish(reason, stopping)
     if finished then return end
