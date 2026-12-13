@@ -4,8 +4,6 @@ Default portrait derived from the stock Zeus selection frame.
 """
 import struct,zipfile
 from pathlib import Path
-from tiles import decode_tile,encode_tile
-from logo_inputs import perm
 
 def patch(buf,a,old,new):
     assert len(old)==len(new) and buf[a:a+len(old)]==old, (hex(a),buf[a:a+len(old)].hex())
@@ -78,6 +76,7 @@ HEAD_TILES={(2,0):0x26b1c,(1,1):0x36f2f,(2,1):0x36f33,(3,0):0x36f37,(3,1):0x36f3
 
 def stock_face(stock_zip):
     from PIL import Image
+    from tiles import decode_tile
     c=bytearray(0x2000000)
     with zipfile.ZipFile(stock_zip) as z:
         for i,off in zip(range(1,9,2),(0,0x800000,0x1000000,0x1800000)):
@@ -93,6 +92,8 @@ def stock_face(stock_zip):
 
 def portrait_bytes(stock_zip, face_path=None):
     from PIL import Image
+    from logo_inputs import perm
+    from tiles import decode_tile, encode_tile
     if face_path:
         with Image.open(face_path) as source:
             if source.format != 'PNG' or source.mode not in ('L', 'P') or source.size != (22, 30) or source.getextrema()[1] > 15:

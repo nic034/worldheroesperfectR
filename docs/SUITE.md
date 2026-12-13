@@ -33,7 +33,7 @@
 - [ ] Reproduce Muscle Power's separate documented whiff Dropkick loop against a crouching Ryofu on cartridge. [Cartridge test results](ANTI_LOOPS_DROPKICK_2026-11-29.md).
 - [ ] Expand Muscle and NEO-DIO matchup and legitimate combo validation, including alternate hops and the throw-to-Super route.
 - [x] Measure grounded Zeus and NEO-DIO damage against the rest of the cast and tune selected attacks. Verify both sides in NORMAL and selected Death Match replays. [Damage measurements](PATCHER_VALIDATION.md#zeus-and-neo-dio-versus-damage).
-- [ ] Add a Normal / Turbo speed setting alongside the game-mode choice. Validate movement, input, hitstop, collisions and audio at the native display cadence. [Prototype measurements](PATCHER_VALIDATION.md#turbo-feasibility).
+- [ ] Qualify the Standard / Turbo selector after fighter confirmation and expand combat speed validation. The preview supports a shared versus choice by P1 and opt-in recovery changes on three moves. [Prototype measurements](PATCHER_VALIDATION.md#turbo-feasibility).
 - [ ] Audit boss hitboxes and projectile priority; distinguish intended mechanics from defects.
 - [x] Reject out-of-range MVS round duration before BCD conversion; preserve valid settings (14 comparison sessions, 3 regression tests). See [stock bug audit](KNOWN_BUGS_2026-11-29.md).
 - [ ] Investigate remaining MVS backup RAM symptoms, other invalid soft-DIP values, projectile reflection and introduction tile corruption. CD-specific crashes are reference-only, not cartridge bugs.
@@ -72,7 +72,7 @@
 
 The supplied WH2 archive passed MAME 0.276's `wh2` ROM audit. Its P1 CRC is `65a891d9`. The expansion plan covers the slot and the data required by the engine.
 
-`relocate_selector_tables` in `tools/build/roster.py` prepares four 21-entry direction tables and a 21-entry position table. On a scratch candidate, the new entry stays unreachable, while the existing 19 entries retain their directions and coordinates. The four NORMAL and Death Match startup replays passed on AES and MVS. The test used the zero-filled range at `$2CD2C`. A production build needs an independently reserved range. Combat scripts, collision data, portrait and ending dispatch for ID 20 are still open.
+`relocate_selector_tables` in `tools/build/roster.py` prepares four 21-entry direction tables and a 21-entry position table. The preview command `python3 tools/build/turbo_preview.py OUT work/roster-preview --reserve-roster` reserves the range starting at `$2ED40`, separate from the speed menu and recovery code. A byte comparison verified the directions and coordinates of all existing fighters. The ID 20 entries stay unreachable. Four replays with the reservation and the recovery hook passed in Normal Game and Jungle on AES and MVS, including J2's attempted speed selection and J2's shortened Dragon Wave after J1 selected Turbo. Combat scripts, collision data, portrait and ending dispatch for ID 20 are still open.
 
 ## Historical references
 

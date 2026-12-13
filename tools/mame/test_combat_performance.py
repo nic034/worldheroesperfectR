@@ -186,6 +186,9 @@ def replay(args, job):
     if args.native_turbo:
         env['WHPR_TURBO_NATIVE_PC'] = f"{args.turbo_symbols['turbo_native_step']:x}"
         env['WHPR_TURBO_SCALED_PC'] = f"{args.turbo_symbols['turbo_scaled_step']:x}"
+        if 'turbo_recovery' in args.turbo_symbols:
+            env['WHPR_TURBO_RECOVERY_PC'] = f"{args.turbo_symbols['turbo_recovery_store']:x}"
+            env['WHPR_TURBO_RECOVERY_SCALED_PC'] = f"{args.turbo_symbols['turbo_recovery_scaled']:x}"
     cmd = [args.mame, system, '-bios', bios, *(['-cart'] if system == 'aes' else []), 'whpdm',
            '-rompath', f'{args.rom};{args.bios_dir}', '-hashpath', str(args.rom), '-noreadconfig', '-noautosave',
            '-skip_gameinfo', '-video', 'none', '-sound', 'none', '-nothrottle', '-autoboot_delay', '0',
@@ -215,14 +218,27 @@ def replay(args, job):
                     log, re.M)
                 expected = args.native_turbo != 'normal'
                 scales = expected and (mode != 'dm' or stage != '15')
-                if (not marker or marker[1] != ('a5' if expected else '00') or int(marker[6])
-                        or any((int(value) > 0) != scales for value in (marker[4], marker[5]))
-                        or (not scales and min(int(marker[2]), int(marker[3])) == 0)):
+                timing_candidate = 'turbo_recovery' in args.turbo_symbols
+                if not marker or marker[1] != ('a5' if expected else '00') or int(marker[6]):
                     raise ValueError(f'native Turbo movement check failed: {marker[0] if marker else "missing trace"}')
+                walking = list(map(int, (marker[4], marker[5])))
+                walking_coverage = walking if scales else list(map(int, (marker[2], marker[3])))
+                # Hanzou's forward and retreat route is the walking regression test.
+                if (not scales and any(walking)) or (case == 'hanzou' and not all(walking_coverage)):
+                    raise ValueError(f'native Turbo walking coverage failed: {marker[0]}')
                 labels = 3 if args.native_turbo in ('normal', 'p2') else 2
                 if not menu or tuple(map(int, menu.groups())) != (1, labels, 1, 60 if expected else 80, 1):
                     raise ValueError('speed menu did not render and restore both FIX rows before MODE SELECT')
-                result['native_turbo_steps'] = list(map(int, (marker[4], marker[5])))
+                result['native_turbo_steps'] = walking
+                if timing_candidate:
+                    recovery = re.search(r'^TURBO_RECOVERY scaled=(\d+),(\d+)$', log, re.M)
+                    if not recovery:
+                        raise ValueError('missing native recovery trace')
+                    counts = list(map(int, recovery.groups()))
+                    tuned = case in ('hanzou', 'kidd-knuckle', 'kidd-upper')
+                    if ((not expected or not tuned) and any(counts)) or (expected and tuned and not counts[side - 1]):
+                        raise ValueError('native recovery changes did not match the selected speed and move')
+                    result['native_turbo_recovery'] = counts
             if args.turbo_movement:
                 movement = re.search(r'^TURBO_WALK forward=(\d+) backward=(\d+)$', log, re.M)
                 if not movement or not any(map(int, movement.groups())):
@@ -303,6 +319,10 @@ def main():
             for key in ('turbo_native_step', 'turbo_scaled_step'):
                 if not 0x2cd2c <= args.turbo_symbols[key] < 0x2cf38:
                     raise ValueError(f'{key} is outside the preview reservation')
+            if 'turbo_recovery' in args.turbo_symbols:
+                for key in ('turbo_recovery', 'turbo_recovery_scaled', 'turbo_recovery_store'):
+                    if not 0x2ec40 <= args.turbo_symbols[key] < 0x2ed34:
+                        raise ValueError(f'{key} is outside the recovery preview reservation')
         except (OSError, KeyError, TypeError, ValueError) as error:
             parser.error(f'invalid native Turbo candidate symbol file: {error}')
     if not 240 <= args.frames <= 2400 or not 1 <= args.jobs <= 8 or not 0 < args.timeout < 500:

@@ -1,0 +1,57 @@
+"""Read and package local program-ROM previews against the pinned compact kit."""
+
+import hashlib
+import sys
+import xml.etree.ElementTree as ET
+import zlib
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
+
+from verify_exports import archives, require, verify_neo
+
+P1 = 'whpr-p1.p1'
+P2 = 'whpr-p2.p2'
+P1_SIZE = 0x200000
+P1_SHA1 = 'e5ca1803c8ec49b329589f499e929633facdf92c'
+P2_SHA1 = '8678b9f357429a8af9a3d04955d2204e6efd4808'
+
+
+def pinned_program(source):
+    program, *_ = archives(source)
+    p1, p2 = program[:P1_SIZE], program[P1_SIZE:]
+    require(hashlib.sha1(p1).hexdigest() == P1_SHA1, 'Preview requires the pinned compact P1')
+    require(hashlib.sha1(p2).hexdigest() == P2_SHA1, 'Preview requires the pinned compact P2')
+    return p1, p2
+
+
+def word_swap(data):
+    swapped = bytearray(len(data))
+    swapped[0::2], swapped[1::2] = data[1::2], data[0::2]
+    return swapped
+
+
+def write_candidate(source, destination, programs, *, neo_name=None):
+    xml = ET.parse(source / 'neogeo.xml')
+    for name, program in programs.items():
+        require(name in (P1, P2), f'Unexpected program ROM: {name}')
+        entry = xml.find(f".//dataarea[@name='maincpu']/rom[@name='{name}']")
+        entry.set('crc', f'{zlib.crc32(program):08x}')
+        entry.set('sha1', hashlib.sha1(program).hexdigest())
+    destination.mkdir(parents=True, exist_ok=False)
+    with ZipFile(source / 'whpdm.zip') as inp, ZipFile(destination / 'whpdm.zip', 'x', ZIP_DEFLATED) as out:
+        for name in inp.namelist():
+            out.writestr(name, programs[name] if name in programs else inp.read(name))
+    xml.write(destination / 'neogeo.xml', encoding='utf-8', xml_declaration=True)
+
+    parts = archives(destination)
+    if neo_name:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'patches'))
+        from WHPR_Patcher import layout, make_neo
+
+        with ZipFile(destination / 'whpdm.zip') as archive:
+            chips = {name: archive.read(name) for name in archive.namelist()}
+        _, ordered = layout((destination / 'neogeo.xml').read_bytes())
+        path = destination / neo_name
+        digest = make_neo(path, chips, ordered, None)
+        verify_neo(path, *parts)
+        print(f'{path.name} SHA-256 {digest}')

@@ -20,14 +20,12 @@ Run `tools/mame/test_combat_performance.py --satellite-audio --profile aes:unibi
 
 Use `--satellite-wav` to record the same replay as `satellite-audio.wav`. The JSON report lists the exact key-on times relative to emulator reset. In a physical MiSTer recording, align the captures by the first visible beam burst and compare the subsequent bursts against those markers. The MAME bench checks that the capture contains audio at the last `AA` event. That check measures mixed output and cannot attribute sound energy to an individual YM2610 channel.
 
-The four WAV runs on MAME 0.276 produced 48 kHz recordings. A and B agreed within each BIOS profile. AES recorded 210 commands, 12 `AA` starts and five `A3` starts. MVS recorded 206 commands, ten `AA` starts and five `A3` starts. Use the markers from the corresponding run when comparing audio.
+The four WAV runs on MAME 0.276 produced 48 kHz recordings. A and B agreed within each BIOS profile. The Z80 acknowledged all 210 commands on AES and all 206 on MVS, including the music start sequence `FC 04 50`. The longest reply took 71.7 µs on AES and 71.4 µs on MVS. Use the key-on markers from the corresponding BIOS profile when comparing audio. YM2610 channels below are numbered from 1.
 
-All four MAME 0.276 combinations of stock input A/B and AES/MVS on kit `328c356` produced the same command and key-on counts. The Z80 read and acknowledged all 206 commands, including the music start sequence `FC 04 50`. The longest reply took 71.4 µs. YM2610 channels below are numbered from 1.
-
-| Effect command | Z80 dispatches | ADPCM-A key-ons | Channel | Sample bytes in the V region |
+| Effect command | AES dispatches / ADPCM-A key-ons | MVS dispatches / ADPCM-A key-ons | Channel | Sample bytes in the V region |
 | --- | ---: | ---: | ---: | --- |
-| `AA` | 10 | 10 | 4 | `0x383D00–0x3855FF` |
-| `A3` | 10 | 5 | 6 | `0x67BA00–0x67C3FF` |
+| `AA` | 12 / 12 | 10 / 10 | 4 | `0x383D00–0x3855FF` |
+| `A3` | 10 / 5 | 10 / 5 | 6 | `0x67BA00–0x67C3FF` |
 
 The first five `A3` dispatches arrived while a preceding sound was still within its playback window on channel 6. In an isolated MVS replay, replacing only the preceding `65` command with zero at frame 2,509 restored all five key-ons at frames 2,526–2,534. The unmodified replay reproduces the voice conflict in MAME. The release keeps the preceding sound and the existing channel rules.
 

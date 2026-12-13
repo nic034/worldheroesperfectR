@@ -3,7 +3,11 @@ return function(h, active)
   local mem, cpu = h.mem, h.cpu
   local native = assert(tonumber(os.getenv('WHPR_TURBO_NATIVE_PC'), 16))
   local scaled = assert(tonumber(os.getenv('WHPR_TURBO_SCALED_PC'), 16))
+  local recovery = tonumber(os.getenv('WHPR_TURBO_RECOVERY_PC') or '', 16)
+  local recovery_scaled = tonumber(os.getenv('WHPR_TURBO_RECOVERY_SCALED_PC') or '', 16)
   local taps, unbiased, faster, errors = {}, {0, 0}, {0, 0}, 0
+  local recovered = {0, 0}
+  local recoveries = {[0x7b022] = 22, [0xb16c0] = 15, [0xb1874] = 25}
   local spritegen = h.m.devices[':spritegen']
   local vram = emu.item(spritegen.items['0/m_videoram'])
   local vram_address = emu.item(spritegen.items['0/m_vram_offset'])
@@ -88,6 +92,22 @@ return function(h, active)
   end)
   for player = 1, 2 do
     local x = 0x100002 + (player - 1) * 0x100
+    if recovery then
+      local duration = x - 2 + 0x60e0
+      taps['recovery' .. player] = mem:install_write_tap(duration, duration + 1, 'turbo-recovery', function(_, data, mask)
+        if mask & 0xff00 == 0 or not active() then return end
+        local pc = cpu.state.CURPC.value
+        if pc ~= recovery and pc ~= recovery_scaled then return end
+        local original, written = cpu.state.D0.value & 0xff, (data >> 8) & 0xff
+        if pc == recovery_scaled then
+          recovered[player] = recovered[player] + 1
+          if mem:read_u8(0x105f80) ~= 0xa5 or recoveries[cpu.state.A0.value] ~= original
+              or written ~= original - 2 then errors = errors + 1 end
+        elseif written ~= original then
+          errors = errors + 1
+        end
+      end)
+    end
     taps[player] = mem:install_write_tap(x, x + 1, 'turbo-native-delta', function(_, data, mask)
       if mask ~= 0xffff or not active() then return end
       local pc = cpu.state.CURPC.value
@@ -107,6 +127,7 @@ return function(h, active)
       mem:read_u8(0x105f80), unbiased[1], unbiased[2], faster[1], faster[2], errors))
     print(('TURBO_MENU opened=%d labels=%d restored=%d writes=%d mode_select=%d'):format(
       transitions, labels, restored, writes, before_mode))
+    if recovery then print(('TURBO_RECOVERY scaled=%d,%d'):format(recovered[1], recovered[2])) end
   end)
   _G.whpr_turbo_native_probe = {taps, stop}
 end

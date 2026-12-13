@@ -2,39 +2,30 @@
 """Build a disposable native Turbo MAME candidate from the pinned compact kit."""
 
 import argparse
-import hashlib
 import json
 import subprocess
-import sys
 import tempfile
-import xml.etree.ElementTree as ET
-import zlib
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile
 
-from verify_exports import archives, require, verify_neo
+from preview_rom import P1, pinned_program, word_swap, write_candidate
+from verify_exports import require
 
-P1 = 'whpr-p1.p1'
-P1_SHA1 = 'e5ca1803c8ec49b329589f499e929633facdf92c'
-P2_SHA1 = '8678b9f357429a8af9a3d04955d2204e6efd4808'
 ORIGIN = 0x2CD2C
 LIMIT = 0x2CF38
+RECOVERY_ORIGIN = 0x2EC40
+RECOVERY_LIMIT = 0x2ED34
+ROSTER_ORIGIN = 0x2ED40
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'src/asm/turbo_preview.s'
+RECOVERY_SOURCE = ROOT / 'src/asm/turbo_recovery.s'
 
 
-def word_swap(data):
-    swapped = bytearray(len(data))
-    swapped[0::2], swapped[1::2] = data[1::2], data[0::2]
-    return swapped
-
-
-def assemble():
+def assemble(source, origin, entry):
     with tempfile.TemporaryDirectory() as work:
         work = Path(work)
         obj, elf, payload = (work / name for name in ('turbo.o', 'turbo.elf', 'turbo.bin'))
-        subprocess.run(['m68k-linux-gnu-as', '-m68000', '-o', obj, SOURCE], check=True)
-        subprocess.run(['m68k-linux-gnu-ld', '-e', 'turbo_select', '-Ttext', hex(ORIGIN),
+        subprocess.run(['m68k-linux-gnu-as', '-m68000', '-o', obj, source], check=True)
+        subprocess.run(['m68k-linux-gnu-ld', '-e', entry, '-Ttext', hex(origin),
                         '-o', elf, obj], check=True)
         subprocess.run(['m68k-linux-gnu-objcopy', '-j', '.text', '-O', 'binary', elf, payload], check=True)
         symbols = {}
@@ -45,12 +36,9 @@ def assemble():
         return payload.read_bytes(), symbols
 
 
-def build(source, destination, *, neo=False):
-    program, *_ = archives(source)
-    original = program[:0x200000]
-    require(hashlib.sha1(original).hexdigest() == P1_SHA1, 'Turbo preview requires the pinned compact P1')
-    require(hashlib.sha1(program[0x200000:]).hexdigest() == P2_SHA1, 'Turbo preview requires the pinned compact P2')
-    payload, symbols = assemble()
+def build(source, destination, *, neo=False, fast_recovery=False, reserve_roster=False):
+    original, _ = pinned_program(source)
+    payload, symbols = assemble(SOURCE, ORIGIN, 'turbo_select')
     require(ORIGIN + len(payload) <= LIMIT, 'Turbo preview exceeds its candidate reservation')
     rom = word_swap(original)
 
@@ -64,29 +52,20 @@ def build(source, destination, *, neo=False):
     replace(0x9C58, bytes.fromhex('d16d0002d06d0012'),
             b'\x4e\xf9' + symbols['turbo_move'].to_bytes(4, 'big') + b'\x4e\x71')
     replace(0xD8DE, bytes.fromhex('4eb9000091e0'), b'\x4e\xb9' + symbols['turbo_reset'].to_bytes(4, 'big'))
-    updated = word_swap(rom)
-    xml = ET.parse(source / 'neogeo.xml')
-    entry = xml.find(f".//rom[@name='{P1}']")
-    entry.set('crc', f'{zlib.crc32(updated):08x}')
-    entry.set('sha1', hashlib.sha1(updated).hexdigest())
-    destination.mkdir(parents=True, exist_ok=False)
-    with ZipFile(source / 'whpdm.zip') as inp, ZipFile(destination / 'whpdm.zip', 'x', ZIP_DEFLATED) as out:
-        for name in inp.namelist():
-            out.writestr(name, updated if name == P1 else inp.read(name))
-    xml.write(destination / 'neogeo.xml', encoding='utf-8', xml_declaration=True)
-    (destination / 'turbo-symbols.json').write_text(json.dumps(symbols, indent=2) + '\n')
-    parts = archives(destination)
-    if neo:
-        sys.path.insert(0, str(ROOT / 'patches'))
-        from WHPR_Patcher import layout, make_neo
+    if fast_recovery:
+        code, recovery_symbols = assemble(RECOVERY_SOURCE, RECOVERY_ORIGIN, 'turbo_recovery')
+        require(RECOVERY_ORIGIN + len(code) <= RECOVERY_LIMIT, 'Turbo recovery exceeds its candidate reservation')
+        replace(RECOVERY_ORIGIN, bytes(len(code)), code)
+        symbols.update(recovery_symbols)
+        replace(0x156D0, bytes.fromhex('426d60e01b4060e0'),
+                b'\x4e\xb9' + symbols['turbo_recovery'].to_bytes(4, 'big') + b'\x4e\x71')
+    if reserve_roster:
+        from roster import relocate_selector_tables
 
-        with ZipFile(destination / 'whpdm.zip') as archive:
-            chips = {name: archive.read(name) for name in archive.namelist()}
-        _, ordered = layout((destination / 'neogeo.xml').read_bytes())
-        path = destination / 'WHPR_Turbo_Preview.neo'
-        digest = make_neo(path, chips, ordered, None)
-        verify_neo(path, *parts)
-        print(f'{path.name} SHA-256 {digest}')
+        rom = relocate_selector_tables(rom, ROSTER_ORIGIN)
+    write_candidate(source, destination, {P1: word_swap(rom)},
+                    neo_name='WHPR_Turbo_Preview.neo' if neo else None)
+    (destination / 'turbo-symbols.json').write_text(json.dumps(symbols, indent=2) + '\n')
 
 
 if __name__ == '__main__':
@@ -94,5 +73,10 @@ if __name__ == '__main__':
     parser.add_argument('source', type=Path, help='Patcher OUT folder')
     parser.add_argument('destination', type=Path, help='New candidate folder')
     parser.add_argument('--neo', action='store_true', help='Also build the standard MiSTer-compatible NEO layout')
+    parser.add_argument('--fast-recovery', action='store_true',
+                        help='Include the experimental two-tick recovery change for three identified moves')
+    parser.add_argument('--reserve-roster', action='store_true',
+                        help='Relocate cursor tables with a reserved and unreachable fighter ID 20')
     options = parser.parse_args()
-    build(options.source, options.destination, neo=options.neo)
+    build(options.source, options.destination, neo=options.neo, fast_recovery=options.fast_recovery,
+          reserve_roster=options.reserve_roster)

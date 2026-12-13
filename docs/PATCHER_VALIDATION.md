@@ -142,11 +142,17 @@ The cadence runner now exposes `--turbo-movement` for repeated tests of both wal
 
 After the fighters have been confirmed, PLAYER SELECT stays on screen and shows **STANDARD** above **TURBO**, beneath the portrait grid. Up selects Standard, Down selects Turbo, and a fresh A press confirms before MODE SELECT opens. Standard is selected each time the prompt opens. Player 1 controls the shared choice in versus. A solo player uses their own controller. The preview applies +12.5% to walking displacement in both directions and keeps original attack timing and water-arena glide.
 
-Build it from the pinned standard kit with `python3 tools/build/turbo_preview.py OUT work/turbo-preview` and the 68000 binutils on PATH. Add `--neo` for the standard NEO layout. To run the observer, pass `--native-turbo normal`, `--native-turbo p1` or `--native-turbo p2` with `--rom work/turbo-preview --case hanzou`. The P2 case holds the previous P1 confirmation as the prompt opens, then tries Down and A on P2 before P1 selects Turbo. The P1 scratch reservation overlaps the standalone 20th-slot relocation prototype. Build each preview from its documented baseline. Production placement and physical qualification remain open.
+Build it from the pinned standard kit with `python3 tools/build/turbo_preview.py OUT work/turbo-preview` and the 68000 binutils on PATH. Add `--neo` for the standard NEO layout. To run the observer, pass `--native-turbo normal`, `--native-turbo p1` or `--native-turbo p2` with `--rom work/turbo-preview --case hanzou`. The P2 case holds the previous P1 confirmation as the prompt opens, then tries Down and A on P2 before P1 selects Turbo. Add `--reserve-roster` to build the menu with a separate cursor-table reservation for an unreachable fighter ID 20. Production placement and physical qualification remain open.
 
 The observer requires the 20 overwritten FIX cells to be restored exactly, all menu writes to occur during vertical blank in the expected two rows, and the next non-menu writer to set its VRAM address before writing data. MAME 0.276 passed 12 AES/MVS replays covering Standard, Turbo and P2 input rejection in Normal Game and Jungle. The standard and Turbo positions were reviewed in captured screenshots. The optional NEO export was checked against the candidate MAME set.
 
 Four accelerated Death Match Continue routes passed in solo and versus on AES and MVS. In each route the panel was drawn and restored before both visits to MODE SELECT, then the second fight started. Two water-stage replays kept native displacement with Turbo selected. The two instrumented Jungle runs recorded no wrong VRAM resume address and no floor offset over 8 pixels.
+
+#### Experimental Turbo recovery
+
+Add `--fast-recovery` to the same build command. This shortens one verified non-attacking recovery pose by two game ticks for each of Dragon Wave (Hanzou), Shark Knuckle and Shark Upper (Captain Kidd). The hook checks the Turbo choice, active battle state, player object, script pointer, original duration and phase flags. Other duration stores follow the original path. It leaves the global clock and the damage tables alone.
+
+All 32 Standard and Turbo replays passed in Normal Game and Jungle on AES and MVS. Standard shortened zero recoveries. Turbo exercised all three shortened poses and zero for the Zeus control. Against the walking-only Turbo preview, the Normal Game replays produced the same damage and measured hitstop. On Jungle, Hanzou's later one-point Dragon Wave guard contact was replaced by a ten-point flame hit on both BIOS profiles. The Jungle Zeus control also missed one more game update per profile with the added hook. Keep the recovery changes opt-in while expanding collision, combo and trap coverage and reducing the hook's cost.
 
 ### Eight-arena Death Match comparison (12 December 2026)
 
@@ -187,6 +193,15 @@ Add `--raster` to the cadence command to measure floor offsets and check VRAM re
 A separate prototype reordered the busy-PC range comparisons in the RAM IRQ handler. Its only ROM change was in selector 4. With the raster observer active, Jungle went from 122 to 123 missed updates on AES and from 103 to 106 on MVS. Skipped floor writes increased from 474 to 700 on AES and from 466 to 581 on MVS. The prototype was discarded.
 
 A column-renderer prototype used the carry from each mask rotation to branch instead of testing the top bit separately. It retained the same VRAM write sites and the new instruction boundaries were covered by the existing raster ranges. On BIOS-verified MAME runs with Shark Upper, Jungle went from 107 to 101 missed updates on AES and from 103 to 102 on MVS. Skipped floor writes went from 420 to 399 on AES and from 466 to 488 on MVS, with zero wrong VRAM resumes. On MVS with Shark Knuckle the missed updates went from 79 to 80, and with Megaton Punch from eight to seven. This candidate remains outside the published kit.
+
+The follow-up moves each mask rotation to the loop entry and advances `DBRA` by one instruction. It updates the interrupted-PC resume maps in all five Death Match banks for the new loop exits. Build this candidate separately with `python3 tools/build/column_preview.py OUT work/column-preview`. Add `--neo` to verify the matching NEO layout. The builder checks the original P1 and P2 identities and verifies the resulting archive against its MAME manifest.
+
+| Jungle replay | AES missed updates | MVS missed updates |
+| --- | ---: | ---: |
+| Shark Upper | 107 → 94 | 103 → 96 |
+| Shark Knuckle | 80 → 79 | 79 → 77 |
+
+The four comparisons captured 718–719 video frames per run. Skipped floor writes fell in all four comparisons. The candidate recorded no invalid VRAM resume and no floor offset over 8 pixels on those Jungle runs. A separate Shark Knuckle replay on each of the eight Death Match arenas and both BIOS profiles recorded zero invalid resumes and zero out-of-table floor writes. Arena `0x16` still exceeded the 8 px floor threshold, reaching 12 px on MVS and 13 px on AES. Run `test_combat_performance.py --case kidd-knuckle --raster --mode dm --frames 720` with `--stage 15` through `--stage 1c` and both profiles to reproduce the sweep. Physical capture and broader sprite and floor coverage remain open. The patch kit uses the qualified renderer.
 
 ## Death Match Continue
 
