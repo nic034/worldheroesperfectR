@@ -258,6 +258,10 @@ def replay(args, job):
                     raise ValueError('floor IRQ wrote a value sourced outside its table')
             if args.satellite_audio:
                 result['satellite_audio'] = read_satellite_audio(path / 'satellite-audio.csv')
+                beam = result['satellite_audio']['effects']['a3']
+                if args.satellite_all_beam_starts and (beam['decoded'] != beam['key_ons'] or
+                                                       len({key['frame'] for key in beam['key_on_times']}) != beam['decoded']):
+                    raise ValueError('Satellite Beam A3 dispatches did not each produce a distinct key-on')
             if args.satellite_wav:
                 marker = result['satellite_audio']['effects']['aa']['key_on_times'][-1]
                 with wave.open(str(path / 'satellite-audio.wav'), 'rb') as recording:
@@ -300,6 +304,8 @@ def main():
                         help='Trace the Z80 and YM2610 on the 1200-frame Satellite Beam replay')
     parser.add_argument('--satellite-wav', action='store_true',
                         help='Also record the emulator audio for comparison with a physical MiSTer capture')
+    parser.add_argument('--satellite-all-beam-starts', action='store_true',
+                        help='Require a key-on for every A3 laser effect dispatched during the replay')
     parser.add_argument('--raster', action='store_true',
                         help='Measure floor offsets and verify VRAM resumes during the combat replay')
     parser.add_argument('--turbo-movement', action='store_true',
@@ -307,7 +313,7 @@ def main():
     parser.add_argument('--native-turbo', choices=('normal', 'p1', 'p2'),
                         help='Confirm Standard or Turbo with P1, or test that P2 cannot change the versus choice')
     args = parser.parse_args()
-    if args.satellite_wav:
+    if args.satellite_wav or args.satellite_all_beam_starts:
         args.satellite_audio = True
     if args.satellite_audio and args.turbo_movement:
         parser.error('Satellite Beam audio baselines require standard player movement')

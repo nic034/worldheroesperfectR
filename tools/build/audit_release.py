@@ -118,7 +118,7 @@ def audit():
         previews = json.loads((PATCHES / "WHPR_Previews.json").read_text(encoding="ascii"))
         check(previews["version"] == 1 and previews["base_manifest_sha256"] ==
               sha(json.dumps(expected, sort_keys=True).encode("ascii")), "Preview base manifest mismatch")
-        check(set(previews["previews"]) == {"turbo", "jungle"}, "Unexpected playtest variants")
+        check(set(previews["previews"]) == {"turbo", "jungle", "satellite"}, "Unexpected playtest variants")
         for preview in previews["previews"].values():
             check(bool(preview["chips"]) and len(bytes.fromhex(preview["neo_sha256"])) == 32,
                   "Invalid preview metadata")

@@ -31,6 +31,12 @@ The first five `A3` dispatches arrived while a preceding sound was still within 
 
 An isolated A/B test changed only the `A3` entry's voice selector. With channel 5, the first five `A3` dispatches produced key-ons and the final five did not, on both BIOS profiles. The combined `0x30` selector did not produce the required `A3` key-ons. These candidates were rejected. A valid routing change needs to preserve both bursts and other effects, then pass the same replay and the physical MiSTer capture.
 
+### Satellite Beam audio playtest overlay
+
+The test overlay routes `A3` to voice 5 when voice 6 is occupied and voice 5 is available, allowing later commands in the same burst to reuse the selected voice. Voice 6 stays the normal route. The native priority check still applies. Under MAME 0.276, all ten `A3` commands produced starts with each BIOS. The preceding sampled sound started on the same seven frames as the release for each profile. All `AA` commands still produced key-ons. The AES replay dispatched ten `AA` commands with the overlay and twelve with the release. The WH2 table entries and ADPCM sample bytes match the baseline export.
+
+Use the [Satellite Beam playtest overlay](../patches/README.md#playtest-overlays) to build `WHPR_satellite_Preview.neo`. Compare it with the regular `WHPR.neo` on the same MiSTer core and audio output. In MAME, add `--satellite-all-beam-starts` to the capture command to fail a run when `A3` dispatches are missing distinct key-ons. Physical audio and variation across other fights remain open.
+
 The `AA` and `A3` primary command entries match the supplied stock WH2 dump, and the 6,400-byte and 2,560-byte ADPCM samples match it byte for byte in the standard `WHPR.neo` rebuilt from either stock input. Both addresses fit in the 8 MiB V region. These checks cover command delivery, voice allocation in the emulator and the exported samples. The MiSTer core and its physical audio output still require the matched capture.
 
 Run `python3 tools/build/verify_exports.py OUT --satellite-reference /path/to/wh2.zip` to validate the standard export and detect changes to those two command entries, out-of-bounds sample pointers or mismatched ADPCM bytes. This check passed on the A and B builds from the supplied WH2 archive.

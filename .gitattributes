@@ -2,3 +2,6 @@
 /patches/WHPR_Patcher.py -text
 /patches/neogeo.xml -text
 /patches/WHPR_IPS.zip binary
+# Preserve bytes checked by patches/SHA256SUMS on Windows as well.
+/patches/WHPR_Preview.py -text
+/patches/WHPR_Previews.json -text

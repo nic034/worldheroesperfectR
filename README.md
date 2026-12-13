@@ -64,7 +64,7 @@ Enable the matching patcher export and follow the [platform installation instruc
 
 ## Playtest patches
 
-The patch directory also contains optional Turbo and Jungle IPS overlays for the current kit. Turbo adds a vertical **STANDARD / TURBO** choice after both fighters are confirmed. In versus, P1 chooses for both players. Turbo increases walking displacement by 12.5%. The Jungle overlay reduces missed game updates in the tested Kidd replays. Both create separate MAME and standard NEO outputs. [Installation and limitations](patches/README.md#playtest-overlays)
+The patch directory also contains optional IPS overlays for Turbo, Jungle and Satellite Beam. Turbo adds a vertical **STANDARD / TURBO** choice after both fighters are confirmed. In versus, P1 chooses for both players. Turbo increases walking displacement by 12.5%. The Jungle overlay reduces missed game updates in the tested Kidd replays. The Satellite Beam overlay restores both sets of laser sound triggers in MAME. Each produces separate MAME and standard NEO outputs. [Installation and limitations](patches/README.md#playtest-overlays)
 
 ## Build from source
 

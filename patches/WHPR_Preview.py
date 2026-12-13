@@ -67,7 +67,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path, help='Patcher OUT folder')
     parser.add_argument('destination', type=Path, help='New folder for playtest files')
-    parser.add_argument('preview', choices=('turbo', 'jungle'))
+    parser.add_argument('preview', choices=('turbo', 'jungle', 'satellite'))
     args = parser.parse_args()
     try:
         digest = build(args.source, args.destination, args.preview)

@@ -46,10 +46,10 @@ def manifest(base, previews):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    for option in ('base', 'turbo', 'jungle', 'manifest'):
+    for option in ('base', 'turbo', 'jungle', 'satellite', 'manifest'):
         parser.add_argument(option, type=Path)
     args = parser.parse_args()
-    data = manifest(args.base, {'turbo': args.turbo, 'jungle': args.jungle})
+    data = manifest(args.base, {'turbo': args.turbo, 'jungle': args.jungle, 'satellite': args.satellite})
     with args.manifest.open('x', encoding='ascii', newline='\n') as output:
         json.dump(data, output, indent=2)
         output.write('\n')

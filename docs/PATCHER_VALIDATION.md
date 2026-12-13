@@ -252,7 +252,7 @@ Each completed MAME profile writes `scenario-results.json`, with the outcome, er
 
 `WHPR_Preview.py` builds the walking-only Turbo menu and Jungle column renderer from a regular `OUT`. It checks the input software list and all 24 input ROMs, applies the selected IPS records, and verifies the updated manifest and standard NEO. Both overlays were rebuilt from variants A and B. Each pair of NEO outputs matched byte for byte and matched the NEO produced by its source builder. Applying a second overlay to a modified set fails the input manifest check.
 
-To regenerate the portable IPS manifest, build the known candidates from `OUT` with `turbo_preview.py OUT work/turbo` and `column_preview.py OUT work/jungle`. Then run `python tools/build/make_preview_ips.py OUT work/turbo work/jungle work/WHPR_Previews.json`. The menu and column experiments remain opt-in. The [overlay instructions](../patches/README.md#playtest-overlays) cover installation and test limitations.
+To regenerate the portable IPS manifest, build the known candidates from `OUT` with `turbo_preview.py OUT work/turbo`, `column_preview.py OUT work/jungle` and `satellite_preview.py OUT work/satellite`. Then run `python tools/build/make_preview_ips.py OUT work/turbo work/jungle work/satellite work/WHPR_Previews.json`. The [overlay instructions](../patches/README.md#playtest-overlays) cover installation and test limitations.
 
 ### A/B checks for future releases
 

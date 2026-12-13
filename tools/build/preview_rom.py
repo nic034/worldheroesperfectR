@@ -11,6 +11,7 @@ from verify_exports import archives, require, verify_neo
 
 P1 = 'whpr-p1.p1'
 P2 = 'whpr-p2.p2'
+M1 = 'whpr-m1.m1'
 P1_SIZE = 0x200000
 P1_SHA1 = 'e5ca1803c8ec49b329589f499e929633facdf92c'
 P2_SHA1 = '8678b9f357429a8af9a3d04955d2204e6efd4808'
@@ -30,17 +31,17 @@ def word_swap(data):
     return swapped
 
 
-def write_candidate(source, destination, programs, *, neo_name=None):
+def write_candidate(source, destination, replacements, *, neo_name=None):
     xml = ET.parse(source / 'neogeo.xml')
-    for name, program in programs.items():
-        require(name in (P1, P2), f'Unexpected program ROM: {name}')
-        entry = xml.find(f".//dataarea[@name='maincpu']/rom[@name='{name}']")
+    for name, program in replacements.items():
+        require(name in (P1, P2, M1), f'Unexpected program ROM: {name}')
+        entry = xml.find(f".//rom[@name='{name}']")
         entry.set('crc', f'{zlib.crc32(program):08x}')
         entry.set('sha1', hashlib.sha1(program).hexdigest())
     destination.mkdir(parents=True, exist_ok=False)
     with ZipFile(source / 'whpdm.zip') as inp, ZipFile(destination / 'whpdm.zip', 'x', ZIP_DEFLATED) as out:
         for name in inp.namelist():
-            out.writestr(name, programs[name] if name in programs else inp.read(name))
+            out.writestr(name, replacements[name] if name in replacements else inp.read(name))
     xml.write(destination / 'neogeo.xml', encoding='utf-8', xml_declaration=True)
 
     parts = archives(destination)
