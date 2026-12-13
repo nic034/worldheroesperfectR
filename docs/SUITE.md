@@ -72,6 +72,8 @@
 
 The supplied WH2 archive passed MAME 0.276's `wh2` ROM audit. Its P1 CRC is `65a891d9`. The expansion plan covers the slot and the data required by the engine.
 
+`relocate_selector_tables` in `tools/build/roster.py` prepares four 21-entry direction tables and a 21-entry position table. On a scratch candidate, the new entry stays unreachable, while the existing 19 entries retain their directions and coordinates. The four NORMAL and Death Match startup replays passed on AES and MVS. The test used the zero-filled range at `$2CD2C`. A production build needs an independently reserved range. Combat scripts, collision data, portrait and ending dispatch for ID 20 are still open.
+
 ## Historical references
 
 [Architecture](ARCHITECTURE.md) · [Deathmatch implementation](DEATHMATCH_COMBAT.md) · [Historical 38-scenario run](BUILD_2026-11-29.md) · [Full title and reboot tests](FULL_TITLE_AES_MVS_2026-11-29.md) · [Roster tests](ROSTER_RANDOM_2026-11-29.md) · [Merge](MERGE_BRANCHES_2026-11-29.md) · [Boss results](BOSS_ENDINGS_2026-11-29.md)

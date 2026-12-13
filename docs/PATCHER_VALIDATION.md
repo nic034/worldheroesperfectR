@@ -136,6 +136,8 @@ The Jungle Zeus run lost two services and the Exploding Spike Zeus run contained
 
 A separate probe added one eighth of Hanzou's forward walking velocity to the horizontal write at `$9C58`. Over the same 28 movement updates, the distance increased from 38 to 43.25 px in NORMAL and from 42 to 47.25 px on Death Match `0x1C`. J1 and J2 matched. The test covers open-space movement. A playable option still needs both directions, corner and guard contacts, dash states, throws, and the water-stage glide path tested with the same input and collision rules.
 
+The cadence runner now exposes `--turbo-movement` for repeated tests of both walking directions. It adds one eighth of the signed displacement while the fighters are in the native walking states and excludes the Death Match water arena so its glide remains usable as a control. Four 718-frame Hanzou replays reached Dragon Wave and exercised the modified walks on AES and MVS. Both profiles recorded 45 forward and 24 backward modified steps in NORMAL and 40 forward and 43 backward on Jungle. The prototype is restricted to MAME replays. The in-game choice and accelerated attack cadence remain open.
+
 ### Eight-arena Death Match comparison (12 December 2026)
 
 [Per-arena results (CSV)](WHPR_DEATH_MATCH_2026-12-12.csv). This reproduction compares the Continue-fixed kit `2084605` (avant) with the cadence kit `2ed9762` (actuel), using MAME 0.276 on AES with UniBIOS 4.0 and MVS with the Europe BIOS. The two stock inputs rebuilt matching export contents, and `-verifysoftware neogeo` accepted both rebuilt sets.
@@ -173,6 +175,8 @@ Values count missed updates over 718 video frames with the same controller repla
 Add `--raster` to the cadence command to measure floor offsets and check VRAM resumes during the very same fight. Compare builds with the same observer settings. The run writes `cadence.csv`, the raster counters, and separate floor and resume-address error traces. It rejects missing raster coverage, wrong VRAM resumes and floor writes sourced outside the table. The report retains the peak offset and count of affected video frames separately from the missed-update count.
 
 A separate prototype reordered the busy-PC range comparisons in the RAM IRQ handler. Its only ROM change was in selector 4. With the raster observer active, Jungle went from 122 to 123 missed updates on AES and from 103 to 106 on MVS. Skipped floor writes increased from 474 to 700 on AES and from 466 to 581 on MVS. The prototype was discarded.
+
+A column-renderer prototype used the carry from each mask rotation to branch instead of testing the top bit separately. It retained the same VRAM write sites and the new instruction boundaries were covered by the existing raster ranges. On BIOS-verified MAME runs with Shark Upper, Jungle went from 107 to 101 missed updates on AES and from 103 to 102 on MVS. Skipped floor writes went from 420 to 399 on AES and from 466 to 488 on MVS, with zero wrong VRAM resumes. On MVS with Shark Knuckle the missed updates went from 79 to 80, and with Megaton Punch from eight to seven. This candidate remains outside the published kit.
 
 ## Death Match Continue
 

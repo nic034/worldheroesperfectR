@@ -41,6 +41,9 @@ return function(h)
       active = active,
     })
   end
+  if os.getenv('WHPR_TURBO_MOVEMENT') == '1' then
+    dofile(directory .. 'turbo_movement.lua')(h, active)
+  end
 
   csv:write('segment,frame,updates,interrupted_pc,period_cycles,update_offset_cycles,raster_irqs,video_irqs,stage,bank,')
   csv:write('state,opponent_state,hitstop,opponent_hitstop,life,opponent_life,move,opponent_move\n')

@@ -33,6 +33,8 @@ The first five `A3` dispatches arrived while a preceding sound was still within 
 
 The `AA` and `A3` primary command entries match the supplied stock WH2 dump, and the 6,400-byte and 2,560-byte ADPCM samples match it byte for byte in the standard `WHPR.neo` rebuilt from either stock input. Both addresses fit in the 8 MiB V region. These checks cover command delivery, voice allocation in the emulator and the exported samples. The MiSTer core and its physical audio output still require the matched capture.
 
+Run `python3 tools/build/verify_exports.py OUT --satellite-reference /path/to/wh2.zip` to validate the standard export and detect changes to those two command entries, out-of-bounds sample pointers or mismatched ADPCM bytes. This check passed on the A and B builds from the supplied WH2 archive.
+
 ## Capture a matched pair
 
 1. Note the Neo Geo core build, AES/MVS setting, BIOS, PAL/NTSC mode and audio output. Keep them fixed between captures. Reset/reload the core between builds.

@@ -177,6 +177,7 @@ def replay(args, job):
         WHPR_PERF_MIRROR=int(args.mirror), WHPR_PERF_DEFENSE=args.defense,
         WHPR_SATELLITE_AUDIO=int(args.satellite_audio),
         WHPR_PERF_RASTER=int(args.raster),
+        WHPR_TURBO_MOVEMENT=int(args.turbo_movement),
         WHPR_FRAMES=args.frames, WHPR_PERF_SEQUENCE=move.inputs,
         WHPR_PERF_PERIOD=max(80, 48+sum(int(token.split(':')[1]) for token in move.inputs.split())), REF='0',
     ))
@@ -200,6 +201,11 @@ def replay(args, job):
             if not re.search(r'^LOOP_RESULT\s+', log, re.M):
                 raise ValueError('fight did not reach the sampling deadline')
             result.update(read_run(path / 'cadence.csv', move, mode, stage, args.frames))
+            if args.turbo_movement:
+                movement = re.search(r'^TURBO_WALK forward=(\d+) backward=(\d+)$', log, re.M)
+                if not movement or not any(map(int, movement.groups())):
+                    raise ValueError('no eligible Turbo walking displacement in this replay')
+                result['turbo_walk_steps'] = dict(forward=int(movement[1]), backward=int(movement[2]))
             if args.raster:
                 details = re.search(
                     r'^RASTER samples=(\d+) skipped=(\d+) error_gt2=\d+ max_px=(\d+) bad_frames_gt8=(\d+)'
@@ -258,9 +264,13 @@ def main():
                         help='Also record the emulator audio for comparison with a physical MiSTer capture')
     parser.add_argument('--raster', action='store_true',
                         help='Measure floor offsets and verify VRAM resumes during the combat replay')
+    parser.add_argument('--turbo-movement', action='store_true',
+                        help='Prototype +12.5%% walking displacement without changing display cadence')
     args = parser.parse_args()
     if args.satellite_wav:
         args.satellite_audio = True
+    if args.satellite_audio and args.turbo_movement:
+        parser.error('Satellite Beam audio baselines require standard player movement')
     if not 240 <= args.frames <= 2400 or not 1 <= args.jobs <= 8 or not 0 < args.timeout < 500:
         parser.error('expected 240–2400 frames, 1–8 jobs and a positive timeout below 500 seconds')
     if args.max_missed is not None and args.max_missed < 0:
@@ -281,7 +291,8 @@ def main():
                                                       args.mode or ['normal', 'dm'], args.side or [1])
             for stage in (['00'] if mode == 'normal' else args.stage or ['17'])]
     report = dict(mame_version=mame_version, rom_sha256=hashlib.sha256((args.rom / 'whpdm.zip').read_bytes()).hexdigest(),
-                  target_video_hz=round(VIDEO_RATE, 6), mirror=args.mirror, defense=args.defense, results=[])
+                  target_video_hz=round(VIDEO_RATE, 6), mirror=args.mirror, defense=args.defense,
+                  turbo_movement=args.turbo_movement, results=[])
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         for result in pool.map(lambda job: replay(args, job), jobs):
             report['results'].append(result)

@@ -29,6 +29,49 @@ def apply_roster(lo,hi):
     patch(hi,0x627b0,bytes(16),bytes.fromhex('040000000101030034108230002e9a9e'))
     return bytes(hi)
 
+
+def relocate_selector_tables(program, address):
+    """Prepare a 20th slot in a caller-reserved fixed-P1 region.
+
+    The new row is unreachable and has no portrait or game data. Callers must
+    verify that the allocation is unused, independently of its zero padding.
+    This preparation is not part of the production roster build.
+    """
+    descriptor = 0x1e452
+    directions = (0x1e462, 0x1e476, 0x1e48a, 0x1e49e)
+    positions = 0x1e4b2
+    slots = 20  # Includes the reserved ID zero.
+    size = 16 + 4 * (slots + 1) + 4 * (slots + 1) + 12
+    if address < 0x20000 or address % 2 or address + size > min(len(program), 0x100000):
+        raise ValueError('selector reservation must be word-aligned in fixed P1')
+    layout = bytearray()
+    if struct.unpack_from('>4I', program, descriptor) != directions:
+        raise ValueError('unexpected selector direction descriptor')
+    for i in range(len(directions)):
+        layout.extend(struct.pack('>I', address + 16 + i * (slots + 1)))
+    for direction in directions:
+        entries = program[direction:direction + slots]
+        if len(entries) != slots or any(index >= slots for index in entries):
+            raise ValueError('selector direction table contains an invalid fighter ID')
+        layout.extend(entries)
+        layout.append(0)
+    relocated_positions = address + len(layout)
+    layout.extend(program[positions:positions + slots * 4])
+    layout.extend(bytes(4))
+    helper = address + len(layout)
+    # Original D1 scaling stays at $1E314. Load the relocated position and
+    # return to the original caller from the out-of-line helper.
+    layout.extend(bytes.fromhex('41f9') + struct.pack('>I', relocated_positions))
+    layout.extend(bytes.fromhex('2ab010004e75'))
+    assert len(layout) == size
+    result = bytearray(program)
+    patch(result, address, bytes(len(layout)), layout)
+    for pointer in range(0x1e322, 0x1e332, 4):
+        patch(result, pointer, struct.pack('>I', descriptor), struct.pack('>I', address))
+    patch(result, 0x1e318, bytes.fromhex('41fa01982ab010004e75'),
+          bytes.fromhex('4ef9') + struct.pack('>I', helper) + bytes.fromhex('4e714e71'))
+    return bytes(result)
+
 # Column-major native Zeus idle selection sprite, observed in MAME (palette 34, no flips).
 # Coordinates below are relative to the 112x144 frame; source uses hardware color indices.
 HEAD_TILES={(2,0):0x26b1c,(1,1):0x36f2f,(2,1):0x36f33,(3,0):0x36f37,(3,1):0x36f38,(4,1):0x36f3c,(1,2):0x36f30,(2,2):0x36f34,(3,2):0x36f39,(4,2):0x36f3d,(5,2):0x36f3f}
