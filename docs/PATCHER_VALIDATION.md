@@ -203,6 +203,8 @@ The follow-up moves each mask rotation to the loop entry and advances `DBRA` by 
 
 The four comparisons captured 718–719 video frames per run. Skipped floor writes fell in all four comparisons. The candidate recorded no invalid VRAM resume and no floor offset over 8 pixels on those Jungle runs. A separate Shark Knuckle replay on each of the eight Death Match arenas and both BIOS profiles recorded zero invalid resumes and zero out-of-table floor writes. Arena `0x16` still exceeded the 8 px floor threshold, reaching 12 px on MVS and 13 px on AES. Run `test_combat_performance.py --case kidd-knuckle --raster --mode dm --frames 720` with `--stage 15` through `--stage 1c` and both profiles to reproduce the sweep. Physical capture and broader sprite and floor coverage remain open. The patch kit uses the qualified renderer.
 
+A separate decor replay compared the portable overlay against the published kit with the same BIOS and inputs. Jungle still exceeded 8 px on both systems. On AES, frames above that threshold decreased from four to one while the maximum increased from 10 to 12 px. On MVS, those frames decreased from five to two and the maximum fell from 13 to 10 px. The same renderer also regressed arena `0x16`. AES rose from zero to two frames over 8 px and MVS rose from two to six. No out-of-table writes or incorrect VRAM resumes were observed in the four comparisons. The overlay stays optional because the renderer affects all arenas.
+
 ## Death Match Continue
 
 The character selector now shuts down the Death Match raster and restores program bank 0 before entering the native WHP selection routine. The previous kit triggered a native 68000 address error on `$10082001` when continuing from Satellite Beam. The corrected program returns to character selection and the next fight under MAME. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
@@ -247,6 +249,15 @@ The first command checks the kit and manifest SHA-256 values, IPS syntax and bou
 The audit also checks the five public download checksums, the preview base manifest and every preview IPS record. The GitHub Actions workflow runs the ROM-free checks on Windows and Linux with Python 3.9 and 3.12. Linux also runs the raster, hardware-observer and Continue Lua scripts in an in-memory host. The hardware bench passed 52 synthetic MAME checks on AES and MVS. WHPR gameplay and physical cartridge checks require their own runs. [Download checksums](../patches/SHA256SUMS) · [Hardware bench](HARDWARE_BENCH.md)
 
 Each completed MAME profile writes `scenario-results.json`, with the outcome, error and attempt count for each scenario and the two-player random draw coverage. The release audit copies these summaries alongside the logs and includes the per-profile data in `release-audit.json`. A failed scenario still fails the runtime audit.
+
+### Published kit rerun on 13 December 2026
+
+MAME 0.276 ran the 38 scenarios per BIOS against the current IPS kit. AES with UniBIOS 4.0 used rebuilt source A. MVS with the Europe BIOS used rebuilt source B. The two sources produce identical game data. Both profiles passed all arena-entry and offensive trap scenarios. Failures were confined to the floor assertions listed below. All 16 decor runs had zero writes outside the floor table and zero VRAM resume-address errors.
+
+| Profile | Scenarios passed | Floor assertions failed | Maximum measured floor displacement |
+|---|---:|---|---:|
+| AES | 34/38 | `17`, `18`, `19`, `1A` | 15 px |
+| MVS | 32/38 | `15`, `16`, `17`, `18`, `19`, `1B` | 17 px |
 
 ### Installable playtest overlays
 
