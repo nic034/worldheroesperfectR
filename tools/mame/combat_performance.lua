@@ -35,6 +35,13 @@ return function(h)
       and mem:read_u8(0x10b408) == 3 and mem:read_u8(0x10c1da) < 3
   end
 
+  if os.getenv('WHPR_PERF_RASTER') == '1' then
+    dofile(directory .. 'raster_detail.lua')(h, {
+      stage = assert(tonumber(os.getenv('STAGE'), 16)),
+      active = active,
+    })
+  end
+
   csv:write('segment,frame,updates,interrupted_pc,period_cycles,update_offset_cycles,raster_irqs,video_irqs,stage,bank,')
   csv:write('state,opponent_state,hitstop,opponent_hitstop,life,opponent_life,move,opponent_move\n')
   local step = mem:install_write_tap(0x300000, 0x300001, 'whpr-combat-update', function(_, _, mask)

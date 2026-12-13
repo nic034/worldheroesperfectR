@@ -8,6 +8,7 @@ import json
 import math
 import re
 import subprocess
+import wave
 from concurrent.futures import ThreadPoolExecutor
 from itertools import product
 from pathlib import Path
@@ -142,7 +143,7 @@ def read_satellite_audio(path):
                 sample = tuple(registers.get(base + 8 + channel, -256) * 256 +
                                registers.get(base + channel, -1) for base in (0x10, 0x20))
                 if sample == effects[cue]:
-                    starts[cue].append((when, channel + 1))
+                    starts[cue].append((int(row['frame']), when, channel + 1))
     for cue in effects:
         if decoded[cue] < 2 or len(starts[cue]) < 2:
             raise ValueError(f'Satellite Beam replay did not exercise sample {cue:02x}')
@@ -154,7 +155,11 @@ def read_satellite_audio(path):
         'effects': {
             f'{cue:02x}': {
                 'decoded': decoded[cue], 'key_ons': len(starts[cue]),
-                'channels': sorted({channel for _, channel in starts[cue]}),
+                'channels': sorted({channel for _, _, channel in starts[cue]}),
+                'key_on_times': [
+                    {'frame': frame, 'seconds_from_reset': when, 'channel': channel}
+                    for frame, when, channel in starts[cue]
+                ],
             } for cue in effects
         },
     }
@@ -171,6 +176,7 @@ def replay(args, job):
         WHPR_CHAR=move.fighter, WHPR_TARGET=move.fighter if args.mirror else 16, WHPR_SIDE=side,
         WHPR_PERF_MIRROR=int(args.mirror), WHPR_PERF_DEFENSE=args.defense,
         WHPR_SATELLITE_AUDIO=int(args.satellite_audio),
+        WHPR_PERF_RASTER=int(args.raster),
         WHPR_FRAMES=args.frames, WHPR_PERF_SEQUENCE=move.inputs,
         WHPR_PERF_PERIOD=max(80, 48+sum(int(token.split(':')[1]) for token in move.inputs.split())), REF='0',
     ))
@@ -181,8 +187,9 @@ def replay(args, job):
     for attempt in (0, 60, 120):
         path = args.output / f'{name}-{attempt}'
         path.mkdir()
+        command = [*cmd, '-wavwrite', str(path / 'satellite-audio.wav')] if args.satellite_wav else cmd
         try:
-            code, error, log = execute(cmd, path, dict(env, OUT=str(path), WHPR_BOOT_OFFSET=str(attempt)), args.timeout)
+            code, error, log = execute(command, path, dict(env, OUT=str(path), WHPR_BOOT_OFFSET=str(attempt)), args.timeout)
             fight = re.search(r'^FIGHT\s+', log, re.M)
             if not fight and "Attempted to map non-existent port 'IN5'" in log:
                 continue
@@ -193,12 +200,38 @@ def replay(args, job):
             if not re.search(r'^LOOP_RESULT\s+', log, re.M):
                 raise ValueError('fight did not reach the sampling deadline')
             result.update(read_run(path / 'cadence.csv', move, mode, stage, args.frames))
+            if args.raster:
+                details = re.search(
+                    r'^RASTER samples=(\d+) skipped=(\d+) error_gt2=\d+ max_px=(\d+) bad_frames_gt8=(\d+)'
+                    r' a6_ne_108000=\d+ outside_table=\d+ outside_table_writes=(\d+)$', log, re.M)
+                coverage = re.search(r'^RASTER_COVERAGE measured_frames=(\d+) ', log, re.M)
+                if (not details or not coverage or int(coverage[1]) < result['frames'] * 0.8
+                        or f'RASTER_RESULT PASS stage={stage} reset=0' not in log):
+                    raise ValueError('incomplete raster trace or invalid VRAM resume')
+                keys = ('samples', 'skipped', 'max_px', 'bad_frames_gt8', 'outside_table_writes')
+                result['raster'] = dict(zip(keys, map(int, details.groups())), measured_frames=int(coverage[1]))
+                if result['raster']['outside_table_writes']:
+                    raise ValueError('floor IRQ wrote a value sourced outside its table')
             if args.satellite_audio:
                 result['satellite_audio'] = read_satellite_audio(path / 'satellite-audio.csv')
+            if args.satellite_wav:
+                marker = result['satellite_audio']['effects']['aa']['key_on_times'][-1]
+                with wave.open(str(path / 'satellite-audio.wav'), 'rb') as recording:
+                    rate = recording.getframerate()
+                    start = int(marker['seconds_from_reset'] * rate)
+                    if start + rate > recording.getnframes():
+                        raise ValueError('WAV recording ends before the last AA sample can play')
+                    recording.setpos(start)
+                    audio = recording.readframes(rate)
+                    if len(audio) != rate * recording.getnchannels() * recording.getsampwidth():
+                        raise ValueError('WAV recording is truncated at the last AA key-on')
+                    if not any(audio):
+                        raise ValueError('WAV recording is silent at the last AA key-on')
+                    result['satellite_audio']['wav_sample_rate'] = rate
             if args.max_missed is not None and result['zero_update_frames'] > args.max_missed:
                 raise ValueError(f"{result['zero_update_frames']} missed updates exceed the limit of {args.max_missed}")
             return dict(result, status='PASS', attempt=attempt, log=path.name)
-        except (OSError, ValueError) as exc:
+        except (OSError, ValueError, EOFError, wave.Error) as exc:
             return dict(result, status='FAIL', error=str(exc), log=path.name)
     return dict(result, status='FAIL', error='fight did not start in three boot attempts')
 
@@ -221,7 +254,13 @@ def main():
     parser.add_argument('--max-missed', type=int, help='Fail a replay above this number of video frames with no update')
     parser.add_argument('--satellite-audio', action='store_true',
                         help='Trace the Z80 and YM2610 on the 1200-frame Satellite Beam replay')
+    parser.add_argument('--satellite-wav', action='store_true',
+                        help='Also record the emulator audio for comparison with a physical MiSTer capture')
+    parser.add_argument('--raster', action='store_true',
+                        help='Measure floor offsets and verify VRAM resumes during the combat replay')
     args = parser.parse_args()
+    if args.satellite_wav:
+        args.satellite_audio = True
     if not 240 <= args.frames <= 2400 or not 1 <= args.jobs <= 8 or not 0 < args.timeout < 500:
         parser.error('expected 240–2400 frames, 1–8 jobs and a positive timeout below 500 seconds')
     if args.max_missed is not None and args.max_missed < 0:
@@ -231,6 +270,8 @@ def main():
                 args.mode or ['dm']) != ['dm'] or (args.side or [1]) != [1] or args.mirror or args.defense != 'guard':
             parser.error('--satellite-audio requires Kidd Shark Upper against a guarding P2 on Death Match stage 1a')
         args.case, args.mode, args.stage, args.frames = ['kidd-upper'], ['dm'], ['1a'], max(args.frames, 1200)
+    if args.raster and (args.mode or ['normal', 'dm']) != ['dm']:
+        parser.error('--raster requires --mode dm')
     if not all((args.rom / name).is_file() for name in ('whpdm.zip', 'neogeo.xml')) or not args.bios_dir.is_dir():
         parser.error('supply the patched whpdm.zip, neogeo.xml and a BIOS folder')
     mame_version = subprocess.check_output([args.mame, '-version'], timeout=30, text=True).strip()

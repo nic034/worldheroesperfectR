@@ -170,6 +170,10 @@ Two experimental selector-4 programs retained the floor write, VRAM address rest
 
 Values count missed updates over 718 video frames with the same controller replay. On the separate Jungle decor replay, the direct-table build had zero VRAM resume-address errors, but MVS frames with a floor offset over 8 px increased from 5 to 9. Neither variant consistently improved both profiles. Both remain outside the release.
 
+Add `--raster` to the cadence command to measure floor offsets and check VRAM resumes during the very same fight. Compare builds with the same observer settings. The run writes `cadence.csv`, the raster counters, and separate floor and resume-address error traces. It rejects missing raster coverage, wrong VRAM resumes and floor writes sourced outside the table. The report retains the peak offset and count of affected video frames separately from the missed-update count.
+
+A separate prototype reordered the busy-PC range comparisons in the RAM IRQ handler. Its only ROM change was in selector 4. With the raster observer active, Jungle went from 122 to 123 missed updates on AES and from 103 to 106 on MVS. Skipped floor writes increased from 474 to 700 on AES and from 466 to 581 on MVS. The prototype was discarded.
+
 ## Death Match Continue
 
 The character selector now shuts down the Death Match raster and restores program bank 0 before entering the native WHP selection routine. The previous kit triggered a native 68000 address error on `$10082001` when continuing from Satellite Beam. The corrected program returns to character selection and the next fight under MAME. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)

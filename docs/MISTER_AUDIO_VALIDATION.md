@@ -18,6 +18,10 @@ The first two builds contain the same 256 KiB Z80 program and 8 MiB ADPCM data, 
 
 Run `tools/mame/test_combat_performance.py --satellite-audio --profile aes:unibios40 --profile neogeo:euro` with the rebuilt kit, BIOS and output paths. The trace logs the 68000 command, the Z80 latch read and reply, and YM2610 key-ons. It uses a 1,200-frame controller replay on Satellite Beam (`0x1A`) and retains the raw `satellite-audio.csv` in each run directory.
 
+Use `--satellite-wav` to record the same replay as `satellite-audio.wav`. The JSON report lists the exact key-on times relative to emulator reset. In a physical MiSTer recording, align the captures by the first visible beam burst and compare the subsequent bursts against those markers. The MAME bench checks that the capture contains audio at the last `AA` event. That check measures mixed output and cannot attribute sound energy to an individual YM2610 channel.
+
+The four WAV runs on MAME 0.276 produced 48 kHz recordings. A and B agreed within each BIOS profile. AES recorded 210 commands, 12 `AA` starts and five `A3` starts. MVS recorded 206 commands, ten `AA` starts and five `A3` starts. Use the markers from the corresponding run when comparing audio.
+
 All four MAME 0.276 combinations of stock input A/B and AES/MVS on kit `328c356` produced the same command and key-on counts. The Z80 read and acknowledged all 206 commands, including the music start sequence `FC 04 50`. The longest reply took 71.4 µs. YM2610 channels below are numbered from 1.
 
 | Effect command | Z80 dispatches | ADPCM-A key-ons | Channel | Sample bytes in the V region |

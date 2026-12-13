@@ -1,7 +1,5 @@
 -- Measure the floor coordinate one scanline after each raster IRQ. Also check
 -- the first main-loop VRAM access after the IRQ changes the LSPC address.
-local inner = dofile(assert(os.getenv('WHPR_FINE_SCRIPT')))
-
 local IRQ_ACK = 0x10ea80
 local FLOOR_X = 0x8432
 local TABLE_START = 0x108600
@@ -9,9 +7,9 @@ local TABLE_END = TABLE_START + 80 * 2
 local CPU_CLOCK = 12000000
 local RELOAD_PC = 0x10e932
 
-return function(h)
+return function(h, combat)
   local mem, cpu = h.mem, h.cpu
-  local stage = assert(tonumber(assert(os.getenv('S')), 16))
+  local stage = combat and combat.stage or assert(tonumber(assert(os.getenv('S')), 16))
   local packed_palettes = os.getenv('WHPR_PACKED_PALETTES') == '1'
   local first_packed_palette = ({[0x17] = 0xcd, [0x18] = 0xd0})[stage]
   local reserved_palette_writes = 0
@@ -51,9 +49,10 @@ return function(h)
   end
 
   local function active()
+    if combat and not combat.active() then return false end
     local bank = mem:read_u8(0x105f02)
     local frame = h.frame()
-    return frame >= first and frame <= last and bank >= 2 and bank <= 7
+    return (combat or (frame >= first and frame <= last)) and bank >= 2 and bank <= 7
       and mem:read_u8(0x10b005) == stage and mem:read_u8(0x10b004) == 2
       and mem:read_u8(0x10c120) == 0
   end
@@ -199,5 +198,5 @@ return function(h)
         floor_ok and 'PASS' or 'FAIL', stage, samples, max_error, bad_count, outside_table_writes, measured_count))
     end
   end)
-  inner(h)
+  if not combat then dofile(assert(os.getenv('WHPR_FINE_SCRIPT')))(h) end
 end
