@@ -263,7 +263,13 @@ MAME 0.276 ran the 38 scenarios per BIOS against the current IPS kit. AES with U
 
 `WHPR_Preview.py` builds the walking-only Turbo menu and Jungle column renderer from a regular `OUT`. It checks the input software list and all 24 input ROMs, applies the selected IPS records, and verifies the updated manifest and standard NEO. Both overlays were rebuilt from variants A and B. Each pair of NEO outputs matched byte for byte and matched the NEO produced by its source builder. Applying a second overlay to a modified set fails the input manifest check.
 
-To regenerate the portable IPS manifest, build the known candidates from `OUT` with `turbo_preview.py OUT work/turbo`, `column_preview.py OUT work/jungle` and `satellite_preview.py OUT work/satellite`. Then run `python tools/build/make_preview_ips.py OUT work/turbo work/jungle work/satellite work/WHPR_Previews.json`. The [overlay instructions](../patches/README.md#playtest-overlays) cover installation and test limitations.
+To regenerate the portable IPS manifest, build the candidates from `OUT` with `turbo_preview.py OUT work/turbo`, `column_preview.py OUT work/jungle`, `satellite_preview.py OUT work/satellite` and `round_clock_preview.py OUT work/intro`. Then run `python tools/build/make_preview_ips.py OUT work/turbo work/jungle work/satellite work/WHPR_Previews.json --intro work/intro`. The [overlay instructions](../patches/README.md#playtest-overlays) cover installation and test limitations.
+
+### Death Match clock at round entry
+
+The reported MiSTer symptom also appears under MAME 0.276. The original HUD first draws `200` over the white transition. It draws `199` on the arena while the referee is visible and the two fighters are still entering. The intro overlay delays the first clock draw until the Death Match lettering starts, when both fighters and the arena are visible.
+
+The frame probe in `tools/mame/round_intro.lua` captured four pairs on the water arena (`0x15`), Jungle (`0x18`) and Satellite Beam (`0x1A`). Jungle was checked with AES and MVS. The displayed `199` moved 96 frames later in each replay. All 990 paired snapshots matched outside the clock area, and the internal first decrement and the frame enabling combat matched in every replay. All four patched replays also displayed `198` on the next decrement. The playtest remains available for capture on a physical MiSTer.
 
 ### A/B checks for future releases
 
