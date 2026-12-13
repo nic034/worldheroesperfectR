@@ -49,10 +49,13 @@ if __name__ == '__main__':
     for option in ('base', 'turbo', 'jungle', 'satellite', 'manifest'):
         parser.add_argument(option, type=Path)
     parser.add_argument('--intro', type=Path, help='Also include the intro clock visibility playtest')
+    parser.add_argument('--mister', type=Path, help='Also include the combined intro and Satellite Beam playtest')
     args = parser.parse_args()
     previews = {'turbo': args.turbo, 'jungle': args.jungle, 'satellite': args.satellite}
     if args.intro is not None:
         previews['intro'] = args.intro
+    if args.mister is not None:
+        previews['mister'] = args.mister
     data = manifest(args.base, previews)
     with args.manifest.open('x', encoding='ascii', newline='\n') as output:
         json.dump(data, output, indent=2)

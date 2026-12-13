@@ -89,6 +89,7 @@ python WHPR_Preview.py OUT OUT_Turbo turbo
 python WHPR_Preview.py OUT OUT_Jungle jungle
 python WHPR_Preview.py OUT OUT_Satellite satellite
 python WHPR_Preview.py OUT OUT_Intro intro
+python WHPR_Preview.py OUT OUT_MiSTer mister
 ```
 
 Each command produces a separate `whpdm.zip`, matching `neogeo.xml` and standard `.neo` file. The Turbo output also contains the symbol map used by the MAME bench. Each overlay verifies its base and output fingerprints. For physical MiSTer testing, record the Neo Geo core version and the SHA-256 printed by the tool. Use the regular kit's C32 export for NeoSD.
@@ -98,7 +99,8 @@ Each command produces a separate `whpdm.zip`, matching `neogeo.xml` and standard
 | `turbo` | Standard or Turbo after fighter confirmation. P1 selects for both in versus. Turbo increases walking displacement by 12.5%, excluding the water glide. The three experimental recovery changes are available only in the source build. [Tests](../docs/PATCHER_VALIDATION.md#native-standard--turbo-selector) |
 | `jungle` | Updated column renderer and matching VRAM resume maps in all five Death Match banks. Shark Upper missed updates went from 107 to 94 on AES and from 103 to 96 on MVS. The 16 arena/BIOS replays had zero invalid VRAM resumes. Floor offsets persisted in arena `0x16`. [Tests](../docs/PATCHER_VALIDATION.md#jungle-raster-isolation) |
 | `satellite` | Routes the `A3` effect through voices 5 and 6. MAME started all ten `A3` dispatches on AES and MVS. Use `WHPR_satellite_Preview.neo` to compare against the standard build on MiSTer. [Audio bench and capture procedure](../docs/MISTER_AUDIO_VALIDATION.md) |
-| `intro` | Shows `199` when the Death Match intro lettering starts, with both fighters and the scenery on screen. Keeps the original countdown timing. Use `WHPR_intro_Preview.neo` to verify the reported MiSTer transition. [Frame comparison](../docs/PATCHER_VALIDATION.md#death-match-clock-at-round-entry) |
+| `intro` | Shows `199` when the Death Match intro lettering starts, with both fighters and the scenery on screen. Keeps the original countdown timing. Verified in all eight arenas on AES and MVS and after solo and versus Continue. [Frame comparison](../docs/PATCHER_VALIDATION.md#death-match-clock-at-round-entry) |
+| `mister` | Combines the `intro` and `satellite` fixes in `OUT_MiSTer/WHPR_mister_Preview.neo`. Compare both fixes against the standard `WHPR.neo` on the same MiSTer core and BIOS. Physical MiSTer validation remains open. [Combined playtest results](../docs/PATCHER_VALIDATION.md#combined-mister-playtest) |
 
 ## Repository files
 

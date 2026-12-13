@@ -287,6 +287,14 @@ DRIVE_SCRIPT="$PWD/tools/mame/round_clock_continue.lua" \
   > work/clock-continue/run.log 2>&1
 ```
 
+### Combined MiSTer playtest
+
+The `mister` overlay combines the two tested fixes for the Death Match intro clock and the Satellite Beam sound. The release audit verifies that its two chip overlays match the individual `intro` and `satellite` overlays. Source A and B generated identical `WHPR_mister_Preview.neo` files with SHA-256 `d47bfa1a0b5ce233442142ca95cbb9688404157b699982d2667476faee6a7472`. MAME 0.276 accepted both software sets.
+
+The combined replay on Satellite Beam under AES and MVS showed `199` at the Death Match lettering and updated the display to `198` at the next decrement. The audio observer counted ten dispatches and ten starts each for `AA` and `A3` on both profiles. The combined build also passed both clock checks in the MVS solo Continue route. Physical MiSTer playback remains to be verified. [Installation](../patches/README.md#playtest-overlays)
+
+To regenerate the combined candidate, pass the output of `satellite_preview.py` to `round_clock_preview.py work/satellite work/mister`. Add `--mister work/mister` to the manifest generation command above.
+
 ### A/B checks for future releases
 
 When releasing a change to the game or the patcher, update the shared IPS kit and verify both source inputs. Rebuild all exports from version A (`WHP.zip`) and version B (`whp_v2.zip`) with the same options. Compare the resulting `.neo` files, XML and decompressed ZIP members. Run the MAME software-list audit on both generated `whpdm` sets and replay any affected gameplay before publishing. [Source fingerprints](../patches/README.md#supported-whp-inputs) · [MAME audit command](../README.md#mame)
