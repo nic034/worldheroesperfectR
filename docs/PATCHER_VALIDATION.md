@@ -6,9 +6,9 @@ Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [install
 
 | File | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `8f06d3dd9741a006004bdacf95a8266072bc2300d9b019a28a0ff8347e5dcf03` |
-| `WHPR.neo` | `d47bfa1a0b5ce233442142ca95cbb9688404157b699982d2667476faee6a7472` |
-| `WHPR_NeoSD_C32.neo` | `1104b1385d0c9e0928da85b678b9e88137b98269b6af6d219fadb3d6c6d7cf8b` |
+| `WHPR_IPS.zip` | `3392abdb84ac85569774f3b040f75550c2fe70c1ba0eb9a81f749536c6787435` |
+| `WHPR.neo` | `c3b6e16a26528bb17c29477dab3130519f0f4a317dc9e571dff74f3bc7b1a5f2` |
+| `WHPR_NeoSD_C32.neo` | `aaf81f01c0c61677666458e7e91759f3716c553631499edcd9eb54a71b700eb2` |
 
 The MVS MODE SELECT printers for LEVEL, CREDIT and their digits use FIX palette 15. The imported palette had set the glyph fill colours to black in palette 0, which also supplies the black edge mask. In MAME 0.276, the pixel changes on MVS are confined to the caption row in solo and versus, before and after Continue. The corresponding AES menu captures are pixel-identical to the preceding kit. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
 
@@ -204,6 +204,30 @@ The follow-up moves each mask rotation to the loop entry and advances `DBRA` by 
 The four comparisons captured 718–719 video frames per run. Skipped floor writes fell in all four comparisons. The candidate recorded no invalid VRAM resume and no floor offset over 8 pixels on those Jungle runs. A separate Shark Knuckle replay on each of the eight Death Match arenas and both BIOS profiles recorded zero invalid resumes and zero out-of-table floor writes. Arena `0x16` still exceeded the 8 px floor threshold, reaching 12 px on MVS and 13 px on AES. Run `test_combat_performance.py --case kidd-knuckle --raster --mode dm --frames 720` with `--stage 15` through `--stage 1c` and both profiles to reproduce the sweep. Physical capture and broader sprite and floor coverage remain open. The patch kit uses the qualified renderer.
 
 A separate decor replay compared the portable overlay against the published kit with the same BIOS and inputs. Jungle still exceeded 8 px on both systems. On AES, frames above that threshold decreased from four to one while the maximum increased from 10 to 12 px. On MVS, those frames decreased from five to two and the maximum fell from 13 to 10 px. The same renderer also regressed arena `0x16`. AES rose from zero to two frames over 8 px and MVS rose from two to six. No out-of-table writes or incorrect VRAM resumes were observed in the four comparisons. The overlay stays optional because the renderer affects all arenas.
+
+### Jungle cadence in the standard kit
+
+The floor interrupt consumes two rows per call on Jungle (`0x18`). The safe write uses the rounded midpoint of the two X coordinates. When an interrupt reaches the sprite uploader, the handler uses the existing checked write and restores the VRAM address where required. The installer reloads the standard RAM handler at stage initialization. It enables the paired rows only for Jungle, including when Exploding Spike (`0x17`) loads through the same program bank. [68000 source](../src/asm/jungle_raster.s)
+
+MAME 0.276 ran each controller replay for 718 measured frames with the same input timings on the clock and audio kit (`0cc8936`) and the Jungle kit.
+
+| Replay on Jungle | AES missed game updates | MVS missed game updates |
+| --- | ---: | ---: |
+| Kidd Shark Upper | 107 → 50 | 103 → 48 |
+| Kidd Shark Knuckle | 80 → 65 | 80 → 60 |
+| Kidd Pirate Ship Blast | 23 → 8 | 23 → 9 |
+| Kidd Aerial Shark Kick | 3 → 1 | 3 → 1 |
+| Kidd Hyper Dash Kick | 5 → 1 | 5 → 1 |
+| Kidd Spiral Kick | 6 → 3 | 6 → 2 |
+| Zeus Megaton Punch | 9 → 5 | 8 → 5 |
+
+The fourteen replays had zero double updates, invalid VRAM resumes or writes outside the floor table. The highest combat floor offset in the new kit was 8 px. The scripted pan and jump replay covered 1,021 Jungle frames on each profile. Frames over 8 px fell from four to zero on AES and five to three on MVS. Peak offsets fell from 10 to 5 px on AES and 13 to 10 px on MVS. The remaining MVS offsets occur during the pan.
+
+The other seven arenas retained their floor and VRAM results on both profiles. All 42 visual checkpoints on those arenas matched pixel for pixel. The MVS C32 comparison on Jungle passed 20 paired image checkpoints with and without the simulated 32 MiB address alias. Both original WHP inputs rebuilt identical output contents.
+
+Four solo and versus Continue replays moved from Jungle to Exploding Spike on AES and MVS. They observed the Jungle reload value `$0301` during the first fight and the standard `$0180` reload and original IRQ handler after Continue. The clock reveal and subsequent step to `198` passed on all ten observed round intros.
+
+Compare cadence with `tools/mame/test_combat_performance.py --mode dm --stage 18 --raster --case kidd-upper --case kidd-knuckle --frames 720 --profile aes:unibios40 --profile neogeo:euro`. Run the eight-arena comparison with `tools/mame/test_modes.py --compact-banks --background` on each BIOS and both kit revisions. The raster observer measures both rows of each Jungle pair. It reports the existing displacement threshold independently of VRAM integrity. Timing on physical MiSTer, AES and MVS remains to be measured.
 
 ## Death Match Continue
 

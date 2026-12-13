@@ -26,8 +26,10 @@ PROBE_SOURCE = Path(__file__).with_name("raster_detail.lua")
 # The host supplies only APIs used by the probe. Samples remain in RAM; the
 # intercepted output streams intentionally do not touch the real filesystem.
 HOST = r'''
+local paired = CASE == 'paired_second_row'
+local stage = paired and 0x18 or 0x17
 local env = {
-  WHPR_FINE_SCRIPT='in-memory-inner', S='17', T='2300',
+  WHPR_FINE_SCRIPT='in-memory-inner', S=string.format('%02x', stage), T='2300',
   WHPR_DECOR_RASTER_DIR='in-memory-output', WHPR_RSLOW_PC='2f9000'
 }
 os.getenv=function(k) return env[k] end
@@ -51,11 +53,13 @@ local state={
 }
 local mem={}
 function mem:read_u8(a)
-  return ({[0x105f02]=4,[0x10b005]=0x17,[0x10b004]=2,[0x10c120]=0})[a] or 0
+  return ({[0x105f02]=4,[0x10b005]=stage,[0x10b004]=2,[0x10c120]=0})[a] or 0
 end
 function mem:read_u16(a)
   if a==0x3c0006 then return (0xf8+scanline)<<7 end
   if a==0x100100 then return 0 end
+  if a==0x108532 and paired then return 0x0301 end
+  if a==0x108602 and paired and frame==2700 then return 30<<7 end
   return expected_x<<7
 end
 function mem:read_u32() return 0x100 end
@@ -88,7 +92,7 @@ local function ack(line,usp)
   taps.detail_ack(0,2,0xffff)
 end
 local function write_and_resume()
-  state.CURPC.value=0x10eab0
+  state.CURPC.value=paired and 0x2f2c0 or 0x10eab0
   taps.detail_data(0,actual_x<<7,0xffff)
   state.CURPC.value=0x100;state.SR.value=0
   taps.detail_address(0,0x1234,0xffff)
@@ -100,7 +104,7 @@ local function valid_sample(bad)
   if bad then actual_x=100 end
   -- The second IRQ consumes the sample; an out-of-table USP makes this
   -- synthetic terminal IRQ diagnostic only. It never writes floor data.
-  ack(161,0x1086a0)
+  ack(paired and 162 or 161,0x1086a0)
 end
 local function end_frame()
   for _,e in ipairs(scheduled) do if e.f==frame then e.fn() end end
@@ -112,7 +116,7 @@ if CASE=='dense_one_frame' then
   end_frame()
 else
   local count=({zero_frames=0,one_frame=1,frames_899=899,frames_900=900,
-    pixel_error=900,outside_table_write=900,reset=900,gap_only=1})[CASE]
+    pixel_error=900,outside_table_write=900,reset=900,gap_only=1,paired_second_row=900})[CASE]
   assert(count,CASE)
   for i=1,count do
     frame=2299+i
@@ -205,11 +209,11 @@ class RasterProbeTests(unittest.TestCase):
         cls.probe = PROBE_SOURCE.read_text(encoding="utf-8")
         cls.lua = LuaRuntime()
 
-    def run_case(self, case, expected):
+    def run_case(self, case, expected, stage=17):
         output = self.lua.run(self.probe, case)
         floor = [line for line in output.splitlines() if line.startswith("RASTER_FLOOR_RESULT ")]
         self.assertEqual(len(floor), 1, output)
-        self.assertTrue(floor[0].startswith("RASTER_FLOOR_RESULT " + expected + " stage=17 "), output)
+        self.assertTrue(floor[0].startswith(f"RASTER_FLOOR_RESULT {expected} stage={stage} "), output)
         fields = dict(re.findall(r"([a-z0-9_]+)=([0-9]+)", floor[0]))
         self.assertIn("measured_frames", fields, output)
         return output, {name: int(value) for name, value in fields.items()}
@@ -242,6 +246,14 @@ class RasterProbeTests(unittest.TestCase):
         _, fields = self.run_case("pixel_error", "FAIL")
         self.assertEqual(fields["measured_frames"], 900)
         self.assertEqual(fields["max_px"], 80)
+        self.assertEqual(fields["bad_frames_gt8"], 1)
+
+    def test_jungle_checks_the_second_line_of_each_pair(self):
+        output, fields = self.run_case("paired_second_row", "FAIL", stage=18)
+        self.assertIn("RASTER_PAIRED rows=900", output.splitlines())
+        self.assertEqual(fields["samples"], 1800)
+        self.assertEqual(fields["measured_frames"], 900)
+        self.assertEqual(fields["max_px"], 10)
         self.assertEqual(fields["bad_frames_gt8"], 1)
 
     def test_write_outside_floor_table_fails(self):

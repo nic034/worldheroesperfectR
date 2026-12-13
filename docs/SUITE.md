@@ -45,6 +45,7 @@
 - [x] Restore contrast for MVS LEVEL/CREDIT in MODE SELECT. Test the solo and versus Continue routes in MAME and record both selection screens. [Current kit and checkpoints](PATCHER_VALIDATION.md#current-compact-kit).
 - [ ] Check the reported PLAYER SELECT mosaic after Continue on the player's hardware and collect the exact kit fingerprint. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7).
 - [x] Route the MVS credit writer through the existing raster checkpoint. Across eight replays per system, floor offsets above 8 px fell from 170 to 27 frames on MVS and stayed at seven on AES. [Per-arena comparison](PATCHER_VALIDATION.md#mvs-floor-raster).
+- [x] Reduce missed Jungle updates in the six Kidd routes and the Zeus control on both MAME profiles. Check the same eight arena replays with the published kit. [Jungle results](PATCHER_VALIDATION.md#jungle-cadence-in-the-standard-kit).
 - [x] Trace the two MVS `0x16` decor alerts to a foreground sprite chain entirely outside the viewport. Keep the two measured floor errors open. [Follow-up results](PATCHER_VALIDATION.md#follow-up-on-the-centered-zeus-kit-328c356).
 - [ ] Resolve the remaining floor offsets and capture the reported Satellite Beam audio issue on MiSTer. [FPGA capture procedure](MISTER_AUDIO_VALIDATION.md).
 - [ ] Verify all transformed fighters and their hazard reactions.
@@ -66,13 +67,17 @@
 ### Twentieth fighter (Neo Geegus request)
 
 - [ ] Relocate the four cursor direction tables at `0x1E462`, `0x1E476`, `0x1E48A` and `0x1E49E`. Each has 20 bytes for IDs `0–19`, including the reserved ID `0`. Appending ID `20` in place overwrites the next table. Relocate the 20 position records at `0x1E4B2` and update their reader at `0x1E318`.
-- [ ] Allocate the new fighter's `0x180` class entries and `0x180` script pointers. The class table at `0x59C84` ends immediately before the damage-resistance data at `0x5B904`. Qualify the new tables in the normal program window and all five Death Match combat banks. Include knockdowns, fire, electricity, wall and floor traps.
+- [ ] Allocate the new fighter's `0x180` class entries and `0x180` script pointers. The class table at `0x59C84` ends immediately before the damage-resistance data at `0x5B904`. The pointer at `0x5D500` leads to the script table at `0x5D52C`, with ID 20 starting at state index `0x1C80`. Qualify the new tables in the normal program window and all five Death Match combat banks. Include knockdowns, fire, electricity, wall and floor traps.
 - [ ] Allocate newly authored portrait, animation, collision, palette and audio resources. Confirm that the standard and C32 exports resolve every sprite reference and remain within the compact bank and sprite-address limits.
 - [ ] Validate both controllers, the CPU opponent and stage dispatch, joins, Continue, attract, endings and save handling for the new ID. Enable the slot only after its combat data and presentation are complete.
 
 The supplied WH2 archive passed MAME 0.276's `wh2` ROM audit. Its P1 CRC is `65a891d9`. The expansion plan covers the slot and the data required by the engine.
 
+The compact program has two class readers at `$153BA` and `$1548E`. Six instructions load the script-table pointer at `$153DA`, `$154AE`, `$160A6`, `$1614E`, `$16202` and `$16310`. The latter four cover script inspection and alternate dispatch as well as ordinary animation. The new class and pointer rows need 1,920 bytes in total. The audit found no single uniformly padded region of that size shared by the normal combat window and all five compact Death Match banks. This favors a separate ID 20 lookup that preserves the original 19 entries while testing each consumer.
+
 `relocate_selector_tables` in `tools/build/roster.py` prepares four 21-entry direction tables and a 21-entry position table. The preview command `python3 tools/build/turbo_preview.py OUT work/roster-preview --reserve-roster` reserves the range starting at `$2ED40`, separate from the speed menu and recovery code. A byte comparison verified the directions and coordinates of all existing fighters. The ID 20 entries stay unreachable. Four replays with the reservation and the recovery hook passed in Normal Game and Jungle on AES and MVS, including J2's attempted speed selection and J2's shortened Dragon Wave after J1 selected Turbo. Combat scripts, collision data, portrait and ending dispatch for ID 20 are still open.
+
+The same selector and roster reservation build accepts the current Jungle kit. Four fresh replays covered both game modes on AES and MVS. Each preserved the portrait grid and fixed layer around the speed panel, ignored P2's speed inputs in versus and applied the speed selected by P1.
 
 ## Historical references
 

@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from preview_rom import P1, pinned_program, word_swap, write_candidate
+from preview_rom import HISTORICAL_PROGRAM, P1, P1_SHA1, pinned_program, word_swap, write_candidate
 from verify_exports import require
 
 ORIGIN = 0x2CD2C
@@ -18,6 +18,11 @@ ROSTER_ORIGIN = 0x2ED40
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'src/asm/turbo_preview.s'
 RECOVERY_SOURCE = ROOT / 'src/asm/turbo_recovery.s'
+TURBO_PROGRAMS = (
+    HISTORICAL_PROGRAM,
+    (P1_SHA1, 'b927716a759e8920e9d2544374e287d9d438d5fd'),
+    ('28d2c9ea8e36e477dfa82fc91dc67393d0c1a201', '78b84835878bf8d061bbb17f2770f163a414a989'),
+)
 
 
 def assemble(source, origin, entry):
@@ -37,7 +42,7 @@ def assemble(source, origin, entry):
 
 
 def build(source, destination, *, neo=False, fast_recovery=False, reserve_roster=False):
-    original, _ = pinned_program(source)
+    original, _ = pinned_program(source, accepted=TURBO_PROGRAMS)
     payload, symbols = assemble(SOURCE, ORIGIN, 'turbo_select')
     require(ORIGIN + len(payload) <= LIMIT, 'Turbo preview exceeds its candidate reservation')
     rom = word_swap(original)

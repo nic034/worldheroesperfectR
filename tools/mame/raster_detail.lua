@@ -6,6 +6,8 @@ local TABLE_START = 0x108600
 local TABLE_END = TABLE_START + 80 * 2
 local CPU_CLOCK = 12000000
 local RELOAD_PC = 0x10e932
+local JUNGLE_FLOOR_WRITE = 0x2f2c0
+local JUNGLE_RELOAD = 0x0301
 
 return function(h, combat)
   local mem, cpu = h.mem, h.cpu
@@ -42,7 +44,7 @@ return function(h, combat)
   local outside_table, outside_table_writes = 0, 0
   local address_writes, data_accesses, bad_resumes = 0, 0, 0
   local reloads, max_write_cycles = {}, 0
-  local unmeasured_samples = 0
+  local unmeasured_samples, paired_rows = 0, 0
 
   local function cpu_cycles(seconds)
     return math.floor(seconds * CPU_CLOCK + 0.5)
@@ -57,8 +59,11 @@ return function(h, combat)
       and mem:read_u8(0x10c120) == 0
   end
 
-  local function finish_line(line)
-    local actual, expected = vram:read(FLOOR_X) >> 7, line.expected >> 7
+  local function finish_line(line, paired)
+    local step = paired and 1 or 0
+    local written = line.written and not paired
+    local actual = vram:read(FLOOR_X) >> 7
+    local expected = (paired and line.paired_expected or line.expected) >> 7
     local delta = math.abs(actual - expected)
     delta = math.min(delta, 512 - delta)
     local key = string.format('%06x\t%04x', line.pc, line.sr)
@@ -67,7 +72,9 @@ return function(h, combat)
     samples = samples + 1
     measured_frames[line.frame] = true
     bin[1] = bin[1] + 1
-    if not line.written then
+    if paired then
+      paired_rows = paired_rows + 1
+    elseif not written then
       skipped = skipped + 1
       bin[2] = bin[2] + 1
     end
@@ -75,7 +82,7 @@ return function(h, combat)
       errors_gt2 = errors_gt2 + 1
       bin[3] = bin[3] + 1
       errors:write(string.format('%d\t%d\t%06x\t%04x\t%d\t%d\t%d\t%d\t%06x\n',
-        line.frame, line.scanline, line.pc, line.sr, actual, expected, delta, line.written and 1 or 0, line.usp))
+        line.frame, line.scanline + step, line.pc, line.sr, actual, expected, delta, written and 1 or 0, line.usp + 2 * step))
     end
     if delta > 8 then bad_frames[line.frame] = true end
     max_error = math.max(max_error, delta)
@@ -107,8 +114,9 @@ return function(h, combat)
     local now = h.m.time:as_double()
     local scanline = (mem:read_u16(0x3c0006) >> 7) - 0xf8
     if sample and sample.expected then
-      if sample.frame == frame and scanline == sample.scanline + 1 then
-        finish_line(sample)
+      if sample.frame == frame and scanline == sample.scanline + sample.step then
+        finish_line(sample, false)
+        if sample.paired_expected then finish_line(sample, true) end
       else
         -- No next-line observation: this coordinate was not measured. Keep
         -- the gap visible instead of counting it as a correct floor position.
@@ -118,13 +126,17 @@ return function(h, combat)
     sample = nil
     if not active() or scanline < 24 or scanline >= 239 then return end
     local usp = cpu.state.USP.value
-    local in_table = usp >= TABLE_START and usp < TABLE_END and (usp & 1) == 0
+    local paired = stage == 0x18 and mem:read_u16(0x108532) == JUNGLE_RELOAD
+    local source = usp + (paired and 2 or 0)
+    local in_table = usp >= TABLE_START and source < TABLE_END and (usp & 1) == 0
     if not in_table then outside_table = outside_table + 1 end
     local sp = cpu.state.SP.value
     if cpu.state.A6.value ~= 0x108000 then bad_a6 = bad_a6 + 1 end
     sample = {
       frame = frame, time = now, scanline = scanline, usp = usp, pc = mem:read_u32(sp + 2),
       sr = mem:read_u16(sp), expected = in_table and mem:read_u16(usp) or nil, address = address:read(0),
+      step = paired and 2 or 1,
+      paired_expected = paired and in_table and mem:read_u16(source) or nil,
     }
   end)
   taps[2] = mem:install_write_tap(0x3c0000, 0x3c0001, 'detail_address', function()
@@ -143,7 +155,8 @@ return function(h, combat)
     end
     if not sample or sample.written or address:read(0) ~= FLOOR_X then return end
     if ((cpu.state.SR.value >> 8) & 7) ~= 2 then return end
-    if (pc >= IRQ_ACK and pc < 0x10eb40) or (pc >= 0x2f8800 and pc < 0x2fa000) then
+    if (pc >= IRQ_ACK and pc < 0x10eb40) or (pc >= 0x2f8800 and pc < 0x2fa000)
+        or (stage == 0x18 and pc == JUNGLE_FLOOR_WRITE) then
       sample.written = true
       max_write_cycles = math.max(max_write_cycles, cpu_cycles(h.m.time:as_double() - sample.time))
       if not sample.expected then outside_table_writes = outside_table_writes + 1 end
@@ -185,6 +198,7 @@ return function(h, combat)
       table.concat(periods, ','), max_write_cycles))
     print(string.format('RASTER_COVERAGE measured_frames=%d unmeasured_samples=%d',
       measured_count, unmeasured_samples))
+    if paired_rows > 0 then print('RASTER_PAIRED rows=' .. paired_rows) end
     local complete = samples > 0 and address_writes + data_accesses > 0
     if packed_palettes then print('RASTER_PALETTE reserved_attr_writes=' .. reserved_palette_writes) end
     local pass = complete and not run.reset and bad_a6 == 0 and bad_resumes == 0 and reserved_palette_writes == 0

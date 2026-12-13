@@ -115,9 +115,13 @@ def audit():
         p1, p2 = (expected[n] for n in groups[0])
         check(p1[0] == 2 << 20 and p2[0] == 6 << 20, "Not compact P1/P2")
         check(API["COMPACT_RELEASES"].get((p1, p2)) == meta["neo_sha256"], "Unexpected compact release")
-        if p2 == API["DEATH_MATCH_HUD_P2"]:
+        expected_c32 = {
+            API["DEATH_MATCH_HUD_P2"]: API["DEATH_MATCH_HUD_C32_SHA256"],
+            API["JUNGLE_RASTER_P2"]: API["JUNGLE_RASTER_C32_SHA256"],
+        }.get(p2)
+        if expected_c32 is not None:
             check(expected[groups[2][0]] == API["DEATH_MATCH_HUD_M1"], "Unexpected Death Match M1")
-            check(c32["neo_sha256"] == API["DEATH_MATCH_HUD_C32_SHA256"], "Unexpected Death Match C32 hash")
+            check(c32["neo_sha256"] == expected_c32, "Unexpected Death Match C32 hash")
     for doc in (ROOT / "README.md", PATCHES / "README.md", ROOT / "docs/PATCHER_VALIDATION.md"):
         check(doc.is_file() and "WHPR_IPS.zip" in doc.read_text(encoding="utf-8"), "Missing release documentation")
     digest = published_hashes[path.name]

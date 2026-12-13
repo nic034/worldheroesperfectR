@@ -113,7 +113,7 @@ return function(h)
       isline=(pc>=0x10ea00 and pc<0x10eb00) or (pc>=0x2093c6 and pc<0x2093ea)
     else
       -- Copie RAM complète (0xC0 octets) et écriture de B2_RSLOW en ROM.
-      isline=(pc>=0x10ea80 and pc<0x10eb40) or (slowpc~=nil and pc==slowpc and addr==0x8432)
+      isline=(pc>=0x10ea80 and pc<0x10eb40) or ((pc==slowpc or (S==0x18 and pc==0x2f2c0)) and addr==0x8432)
     end
     if isline then
       if g~="wh2" and pc==slowpc and addr==0x8432 then nslow=nslow+1 end

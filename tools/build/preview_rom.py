@@ -15,13 +15,14 @@ M1 = 'whpr-m1.m1'
 P1_SIZE = 0x200000
 P1_SHA1 = 'e5ca1803c8ec49b329589f499e929633facdf92c'
 P2_SHA1 = '8678b9f357429a8af9a3d04955d2204e6efd4808'
+HISTORICAL_PROGRAM = (P1_SHA1, P2_SHA1)
 
 
-def pinned_program(source):
+def pinned_program(source, *, accepted=(HISTORICAL_PROGRAM,)):
     program, *_ = archives(source)
     p1, p2 = program[:P1_SIZE], program[P1_SIZE:]
-    require(hashlib.sha1(p1).hexdigest() == P1_SHA1, 'Preview requires the pinned compact P1')
-    require(hashlib.sha1(p2).hexdigest() == P2_SHA1, 'Preview requires the pinned compact P2')
+    fingerprints = (hashlib.sha1(p1).hexdigest(), hashlib.sha1(p2).hexdigest())
+    require(fingerprints in accepted, 'Expected a supported compact P1/P2 pair')
     return p1, p2
 
 

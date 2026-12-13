@@ -19,6 +19,8 @@ A Neo Geo AES and MVS mod for World Heroes Perfect, featuring eight World Heroes
 
 The kit fixes returning to character selection after a Death Match loss and Continue. It restores the normal program bank and disables the Death Match raster before the selection opens. The kit also waits for the fighters before displaying the Death Match clock and corrects Satellite Beam laser sound routing. [Validation](docs/PATCHER_VALIDATION.md#death-match-continue)
 
+Jungle uses a stage-specific floor update that reduces slowdowns during Captain Kidd's special moves. In MAME, the Shark Upper replay recorded 50 frames without a game update on AES and 48 on MVS, down from 107 and 103 over 718 frames. [Arena comparison](docs/PATCHER_VALIDATION.md#jungle-cadence-in-the-standard-kit)
+
 ### Supported WHP inputs
 
 | Version | Tested source archive | C1 CRC-32 | MAME 0.276 stock audit |
