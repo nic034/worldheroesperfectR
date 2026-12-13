@@ -138,6 +138,14 @@ A separate probe added one eighth of Hanzou's forward walking velocity to the ho
 
 The cadence runner now exposes `--turbo-movement` for repeated tests of both walking directions. It adds one eighth of the signed displacement while the fighters are in the native walking states and excludes the Death Match water arena so its glide remains usable as a control. Four 718-frame Hanzou replays reached Dragon Wave and exercised the modified walks on AES and MVS. Both profiles recorded 45 forward and 24 backward modified steps in NORMAL and 40 forward and 43 backward on Jungle. The prototype is restricted to MAME replays. The in-game choice and accelerated attack cadence remain open.
 
+#### Native movement preview
+
+The optional MAME candidate executes the speed selection and displacement in the 68000 program. Build it from the pinned standard kit with `python3 tools/build/turbo_preview.py OUT work/turbo-preview` and the 68000 binutils on PATH. Pass `--native-turbo normal`, `--native-turbo p1` or `--native-turbo p2` to the cadence runner along with `--rom work/turbo-preview --case hanzou`. The two Turbo choices hold the corresponding D input while MODE SELECT closes. In manual play, hold D through the transition. A selection without D restores standard speed.
+
+The candidate applies +12.5% to normal walking displacement in both directions. Its movement hook excludes other actions and the Death Match water arena. The runtime observer compares the actual writes for both fighters with the native velocity. The preview has no onscreen speed setting and does not change attack timing. The P1 scratch reservation overlaps the standalone 20th-slot relocation prototype. Build each candidate from its documented baseline. Production placement and physical qualification remain open.
+
+The A and B candidates have identical program chips and passed MAME 0.276's software audit. All 12 comparisons with Hanzou passed on AES and MVS across Normal Game and Jungle. Without D, neither fighter used the scaled write. With D held by either player, both fighters used it, and every observed write matched its expected displacement. Both additional runs on the water arena kept standard displacement with Turbo selected.
+
 ### Eight-arena Death Match comparison (12 December 2026)
 
 [Per-arena results (CSV)](WHPR_DEATH_MATCH_2026-12-12.csv). This reproduction compares the Continue-fixed kit `2084605` (avant) with the cadence kit `2ed9762` (actuel), using MAME 0.276 on AES with UniBIOS 4.0 and MVS with the Europe BIOS. The two stock inputs rebuilt matching export contents, and `-verifysoftware neogeo` accepted both rebuilt sets.

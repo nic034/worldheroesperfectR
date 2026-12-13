@@ -178,9 +178,13 @@ def replay(args, job):
         WHPR_SATELLITE_AUDIO=int(args.satellite_audio),
         WHPR_PERF_RASTER=int(args.raster),
         WHPR_TURBO_MOVEMENT=int(args.turbo_movement),
+        WHPR_NATIVE_TURBO=args.native_turbo or '',
         WHPR_FRAMES=args.frames, WHPR_PERF_SEQUENCE=move.inputs,
         WHPR_PERF_PERIOD=max(80, 48+sum(int(token.split(':')[1]) for token in move.inputs.split())), REF='0',
     ))
+    if args.native_turbo:
+        env['WHPR_TURBO_NATIVE_PC'] = f"{args.turbo_symbols['turbo_native_step']:x}"
+        env['WHPR_TURBO_SCALED_PC'] = f"{args.turbo_symbols['turbo_scaled_step']:x}"
     cmd = [args.mame, system, '-bios', bios, *(['-cart'] if system == 'aes' else []), 'whpdm',
            '-rompath', f'{args.rom};{args.bios_dir}', '-hashpath', str(args.rom), '-noreadconfig', '-noautosave',
            '-skip_gameinfo', '-video', 'none', '-sound', 'none', '-nothrottle', '-autoboot_delay', '0',
@@ -201,6 +205,17 @@ def replay(args, job):
             if not re.search(r'^LOOP_RESULT\s+', log, re.M):
                 raise ValueError('fight did not reach the sampling deadline')
             result.update(read_run(path / 'cadence.csv', move, mode, stage, args.frames))
+            if args.native_turbo:
+                marker = re.search(
+                    r'^TURBO_NATIVE flag=([0-9a-f]{2}) standard=(\d+),(\d+) scaled=(\d+),(\d+) errors=(\d+)$',
+                    log, re.M)
+                expected = args.native_turbo != 'normal'
+                scales = expected and (mode != 'dm' or stage != '15')
+                if (not marker or marker[1] != ('a5' if expected else '00') or int(marker[6])
+                        or any((int(value) > 0) != scales for value in (marker[4], marker[5]))
+                        or (not scales and min(int(marker[2]), int(marker[3])) == 0)):
+                    raise ValueError(f'native Turbo movement check failed: {marker[0] if marker else "missing trace"}')
+                result['native_turbo_steps'] = list(map(int, (marker[4], marker[5])))
             if args.turbo_movement:
                 movement = re.search(r'^TURBO_WALK forward=(\d+) backward=(\d+)$', log, re.M)
                 if not movement or not any(map(int, movement.groups())):
@@ -266,11 +281,23 @@ def main():
                         help='Measure floor offsets and verify VRAM resumes during the combat replay')
     parser.add_argument('--turbo-movement', action='store_true',
                         help='Prototype +12.5%% walking displacement without changing display cadence')
+    parser.add_argument('--native-turbo', choices=('normal', 'p1', 'p2'),
+                        help='Test the native preview with D held by the selected player or with no D input')
     args = parser.parse_args()
     if args.satellite_wav:
         args.satellite_audio = True
     if args.satellite_audio and args.turbo_movement:
         parser.error('Satellite Beam audio baselines require standard player movement')
+    if args.native_turbo:
+        if args.satellite_audio or args.turbo_movement:
+            parser.error('--native-turbo requires the unmodified combat observer')
+        try:
+            args.turbo_symbols = json.loads((args.rom / 'turbo-symbols.json').read_text())
+            for key in ('turbo_native_step', 'turbo_scaled_step'):
+                if not 0x2cd2c <= args.turbo_symbols[key] < 0x2cf38:
+                    raise ValueError(f'{key} is outside the preview reservation')
+        except (OSError, KeyError, TypeError, ValueError) as error:
+            parser.error(f'invalid native Turbo candidate symbol file: {error}')
     if not 240 <= args.frames <= 2400 or not 1 <= args.jobs <= 8 or not 0 < args.timeout < 500:
         parser.error('expected 240–2400 frames, 1–8 jobs and a positive timeout below 500 seconds')
     if args.max_missed is not None and args.max_missed < 0:
@@ -292,7 +319,7 @@ def main():
             for stage in (['00'] if mode == 'normal' else args.stage or ['17'])]
     report = dict(mame_version=mame_version, rom_sha256=hashlib.sha256((args.rom / 'whpdm.zip').read_bytes()).hexdigest(),
                   target_video_hz=round(VIDEO_RATE, 6), mirror=args.mirror, defense=args.defense,
-                  turbo_movement=args.turbo_movement, results=[])
+                  turbo_movement=args.turbo_movement, native_turbo=args.native_turbo, results=[])
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         for result in pool.map(lambda job: replay(args, job), jobs):
             report['results'].append(result)

@@ -43,7 +43,26 @@ return function(h, controller)
    return (data & 0xff) | (id << 8)
   end)
  end
- if not ref then taps[#taps+1]=m:install_write_tap(0x10e204,0x10e205,'select',function()if not selector and pc()==0x24220a then selector=h.frame();if dm and os.getenv('STAGE') then m:write_u8(0x105f7e,0xa5);m:write_u8(0x105f7f,tonumber(os.getenv('STAGE'),16));print('FIXTURE_STAGE',os.getenv('STAGE'))end;if dm then h.p1(selector+60,'Right',8);h.p2(selector+70,'Right',8)end;h.p1(selector+100,'A',8);h.p2(selector+120,'A',8)end end)end
+ if not ref then
+  taps[#taps+1] = m:install_write_tap(0x10e204, 0x10e205, 'select', function()
+   if selector or pc() ~= 0x24220a then return end
+   selector = h.frame()
+   if dm and os.getenv('STAGE') then
+    m:write_u8(0x105f7e, 0xa5)
+    m:write_u8(0x105f7f, tonumber(os.getenv('STAGE'), 16))
+    print('FIXTURE_STAGE', os.getenv('STAGE'))
+   end
+   if dm then
+    h.p1(selector+60, 'Right', 8)
+    h.p2(selector+70, 'Right', 8)
+   end
+   h.p1(selector+100, 'A', 8)
+   h.p2(selector+120, 'A', 8)
+   local turbo = os.getenv('WHPR_NATIVE_TURBO')
+   if turbo == 'p1' then h.p1(selector+110, 'D', 135) end
+   if turbo == 'p2' then h.p2(selector+110, 'D', 135) end
+  end)
+ end
  local boot_offset = tonumber(os.getenv('WHPR_BOOT_OFFSET') or '0')
  if not h.aes then
   for _, f in ipairs({480, 520, 560, 600}) do h.coin(f + boot_offset) end
