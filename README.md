@@ -17,7 +17,7 @@ A Neo Geo AES and MVS mod for World Heroes Perfect, featuring eight World Heroes
 2. Follow the [installation guide](patches/README.md) to run the Python patcher.
 3. After **PASS**, open `OUT` next to the patcher and use the output for your platform.
 
-The kit fixes returning to character selection after a Death Match loss and Continue. It restores the normal program bank and disables the Death Match raster before the selection opens. [Validation](docs/PATCHER_VALIDATION.md#death-match-continue)
+The kit fixes returning to character selection after a Death Match loss and Continue. It restores the normal program bank and disables the Death Match raster before the selection opens. The kit also waits for the fighters before displaying the Death Match clock and corrects Satellite Beam laser sound routing. [Validation](docs/PATCHER_VALIDATION.md#death-match-continue)
 
 ### Supported WHP inputs
 
@@ -61,12 +61,6 @@ Use the [current WHPR.neo SHA-256](docs/PATCHER_VALIDATION.md#current-compact-ki
 ### Darksoft and BackBit
 
 Enable the matching patcher export and follow the [platform installation instructions](patches/README.md). Extract the generated package to the location required by your cartridge.
-
-## Playtest patches
-
-The patch directory also contains optional IPS overlays for Turbo, Jungle, Satellite Beam and the Death Match intro clock. Turbo adds a vertical **STANDARD / TURBO** choice after both fighters are confirmed. In versus, P1 chooses for both players. Turbo increases walking displacement by 12.5%. The Jungle overlay reduces missed game updates in the tested Kidd replays. The Satellite Beam overlay restores both sets of laser sound triggers in MAME. The intro clock overlay waits for the arena and fighters before showing the time. Each produces separate MAME and standard NEO outputs. [Installation and limitations](patches/README.md#playtest-overlays)
-
-Select the `mister` overlay to build `WHPR_mister_Preview.neo` with both the intro clock and Satellite Beam audio fixes. Physical MiSTer validation is pending. [MiSTer playtest instructions](patches/README.md#playtest-overlays)
 
 ## Build from source
 

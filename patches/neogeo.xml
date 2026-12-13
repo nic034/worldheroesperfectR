@@ -14,13 +14,13 @@
       <feature name="slot" value="rom" />
       <dataarea name="maincpu" width="16" endianness="big" size="0x800000">
         <rom name="whpr-p1.p1" offset="0x0" size="0x200000" crc="77872bbf" sha1="e5ca1803c8ec49b329589f499e929633facdf92c" loadflag="load16_word_swap" />
-        <rom name="whpr-p2.p2" offset="0x200000" size="0x600000" crc="5d3f1b25" sha1="8678b9f357429a8af9a3d04955d2204e6efd4808" loadflag="load16_word_swap" />
+        <rom name="whpr-p2.p2" offset="0x200000" size="0x600000" crc="7cc0ee43" sha1="b927716a759e8920e9d2544374e287d9d438d5fd" loadflag="load16_word_swap" />
       </dataarea>
       <dataarea name="fixed" size="0x20000">
         <rom name="whpr-s1.s1" offset="0x0" size="0x20000" crc="4a2b507a" sha1="e139c1c28baa3c021e136f9eea07f24b6804c64f" />
       </dataarea>
       <dataarea name="audiocpu" size="0x40000">
-        <rom name="whpr-m1.m1" offset="0x0" size="0x40000" crc="01b86a05" sha1="aa31aa5059d0a9f83ab8b98a6360430f9dea0bcd" />
+        <rom name="whpr-m1.m1" offset="0x0" size="0x40000" crc="381336d8" sha1="fa10f9d6c3b5400fc4e4ede8db9ff161f1bd09d2" />
       </dataarea>
       <dataarea name="ymsnd:adpcma" size="0x800000">
         <rom name="whpr-v1.v1" offset="0x0" size="0x200000" crc="30cf2709" sha1="d1845033f16de2470afd3858ee0efb45176d9ed7" />

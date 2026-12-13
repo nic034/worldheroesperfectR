@@ -6,9 +6,9 @@ Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [install
 
 | File | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `1b98e9adf384541f4d34dc0da26e69dd9d4834e2c0a5d66e3a52f7cdcca530f7` |
-| `WHPR.neo` | `dd4f73278e66c332467877132d50bc8226adc77263cd987ae604dcfaefd9a950` |
-| `WHPR_NeoSD_C32.neo` | `cd40740019695ca8060b7f9d86c8c589f0ab86b8f2b733fdd5fed89795a95a42` |
+| `WHPR_IPS.zip` | `8f06d3dd9741a006004bdacf95a8266072bc2300d9b019a28a0ff8347e5dcf03` |
+| `WHPR.neo` | `d47bfa1a0b5ce233442142ca95cbb9688404157b699982d2667476faee6a7472` |
+| `WHPR_NeoSD_C32.neo` | `1104b1385d0c9e0928da85b678b9e88137b98269b6af6d219fadb3d6c6d7cf8b` |
 
 The MVS MODE SELECT printers for LEVEL, CREDIT and their digits use FIX palette 15. The imported palette had set the glyph fill colours to black in palette 0, which also supplies the black edge mask. In MAME 0.276, the pixel changes on MVS are confined to the caption row in solo and versus, before and after Continue. The corresponding AES menu captures are pixel-identical to the preceding kit. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
 
@@ -246,54 +246,46 @@ python tools/build/audit_release.py --stock /path/to/WHP.zip --bios-dir /path/to
 
 The first command checks the kit and manifest SHA-256 values, IPS syntax and bounds, source slices, XML identities, compact program fingerprints and documentation, then runs the ROM-free export and MAME result-parser unit tests. The second reconstructs all output formats, independently decodes them, and checks overwrite protection and rejection of a damaged stage. The third adds the MAME software audit and the existing all-scenario AES/MVS replay suite, including the [measured-frame raster coverage check](ARENA_RASTER_ASSERTIONS.md). Install MAME 0.276 and supply the matching BIOS archives (including UniBIOS 4.0 for AES). The script records the checkout SHA and individual statuses in `release-audit.json`; omitted tests are NOT_RUN, not PASS. MAME logs are stored locally under `release-audit-logs`. Original ROMs and generated ROM images must not be uploaded to CI.
 
-The audit also checks the five public download checksums, the preview base manifest and every preview IPS record. The GitHub Actions workflow runs the ROM-free checks on Windows and Linux with Python 3.9 and 3.12. Linux also runs the raster, hardware-observer and Continue Lua scripts in an in-memory host. The hardware bench passed 52 synthetic MAME checks on AES and MVS. WHPR gameplay and physical cartridge checks require their own runs. [Download checksums](../patches/SHA256SUMS) · [Hardware bench](HARDWARE_BENCH.md)
+The audit also checks the three public download checksums and the fingerprints for the bundled Death Match program and sound changes. The GitHub Actions workflow runs the ROM-free checks on Windows and Linux with Python 3.9 and 3.12. Linux also runs the raster, hardware-observer and Continue Lua scripts in an in-memory host. The hardware bench passed 52 synthetic MAME checks on AES and MVS. WHPR gameplay and physical cartridge checks require their own runs. [Download checksums](../patches/SHA256SUMS) · [Hardware bench](HARDWARE_BENCH.md)
 
 Each completed MAME profile writes `scenario-results.json`, with the outcome, error and attempt count for each scenario and the two-player random draw coverage. The release audit copies these summaries alongside the logs and includes the per-profile data in `release-audit.json`. A failed scenario still fails the runtime audit.
 
 ### Published kit rerun on 13 December 2026
 
-MAME 0.276 ran the 38 scenarios per BIOS against the current IPS kit. AES with UniBIOS 4.0 used rebuilt source A. MVS with the Europe BIOS used rebuilt source B. The two sources produce identical game data. Both profiles passed all arena-entry and offensive trap scenarios. Failures were confined to the floor assertions listed below. All 16 decor runs had zero writes outside the floor table and zero VRAM resume-address errors.
+MAME 0.276 ran the 38 scenarios per BIOS against the preceding centered Zeus kit. AES with UniBIOS 4.0 used rebuilt source A. MVS with the Europe BIOS used rebuilt source B. The two sources produce identical game data. Both profiles passed all arena-entry and offensive trap scenarios. Failures were confined to the floor assertions listed below. All 16 decor runs had zero writes outside the floor table and zero VRAM resume-address errors.
 
 | Profile | Scenarios passed | Floor assertions failed | Maximum measured floor displacement |
 |---|---:|---|---:|
 | AES | 34/38 | `17`, `18`, `19`, `1A` | 15 px |
 | MVS | 32/38 | `15`, `16`, `17`, `18`, `19`, `1B` | 17 px |
 
-### Installable playtest overlays
-
-`WHPR_Preview.py` builds the walking-only Turbo menu and Jungle column renderer from a regular `OUT`. It checks the input software list and all 24 input ROMs, applies the selected IPS records, and verifies the updated manifest and standard NEO. Both overlays were rebuilt from variants A and B. Each pair of NEO outputs matched byte for byte and matched the NEO produced by its source builder. Applying a second overlay to a modified set fails the input manifest check.
-
-To regenerate the portable IPS manifest, build the candidates from `OUT` with `turbo_preview.py OUT work/turbo`, `column_preview.py OUT work/jungle`, `satellite_preview.py OUT work/satellite` and `round_clock_preview.py OUT work/intro`. Then run `python tools/build/make_preview_ips.py OUT work/turbo work/jungle work/satellite work/WHPR_Previews.json --intro work/intro`. The [overlay instructions](../patches/README.md#playtest-overlays) cover installation and test limitations.
-
 ### Death Match clock at round entry
 
-The reported MiSTer symptom also appears under MAME 0.276. The original HUD first draws `200` over the white transition. It draws `199` on the arena while the referee is visible and the two fighters are still entering. The intro overlay delays the first clock draw until the Death Match lettering starts, when both fighters and the arena are visible.
+The reported MiSTer symptom also appears under MAME 0.276. The original HUD first draws `200` over the white transition. It draws `199` on the arena while the referee is visible and the two fighters are still entering. The updated kit delays the first clock draw until the Death Match lettering starts, when both fighters and the arena are visible.
 
-The frame probe in `tools/mame/round_intro.lua` captured four pairs on the water arena (`0x15`), Jungle (`0x18`) and Satellite Beam (`0x1A`). Jungle was checked with AES and MVS. The displayed `199` moved 96 frames later in each replay. All 990 paired snapshots matched outside the clock area, and the internal first decrement and the frame enabling combat matched in every replay. All four patched replays also displayed `198` on the next decrement. The playtest remains available for capture on a physical MiSTer.
+The frame probe in `tools/mame/round_intro.lua` captured four pairs on the water arena (`0x15`), Jungle (`0x18`) and Satellite Beam (`0x1A`). Jungle was checked with AES and MVS. The displayed `199` moved 96 frames later in each replay. All 990 paired snapshots matched outside the clock area, and the internal first decrement and the frame enabling combat matched in every replay. All four patched replays also displayed `198` on the next decrement. Physical MiSTer validation remains open.
 
 A follow-up checked all eight Death Match arenas on each BIOS. At the first visible `199` the stage and both fighters were visible in all 16 captures. The FIX cells displayed `198` at the next internal decrement in each replay.
 
-`round_clock_continue.lua` reuses the accelerated Continue scenario and observes the timer reset, the first visible `199` and the next tick to `198`. All four routes passed (AES/MVS, solo/versus), including both fights on either side of Continue. The versus routes each exercised an intermediate fight as well, for ten verified intros. With the published kit as a negative control, the MVS solo Continue route still completed, and the clock observer rejected both early draws.
+`round_clock_continue.lua` reuses the accelerated Continue scenario and observes the timer reset, the first visible `199` and the next tick to `198`. All four routes passed (AES/MVS, solo/versus), including both fights on either side of Continue. The versus routes each exercised an intermediate fight as well, for ten verified intros. With the preceding kit as a negative control, the MVS solo Continue route still completed, and the clock observer rejected both early draws.
 
-To reproduce the MVS solo run from the repository root with MAME 0.276, build the `intro` overlay into `OUT_Intro` and use a new capture directory. The run is successful when both `WHPR_RESULT continue_solo PASS` and `CONTINUE_CLOCK_RESULT PASS` appear in the log. For versus, set `WHPR_HW_CASE=continue_versus`. For AES, use `aes -bios unibios40 -cart whpdm` in place of `neogeo -bios euro whpdm`.
+To reproduce the MVS solo run from the repository root with MAME 0.276, rebuild the standard kit into `OUT` and use a new capture directory. The run is successful when both `WHPR_RESULT continue_solo PASS` and `CONTINUE_CLOCK_RESULT PASS` appear in the log. For versus, set `WHPR_HW_CASE=continue_versus`. For AES, use `aes -bios unibios40 -cart whpdm` in place of `neogeo -bios euro whpdm`.
 
 ```sh
 mkdir -p work/clock-continue
 DRIVE_SCRIPT="$PWD/tools/mame/round_clock_continue.lua" \
   WHPR_HW_CASE=continue_solo WHPR_HW_CAPTURE_DIR="$PWD/work/clock-continue" \
-  mame neogeo -bios euro whpdm -hashpath OUT_Intro -rompath "OUT_Intro;bios" \
+  mame neogeo -bios euro whpdm -hashpath OUT -rompath "OUT;bios" \
   -noreadconfig -noautosave -skip_gameinfo -video none -sound none -nothrottle \
   -autoboot_delay 0 -autoboot_script "$PWD/tools/mame/drive.lua" -seconds_to_run 210 \
   > work/clock-continue/run.log 2>&1
 ```
 
-### Combined MiSTer playtest
+### Release with Death Match clock and Satellite Beam fixes
 
-The `mister` overlay combines the two tested fixes for the Death Match intro clock and the Satellite Beam sound. The release audit verifies that its two chip overlays match the individual `intro` and `satellite` overlays. Source A and B generated identical `WHPR_mister_Preview.neo` files with SHA-256 `d47bfa1a0b5ce233442142ca95cbb9688404157b699982d2667476faee6a7472`. MAME 0.276 accepted both software sets.
+The standard IPS kit ships both changes. Source A and B reconstructed identical standard NEO and NeoSD C32 images. MAME 0.276 accepted the software sets, and all 24 ROM components and the BackBit and Darksoft exports passed identity checks.
 
-The combined replay on Satellite Beam under AES and MVS showed `199` at the Death Match lettering and updated the display to `198` at the next decrement. The audio observer counted ten dispatches and ten starts each for `AA` and `A3` on both profiles. The combined build also passed both clock checks in the MVS solo Continue route. Physical MiSTer playback remains to be verified. [Installation](../patches/README.md#playtest-overlays)
-
-To regenerate the combined candidate, pass the output of `satellite_preview.py` to `round_clock_preview.py work/satellite work/mister`. Add `--mister work/mister` to the manifest generation command above.
+The matched Satellite Beam replays on AES and MVS showed `199` at the Death Match lettering and updated it to `198` at the next decrement. The audio observer counted ten dispatches and ten starts each for `AA` and `A3` on both profiles. The combined changes also passed both clock checks in the MVS solo Continue route. Physical MiSTer playback remains to be verified. [Installation](../patches/README.md)
 
 ### A/B checks for future releases
 

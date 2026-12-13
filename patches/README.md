@@ -18,7 +18,7 @@ python WHPR_Patcher.py --apply "/path/to/WHP.zip"
 python WHPR_Patcher.py --apply "/path/to/whp_v2.zip"
 ```
 
-The kit includes the NeoSD title fixes, the Death Match Continue and combat timing fixes, and improved MVS MODE SELECT text contrast. It reduces intermittent MVS floor offsets, lowers the damage of selected Zeus and NEO-DIO attacks, and centers Zeus in PLAYER SELECT. [Current release fingerprints and results](../docs/PATCHER_VALIDATION.md#current-compact-kit)
+The kit includes the NeoSD title fixes, the Death Match Continue and combat timing fixes, and improved MVS MODE SELECT text contrast. It reduces intermittent MVS floor offsets, lowers the damage of selected Zeus and NEO-DIO attacks, and centers Zeus in PLAYER SELECT. In Death Match, the timer appears once the fighters are visible and Satellite Beam uses an alternate sound voice when needed. [Current release fingerprints and results](../docs/PATCHER_VALIDATION.md#current-compact-kit)
 
 | Target | File and installation |
 |---|---|
@@ -80,28 +80,6 @@ python WHPR_Patcher.py --apply /path/to/WHP.zip --backbit --darksoft
 
 The compact kit uses an 8 MiB PROM and a 64 MiB C region. The Darksoft package includes the `fpga` setting `10`, which enables standard program banking and full sprite addressing. The patcher also accepts earlier IPS kits for MAME and NEO. [Validation](../docs/PATCHER_VALIDATION.md#cross-format-verification)
 
-## Playtest overlays
-
-Place `WHPR_Preview.py`, `WHPR_Previews.json` and `WHPR_Patcher.py` in the same folder. Rebuild a fresh `OUT` with `WHPR_IPS.zip` using either supported WHP input. Then run one of these commands from that folder.
-
-```sh
-python WHPR_Preview.py OUT OUT_Turbo turbo
-python WHPR_Preview.py OUT OUT_Jungle jungle
-python WHPR_Preview.py OUT OUT_Satellite satellite
-python WHPR_Preview.py OUT OUT_Intro intro
-python WHPR_Preview.py OUT OUT_MiSTer mister
-```
-
-Each command produces a separate `whpdm.zip`, matching `neogeo.xml` and standard `.neo` file. The Turbo output also contains the symbol map used by the MAME bench. Each overlay verifies its base and output fingerprints. For physical MiSTer testing, record the Neo Geo core version and the SHA-256 printed by the tool. Use the regular kit's C32 export for NeoSD.
-
-| Overlay | MAME validation and current limits |
-|---|---|
-| `turbo` | Standard or Turbo after fighter confirmation. P1 selects for both in versus. Turbo increases walking displacement by 12.5%, excluding the water glide. The three experimental recovery changes are available only in the source build. [Tests](../docs/PATCHER_VALIDATION.md#native-standard--turbo-selector) |
-| `jungle` | Updated column renderer and matching VRAM resume maps in all five Death Match banks. Shark Upper missed updates went from 107 to 94 on AES and from 103 to 96 on MVS. The 16 arena/BIOS replays had zero invalid VRAM resumes. Floor offsets persisted in arena `0x16`. [Tests](../docs/PATCHER_VALIDATION.md#jungle-raster-isolation) |
-| `satellite` | Routes the `A3` effect through voices 5 and 6. MAME started all ten `A3` dispatches on AES and MVS. Use `WHPR_satellite_Preview.neo` to compare against the standard build on MiSTer. [Audio bench and capture procedure](../docs/MISTER_AUDIO_VALIDATION.md) |
-| `intro` | Shows `199` when the Death Match intro lettering starts, with both fighters and the scenery on screen. Keeps the original countdown timing. Verified in all eight arenas on AES and MVS and after solo and versus Continue. [Frame comparison](../docs/PATCHER_VALIDATION.md#death-match-clock-at-round-entry) |
-| `mister` | Combines the `intro` and `satellite` fixes in `OUT_MiSTer/WHPR_mister_Preview.neo`. Compare both fixes against the standard `WHPR.neo` on the same MiSTer core and BIOS. Physical MiSTer validation remains open. [Combined playtest results](../docs/PATCHER_VALIDATION.md#combined-mister-playtest) |
-
 ## Repository files
 
 | File | Purpose |
@@ -109,8 +87,7 @@ Each command produces a separate `whpdm.zip`, matching `neogeo.xml` and standard
 | [WHPR_IPS.zip](WHPR_IPS.zip) | Complete download with the two IPS stages and release manifest |
 | [WHPR_Patcher.py](WHPR_Patcher.py) | Standalone copy of the bundled GUI and CLI patcher |
 | [neogeo.xml](neogeo.xml) | Standalone copy of the bundled MAME software list |
-| [WHPR_Preview.py](WHPR_Preview.py), [WHPR_Previews.json](WHPR_Previews.json) | Optional Turbo, Jungle, Satellite Beam and intro clock patches |
-| [SHA256SUMS](SHA256SUMS) | SHA-256 checksums for the kit, patcher, software list and playtest overlays |
+| [SHA256SUMS](SHA256SUMS) | SHA-256 checksums for the kit, patcher, software list |
 | `README.md` | Installation guide |
 
 ## Verify the download
@@ -121,7 +98,7 @@ Run the check from this directory after downloading the files listed above.
 sha256sum -c SHA256SUMS
 ```
 
-On Windows, run `Get-FileHash WHPR_IPS.zip, WHPR_Patcher.py, neogeo.xml, WHPR_Preview.py, WHPR_Previews.json -Algorithm SHA256`
+On Windows, run `Get-FileHash WHPR_IPS.zip, WHPR_Patcher.py, neogeo.xml -Algorithm SHA256`
 in PowerShell and compare the results with `SHA256SUMS`.
 
 ## Troubleshooting
