@@ -244,7 +244,15 @@ python tools/build/audit_release.py --stock /path/to/WHP.zip --bios-dir /path/to
 
 The first command checks the kit and manifest SHA-256 values, IPS syntax and bounds, source slices, XML identities, compact program fingerprints and documentation, then runs the ROM-free export and MAME result-parser unit tests. The second reconstructs all output formats, independently decodes them, and checks overwrite protection and rejection of a damaged stage. The third adds the MAME software audit and the existing all-scenario AES/MVS replay suite, including the [measured-frame raster coverage check](ARENA_RASTER_ASSERTIONS.md). Install MAME 0.276 and supply the matching BIOS archives (including UniBIOS 4.0 for AES). The script records the checkout SHA and individual statuses in `release-audit.json`; omitted tests are NOT_RUN, not PASS. MAME logs are stored locally under `release-audit-logs`. Original ROMs and generated ROM images must not be uploaded to CI.
 
-The audit also checks the three public download checksums. The GitHub Actions workflow runs the ROM-free checks on Windows and Linux with Python 3.9 and 3.12. Linux also runs the raster, hardware-observer and Continue Lua scripts in an in-memory host. The hardware bench passed 52 synthetic MAME checks on AES and MVS. WHPR gameplay and physical cartridge checks require their own runs. [Download checksums](../patches/SHA256SUMS) · [Hardware bench](HARDWARE_BENCH.md)
+The audit also checks the five public download checksums, the preview base manifest and every preview IPS record. The GitHub Actions workflow runs the ROM-free checks on Windows and Linux with Python 3.9 and 3.12. Linux also runs the raster, hardware-observer and Continue Lua scripts in an in-memory host. The hardware bench passed 52 synthetic MAME checks on AES and MVS. WHPR gameplay and physical cartridge checks require their own runs. [Download checksums](../patches/SHA256SUMS) · [Hardware bench](HARDWARE_BENCH.md)
+
+Each completed MAME profile writes `scenario-results.json`, with the outcome, error and attempt count for each scenario and the two-player random draw coverage. The release audit copies these summaries alongside the logs and includes the per-profile data in `release-audit.json`. A failed scenario still fails the runtime audit.
+
+### Installable playtest overlays
+
+`WHPR_Preview.py` builds the walking-only Turbo menu and Jungle column renderer from a regular `OUT`. It checks the input software list and all 24 input ROMs, applies the selected IPS records, and verifies the updated manifest and standard NEO. Both overlays were rebuilt from variants A and B. Each pair of NEO outputs matched byte for byte and matched the NEO produced by its source builder. Applying a second overlay to a modified set fails the input manifest check.
+
+To regenerate the portable IPS manifest, build the known candidates from `OUT` with `turbo_preview.py OUT work/turbo` and `column_preview.py OUT work/jungle`. Then run `python tools/build/make_preview_ips.py OUT work/turbo work/jungle work/WHPR_Previews.json`. The menu and column experiments remain opt-in. The [overlay instructions](../patches/README.md#playtest-overlays) cover installation and test limitations.
 
 ### A/B checks for future releases
 

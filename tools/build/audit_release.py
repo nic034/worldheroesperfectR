@@ -79,7 +79,7 @@ def stage(data, expected_hash):
 
 def audit():
     path = PATCHES / "WHPR_IPS.zip"
-    published_files = (path.name, "WHPR_Patcher.py", "neogeo.xml")
+    published_files = (path.name, "WHPR_Patcher.py", "neogeo.xml", "WHPR_Preview.py", "WHPR_Previews.json")
     published_hashes = {name: sha((PATCHES / name).read_bytes()) for name in published_files}
     checksums = [f"{digest}  {name}" for name, digest in published_hashes.items()]
     check((PATCHES / "SHA256SUMS").read_text(encoding="ascii").splitlines() == checksums,
@@ -115,6 +115,17 @@ def audit():
         p1, p2 = (expected[n] for n in groups[0])
         check(p1[0] == 2 << 20 and p2[0] == 6 << 20, "Not compact P1/P2")
         check(API["COMPACT_RELEASES"].get((p1, p2)) == meta["neo_sha256"], "Unexpected compact release")
+        previews = json.loads((PATCHES / "WHPR_Previews.json").read_text(encoding="ascii"))
+        check(previews["version"] == 1 and previews["base_manifest_sha256"] ==
+              sha(json.dumps(expected, sort_keys=True).encode("ascii")), "Preview base manifest mismatch")
+        check(set(previews["previews"]) == {"turbo", "jungle"}, "Unexpected playtest variants")
+        for preview in previews["previews"].values():
+            check(bool(preview["chips"]) and len(bytes.fromhex(preview["neo_sha256"])) == 32,
+                  "Invalid preview metadata")
+            for name, patch in preview["chips"].items():
+                check(name in groups[0] + groups[2] and patch["identity"][0] == expected[name][0],
+                      "Preview changed the ROM layout")
+                ips_records(bytes.fromhex(patch["ips"]))
     for doc in (ROOT / "README.md", PATCHES / "README.md", ROOT / "docs/PATCHER_VALIDATION.md"):
         check(doc.is_file() and "WHPR_IPS.zip" in doc.read_text(encoding="utf-8"), "Missing release documentation")
     digest = published_hashes[path.name]
@@ -196,6 +207,7 @@ def main():
                     rompath = str(output) + ";" + str(args.bios_dir.resolve())
                     run([args.mame, "-hashpath", output, "-rompath", rompath, "-verifysoftware", "neogeo"])
                     profiles = report["mame_profiles"] = {}
+                    summaries = report["mame_scenarios"] = {}
                     for system, bios in (("aes", "unibios40"), ("neogeo", "euro")):
                         try:
                             run([sys.executable, ROOT / "tools/mame/test_modes.py", "--mame", args.mame,
@@ -206,6 +218,9 @@ def main():
                         else:
                             profiles[system] = "PASS"
                         finally:
+                            summary = work / system / "scenario-results.json"
+                            if summary.is_file():
+                                summaries[system] = json.loads(summary.read_text(encoding="utf-8"))
                             for trace in (work / system).rglob("*"):
                                 if trace.is_file() and trace.suffix in (".log", ".csv", ".tsv", ".json"):
                                     dest = args.evidence / system / trace.relative_to(work / system)

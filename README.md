@@ -62,6 +62,10 @@ Use the [current WHPR.neo SHA-256](docs/PATCHER_VALIDATION.md#current-compact-ki
 
 Enable the matching patcher export and follow the [platform installation instructions](patches/README.md). Extract the generated package to the location required by your cartridge.
 
+## Playtest patches
+
+The patch directory also contains optional Turbo and Jungle IPS overlays for the current kit. Turbo adds a vertical **STANDARD / TURBO** choice after both fighters are confirmed. In versus, P1 chooses for both players. Turbo increases walking displacement by 12.5%. The Jungle overlay reduces missed game updates in the tested Kidd replays. Both create separate MAME and standard NEO outputs. [Installation and limitations](patches/README.md#playtest-overlays)
+
 ## Build from source
 
 Use Linux or WSL with `binutils-m68k-linux-gnu`, `z80asm`, Python 3, Capstone, Pillow and MAME. Supply your own WHP, WH2 and Neo Geo BIOS archives. Set `WHPR_TITLE_PNG` to the approved title image if it is outside `assets/approved_title.png`. To reproduce the Saturn thumbnail, set `WHPR_ZEUS_PORTRAIT_PNG` to the matching 22 × 30 indexed image in Zeus palette `0x34`.
@@ -78,6 +82,7 @@ python3 tools/build/export_rom.py build-stage/whpdm.zip build-stage/neogeo.xml n
 
 - [ROM architecture and memory map](docs/ARCHITECTURE.md)
 - [Patcher, export and release validation](docs/PATCHER_VALIDATION.md)
+- [Release test bench and JSON reports](docs/PATCHER_VALIDATION.md#current-main-release-audit)
 - [Combat cadence and slowdown benchmark](docs/PATCHER_VALIDATION.md#combat-performance)
 - [Startup, title and menu tests](docs/STARTUP_LOGO_VALIDATION.md)
 - [Hardware compatibility bench](docs/HARDWARE_BENCH.md) and [field procedure](docs/HARDWARE_FIELD_TEST.md)

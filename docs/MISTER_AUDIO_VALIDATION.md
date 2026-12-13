@@ -29,6 +29,8 @@ The four WAV runs on MAME 0.276 produced 48 kHz recordings. A and B agreed withi
 
 The first five `A3` dispatches arrived while a preceding sound was still within its playback window on channel 6. In an isolated MVS replay, replacing only the preceding `65` command with zero at frame 2,509 restored all five key-ons at frames 2,526–2,534. The unmodified replay reproduces the voice conflict in MAME. The release keeps the preceding sound and the existing channel rules.
 
+An isolated A/B test changed only the `A3` entry's voice selector. With channel 5, the first five `A3` dispatches produced key-ons and the final five did not, on both BIOS profiles. The combined `0x30` selector did not produce the required `A3` key-ons. These candidates were rejected. A valid routing change needs to preserve both bursts and other effects, then pass the same replay and the physical MiSTer capture.
+
 The `AA` and `A3` primary command entries match the supplied stock WH2 dump, and the 6,400-byte and 2,560-byte ADPCM samples match it byte for byte in the standard `WHPR.neo` rebuilt from either stock input. Both addresses fit in the 8 MiB V region. These checks cover command delivery, voice allocation in the emulator and the exported samples. The MiSTer core and its physical audio output still require the matched capture.
 
 Run `python3 tools/build/verify_exports.py OUT --satellite-reference /path/to/wh2.zip` to validate the standard export and detect changes to those two command entries, out-of-bounds sample pointers or mismatched ADPCM bytes. This check passed on the A and B builds from the supplied WH2 archive.

@@ -80,6 +80,22 @@ python WHPR_Patcher.py --apply /path/to/WHP.zip --backbit --darksoft
 
 The compact kit uses an 8 MiB PROM and a 64 MiB C region. The Darksoft package includes the `fpga` setting `10`, which enables standard program banking and full sprite addressing. The patcher also accepts earlier IPS kits for MAME and NEO. [Validation](../docs/PATCHER_VALIDATION.md#cross-format-verification)
 
+## Playtest overlays
+
+Place `WHPR_Preview.py`, `WHPR_Previews.json` and `WHPR_Patcher.py` in the same folder. Rebuild a fresh `OUT` with `WHPR_IPS.zip` using either supported WHP input. Then run one of these commands from that folder.
+
+```sh
+python WHPR_Preview.py OUT OUT_Turbo turbo
+python WHPR_Preview.py OUT OUT_Jungle jungle
+```
+
+Each command produces a separate `whpdm.zip`, matching `neogeo.xml` and standard `.neo` file. The Turbo output also contains the symbol map used by the MAME bench. Each overlay verifies its base and output fingerprints. For physical MiSTer testing, record the Neo Geo core version and the SHA-256 printed by the tool. Use the regular kit's C32 export for NeoSD.
+
+| Overlay | MAME validation and current limits |
+|---|---|
+| `turbo` | Standard or Turbo after fighter confirmation. P1 selects for both in versus. Turbo increases walking displacement by 12.5%, excluding the water glide. The three experimental recovery changes are available only in the source build. [Tests](../docs/PATCHER_VALIDATION.md#native-standard--turbo-selector) |
+| `jungle` | Updated column renderer and matching VRAM resume maps in all five Death Match banks. Shark Upper missed updates went from 107 to 94 on AES and from 103 to 96 on MVS. The 16 arena/BIOS replays had zero invalid VRAM resumes. Floor offsets persisted in arena `0x16`. [Tests](../docs/PATCHER_VALIDATION.md#jungle-raster-isolation) |
+
 ## Repository files
 
 | File | Purpose |
@@ -87,7 +103,8 @@ The compact kit uses an 8 MiB PROM and a 64 MiB C region. The Darksoft package i
 | [WHPR_IPS.zip](WHPR_IPS.zip) | Complete download with the two IPS stages and release manifest |
 | [WHPR_Patcher.py](WHPR_Patcher.py) | Standalone copy of the bundled GUI and CLI patcher |
 | [neogeo.xml](neogeo.xml) | Standalone copy of the bundled MAME software list |
-| [SHA256SUMS](SHA256SUMS) | SHA-256 checksums for the kit, patcher and software list |
+| [WHPR_Preview.py](WHPR_Preview.py), [WHPR_Previews.json](WHPR_Previews.json) | Optional Turbo and Jungle patches |
+| [SHA256SUMS](SHA256SUMS) | SHA-256 checksums for the kit, patcher, software list and playtest overlays |
 | `README.md` | Installation guide |
 
 ## Verify the download
@@ -98,7 +115,7 @@ Run the check from this directory after downloading the files listed above.
 sha256sum -c SHA256SUMS
 ```
 
-On Windows, run `Get-FileHash WHPR_IPS.zip, WHPR_Patcher.py, neogeo.xml -Algorithm SHA256`
+On Windows, run `Get-FileHash WHPR_IPS.zip, WHPR_Patcher.py, neogeo.xml, WHPR_Preview.py, WHPR_Previews.json -Algorithm SHA256`
 in PowerShell and compare the results with `SHA256SUMS`.
 
 ## Troubleshooting

@@ -248,7 +248,7 @@ def main():
     output = args.output.expanduser().resolve()
     output.mkdir(parents=True, exist_ok=True)
     rompath = ";".join(map(str, paths))
-    failed = False
+    results = []
     selected = list(args.cases or [])
     if args.all:
         selected.extend(SCENARIOS)
@@ -314,11 +314,17 @@ def main():
                 error = "issue du tirage absente ou incohérente"
         status = f"ÉCHEC ({error})" if error else "OK"
         print(f"{name} : {status} [{log}]", flush=True)
-        failed |= error is not None
+        results.append({"case": name, "status": "FAIL" if error else "PASS",
+                        "error": error, "attempts": attempt, "log": log.name})
+    toss = None
     if args.all or args.toss:
         both = {"0", "1"} <= outcomes
         print(f"tirage : issues observées {sorted(outcomes)} : {'OK' if both else 'ÉCHEC (une seule issue)'}")
-        failed |= not both
+        toss = {"status": "PASS" if both else "FAIL", "modes": sorted(outcomes)}
+    failed = any(row["status"] == "FAIL" for row in results) or (toss is not None and toss["status"] == "FAIL")
+    summary = {"system": args.system, "bios": args.bios, "status": "FAIL" if failed else "PASS",
+               "results": results, "toss_coverage": toss}
+    (output / "scenario-results.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     return int(failed)
 
 
