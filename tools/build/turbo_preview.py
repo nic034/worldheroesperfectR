@@ -33,8 +33,7 @@ def assemble():
     with tempfile.TemporaryDirectory() as work:
         work = Path(work)
         obj, elf, payload = (work / name for name in ('turbo.o', 'turbo.elf', 'turbo.bin'))
-        subprocess.run(['m68k-linux-gnu-as', '-m68000', '--defsym', 'MS_RUN=0x239e1e',
-                        '-o', obj, SOURCE], check=True)
+        subprocess.run(['m68k-linux-gnu-as', '-m68000', '-o', obj, SOURCE], check=True)
         subprocess.run(['m68k-linux-gnu-ld', '-e', 'turbo_select', '-Ttext', hex(ORIGIN),
                         '-o', elf, obj], check=True)
         subprocess.run(['m68k-linux-gnu-objcopy', '-j', '.text', '-O', 'binary', elf, payload], check=True)
@@ -61,7 +60,7 @@ def build(source, destination, *, neo=False):
         rom[address:address + len(updated)] = updated
 
     replace(ORIGIN, bytes(len(payload)), payload)
-    replace(0x4D78C, bytes.fromhex('4eb900239e1e'), b'\x4e\xb9' + symbols['turbo_select'].to_bytes(4, 'big'))
+    replace(0x1D7C0, bytes.fromhex('303c00857208'), b'\x4e\xb9' + symbols['turbo_select'].to_bytes(4, 'big'))
     replace(0x9C58, bytes.fromhex('d16d0002d06d0012'),
             b'\x4e\xf9' + symbols['turbo_move'].to_bytes(4, 'big') + b'\x4e\x71')
     replace(0xD8DE, bytes.fromhex('4eb9000091e0'), b'\x4e\xb9' + symbols['turbo_reset'].to_bytes(4, 'big'))

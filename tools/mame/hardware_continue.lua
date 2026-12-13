@@ -6,6 +6,8 @@ return function(h)
   local name = assert(os.getenv('WHPR_HW_CASE'))
   assert(name == 'continue_solo' or name == 'continue_versus', name)
   local versus = name == 'continue_versus'
+  local speed_preview = (os.getenv('WHPR_NATIVE_TURBO') or '') ~= ''
+  local speed_menu_seen = false
   local limit = tonumber(os.getenv('WHPR_HW_CONTINUE_LIMIT_F')) or 12000
   assert(limit >= 1000 and limit % 1 == 0, 'invalid Continue frame limit')
   local capture_dir = os.getenv('WHPR_HW_CAPTURE_DIR')
@@ -80,6 +82,7 @@ return function(h)
   end
 
   local function select_character(next_phase, tag)
+    speed_menu_seen = false
     enter(next_phase)
     h.at(h.frame() + 90, function()
       if phase == next_phase then capture(tag) end
@@ -93,9 +96,25 @@ return function(h)
     if value(0x10b408) ~= requested_players then finish('wrong player count at mode entry'); return end
     enter(modes == 1 and 'mode_first' or 'mode_return')
     local f, index = h.frame(), modes
-    h.p1(f + 60, 'Right', 8)
-    h.p1(f + 115, 'A', 8)
-    if versus then h.p2(f + 60, 'Right', 8); h.p2(f + 125, 'A', 8) end
+    if speed_preview then
+      -- Cursor objects can become active on different frames after the speed
+      -- panel closes. Confirm only once every active cursor is on Death Match.
+      h.p1(f + 60, 'Right', 54)
+      if versus then h.p2(f + 65, 'Right', 49) end
+      h.at(f + 112, function()
+        if finished or not pending_open or modes ~= index then return end
+        if value(0x10c555) & requested_players ~= requested_players then
+          finish('Death Match cursor not reached for every active player')
+          return
+        end
+        h.p1(f + 115, 'A', 8)
+        if versus then h.p2(f + 125, 'A', 8) end
+      end)
+    else
+      h.p1(f + 60, 'Right', 8)
+      h.p1(f + 115, 'A', 8)
+      if versus then h.p2(f + 60, 'Right', 8); h.p2(f + 125, 'A', 8) end
+    end
     h.at(f + 80, function()
       if modes == index and pending_open and (phase == 'mode_first' or phase == 'mode_return') then
         capture(index == 1 and 'mode-before-continue' or 'mode-after-continue')
@@ -141,6 +160,7 @@ return function(h)
   emu.register_frame_done(function()
     if finished then return end
     local f = h.frame()
+    if speed_preview and value(0x105f81) == 1 then speed_menu_seen = true end
     if f >= limit then finish('frame deadline in ' .. phase); return end
     if f < 500 then return end
     if phase == 'boot' and value(0x10b408) == requested_players and f - last_confirm >= 45 then
@@ -153,7 +173,8 @@ return function(h)
       if not h.aes then h.coin(f + 1); if versus then h.coin(f + 14) end end
       h.start1(f + 30, 8)
       if versus then h.start2(f + 60, 8) end
-    elseif (phase == 'characters_first' or phase == 'characters_return') and f - last_confirm >= 45 then
+    elseif (phase == 'characters_first' or phase == 'characters_return') and f - last_confirm >= 45
+      and not speed_menu_seen then
       last_confirm = f
       h.p1(f + 1, 'A', 8)
       if versus then

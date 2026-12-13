@@ -210,15 +210,18 @@ def replay(args, job):
                 marker = re.search(
                     r'^TURBO_NATIVE flag=([0-9a-f]{2}) standard=(\d+),(\d+) scaled=(\d+),(\d+) errors=(\d+)$',
                     log, re.M)
-                menu = re.search(r'^TURBO_MENU opened=(\d+) labels=(\d+) restored=(\d+) writes=(\d+)$', log, re.M)
+                menu = re.search(
+                    r'^TURBO_MENU opened=(\d+) labels=(\d+) restored=(\d+) writes=(\d+) mode_select=(\d+)$',
+                    log, re.M)
                 expected = args.native_turbo != 'normal'
                 scales = expected and (mode != 'dm' or stage != '15')
                 if (not marker or marker[1] != ('a5' if expected else '00') or int(marker[6])
                         or any((int(value) > 0) != scales for value in (marker[4], marker[5]))
                         or (not scales and min(int(marker[2]), int(marker[3])) == 0)):
                     raise ValueError(f'native Turbo movement check failed: {marker[0] if marker else "missing trace"}')
-                if not menu or tuple(map(int, menu.groups())) != ((1, 2, 1, 66) if expected else (1, 3, 1, 88)):
-                    raise ValueError('speed menu did not render both choices and restore the original FIX row')
+                labels = 3 if args.native_turbo in ('normal', 'p2') else 2
+                if not menu or tuple(map(int, menu.groups())) != (1, labels, 1, 60 if expected else 80, 1):
+                    raise ValueError('speed menu did not render and restore both FIX rows before MODE SELECT')
                 result['native_turbo_steps'] = list(map(int, (marker[4], marker[5])))
             if args.turbo_movement:
                 movement = re.search(r'^TURBO_WALK forward=(\d+) backward=(\d+)$', log, re.M)
@@ -286,7 +289,7 @@ def main():
     parser.add_argument('--turbo-movement', action='store_true',
                         help='Prototype +12.5%% walking displacement without changing display cadence')
     parser.add_argument('--native-turbo', choices=('normal', 'p1', 'p2'),
-                        help='Navigate the speed menu with P1/P2 or return to Standard before confirming')
+                        help='Confirm Standard or Turbo with P1, or test that P2 cannot change the versus choice')
     args = parser.parse_args()
     if args.satellite_wav:
         args.satellite_audio = True

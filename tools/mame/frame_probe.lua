@@ -67,10 +67,15 @@ return function(h, controller)
  for k = 0, 8 do h.start1(500 + k * 60 + boot_offset, 8) end
  h.start2(1000 + boot_offset, 8)
  h.start2(1060 + boot_offset, 8)
+ local speed_preview = (os.getenv('WHPR_NATIVE_TURBO') or '') ~= ''
+ local speed_menu_seen = false
+ local function accepting_character_inputs()
+  return not selector and not start and not speed_menu_seen
+ end
  for k = 0, 30 do
   local f = 1100 + k * 40 + boot_offset
-  h.at(f, function() if not selector and not start then h.p1(f + 1, 'A', 8) end end)
-  h.at(f + 20, function() if not selector and not start then h.p2(f + 21, 'A', 8) end end)
+  h.at(f, function() if accepting_character_inputs() then h.p1(f + 1, 'A', 8) end end)
+  h.at(f + 20, function() if accepting_character_inputs() then h.p2(f + 21, 'A', 8) end end)
  end
  local function set(fields, role, control, down)
   local side = role == 1 and attacker or defender
@@ -98,6 +103,7 @@ return function(h, controller)
  out:write('t,st1,st2,atk1,atk2,life1,life2,stun1,stun2,hitstop1,hitstop2,flags1,flags2,x1,x2,y1,y2,input1,input2,hero1,dizzy2\n')
  emu.register_frame_done(function()
  local f = h.frame()
+ if speed_preview and m:read_u8(0x105f81) == 1 then speed_menu_seen = true end
  if f >= 6500 or (start and f - start >= frames) then
   out:close()
   print('LOOP_RESULT', start or 0, char, style, period, hits, guards)

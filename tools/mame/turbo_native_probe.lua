@@ -8,12 +8,18 @@ return function(h, active)
   local vram = emu.item(spritegen.items['0/m_videoram'])
   local vram_address = emu.item(spritegen.items['0/m_vram_offset'])
   local selection = os.getenv('WHPR_NATIVE_TURBO')
-  local input = selection == 'p2' and h.p2 or h.p1
+  local start, columns, rows = 0x71f6, 10, 2
+  local standard, turbo = '>STANDARD<  TURBO   ', ' STANDARD  >TURBO<  '
+  assert(#standard == columns * rows and #turbo == #standard)
   local before, transitions, labels, restored, writes = {}, 0, 0, 0, 0
-  local in_menu, resume_pending = false, false
-  local function check_row(expected)
+  local in_menu, resume_pending, before_mode = false, false, 0
+  local function cell_address(index)
+    return start + (index % columns) * 32 + index // columns
+  end
+  local function check_panel(expected)
+    if not in_menu then errors = errors + 1 end
     for cell = 1, #expected do
-      if vram:read(0x7138 + (cell - 1) * 32) ~= expected:byte(cell) then
+      if vram:read(cell_address(cell - 1)) ~= expected:byte(cell) then
         errors = errors + 1
       end
     end
@@ -24,26 +30,46 @@ return function(h, active)
     if data & 0xff == 1 then
       in_menu = true
       transitions = transitions + 1
-      for i = 0, 21 do before[i] = vram:read(0x7138 + i * 32) end
+      local players = mem:read_u8(0x10b408) & 3
+      local input = players == 2 and h.p2 or h.p1
+      if players == 0 or mem:read_u8(0x10b073) & players ~= players then errors = errors + 1 end
+      if mem:read_u8(0x105f02) ~= 0 then errors = errors + 1 end
+      for i = 0, #standard - 1 do before[i] = vram:read(cell_address(i)) end
       local f = h.frame()
-      local standard, turbo = ' >STANDARD<    TURBO  ', '  STANDARD    >TURBO< '
-      h.at(f+10, function() check_row(standard) end)
+      h.at(f+10, function() check_panel(standard) end)
       h.snap(f+11, os.getenv('OUT') .. '/speed-standard.png')
-      input(f+16, 'Right', 5)
-      h.at(f+27, function() check_row(turbo) end)
-      h.snap(f+28, os.getenv('OUT') .. '/speed-turbo.png')
-      if selection == 'normal' then
-        input(f+32, 'Left', 5)
-        h.at(f+41, function() check_row(standard) end)
+      local down_at = f+16
+      if selection == 'p2' then
+        assert(players == 3, 'P2 rejection requires versus')
+        -- Hold J1's confirmation across entry, then try Down/A on J2 alone.
+        local confirm = h.J1()['P1 A']
+        confirm:set_value(1)
+        h.at(f+12, function() confirm:set_value(0) end)
+        h.p2(f+16, 'Down', 5)
+        h.p2(f+22, 'A', 5)
+        h.at(f+30, function() check_panel(standard) end)
+        down_at = f+36
       end
-      input(f+46, 'A', 5)
+      input(down_at, 'Down', 5)
+      h.at(down_at+11, function() check_panel(turbo) end)
+      h.snap(down_at+12, os.getenv('OUT') .. '/speed-turbo.png')
+      if selection == 'normal' then
+        input(down_at+16, 'Up', 5)
+        h.at(down_at+25, function() check_panel(standard) end)
+      end
+      input(down_at+30, 'A', 5)
     elseif mem:read_u8(0x105f81) == 1 then
-      for i = 0, 21 do
-        if vram:read(0x7138 + i * 32) ~= before[i] then errors = errors + 1 end
+      for i = 0, #standard - 1 do
+        if vram:read(cell_address(i)) ~= before[i] then errors = errors + 1 end
       end
       restored = restored + 1
       in_menu, resume_pending = false, true
     end
+  end)
+  taps.mode = mem:install_write_tap(0x10e204, 0x10e205, 'turbo-before-mode', function()
+    if cpu.state.CURPC.value ~= 0x24220a then return end
+    before_mode = before_mode + 1
+    if in_menu or restored ~= before_mode then errors = errors + 1 end
   end)
   taps.address = mem:install_write_tap(0x3c0000, 0x3c0001, 'turbo-resume-address', function()
     resume_pending = false
@@ -54,9 +80,9 @@ return function(h, active)
       resume_pending = false
     end
     if not in_menu then return end
-    local offset = vram_address:read(0) - 0x7138
+    local offset = vram_address:read(0) - start
     writes = writes + 1
-    if offset < 0 or offset >= 22 * 32 or offset % 32 ~= 0 or mem:read_u16(0x3c0006) < 0xf800 then
+    if offset < 0 or offset >= columns * 32 or offset % 32 >= rows or mem:read_u16(0x3c0006) < 0xf800 then
       errors = errors + 1
     end
   end)
@@ -79,7 +105,8 @@ return function(h, active)
   local stop = emu.add_machine_stop_notifier(function()
     print(('TURBO_NATIVE flag=%02x standard=%d,%d scaled=%d,%d errors=%d'):format(
       mem:read_u8(0x105f80), unbiased[1], unbiased[2], faster[1], faster[2], errors))
-    print(('TURBO_MENU opened=%d labels=%d restored=%d writes=%d'):format(transitions, labels, restored, writes))
+    print(('TURBO_MENU opened=%d labels=%d restored=%d writes=%d mode_select=%d'):format(
+      transitions, labels, restored, writes, before_mode))
   end)
   _G.whpr_turbo_native_probe = {taps, stop}
 end
