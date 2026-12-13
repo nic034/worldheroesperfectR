@@ -171,6 +171,7 @@ def replay(args, job):
     system, bios = profile.split(':', 1)
     name = f'{system}-{mode}-{stage}-{case}-p{side}'
     result = dict(case=case, fighter=move.fighter, move=move.name, profile=profile, mode=mode, stage=stage, side=side)
+    inputs = f'6:10 4:8 {move.inputs}' if args.native_turbo else move.inputs
     env = environment(dict(
         DRIVE_SCRIPT=SCRIPTS/'combat_performance.lua', WHPR_STYLE='cadence', WHPR_MODE=mode, STAGE=stage,
         WHPR_CHAR=move.fighter, WHPR_TARGET=move.fighter if args.mirror else 16, WHPR_SIDE=side,
@@ -179,8 +180,8 @@ def replay(args, job):
         WHPR_PERF_RASTER=int(args.raster),
         WHPR_TURBO_MOVEMENT=int(args.turbo_movement),
         WHPR_NATIVE_TURBO=args.native_turbo or '',
-        WHPR_FRAMES=args.frames, WHPR_PERF_SEQUENCE=move.inputs,
-        WHPR_PERF_PERIOD=max(80, 48+sum(int(token.split(':')[1]) for token in move.inputs.split())), REF='0',
+        WHPR_FRAMES=args.frames, WHPR_PERF_SEQUENCE=inputs,
+        WHPR_PERF_PERIOD=max(80, 48+sum(int(token.split(':')[1]) for token in inputs.split())), REF='0',
     ))
     if args.native_turbo:
         env['WHPR_TURBO_NATIVE_PC'] = f"{args.turbo_symbols['turbo_native_step']:x}"
@@ -209,12 +210,15 @@ def replay(args, job):
                 marker = re.search(
                     r'^TURBO_NATIVE flag=([0-9a-f]{2}) standard=(\d+),(\d+) scaled=(\d+),(\d+) errors=(\d+)$',
                     log, re.M)
+                menu = re.search(r'^TURBO_MENU opened=(\d+) labels=(\d+) restored=(\d+) writes=(\d+)$', log, re.M)
                 expected = args.native_turbo != 'normal'
                 scales = expected and (mode != 'dm' or stage != '15')
                 if (not marker or marker[1] != ('a5' if expected else '00') or int(marker[6])
                         or any((int(value) > 0) != scales for value in (marker[4], marker[5]))
                         or (not scales and min(int(marker[2]), int(marker[3])) == 0)):
                     raise ValueError(f'native Turbo movement check failed: {marker[0] if marker else "missing trace"}')
+                if not menu or tuple(map(int, menu.groups())) != ((1, 2, 1, 66) if expected else (1, 3, 1, 88)):
+                    raise ValueError('speed menu did not render both choices and restore the original FIX row')
                 result['native_turbo_steps'] = list(map(int, (marker[4], marker[5])))
             if args.turbo_movement:
                 movement = re.search(r'^TURBO_WALK forward=(\d+) backward=(\d+)$', log, re.M)
@@ -282,7 +286,7 @@ def main():
     parser.add_argument('--turbo-movement', action='store_true',
                         help='Prototype +12.5%% walking displacement without changing display cadence')
     parser.add_argument('--native-turbo', choices=('normal', 'p1', 'p2'),
-                        help='Test the native preview with D held by the selected player or with no D input')
+                        help='Navigate the speed menu with P1/P2 or return to Standard before confirming')
     args = parser.parse_args()
     if args.satellite_wav:
         args.satellite_audio = True

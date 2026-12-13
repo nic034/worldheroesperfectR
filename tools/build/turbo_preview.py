@@ -5,20 +5,22 @@ import argparse
 import hashlib
 import json
 import subprocess
+import sys
 import tempfile
 import xml.etree.ElementTree as ET
 import zlib
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from verify_exports import archives, require
+from verify_exports import archives, require, verify_neo
 
 P1 = 'whpr-p1.p1'
 P1_SHA1 = 'e5ca1803c8ec49b329589f499e929633facdf92c'
 P2_SHA1 = '8678b9f357429a8af9a3d04955d2204e6efd4808'
 ORIGIN = 0x2CD2C
 LIMIT = 0x2CF38
-SOURCE = Path(__file__).resolve().parents[2] / 'src/asm/turbo_preview.s'
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = ROOT / 'src/asm/turbo_preview.s'
 
 
 def word_swap(data):
@@ -44,7 +46,7 @@ def assemble():
         return payload.read_bytes(), symbols
 
 
-def build(source, destination):
+def build(source, destination, *, neo=False):
     program, *_ = archives(source)
     original = program[:0x200000]
     require(hashlib.sha1(original).hexdigest() == P1_SHA1, 'Turbo preview requires the pinned compact P1')
@@ -74,12 +76,24 @@ def build(source, destination):
             out.writestr(name, updated if name == P1 else inp.read(name))
     xml.write(destination / 'neogeo.xml', encoding='utf-8', xml_declaration=True)
     (destination / 'turbo-symbols.json').write_text(json.dumps(symbols, indent=2) + '\n')
-    archives(destination)
+    parts = archives(destination)
+    if neo:
+        sys.path.insert(0, str(ROOT / 'patches'))
+        from WHPR_Patcher import layout, make_neo
+
+        with ZipFile(destination / 'whpdm.zip') as archive:
+            chips = {name: archive.read(name) for name in archive.namelist()}
+        _, ordered = layout((destination / 'neogeo.xml').read_bytes())
+        path = destination / 'WHPR_Turbo_Preview.neo'
+        digest = make_neo(path, chips, ordered, None)
+        verify_neo(path, *parts)
+        print(f'{path.name} SHA-256 {digest}')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path, help='Patcher OUT folder')
     parser.add_argument('destination', type=Path, help='New candidate folder')
+    parser.add_argument('--neo', action='store_true', help='Also build the standard MiSTer-compatible NEO layout')
     options = parser.parse_args()
-    build(options.source, options.destination)
+    build(options.source, options.destination, neo=options.neo)

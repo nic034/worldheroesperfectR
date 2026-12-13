@@ -58,9 +58,6 @@ return function(h, controller)
    end
    h.p1(selector+100, 'A', 8)
    h.p2(selector+120, 'A', 8)
-   local turbo = os.getenv('WHPR_NATIVE_TURBO')
-   if turbo == 'p1' then h.p1(selector+110, 'D', 135) end
-   if turbo == 'p2' then h.p2(selector+110, 'D', 135) end
   end)
  end
  local boot_offset = tonumber(os.getenv('WHPR_BOOT_OFFSET') or '0')
