@@ -6,9 +6,9 @@ Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [install
 
 | File | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `3392abdb84ac85569774f3b040f75550c2fe70c1ba0eb9a81f749536c6787435` |
-| `WHPR.neo` | `c3b6e16a26528bb17c29477dab3130519f0f4a317dc9e571dff74f3bc7b1a5f2` |
-| `WHPR_NeoSD_C32.neo` | `aaf81f01c0c61677666458e7e91759f3716c553631499edcd9eb54a71b700eb2` |
+| `WHPR_IPS.zip` | `8f2ba4ac001e631ed5be50ce5fb2e20df472784289d9d50b1e097825d6f560fe` |
+| `WHPR.neo` | `ec84f7d68c96798707c12f3c0065de83671a4956b21ab4275de4271da4fe0fa3` |
+| `WHPR_NeoSD_C32.neo` | `f3e6f0c2a22ad5f773222e8cc00f1f868edd3315d223ba2bca5cbe99ff579290` |
 
 The MVS MODE SELECT printers for LEVEL, CREDIT and their digits use FIX palette 15. The imported palette had set the glyph fill colours to black in palette 0, which also supplies the black edge mask. In MAME 0.276, the pixel changes on MVS are confined to the caption row in solo and versus, before and after Continue. The corresponding AES menu captures are pixel-identical to the preceding kit. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
 
@@ -136,17 +136,21 @@ The Jungle Zeus run lost two services and the Exploding Spike Zeus run contained
 
 A separate probe added one eighth of Hanzou's forward walking velocity to the horizontal write at `$9C58`. Over the same 28 movement updates, the distance increased from 38 to 43.25 px in NORMAL and from 42 to 47.25 px on Death Match `0x1C`. J1 and J2 matched. The test covers open-space movement. A playable option still needs both directions, corner and guard contacts, dash states, throws, and the water-stage glide path tested with the same input and collision rules.
 
-The cadence runner now exposes `--turbo-movement` for repeated tests of both walking directions. It adds one eighth of the signed displacement while the fighters are in the native walking states and excludes the Death Match water arena so its glide remains usable as a control. Four 718-frame Hanzou replays reached Dragon Wave and exercised the modified walks on AES and MVS. Both profiles recorded 45 forward and 24 backward modified steps in NORMAL and 40 forward and 43 backward on Jungle. The prototype is restricted to MAME replays. The in-game choice and accelerated attack cadence remain open.
+The cadence runner exposes `--turbo-movement` for the earlier walking-only experiment. Four 718-frame Hanzou replays reached Dragon Wave and exercised the modified walks on AES and MVS. Both profiles recorded 45 forward and 24 backward modified steps in NORMAL and 40 forward and 43 backward on Jungle.
 
-#### Native Standard / Turbo selector
+#### Standard and Turbo in the IPS kit
 
-After the fighters have been confirmed, PLAYER SELECT stays on screen and shows **STANDARD** above **TURBO**, beneath the portrait grid. Up selects Standard, Down selects Turbo, and a fresh A press confirms before MODE SELECT opens. Standard is selected each time the prompt opens. Player 1 controls the shared choice in versus. A solo player uses their own controller. The preview applies +12.5% to walking displacement in both directions and keeps original attack timing and water-arena glide.
+After the fighters have been confirmed, PLAYER SELECT shows **STANDARD** above **TURBO**, beneath the portrait grid. Up selects Standard, Down selects Turbo, and a fresh A press confirms before MODE SELECT opens. The prompt starts on Standard and defaults to it after 600 video frames. Player 1 controls the shared choice in versus. A solo player uses their own controller.
 
-Build it from the pinned standard kit with `python3 tools/build/turbo_preview.py OUT work/turbo-preview` and the 68000 binutils on PATH. Add `--neo` for the standard NEO layout. To run the observer, pass `--native-turbo normal`, `--native-turbo p1` or `--native-turbo p2` with `--rom work/turbo-preview --case hanzou`. The P2 case holds the previous P1 confirmation as the prompt opens, then tries Down and A on P2 before P1 selects Turbo. Add `--reserve-roster` to build the menu with a separate cursor-table reservation for an unreachable fighter ID 20. Production placement and physical qualification remain open.
+Turbo adds one eighth of the signed horizontal displacement to forward and backward walks and dashes. The change applies to the two fighter objects in active combat. The water arena keeps its native glide. The animation interpreter uses the same instruction cycle budget in Standard as the native call path. The default game clock, attack and recovery timing, and trap physics stay native. [Selector](../src/asm/turbo_preview.s) · [Movement](../src/asm/turbo_move.s)
 
-The observer requires the 20 overwritten FIX cells to be restored exactly, all menu writes to occur during vertical blank in the expected two rows, and the next non-menu writer to set its VRAM address before writing data. MAME 0.276 passed 12 AES/MVS replays covering Standard, Turbo and P2 input rejection in Normal Game and Jungle. The standard and Turbo positions were reviewed in captured screenshots. The optional NEO export was checked against the candidate MAME set.
+MAME 0.276 passed 32 Hanzou replays across all eight Death Match arenas on AES and MVS in both speeds. The observer verified that every write to the two prompt rows occurred during vertical blank, all 20 overwritten FIX cells were restored, and the following VRAM write used the correct address. Combat recorded zero invalid VRAM resumes, out-of-table floor writes or double game updates. The largest floor offset was 4 px in these 358-frame combat samples. In the 540-frame versus dash replay on Jungle, both systems recorded 102 accelerated P2 steps after P1 chose Turbo. A separate timeout replay on both systems confirmed Standard.
 
-Four accelerated Death Match Continue routes passed in solo and versus on AES and MVS. In each route the panel was drawn and restored before both visits to MODE SELECT, then the second fight started. Two water-stage replays kept native displacement with Turbo selected. The two instrumented Jungle runs recorded no wrong VRAM resume address and no floor offset over 8 pixels.
+On AES and MVS, joining as P2 during the solo speed prompt returned to fighter selection and opened a new prompt controlled by P1. Four solo and versus Continue replays chose Turbo before the first fight and Standard on the return. The round clock revealed `199` and reached `198` in all ten observed round intros. On MVS, all 20 paired Jungle checkpoints matched between the C32 export with and without the simulated 32 MiB alias.
+
+In four 718-frame Jungle replays, Standard matched a control with the same speed prompt and the original movement call. Shark Upper missed 50 and 47 updates on AES and MVS respectively, and Shark Knuckle missed 87 and 78. The earlier Jungle kit without the prompt missed 65 and 60 on Shark Knuckle. The prompt changes when the fight begins, and the newer replays included an additional blocked hit on each system. The long pan can still exceed the 8 px floor threshold. On AES, its measurements on `0x15`, `0x16` and `0x19` matched the prompt-only control, including three foreground writes flagged by the decor observer on `0x16`. Physical qualification remains open.
+
+For developer replays, use `python3 tools/build/turbo_preview.py OUT work/turbo-validation` with the 68000 binutils on PATH to generate the symbol file for the existing runtime observer. With `test_combat_performance.py`, use `--rom work/turbo-validation --case hanzou --native-turbo normal`, `p1`, `p2` or `timeout`. The P2 replay holds P1's fighter confirmation across entry, attempts Down and A on P2, then confirms Turbo on P1. Use `--native-turbo-dashes` to measure a forward and retreat dash as well.
 
 #### Experimental Turbo recovery
 

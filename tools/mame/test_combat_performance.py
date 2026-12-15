@@ -171,7 +171,12 @@ def replay(args, job):
     system, bios = profile.split(':', 1)
     name = f'{system}-{mode}-{stage}-{case}-p{side}'
     result = dict(case=case, fighter=move.fighter, move=move.name, profile=profile, mode=mode, stage=stage, side=side)
-    inputs = f'6:10 4:8 {move.inputs}' if args.native_turbo else move.inputs
+    inputs = move.inputs
+    if args.native_turbo:
+        movement = '6:10 4:8'
+        if args.native_turbo_dashes:
+            movement += ' 5:18 6:2 5:2 6:12 5:26 4:2 5:2 4:12 5:32'
+        inputs = f'{movement} {inputs}'
     env = environment(dict(
         DRIVE_SCRIPT=SCRIPTS/'combat_performance.lua', WHPR_STYLE='cadence', WHPR_MODE=mode, STAGE=stage,
         WHPR_CHAR=move.fighter, WHPR_TARGET=move.fighter if args.mirror else 16, WHPR_SIDE=side,
@@ -216,7 +221,7 @@ def replay(args, job):
                 menu = re.search(
                     r'^TURBO_MENU opened=(\d+) labels=(\d+) restored=(\d+) writes=(\d+) mode_select=(\d+)$',
                     log, re.M)
-                expected = args.native_turbo != 'normal'
+                expected = args.native_turbo in ('p1', 'p2')
                 scales = expected and (mode != 'dm' or stage != '15')
                 timing_candidate = 'turbo_recovery' in args.turbo_symbols
                 if not marker or marker[1] != ('a5' if expected else '00') or int(marker[6]):
@@ -226,10 +231,21 @@ def replay(args, job):
                 # Hanzou's forward and retreat route is the walking regression test.
                 if (not scales and any(walking)) or (case == 'hanzou' and not all(walking_coverage)):
                     raise ValueError(f'native Turbo walking coverage failed: {marker[0]}')
-                labels = 3 if args.native_turbo in ('normal', 'p2') else 2
-                if not menu or tuple(map(int, menu.groups())) != (1, labels, 1, 60 if expected else 80, 1):
+                labels = {'normal': 3, 'p1': 2, 'p2': 3, 'timeout': 1}[args.native_turbo]
+                writes = {'normal': 80, 'p1': 60, 'p2': 60, 'timeout': 40}[args.native_turbo]
+                if not menu or tuple(map(int, menu.groups())) != (1, labels, 1, writes, 1):
                     raise ValueError('speed menu did not render and restore both FIX rows before MODE SELECT')
+                if args.native_turbo == 'timeout' and 'TURBO_TIMEOUT count=1' not in log.splitlines():
+                    raise ValueError('speed panel did not time out once to Standard')
                 result['native_turbo_steps'] = walking
+                if args.native_turbo_dashes:
+                    dash = re.search(r'^TURBO_DASH native=(\d+),(\d+) scaled=(\d+),(\d+)$', log, re.M)
+                    if not dash:
+                        raise ValueError('missing dash displacement trace')
+                    native_dash, scaled_dash = list(map(int, dash.groups()[:2])), list(map(int, dash.groups()[2:]))
+                    if (not scales and any(scaled_dash)) or not (scaled_dash if scales else native_dash)[side - 1]:
+                        raise ValueError(f'dash displacement coverage failed: {dash[0]}')
+                    result['native_turbo_dashes'] = scaled_dash
                 if timing_candidate:
                     recovery = re.search(r'^TURBO_RECOVERY scaled=(\d+),(\d+)$', log, re.M)
                     if not recovery:
@@ -310,21 +326,27 @@ def main():
                         help='Measure floor offsets and verify VRAM resumes during the combat replay')
     parser.add_argument('--turbo-movement', action='store_true',
                         help='Prototype +12.5%% walking displacement without changing display cadence')
-    parser.add_argument('--native-turbo', choices=('normal', 'p1', 'p2'),
-                        help='Confirm Standard or Turbo with P1, or test that P2 cannot change the versus choice')
+    parser.add_argument('--native-turbo', choices=('normal', 'p1', 'p2', 'timeout'),
+                        help='Exercise the speed selector, including P2 input rejection and the default timeout')
+    parser.add_argument('--native-turbo-dashes', action='store_true',
+                        help='Require forward or backward dash displacement during the native Turbo replay')
     args = parser.parse_args()
     if args.satellite_wav or args.satellite_all_beam_starts:
         args.satellite_audio = True
     if args.satellite_audio and args.turbo_movement:
         parser.error('Satellite Beam audio baselines require standard player movement')
+    if args.native_turbo_dashes and not args.native_turbo:
+        parser.error('--native-turbo-dashes requires --native-turbo')
     if args.native_turbo:
         if args.satellite_audio or args.turbo_movement:
             parser.error('--native-turbo requires the unmodified combat observer')
         try:
             args.turbo_symbols = json.loads((args.rom / 'turbo-symbols.json').read_text())
-            for key in ('turbo_native_step', 'turbo_scaled_step'):
-                if not 0x2cd2c <= args.turbo_symbols[key] < 0x2cf38:
-                    raise ValueError(f'{key} is outside the preview reservation')
+            native, scaled = (args.turbo_symbols[key] for key in ('turbo_native_step', 'turbo_scaled_step'))
+            current = native == 0x9c58 and 0x2f2d0 <= scaled < 0x2f410
+            historical = all(0x2cd2c <= pc < 0x2cf38 for pc in (native, scaled))
+            if not (current or historical):
+                raise ValueError('movement symbols do not match a supported program layout')
             if 'turbo_recovery' in args.turbo_symbols:
                 for key in ('turbo_recovery', 'turbo_recovery_scaled', 'turbo_recovery_store'):
                     if not 0x2ec40 <= args.turbo_symbols[key] < 0x2ed34:

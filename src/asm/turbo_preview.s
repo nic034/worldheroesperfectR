@@ -5,11 +5,12 @@
         .equ P1_PORT,0x300000
         .equ P2_PORT,0x340000
         .text
-        .global turbo_select,turbo_move,turbo_reset,turbo_native_step,turbo_scaled_step
+        .global turbo_select,turbo_reset
 
         .equ SPEED_ROW,0x71f6
         .equ SPEED_WIDTH,10
         .equ SPEED_ROWS,2
+        .equ SPEED_TIMEOUT,600
         .equ SPEED_BYTES,SPEED_WIDTH*SPEED_ROWS*2
         .equ NEXT_ROW,1-SPEED_WIDTH*32
         .global turbo_menu_ready,turbo_menu_done
@@ -47,6 +48,7 @@ turbo_select:
         bsr.w   .Ldraw
         bsr.w   .Linput
         move.b  %d2,%d6
+        move.l  #(SPEED_TIMEOUT-1)<<16,%d3
 turbo_menu_ready:
 .Lpoll:
         bsr.w   .Lframe
@@ -70,7 +72,14 @@ turbo_menu_ready:
         bsr.w   .Ldraw
 .Lconfirm:
         btst    #4,%d3
-        beq.s   .Lpoll
+        bne.s   .Lcommit
+        swap    %d3
+        dbra    %d3,.Lnext_poll
+        bra.s   .Lrestore
+.Lnext_poll:
+        swap    %d3
+        bra.s   .Lpoll
+.Lcommit:
         tst.b   %d7
         beq.s   .Lrestore
         move.b  #MARKER,(SPEED-WORK_RAM)(%a6)
@@ -163,50 +172,3 @@ turbo_menu_done:
 turbo_reset:
         clr.w   SPEED
         jmp     0x91e0
-
-| Continue through the original velocity update after writing X.
-| A5 identifies the moving object; other sprites keep the native displacement.
-turbo_move:
-        cmpi.b  #MARKER,SPEED
-        bne.s   .Lnormal
-        cmpi.b  #2,0x10b004
-        bne.s   .Lnormal
-        tst.b   0x10c120
-        bne.s   .Lnormal
-        cmpa.l  #0x100000,%a5
-        beq.s   player
-        cmpa.l  #0x100100,%a5
-        bne.s   .Lnormal
-player:
-        tst.b   0x105f00
-        beq.s   pose
-        cmpi.b  #0x15,0x10b005
-        beq.s   .Lnormal
-pose:
-        move.l  %d1,-(%sp)
-        move.w  0x60da(%a5),%d1
-        sub.w   0x64(%a5),%d1
-        subi.w  #9,%d1
-        cmpi.w  #1,%d1
-        bhi.s   restore_native
-        move.w  %d0,%d1
-        bpl.s   positive
-        neg.w   %d1
-        lsr.w   #3,%d1
-        neg.w   %d1
-        bra.s   extra
-positive:
-        lsr.w   #3,%d1
-extra:  add.w   %d0,%d1
-turbo_scaled_step:
-        add.w   %d1,2(%a5)
-        move.l  (%sp)+,%d1
-        bra.s   velocity_update
-restore_native:
-        move.l  (%sp)+,%d1
-.Lnormal:
-turbo_native_step:
-        add.w   %d0,2(%a5)
-velocity_update:
-        add.w   0x12(%a5),%d0
-        jmp     0x9c60

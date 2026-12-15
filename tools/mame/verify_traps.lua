@@ -140,7 +140,7 @@ return function(h, in_fight)
         end)
       taps["wall" .. player] = mem:install_write_tap(object + 2, object + 3, "whpr_trap_wall_" .. player,
         function(offset, data, mask)
-          if in_fight() and h.cpu.state["CURPC"].value == 0x9c58 and mask == 0xffff then
+          if in_fight() and h.native_x_write(h.cpu.state["CURPC"].value) and mask == 0xffff then
             check_wall_motion(object, player)
           end
         end)

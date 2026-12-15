@@ -5,6 +5,13 @@ Default portrait derived from the stock Zeus selection frame.
 import struct,zipfile
 from pathlib import Path
 
+FIGHTERS = 19
+STATES_PER_FIGHTER = 0x180
+CLASS_TABLE = 0x59C84
+SCRIPT_TABLE_POINTER = 0x5D500
+CLASS_READERS = (0x153BA, 0x1548E)
+SCRIPT_READERS = (0x153DA, 0x154AE, 0x160A6, 0x1614E, 0x16202, 0x16310)
+
 def patch(buf,a,old,new):
     assert len(old)==len(new) and buf[a:a+len(old)]==old, (hex(a),buf[a:a+len(old)].hex())
     buf[a:a+len(old)]=new
@@ -69,6 +76,38 @@ def relocate_selector_tables(program, address):
     patch(result, 0x1e318, bytes.fromhex('41fa01982ab010004e75'),
           bytes.fromhex('4ef9') + struct.pack('>I', helper) + bytes.fromhex('4e714e71'))
     return bytes(result)
+
+
+def audit_fighter_state_tables(program):
+    """Validate the native readers before preparing an extended roster."""
+    for sites, opcode, table in (
+        (CLASS_READERS, b'\x43\xf9', CLASS_TABLE),
+        (SCRIPT_READERS, b'\x20\x79', SCRIPT_TABLE_POINTER),
+    ):
+        instruction = opcode + struct.pack('>I', table)
+        for site in sites:
+            if program[site:site + len(instruction)] != instruction:
+                raise ValueError(f'unexpected fighter state table reader at {site:#x}')
+    script_table, = struct.unpack_from('>I', program, SCRIPT_TABLE_POINTER)
+    if script_table != 0x5D52C:
+        raise ValueError('unexpected fighter script-table address')
+    slots = FIGHTERS * STATES_PER_FIGHTER
+    classes = program[CLASS_TABLE:CLASS_TABLE + slots]
+    if len(classes) != slots or any(value >= 64 for value in classes):
+        raise ValueError('invalid native fighter class table')
+    fixed, banked = 0, 0
+    for pointer, in struct.iter_unpack('>I', program[script_table:script_table + slots * 4]):
+        if pointer == 0 or pointer & 1:
+            raise ValueError(f'invalid native fighter script pointer {pointer:#x}')
+        if pointer < 0x100000:
+            fixed += 1
+        elif 0x200000 <= pointer < 0x300000:
+            banked += 1
+        else:
+            raise ValueError(f'native fighter script pointer outside ROM at {pointer:#x}')
+    if fixed + banked != slots:
+        raise ValueError('incomplete native fighter script table')
+    return fixed, banked
 
 # Column-major native Zeus idle selection sprite, observed in MAME (palette 34, no flips).
 # Coordinates below are relative to the 112x144 frame; source uses hardware color indices.

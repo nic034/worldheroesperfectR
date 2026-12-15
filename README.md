@@ -19,6 +19,8 @@ A Neo Geo AES and MVS mod for World Heroes Perfect, featuring eight World Heroes
 
 The kit fixes returning to character selection after a Death Match loss and Continue. It restores the normal program bank and disables the Death Match raster before the selection opens. The kit also waits for the fighters before displaying the Death Match clock and corrects Satellite Beam laser sound routing. [Validation](docs/PATCHER_VALIDATION.md#death-match-continue)
 
+After confirming the fighters, choose **Standard** (Up) or **Turbo** (Down) beneath the portrait grid and press **A**. In versus, Player 1 chooses the speed for both fighters. Standard is the default after ten seconds. Turbo increases walking and dash speed by 12.5% outside the water arena and keeps the original attack timing. [Speed selection and MAME results](docs/PATCHER_VALIDATION.md#standard-and-turbo-in-the-ips-kit)
+
 Jungle uses a stage-specific floor update that reduces slowdowns during Captain Kidd's special moves. In MAME, the Shark Upper replay recorded 50 frames without a game update on AES and 48 on MVS, down from 107 and 103 over 718 frames. [Arena comparison](docs/PATCHER_VALIDATION.md#jungle-cadence-in-the-standard-kit)
 
 ### Supported WHP inputs

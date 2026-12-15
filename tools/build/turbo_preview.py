@@ -12,16 +12,20 @@ from verify_exports import require
 
 ORIGIN = 0x2CD2C
 LIMIT = 0x2CF38
+MOTION_ORIGIN = 0x2F2D0
+MOTION_LIMIT = 0x2F410
 RECOVERY_ORIGIN = 0x2EC40
 RECOVERY_LIMIT = 0x2ED34
 ROSTER_ORIGIN = 0x2ED40
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'src/asm/turbo_preview.s'
+MOTION_SOURCE = ROOT / 'src/asm/turbo_move.s'
 RECOVERY_SOURCE = ROOT / 'src/asm/turbo_recovery.s'
 TURBO_PROGRAMS = (
     HISTORICAL_PROGRAM,
     (P1_SHA1, 'b927716a759e8920e9d2544374e287d9d438d5fd'),
     ('28d2c9ea8e36e477dfa82fc91dc67393d0c1a201', '78b84835878bf8d061bbb17f2770f163a414a989'),
+    ('b899413feb43c79a0b40aa4091b8e06a3928a0b1', '78b84835878bf8d061bbb17f2770f163a414a989'),
 )
 
 
@@ -45,17 +49,21 @@ def build(source, destination, *, neo=False, fast_recovery=False, reserve_roster
     original, _ = pinned_program(source, accepted=TURBO_PROGRAMS)
     payload, symbols = assemble(SOURCE, ORIGIN, 'turbo_select')
     require(ORIGIN + len(payload) <= LIMIT, 'Turbo preview exceeds its candidate reservation')
+    motion, motion_symbols = assemble(MOTION_SOURCE, MOTION_ORIGIN, 'turbo_move')
+    require(MOTION_ORIGIN + len(motion) <= MOTION_LIMIT, 'Turbo movement exceeds its reservation')
+    require(motion_symbols['turbo_standard_step'] == 0x2F2EA, 'Update the MAME observer for the Standard movement write')
+    symbols.update(motion_symbols)
     rom = word_swap(original)
 
     def replace(address, expected, updated):
-        require(len(expected) == len(updated) and rom[address:address + len(expected)] == expected,
+        require(len(expected) == len(updated) and rom[address:address + len(expected)] in (expected, updated),
                 f'Unexpected P1 bytes at {address:#x}')
         rom[address:address + len(updated)] = updated
 
     replace(ORIGIN, bytes(len(payload)), payload)
+    replace(MOTION_ORIGIN, bytes(len(motion)), motion)
     replace(0x1D7C0, bytes.fromhex('303c00857208'), b'\x4e\xb9' + symbols['turbo_select'].to_bytes(4, 'big'))
-    replace(0x9C58, bytes.fromhex('d16d0002d06d0012'),
-            b'\x4e\xf9' + symbols['turbo_move'].to_bytes(4, 'big') + b'\x4e\x71')
+    replace(0x16088, bytes.fromhex('4eb900009c46'), b'\x4e\xf9' + symbols['turbo_move'].to_bytes(4, 'big'))
     replace(0xD8DE, bytes.fromhex('4eb9000091e0'), b'\x4e\xb9' + symbols['turbo_reset'].to_bytes(4, 'big'))
     if fast_recovery:
         code, recovery_symbols = assemble(RECOVERY_SOURCE, RECOVERY_ORIGIN, 'turbo_recovery')
@@ -65,8 +73,10 @@ def build(source, destination, *, neo=False, fast_recovery=False, reserve_roster
         replace(0x156D0, bytes.fromhex('426d60e01b4060e0'),
                 b'\x4e\xb9' + symbols['turbo_recovery'].to_bytes(4, 'big') + b'\x4e\x71')
     if reserve_roster:
-        from roster import relocate_selector_tables
+        from roster import audit_fighter_state_tables, relocate_selector_tables
 
+        fixed, banked = audit_fighter_state_tables(rom)
+        print(f'Fighter script pointers verified: {fixed} fixed, {banked} banked')
         rom = relocate_selector_tables(rom, ROSTER_ORIGIN)
     write_candidate(source, destination, {P1: word_swap(rom)},
                     neo_name='WHPR_Turbo_Preview.neo' if neo else None)

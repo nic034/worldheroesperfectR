@@ -33,7 +33,8 @@
 - [ ] Reproduce Muscle Power's separate documented whiff Dropkick loop against a crouching Ryofu on cartridge. [Cartridge test results](ANTI_LOOPS_DROPKICK_2026-11-29.md).
 - [ ] Expand Muscle and NEO-DIO matchup and legitimate combo validation, including alternate hops and the throw-to-Super route.
 - [x] Measure grounded Zeus and NEO-DIO damage against the rest of the cast and tune selected attacks. Verify both sides in NORMAL and selected Death Match replays. [Damage measurements](PATCHER_VALIDATION.md#zeus-and-neo-dio-versus-damage).
-- [ ] Qualify the Standard / Turbo selector after fighter confirmation and expand combat speed validation. The preview supports a shared versus choice by P1 and opt-in recovery changes on three moves. [Prototype measurements](PATCHER_VALIDATION.md#turbo-feasibility).
+- [x] Add the Standard and Turbo choice after fighter confirmation, with a single setting chosen by P1 in versus. Verify both speeds across the Death Match arenas on AES and MVS in MAME. [Speed selection and replays](PATCHER_VALIDATION.md#standard-and-turbo-in-the-ips-kit).
+- [ ] Check the speed selector and combat on MiSTer and physical Neo Geo. Expand combo, trap and prolonged panning coverage.
 - [ ] Audit boss hitboxes and projectile priority; distinguish intended mechanics from defects.
 - [x] Reject out-of-range MVS round duration before BCD conversion; preserve valid settings (14 comparison sessions, 3 regression tests). See [stock bug audit](KNOWN_BUGS_2026-11-29.md).
 - [ ] Investigate remaining MVS backup RAM symptoms, other invalid soft-DIP values, projectile reflection and introduction tile corruption. CD-specific crashes are reference-only, not cartridge bugs.
@@ -66,18 +67,18 @@
 
 ### Twentieth fighter (Neo Geegus request)
 
-- [ ] Relocate the four cursor direction tables at `0x1E462`, `0x1E476`, `0x1E48A` and `0x1E49E`. Each has 20 bytes for IDs `0–19`, including the reserved ID `0`. Appending ID `20` in place overwrites the next table. Relocate the 20 position records at `0x1E4B2` and update their reader at `0x1E318`.
+- [x] Prepare relocation of the four cursor direction tables at `0x1E462`, `0x1E476`, `0x1E48A` and `0x1E49E` and the positions at `0x1E4B2`. Verify the original entries and reserve an unreachable ID `20` in the developer build.
 - [ ] Allocate the new fighter's `0x180` class entries and `0x180` script pointers. The class table at `0x59C84` ends immediately before the damage-resistance data at `0x5B904`. The pointer at `0x5D500` leads to the script table at `0x5D52C`, with ID 20 starting at state index `0x1C80`. Qualify the new tables in the normal program window and all five Death Match combat banks. Include knockdowns, fire, electricity, wall and floor traps.
 - [ ] Allocate newly authored portrait, animation, collision, palette and audio resources. Confirm that the standard and C32 exports resolve every sprite reference and remain within the compact bank and sprite-address limits.
 - [ ] Validate both controllers, the CPU opponent and stage dispatch, joins, Continue, attract, endings and save handling for the new ID. Enable the slot only after its combat data and presentation are complete.
 
 The supplied WH2 archive passed MAME 0.276's `wh2` ROM audit. Its P1 CRC is `65a891d9`. The expansion plan covers the slot and the data required by the engine.
 
-The compact program has two class readers at `$153BA` and `$1548E`. Six instructions load the script-table pointer at `$153DA`, `$154AE`, `$160A6`, `$1614E`, `$16202` and `$16310`. The latter four cover script inspection and alternate dispatch as well as ordinary animation. The new class and pointer rows need 1,920 bytes in total. The audit found no single uniformly padded region of that size shared by the normal combat window and all five compact Death Match banks. This favors a separate ID 20 lookup that preserves the original 19 entries while testing each consumer.
+The compact program has two class readers at `$153BA` and `$1548E`. Six instructions load the script-table pointer at `$153DA`, `$154AE`, `$160A6`, `$1614E`, `$16202` and `$16310`. The latter four cover script inspection and alternate dispatch as well as ordinary animation. The roster builder verifies these eight instructions and all 7,296 native script pointers before moving the selector tables. It found 7,141 aligned pointers in fixed P1 and 155 in the program bank window. The new class and pointer rows need 1,920 bytes in total. The audit found no single uniformly padded region of that size shared by the normal combat window and all five compact Death Match banks. This favors a separate lookup for ID 20.
 
 `relocate_selector_tables` in `tools/build/roster.py` prepares four 21-entry direction tables and a 21-entry position table. The preview command `python3 tools/build/turbo_preview.py OUT work/roster-preview --reserve-roster` reserves the range starting at `$2ED40`, separate from the speed menu and recovery code. A byte comparison verified the directions and coordinates of all existing fighters. The ID 20 entries stay unreachable. Four replays with the reservation and the recovery hook passed in Normal Game and Jungle on AES and MVS, including J2's attempted speed selection and J2's shortened Dragon Wave after J1 selected Turbo. Combat scripts, collision data, portrait and ending dispatch for ID 20 are still open.
 
-The same selector and roster reservation build accepts the current Jungle kit. Four fresh replays covered both game modes on AES and MVS. Each preserved the portrait grid and fixed layer around the speed panel, ignored P2's speed inputs in versus and applied the speed selected by P1.
+The selector reservation accepts the current IPS kit. The kit has 19 playable fighters. ID 20 still needs a complete set of combat data and newly authored resources.
 
 ## Historical references
 

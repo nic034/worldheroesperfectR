@@ -114,6 +114,8 @@ in PowerShell and compare the results with `SHA256SUMS`.
 
 ## Validation
 
+The kit includes the Standard and Turbo selector on PLAYER SELECT. After confirming the fighters, press Up for Standard or Down for Turbo, and press A to confirm. Player 1 sets a single speed for both players in versus. [Speed selection and MAME results](../docs/PATCHER_VALIDATION.md#standard-and-turbo-in-the-ips-kit)
+
 The standard kit includes the Jungle cadence improvement for both stock inputs and every supported export. The AES and MVS emulator runs compared Jungle and all seven other Death Match arenas against the previous kit. [Cadence, floor and capture results](../docs/PATCHER_VALIDATION.md#jungle-cadence-in-the-standard-kit)
 
 The [current-main audit](../docs/PATCHER_VALIDATION.md#current-main-release-audit) verifies the shipped ZIP, manifests, IPS syntax, standalone copies and release fingerprints. For a full local run with all exports, use `python tools/build/audit_release.py --stock /path/to/WHP.zip` from the repository root. Add `--bios-dir /path/to/bios` to exercise MAME AES and MVS (MAME must be installed). Native hardware validation is separate.

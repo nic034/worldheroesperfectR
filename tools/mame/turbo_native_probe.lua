@@ -6,12 +6,14 @@ return function(h, active)
   local recovery = tonumber(os.getenv('WHPR_TURBO_RECOVERY_PC') or '', 16)
   local recovery_scaled = tonumber(os.getenv('WHPR_TURBO_RECOVERY_SCALED_PC') or '', 16)
   local taps, unbiased, faster, errors = {}, {0, 0}, {0, 0}, 0
+  local native_dash, scaled_dash = {0, 0}, {0, 0}
   local recovered = {0, 0}
   local recoveries = {[0x7b022] = 22, [0xb16c0] = 15, [0xb1874] = 25}
   local spritegen = h.m.devices[':spritegen']
   local vram = emu.item(spritegen.items['0/m_videoram'])
   local vram_address = emu.item(spritegen.items['0/m_vram_offset'])
   local selection = os.getenv('WHPR_NATIVE_TURBO')
+  local timed_out, menu_start = 0, nil
   local start, columns, rows = 0x71f6, 10, 2
   local standard, turbo = '>STANDARD<  TURBO   ', ' STANDARD  >TURBO<  '
   assert(#standard == columns * rows and #turbo == #standard)
@@ -40,8 +42,10 @@ return function(h, active)
       if mem:read_u8(0x105f02) ~= 0 then errors = errors + 1 end
       for i = 0, #standard - 1 do before[i] = vram:read(cell_address(i)) end
       local f = h.frame()
+      menu_start = f
       h.at(f+10, function() check_panel(standard) end)
       h.snap(f+11, os.getenv('OUT') .. '/speed-standard.png')
+      if selection == 'timeout' then return end
       local down_at = f+16
       if selection == 'p2' then
         assert(players == 3, 'P2 rejection requires versus')
@@ -67,6 +71,11 @@ return function(h, active)
         if vram:read(cell_address(i)) ~= before[i] then errors = errors + 1 end
       end
       restored = restored + 1
+      if selection == 'timeout' then
+        local elapsed = h.frame() - menu_start
+        if elapsed < 599 or elapsed > 604 or mem:read_u8(0x105f80) ~= 0 then errors = errors + 1 end
+        timed_out = timed_out + 1
+      end
       in_menu, resume_pending = false, true
     end
   end)
@@ -111,15 +120,26 @@ return function(h, active)
     taps[player] = mem:install_write_tap(x, x + 1, 'turbo-native-delta', function(_, data, mask)
       if mask ~= 0xffff or not active() then return end
       local pc = cpu.state.CURPC.value
-      if pc ~= native and pc ~= scaled then return end
+      if pc ~= native and pc ~= scaled and not h.native_x_write(pc) then return end
       local velocity = cpu.state.D0.value & 0xffff
       if velocity >= 0x8000 then velocity = velocity - 0x10000 end
       local extra = math.abs(velocity) // 8
       if velocity < 0 then extra = -extra end
       local proposed = mem:read_u16(x) + velocity + (pc == scaled and extra or 0)
       if data ~= (proposed & 0xffff) then errors = errors + 1 end
-      if pc == scaled and extra ~= 0 then faster[player] = faster[player] + 1 end
-      if pc == native and velocity ~= 0 then unbiased[player] = unbiased[player] + 1 end
+      local player_ram = x - 2
+      local pose = (mem:read_u16(player_ram + 0x60da) - mem:read_u16(player_ram + 0x64)) & 0xffff
+      local walking = pose == 9 or pose == 10
+      local dashing = pose == 12 or pose == 13
+      if pc == scaled then
+        if not (walking or dashing) or mem:read_u8(0x105f80) ~= 0xa5
+          or mem:read_u8(0x10b005) == 0x15 then errors = errors + 1 end
+        if walking and extra ~= 0 then faster[player] = faster[player] + 1 end
+        if dashing and extra ~= 0 then scaled_dash[player] = scaled_dash[player] + 1 end
+      elseif velocity ~= 0 then
+        if walking then unbiased[player] = unbiased[player] + 1 end
+        if dashing then native_dash[player] = native_dash[player] + 1 end
+      end
     end)
   end
   local stop = emu.add_machine_stop_notifier(function()
@@ -127,6 +147,9 @@ return function(h, active)
       mem:read_u8(0x105f80), unbiased[1], unbiased[2], faster[1], faster[2], errors))
     print(('TURBO_MENU opened=%d labels=%d restored=%d writes=%d mode_select=%d'):format(
       transitions, labels, restored, writes, before_mode))
+    print(('TURBO_DASH native=%d,%d scaled=%d,%d'):format(
+      native_dash[1], native_dash[2], scaled_dash[1], scaled_dash[2]))
+    if selection == 'timeout' then print('TURBO_TIMEOUT count=' .. timed_out) end
     if recovery then print(('TURBO_RECOVERY scaled=%d,%d'):format(recovered[1], recovered[2])) end
   end)
   _G.whpr_turbo_native_probe = {taps, stop}

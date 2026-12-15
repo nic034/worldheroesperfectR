@@ -116,9 +116,10 @@ def audit():
         check(p1[0] == 2 << 20 and p2[0] == 6 << 20, "Not compact P1/P2")
         check(API["COMPACT_RELEASES"].get((p1, p2)) == meta["neo_sha256"], "Unexpected compact release")
         expected_c32 = {
-            API["DEATH_MATCH_HUD_P2"]: API["DEATH_MATCH_HUD_C32_SHA256"],
-            API["JUNGLE_RASTER_P2"]: API["JUNGLE_RASTER_C32_SHA256"],
-        }.get(p2)
+            API["DEATH_MATCH_HUD_NEO_SHA256"]: API["DEATH_MATCH_HUD_C32_SHA256"],
+            API["JUNGLE_RASTER_NEO_SHA256"]: API["JUNGLE_RASTER_C32_SHA256"],
+            API["TURBO_NEO_SHA256"]: API["TURBO_C32_SHA256"],
+        }.get(meta["neo_sha256"])
         if expected_c32 is not None:
             check(expected[groups[2][0]] == API["DEATH_MATCH_HUD_M1"], "Unexpected Death Match M1")
             check(c32["neo_sha256"] == expected_c32, "Unexpected Death Match C32 hash")

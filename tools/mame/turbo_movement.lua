@@ -5,7 +5,7 @@ return function(h, active)
   for player = 0, 1 do
     local object = 0x100000 + player * 0x100
     taps[#taps + 1] = mem:install_write_tap(object + 2, object + 3, 'turbo-walk', function(_, data, mask)
-      if mask ~= 0xffff or cpu.state.CURPC.value ~= 0x9c58 or not active() then return end
+      if mask ~= 0xffff or not h.native_x_write(cpu.state.CURPC.value) or not active() then return end
       local state = (mem:read_u16(object + 0x60da) - mem:read_u16(object + 0x64)) & 0xffff
       if state ~= 9 and state ~= 10 then return end
       if mem:read_u8(0x105f00) == 1 and mem:read_u8(0x10b005) == 0x15 then return end
