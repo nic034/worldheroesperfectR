@@ -169,7 +169,7 @@ class LuaRuntime:
         self.lib.lua_tolstring.restype = ctypes.c_char_p
         self.lib.lua_close.argtypes = [ctypes.c_void_p]
 
-    def run(self, probe, case):
+    def run(self, probe, case, host=HOST):
         # A long-string delimiter chosen from the source avoids changing the
         # Lua code through string escaping or interpolation.
         separator = "=="
@@ -179,7 +179,7 @@ class LuaRuntime:
             raise ValueError("Invalid fixture name")
         source = (
             "local PROBE=[" + separator + "[" + probe + "]" + separator + "]\n"
-            + "local CASE='" + case + "'\n" + HOST
+            + "local CASE='" + case + "'\n" + host
         ).encode("utf-8")
         state = self.lib.luaL_newstate()
         if not state:

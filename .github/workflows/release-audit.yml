@@ -30,7 +30,9 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y liblua5.4-0
       - name: Check raster probe coverage without game ROMs
         if: runner.os == 'Linux'
-        run: python tools/mame/test_raster_probe.py
+        run: |
+          python tools/mame/test_raster_probe.py
+          python tools/mame/test_decor_probe.py
       - name: Check hardware sensors and Continue coverage without game ROMs
         if: runner.os == 'Linux'
         run: |

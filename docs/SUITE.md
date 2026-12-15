@@ -51,6 +51,7 @@
 - [x] Update the `0x16` floor and foreground timing and replay the AES Turbo report in MAME. [Pan and combat measurements](PATCHER_VALIDATION.md#saw-arena-floor-and-foreground).
 - [ ] Replay the Saw arena pan on physical AES and MVS and measure the remaining offsets under heavy sprite loads.
 - [ ] Move the water arena foreground relay earlier in MVS Turbo. The matched replays caught its sprite 300 update on visible scanline 16. [Decor comparison](PATCHER_VALIDATION.md#saw-arena-floor-and-foreground).
+- [x] Add ROM-free regression controls for the late foreground write, offscreen and wrap cases, actual Standard/Turbo coverage and reserved-palette checks with alternate start frames. [Observer gates](PATCHER_VALIDATION.md#decor-observer-regression-gates). This does not resolve the game timing defect.
 - [ ] Resolve the remaining floor offsets and capture the reported Satellite Beam audio issue on MiSTer. [FPGA capture procedure](MISTER_AUDIO_VALIDATION.md).
 - [ ] Verify all transformed fighters and their hazard reactions.
 - [ ] Complete mode-select music if feasible. Existing WH2 Deathmatch music and SSG effects remain integrated.

@@ -59,8 +59,9 @@ return function(h)
     return true
   end
   local function in_stage()
+    local bank=mem:read_u8(0x105f02)
     return mem:read_u8(0x10b005)==S and mem:read_u8(0x10b004)==2
-        and mem:read_u8(0x105f02)>=2 and mem:read_u8(0x10c120)==0
+        and bank>=2 and bank<=7 and mem:read_u8(0x10c120)==0
   end
   _G.bgtap=mem:install_write_tap(0x3c0002,0x3c0003,"bg",function(_,data,mask)
     local f=h.frame()
@@ -159,7 +160,7 @@ return function(h)
   for f=T,C3 do h.at(f,function()
     if g~="wh2" and in_stage() then
       stage_frames=stage_frames+1
-      if turbo and mem:read_u8(0x105f80)==0xa5 then turbo_frames=turbo_frames+1 end
+      if mem:read_u8(0x105f80)==0xa5 then turbo_frames=turbo_frames+1 end
     end
     local pos=layers()..string.format(" cam %04x %04x",mem:read_u16(0x10b010),mem:read_u16(0x10b012))
     local cur=snapshot()
@@ -194,8 +195,11 @@ return function(h)
       local ok=stage_frames>=900 and nline>0 and (measured_floor or defA==0) and defD==0 and defE==0 and poolmax<=100 and (S~=0x1c or cage_changes>=stage_frames-60)
       if turbo then
         print(string.format("WHPR_DECOR_TURBO frames=%d active=%d", turbo_frames, stage_frames))
-        ok=ok and turbo_frames==stage_frames
       end
+      local speed_frames=turbo and turbo_frames or stage_frames-turbo_frames
+      ok=ok and speed_frames==stage_frames
+      print(string.format("WHPR_DECOR_METRICS stage=%02x speed=%s active=%d speed_frames=%d foreground=%d traps=%d offscreen=%d pool=%d raster_lines=%d cage=%d",
+        S,turbo and "turbo" or "standard",stage_frames,speed_frames,defD,defE,offscreenD,poolmax,nline,cage_changes))
       print(string.format("proximité A %d, défauts D %d, E %d, D hors champ %d, pool < %d, couche a6+8 : %d changements",defA,defD,defE,offscreenD,poolmax,y8n))
       print(string.format("raster : %d lignes, %d via B2_RSLOW",nline,nslow))
       print("WHPR_RESULT "..TAG..(ok and " PASS" or " FAIL"))

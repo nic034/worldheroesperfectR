@@ -48,24 +48,68 @@ TOSS_CASES = {"toss_d0": ("toss", 0), "toss_d7": ("toss", 7), "toss_d13": ("toss
 BACKGROUND_CASES = tuple(f"decor_{stage:02x}" for stage in range(0x15, 0x1d))
 
 
-def scenario_result(name, lines):
+def decor_metrics(name, lines, speed):
+    """Return independently checkable metrics from exactly one decor verdict."""
+    stage = name.removeprefix("decor_")
+    markers = [line.strip() for line in lines if line.startswith("WHPR_DECOR_METRICS ")]
+    if len(markers) != 1 or speed not in ("standard", "turbo"):
+        return None
+    result = re.fullmatch(
+        rf"WHPR_DECOR_METRICS stage={stage} speed={speed} active=(\d+) speed_frames=(\d+) "
+        r"foreground=(\d+) traps=(\d+) offscreen=(\d+) pool=(\d+) raster_lines=(\d+) cage=(\d+)",
+        markers[0],
+    )
+    if result is None:
+        return None
+    keys = ("active", "speed_frames", "foreground", "traps", "offscreen", "pool", "raster_lines", "cage")
+    metrics = dict(zip(keys, map(int, result.groups())))
+    if (metrics["active"] > 1021 or metrics["speed_frames"] > metrics["active"]
+            or metrics["cage"] > metrics["active"]):
+        return None
+    return metrics
+
+
+def floor_metrics(name, lines):
+    stage = name.removeprefix("decor_")
+    markers = [line.strip() for line in lines if line.startswith("RASTER_FLOOR_RESULT ")]
+    result = re.fullmatch(
+        rf"RASTER_FLOOR_RESULT (PASS|FAIL) stage={stage} samples=([0-9]+) max_px=([0-9]+) "
+        r"bad_frames_gt8=([0-9]+) outside_table_writes=([0-9]+) measured_frames=([0-9]+)",
+        markers[0]) if len(markers) == 1 else None
+    if result is None:
+        return None
+    keys = ("samples", "max_px", "bad_frames_gt8", "outside_table_writes", "measured_frames")
+    return dict(zip(keys, map(int, result.groups()[1:])), status=result[1])
+
+
+def scenario_result(name, lines, *, background_speed="standard", packed_palettes=False):
     """Reject incomplete or contradictory probe output before accepting PASS."""
     if any("[LUA ERROR]" in line for line in lines):
         return "erreur d’exécution Lua"
     markers = [line.strip() for line in lines if line.startswith("WHPR_RESULT ")]
     if name in BACKGROUND_CASES:
         stage = name.removeprefix("decor_")
+        metrics = decor_metrics(name, lines, background_speed)
+        if metrics is None:
+            return "métriques décor absentes ou incohérentes"
+        decor_ok = (metrics["active"] >= 900 and metrics["speed_frames"] == metrics["active"]
+                    and metrics["foreground"] == 0 and metrics["traps"] == 0
+                    and metrics["pool"] <= 100 and metrics["raster_lines"] > 0
+                    and (stage != "1c" or metrics["cage"] >= metrics["active"] - 60))
+        if markers == [f"WHPR_RESULT {name} PASS"] and not decor_ok:
+            return "résultat décor absent ou incohérent"
+        if packed_palettes:
+            palettes = [line.strip() for line in lines if line.startswith("RASTER_PALETTE ")]
+            if palettes != ["RASTER_PALETTE reserved_attr_writes=0"]:
+                return "échec ou absence du contrôle des palettes réservées"
         raster = [line.strip() for line in lines if line.startswith("RASTER_RESULT ")]
-        floor = [line.strip() for line in lines if line.startswith("RASTER_FLOOR_RESULT ")]
         probe = re.fullmatch(rf"RASTER_RESULT (PASS|FAIL) stage={stage} reset=([01])", raster[0]) if len(raster) == 1 else None
-        result = re.fullmatch(
-            rf"RASTER_FLOOR_RESULT (PASS|FAIL) stage={stage} samples=([0-9]+) max_px=([0-9]+) "
-            r"bad_frames_gt8=([0-9]+) outside_table_writes=([0-9]+) measured_frames=([0-9]+)",
-            floor[0]) if len(floor) == 1 else None
+        result = floor_metrics(name, lines)
         if probe is None or result is None:
             return "résultat raster absent ou incohérent"
-        status = result[1]
-        samples, max_px, bad_frames, outside, measured_frames = map(int, result.groups()[1:])
+        status = result["status"]
+        samples, max_px, bad_frames, outside, measured_frames = (result[k] for k in (
+            "samples", "max_px", "bad_frames_gt8", "outside_table_writes", "measured_frames"))
         if (measured_frames > 1021 or measured_frames > samples or bad_frames > measured_frames
                 or max_px > 256 or (max_px > 8) != (bad_frames > 0)
                 or (probe[1] == "PASS" and probe[2] != "0")):
@@ -128,8 +172,8 @@ def raster_write_pc(paths):
 
 def run_scenario(name, executable, rompath, output, timeout, raster_pc=None, *,
                  hashpath=ROOT / "hash", system="aes", bios="unibios40", stage_banks=STAGE_BANKS, program=None,
-                 extra_env=None, execution=None, background_speed="standard"):
-    base_env = os.environ if extra_env is None else {
+                 extra_env=None, execution=None, background_speed="standard", packed_palettes=False):
+    base_env = os.environ if extra_env is None and name not in BACKGROUND_CASES else {
         k: v for k, v in os.environ.items() if not k.startswith("WHPR_") and k not in {
             "DRIVE_SCRIPT", "OUT", "TILES", "MODE", "GAME", "S", "T", "TAG", "CASE", "D", "DM"}}
     stage_case = TRAP_CASES.get(name, name)
@@ -145,7 +189,8 @@ def run_scenario(name, executable, rompath, output, timeout, raster_pc=None, *,
         env = dict(base_env, DRIVE_SCRIPT=str(MAME_SCRIPTS / "raster_detail.lua"), GAME="whp",
                    S=name.removeprefix("decor_"), OUT=str(output / f"{name}-details"), TAG=name, T="2300",
                    WHPR_FINE_SCRIPT=str(MAME_SCRIPTS / "bgcheck.lua"), WHPR_DECOR_RASTER_DIR=str(raster_output),
-                   WHPR_RSLOW_PC=f"{raster_pc:x}", WHPR_DECOR_SPEED=background_speed)
+                   WHPR_RSLOW_PC=f"{raster_pc:x}", WHPR_DECOR_SPEED=background_speed,
+                   WHPR_PACKED_PALETTES="1" if packed_palettes else "0")
     elif name in SERIES_CASES:
         env = dict(base_env, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_series.lua"), WHPR_SERIES_CASE=name)
     elif name in MUSIC_CASES:
@@ -209,7 +254,7 @@ def run_scenario(name, executable, rompath, output, timeout, raster_pc=None, *,
         return f"MAME a quitté avec le code {result.returncode}"
 
     lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
-    return scenario_result(name, lines)
+    return scenario_result(name, lines, background_speed=background_speed, packed_palettes=packed_palettes)
 
 
 def main():
@@ -236,6 +281,8 @@ def main():
                         help="vitesse sélectionnée pour les replays de décor")
     parser.add_argument("--background-start", type=int,
                         help="image de départ de la trajectoire dans les replays de décor (2300 par défaut)")
+    parser.add_argument("--packed-palettes", action="store_true", default=os.getenv("WHPR_PACKED_PALETTES") == "1",
+                        help="contrôler les indices de palette réservés dans les replays de décor")
     parser.add_argument("--toss", action="store_true",
                         help="tester le tirage au sort à deux joueurs et l'accord sur DEATH MATCH (toss.lua)")
     parser.add_argument("--all", action="store_true",
@@ -309,7 +356,7 @@ def main():
             error = run_scenario(name, str(Path(executable).resolve()), rompath, output, args.timeout, raster_pc,
                                  hashpath=args.hashpath.resolve(), system=args.system, bios=args.bios,
                                  stage_banks=stage_banks, program=program, extra_env=background_env,
-                                 background_speed=args.background_speed)
+                                 background_speed=args.background_speed, packed_palettes=args.packed_palettes)
             if attempt == attempts or error != "échec des assertions Lua":
                 break
             lines = log.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -328,6 +375,13 @@ def main():
         print(f"{name} : {status} [{log}]", flush=True)
         results.append({"case": name, "status": "FAIL" if error else "PASS",
                         "error": error, "attempts": attempt, "log": log.name})
+        if name in BACKGROUND_CASES:
+            lines = log.read_text(encoding="utf-8", errors="replace").splitlines() if log.is_file() else []
+            results[-1].update(background_speed=args.background_speed,
+                               background_start=args.background_start or 2300,
+                               packed_palettes=args.packed_palettes,
+                               decor_metrics=decor_metrics(name, lines, args.background_speed),
+                               floor_metrics=floor_metrics(name, lines))
     toss = None
     if args.all or args.toss:
         both = {"0", "1"} <= outcomes

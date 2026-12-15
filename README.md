@@ -86,6 +86,7 @@ python3 tools/build/export_rom.py build-stage/whpdm.zip build-stage/neogeo.xml n
 - [Patcher, export and release validation](docs/PATCHER_VALIDATION.md)
 - [Release test bench and JSON reports](docs/PATCHER_VALIDATION.md#current-main-release-audit)
 - [Combat cadence and slowdown benchmark](docs/PATCHER_VALIDATION.md#combat-performance)
+- [Decor and floor observer regression gates](docs/PATCHER_VALIDATION.md#decor-observer-regression-gates), including speed verification and the reserved-palette check
 - [Startup, title and menu tests](docs/STARTUP_LOGO_VALIDATION.md)
 - [Hardware compatibility bench](docs/HARDWARE_BENCH.md) and [field procedure](docs/HARDWARE_FIELD_TEST.md)
 - [Gameplay reports and open work](docs/SUITE.md)

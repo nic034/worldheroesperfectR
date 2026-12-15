@@ -11,12 +11,17 @@ from test_modes import run_scenario, scenario_result
 
 
 def report(*, decor="PASS", floor="PASS", probe="PASS", reset=0,
-           samples=32000, max_px=8, bad_frames=0, outside=0, measured=1021):
+           samples=32000, max_px=8, bad_frames=0, outside=0, measured=1021,
+           speed="standard", active=1021, speed_frames=1021, foreground=0,
+           traps=0, offscreen=0, pool=99, raster_lines=32000, cage=0):
     return [
         f"WHPR_RESULT decor_17 {decor}",
         f"RASTER_RESULT {probe} stage=17 reset={reset}",
         f"RASTER_FLOOR_RESULT {floor} stage=17 samples={samples} max_px={max_px} "
         f"bad_frames_gt8={bad_frames} outside_table_writes={outside} measured_frames={measured}",
+        f"WHPR_DECOR_METRICS stage=17 speed={speed} active={active} speed_frames={speed_frames} "
+        f"foreground={foreground} traps={traps} offscreen={offscreen} pool={pool} "
+        f"raster_lines={raster_lines} cage={cage}",
     ]
 
 
@@ -37,11 +42,11 @@ class ModeResultsTest(unittest.TestCase):
                            lines[2].replace("max_px=8", "max_px=nan"),
                            lines[2] + " extra=0"):
             with self.subTest(incomplete=incomplete):
-                self.assertIsNotNone(scenario_result("decor_17", lines[:2] + [incomplete]))
+                self.assertIsNotNone(scenario_result("decor_17", lines[:2] + [incomplete] + lines[3:]))
 
     def test_probe_verdict_is_required(self):
         lines = report()
-        self.assertIsNotNone(scenario_result("decor_17", [lines[0], lines[2]]))
+        self.assertIsNotNone(scenario_result("decor_17", [lines[0], lines[2], lines[3]]))
         self.assertIsNotNone(scenario_result("decor_17", report(probe="FAIL")))
         self.assertIsNotNone(scenario_result("decor_17", report(reset=1)))
         self.assertIsNotNone(scenario_result("decor_17", report(probe="FAIL", reset=1)))
@@ -61,7 +66,7 @@ class ModeResultsTest(unittest.TestCase):
 
     def test_wrong_stage_or_scenario_is_rejected(self):
         lines = report()
-        for index in range(3):
+        for index in range(len(lines)):
             wrong = lines.copy()
             wrong[index] = wrong[index].replace("17", "18")
             self.assertIsNotNone(scenario_result("decor_17", wrong))
@@ -87,6 +92,50 @@ class ModeResultsTest(unittest.TestCase):
         self.assertIsNotNone(scenario_result("normal", ["WHPR_RESULT normal FAIL"]))
         self.assertIsNotNone(scenario_result("normal", []))
         self.assertIsNotNone(scenario_result("normal", ["WHPR_RESULT normal PASS"] * 2))
+
+    def test_decor_pass_requires_matching_speed_and_coverage(self):
+        self.assertIsNone(scenario_result("decor_17", report(speed="turbo"), background_speed="turbo"))
+        self.assertIsNotNone(scenario_result("decor_17", report(), background_speed="turbo"))
+        for fields in ({"speed_frames": 1020}, {"speed_frames": 1022},
+                       {"active": 899, "speed_frames": 899}, {"active": 1022, "speed_frames": 1022}):
+            with self.subTest(fields=fields):
+                self.assertIsNotNone(scenario_result("decor_17", report(**fields)))
+        self.assertIsNotNone(scenario_result("decor_17", report()[:-1]))
+
+    def test_foreground_trap_and_pool_failures_cannot_hide_behind_pass(self):
+        for fields in ({"foreground": 1}, {"traps": 1}, {"pool": 101}, {"raster_lines": 0}):
+            with self.subTest(fields=fields):
+                self.assertIsNotNone(scenario_result("decor_17", report(**fields)))
+        self.assertIsNone(scenario_result("decor_17", report(offscreen=1)))
+        cage = [line.replace("17", "1c") for line in report(cage=960)]
+        self.assertIsNotNone(scenario_result("decor_1c", cage))
+        cage[-1] = cage[-1].replace("cage=960", "cage=961")
+        self.assertIsNone(scenario_result("decor_1c", cage))
+
+    def test_packed_palette_check_is_required_when_selected(self):
+        clean = "RASTER_PALETTE reserved_attr_writes=0"
+        for markers in ([], [clean, clean], ["RASTER_PALETTE reserved_attr_writes=1"]):
+            with self.subTest(markers=markers):
+                self.assertIsNotNone(scenario_result("decor_17", report() + markers, packed_palettes=True))
+        self.assertIsNone(scenario_result("decor_17", report() + [clean], packed_palettes=True))
+
+    def test_alternate_start_preserves_explicit_palette_check_and_sanitizes_env(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            def emulate(command, **kwargs):
+                env = kwargs["env"]
+                self.assertEqual(env["T"], "2360")
+                self.assertEqual(env["WHPR_DECOR_SPEED"], "turbo")
+                self.assertEqual(env["WHPR_PACKED_PALETTES"], "1")
+                self.assertNotIn("WHPR_NATIVE_TURBO", env)
+                self.assertNotIn("TILES", env)
+                lines = report(speed="turbo") + ["RASTER_PALETTE reserved_attr_writes=0"]
+                kwargs["stdout"].write(("\n".join(lines) + "\n").encode("utf-8"))
+                return subprocess.CompletedProcess(command, 0)
+            with patch.dict("test_modes.os.environ", {"WHPR_NATIVE_TURBO": "p2", "TILES": "stale",
+                                                      "WHPR_PACKED_PALETTES": "0"}), \
+                    patch("test_modes.subprocess.run", side_effect=emulate):
+                self.assertIsNone(run_scenario("decor_17", "unused-mame", tmp, Path(tmp), 1, 0x2f9000,
+                                               extra_env={"T": 2360}, background_speed="turbo", packed_palettes=True))
 
     def test_runner_uses_the_combined_verdict(self):
         with tempfile.TemporaryDirectory() as tmp:

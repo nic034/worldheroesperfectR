@@ -288,6 +288,14 @@ Both kits showed the same late foreground write on the water arena (`0x15`) in M
 
 Run `tools/mame/test_modes.py --compact-banks --case decor_16 --background-speed turbo` with the rebuilt kit and BIOS paths. Add `--background-start 2280` or `--background-start 2360` for the two alternate starts. Set `WHPR_PACKED_PALETTES=1` to check the reserved palette indices as well.
 
+#### Decor observer regression gates
+
+Use `--packed-palettes` (or `WHPR_PACKED_PALETTES=1`) with every alternate-start replay of the current compact kit. The runner explicitly propagates this option even when overriding the start frame and rejects a missing, duplicated or nonzero reserved-palette result. Stale shell speed and capture settings no longer leak into decor runs.
+
+Each replay now verifies the requested speed on every active frame, including Standard, and independently checks the structured foreground, trap, sprite-pool, raster and cage counters before accepting a PASS. `scenario-results.json` retains the start frame, requested speed, palette-check setting and decor and floor metrics, including failures. Keep a separate output directory for each BIOS, speed and start frame.
+
+The ROM-free Lua observer regression (`python tools/mame/test_decor_probe.py`) injects the reported water-foreground condition (sprite 300, line 16, X=29 to 37), confirms that the same write during blanking is allowed, and checks offscreen, X-wrap and incorrect-speed controls. These synthetic tests validate the observer, not the game or hardware. The water relay and the remaining Saw combat offsets still require gameplay replays; the published IPS archive is unchanged by these test improvements.
+
 ## Death Match Continue
 
 The character selector now shuts down the Death Match raster and restores program bank 0 before entering the native WHP selection routine. The previous kit triggered a native 68000 address error on `$10082001` when continuing from Satellite Beam. The corrected program returns to character selection and the next fight under MAME. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
