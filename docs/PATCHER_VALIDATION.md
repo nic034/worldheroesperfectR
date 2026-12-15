@@ -6,9 +6,9 @@ Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [install
 
 | File | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `a8537ec1ec9a41bead98fbef268ef87da729c492c721c06790a48cdca15f69e7` |
-| `WHPR.neo` | `7b7eaf01780fc0b37670a0e67239e766c84d967aa8db92e9aee23de776fcade8` |
-| `WHPR_NeoSD_C32.neo` | `918ceb277d9ffdde34ab57bce21ea852272349788d9e27f5bfe1d22deb981fb8` |
+| `WHPR_IPS.zip` | `f303e999bd74c9e4f729140b5fc2047f5db8c2160fe5e5bddfdd8b028ed053b4` |
+| `WHPR.neo` | `78a73bb5a0a8be6d35f673ccc08f5db8505c4fdc7e8813fe758a7081e80b3b53` |
+| `WHPR_NeoSD_C32.neo` | `073096f0e9e5f21cbfb0323123b2f659865ac9969125cbafd4e83cfd1bb67886` |
 
 The MVS MODE SELECT printers for LEVEL, CREDIT and their digits use FIX palette 15. The imported palette had set the glyph fill colours to black in palette 0, which also supplies the black edge mask. In MAME 0.276, the pixel changes on MVS are confined to the caption row in solo and versus, before and after Continue. The corresponding AES menu captures are pixel-identical to the preceding kit. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
 
@@ -251,7 +251,42 @@ These Standard replays compare the preceding Standard and Turbo kit `18445a8` wi
 
 All 32 Hanzou replays across the eight arenas passed VRAM and floor coverage checks. The other seven arenas matched all 112 paired image checkpoints across the two speeds and BIOS profiles. The four 1,021-frame Jungle pans stayed within 8 px and recorded zero invalid VRAM resumes. On MVS, the counts above 8 px fell from two to zero in Standard and from one to zero in Turbo. The MVS C32 replay on Jungle again matched all 20 checkpoints with the simulated 32 MiB alias enabled. NTSC emulation supplies these measurements. Physical AES, MVS and MiSTer results remain open.
 
-Use `tools/mame/test_modes.py --compact-banks --case decor_18` with the rebuilt kit and BIOS paths. Add `--background-speed turbo` to run the same pan after a verified Turbo selection. The separate `decor_16` replay can still exceed the floor threshold and flag a late foreground update.
+Use `tools/mame/test_modes.py --compact-banks --case decor_18` with the rebuilt kit and BIOS paths. Add `--background-speed turbo` to run the same pan after a verified Turbo selection.
+
+### Saw arena floor and foreground
+
+The Saw arena reuses the paired floor interrupt with the `$0301` timer reload. The stage-specific handler preserves the VRAM address when it interrupts a compressed sprite column or a supported sprite control upload. The foreground copy runs only while the video counter leaves enough blanking time to complete it. [68000 source](../src/asm/saw_raster.s)
+
+MAME 0.276 measured the same 1,021-frame pan in the preceding kit `66d258b` and the current kit.
+
+| Profile and speed | Peak floor offset before | Peak floor offset after |
+| --- | ---: | ---: |
+| AES Standard | 13 px | 5 px |
+| AES Turbo | 25 px | 8 px |
+| MVS Standard | 10 px | 5 px |
+| MVS Turbo | 8 px | 7 px |
+
+Across all 12 pans, including starts at frames 2280 and 2360, the revised kit recorded zero frames over 8 px, invalid VRAM resumes, out-of-table floor writes or late visible foreground changes. It also recorded zero sprite attributes using the palette slots that hold the Saw arena resume code. The AES and MVS C32 comparisons each matched 20 image checkpoints with and without the simulated alias.
+
+The eight 899-frame Shark Upper and Shark Knuckle samples still include larger offsets during combat. Frames over 8 px fell from 146 to 25 in aggregate. The P2 Shark Knuckle replay on MVS recorded a peak of 20 px, compared with 15 px in that route on the previous kit. That peak followed missed floor writes during native sprite control and column uploads. These peaks and testing on physical AES, MVS and MiSTer remain open.
+
+The collision replay exercised the saw on both profiles. Four solo and versus Continue replays passed along with their clock-reveal checks. Both stock WHP inputs rebuilt the same chip contents and passed the MAME software-list audit.
+
+The other seven arenas matched the preceding kit in all 28 paired pans and all 84 image checkpoints. These are the maximum measured floor offsets in pixels for both kits.
+
+| Arena | AES Standard | AES Turbo | MVS Standard | MVS Turbo |
+| --- | ---: | ---: | ---: | ---: |
+| `0x15` | 12 | 14 | 8 | 8 |
+| `0x17` | 6 | 14 | 8 | 7 |
+| `0x18` | 5 | 7 | 5 | 8 |
+| `0x19` | 12 | 13 | 8 | 12 |
+| `0x1A` | 10 | 12 | 11 | 7 |
+| `0x1B` | 8 | 12 | 10 | 10 |
+| `0x1C` | 0 | 0 | 0 | 0 |
+
+Both kits showed the same late foreground write on the water arena (`0x15`) in MVS Turbo. At frame 2443, the foreground relay at `$2F83D4` moved sprite 300 from X=29 to X=37 on visible scanline 16. That case remains open.
+
+Run `tools/mame/test_modes.py --compact-banks --case decor_16 --background-speed turbo` with the rebuilt kit and BIOS paths. Add `--background-start 2280` or `--background-start 2360` for the two alternate starts. Set `WHPR_PACKED_PALETTES=1` to check the reserved palette indices as well.
 
 ## Death Match Continue
 

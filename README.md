@@ -23,6 +23,8 @@ After confirming the fighters, choose **Standard** (Up) or **Turbo** (Down) bene
 
 Jungle spends fewer CPU cycles handling floor interrupts during sprite uploads. In the 718-frame MAME Shark Knuckle replay, missed game updates fell from 87 to 5 on AES and from 78 to 5 on MVS. [Arena comparison](docs/PATCHER_VALIDATION.md#jungle-interrupt-timing)
 
+The Saw arena (`0x16`) uses paired floor updates, restores the sprite upload address after an interrupt and defers late foreground copies. [AES and MVS pan results](docs/PATCHER_VALIDATION.md#saw-arena-floor-and-foreground)
+
 ### Supported WHP inputs
 
 | Version | Tested source archive | C1 CRC-32 | MAME 0.276 stock audit |

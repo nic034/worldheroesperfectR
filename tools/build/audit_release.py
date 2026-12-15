@@ -120,6 +120,7 @@ def audit():
             API["JUNGLE_RASTER_NEO_SHA256"]: API["JUNGLE_RASTER_C32_SHA256"],
             API["TURBO_NEO_SHA256"]: API["TURBO_C32_SHA256"],
             API["JUNGLE_IRQ_NEO_SHA256"]: API["JUNGLE_IRQ_C32_SHA256"],
+            API["SAW_RASTER_NEO_SHA256"]: API["SAW_RASTER_C32_SHA256"],
         }.get(meta["neo_sha256"])
         if expected_c32 is not None:
             check(expected[groups[2][0]] == API["DEATH_MATCH_HUD_M1"], "Unexpected Death Match M1")

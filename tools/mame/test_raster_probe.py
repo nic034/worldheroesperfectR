@@ -26,8 +26,8 @@ PROBE_SOURCE = Path(__file__).with_name("raster_detail.lua")
 # The host supplies only APIs used by the probe. Samples remain in RAM; the
 # intercepted output streams intentionally do not touch the real filesystem.
 HOST = r'''
-local paired = CASE == 'paired_second_row'
-local stage = paired and 0x18 or 0x17
+local stage = ({paired_saw=0x16, paired_second_row=0x18})[CASE] or 0x17
+local paired = stage ~= 0x17
 local env = {
   WHPR_FINE_SCRIPT='in-memory-inner', S=string.format('%02x', stage), T='2300',
   WHPR_DECOR_RASTER_DIR='in-memory-output', WHPR_RSLOW_PC='2f9000'
@@ -116,7 +116,7 @@ if CASE=='dense_one_frame' then
   end_frame()
 else
   local count=({zero_frames=0,one_frame=1,frames_899=899,frames_900=900,
-    pixel_error=900,outside_table_write=900,reset=900,gap_only=1,paired_second_row=900})[CASE]
+    pixel_error=900,outside_table_write=900,reset=900,gap_only=1,paired_second_row=900,paired_saw=900})[CASE]
   assert(count,CASE)
   for i=1,count do
     frame=2299+i
@@ -248,13 +248,15 @@ class RasterProbeTests(unittest.TestCase):
         self.assertEqual(fields["max_px"], 80)
         self.assertEqual(fields["bad_frames_gt8"], 1)
 
-    def test_jungle_checks_the_second_line_of_each_pair(self):
-        output, fields = self.run_case("paired_second_row", "FAIL", stage=18)
-        self.assertIn("RASTER_PAIRED rows=900", output.splitlines())
-        self.assertEqual(fields["samples"], 1800)
-        self.assertEqual(fields["measured_frames"], 900)
-        self.assertEqual(fields["max_px"], 10)
-        self.assertEqual(fields["bad_frames_gt8"], 1)
+    def test_checks_the_second_line_of_each_pair(self):
+        for case, stage in (("paired_saw", 16), ("paired_second_row", 18)):
+            with self.subTest(stage=stage):
+                output, fields = self.run_case(case, "FAIL", stage=stage)
+                self.assertIn("RASTER_PAIRED rows=900", output.splitlines())
+                self.assertEqual(fields["samples"], 1800)
+                self.assertEqual(fields["measured_frames"], 900)
+                self.assertEqual(fields["max_px"], 10)
+                self.assertEqual(fields["bad_frames_gt8"], 1)
 
     def test_write_outside_floor_table_fails(self):
         _, fields = self.run_case("outside_table_write", "FAIL")

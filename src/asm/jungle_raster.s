@@ -2,7 +2,7 @@
 | selector 4 (Exploding Spike and Jungle). It reinstalls the native RAM
 | handler for each stage and only redirects it for Jungle ($18).
         .text
-        .global jungle_midpoint, jungle_install_midpoint, jungle_floor_write
+        .global jungle_midpoint, jungle_install_midpoint, floor_enable_pairs, jungle_floor_write
 | IRQ2 phase stays anchored by the original VBlank timer. The handler
 | consumes two positions per interrupt, including on skipped writes.
 jungle_midpoint:
@@ -16,6 +16,7 @@ jungle_install_midpoint:
         jsr     0x2f9d66
         cmpi.b  #0x18,0x3005(%a6)
         bne.s   .Ldone
+floor_enable_pairs:
         move.w  %sr,-(%sp)
         ori.w   #0x0700,%sr
         move.w  #0x0301,0x0532(%a6)    | 2 * ($180 + 1) - 1 pixel clocks

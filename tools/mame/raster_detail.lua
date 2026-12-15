@@ -6,14 +6,15 @@ local TABLE_START = 0x108600
 local TABLE_END = TABLE_START + 80 * 2
 local CPU_CLOCK = 12000000
 local RELOAD_PC = 0x10e932
-local JUNGLE_FLOOR_WRITE = 0x2f2c0
-local JUNGLE_RELOAD = 0x0301
+local PAIRED_FLOOR_WRITE = 0x2f2c0
+local PAIRED_RELOAD = 0x0301
 
 return function(h, combat)
   local mem, cpu = h.mem, h.cpu
   local stage = combat and combat.stage or assert(tonumber(assert(os.getenv('S')), 16))
   local packed_palettes = os.getenv('WHPR_PACKED_PALETTES') == '1'
   local first_packed_palette = ({[0x17] = 0xcd, [0x18] = 0xd0})[stage]
+  local packed_object_tail = stage == 0x16 or first_packed_palette ~= nil
   local reserved_palette_writes = 0
   if _G.whpr_raster_run then
     _G.whpr_raster_run.reset = true
@@ -126,7 +127,7 @@ return function(h, combat)
     sample = nil
     if not active() or scanline < 24 or scanline >= 239 then return end
     local usp = cpu.state.USP.value
-    local paired = stage == 0x18 and mem:read_u16(0x108532) == JUNGLE_RELOAD
+    local paired = mem:read_u16(0x108532) == PAIRED_RELOAD
     local source = usp + (paired and 2 or 0)
     local in_table = usp >= TABLE_START and source < TABLE_END and (usp & 1) == 0
     if not in_table then outside_table = outside_table + 1 end
@@ -145,10 +146,10 @@ return function(h, combat)
   taps[3] = mem:install_write_tap(0x3c0002, 0x3c0003, 'detail_data', function(_, data, mask)
     local pc = cpu.state.CURPC.value
     resume_access('write', pc)
-    if packed_palettes and first_packed_palette and (mask & 0xff00) ~= 0 then
+    if packed_palettes and packed_object_tail and (mask & 0xff00) ~= 0 then
       local attr, palette = address:read(0), (data >> 8) & 0xff
       if attr < 0x8000 and attr % 2 == 1
-         and ((palette >= first_packed_palette and palette <= 0xd6) or
+         and ((first_packed_palette and palette >= first_packed_palette and palette <= 0xd6) or
               (palette >= 0xf7 and palette <= 0xfc)) and active() then
         reserved_palette_writes = reserved_palette_writes + 1
       end
@@ -156,7 +157,7 @@ return function(h, combat)
     if not sample or sample.written or address:read(0) ~= FLOOR_X then return end
     if ((cpu.state.SR.value >> 8) & 7) ~= 2 then return end
     if (pc >= IRQ_ACK and pc < 0x10eb40) or (pc >= 0x2f8800 and pc < 0x2fa000)
-        or (stage == 0x18 and pc == JUNGLE_FLOOR_WRITE) then
+        or (sample.step == 2 and pc == PAIRED_FLOOR_WRITE) then
       sample.written = true
       max_write_cycles = math.max(max_write_cycles, cpu_cycles(h.m.time:as_double() - sample.time))
       if not sample.expected then outside_table_writes = outside_table_writes + 1 end

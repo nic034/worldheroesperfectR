@@ -67,7 +67,8 @@ return function(h)
     if f<T or f>C3 or (g~="wh2" and not in_stage()) then lastbase=nil; return end
     if mask~=0xffff then return end
     local addr=address:read(0)
-    local line=(mem:read_u16(0x3c0006)>>7)-0xf8
+    -- On MAME's NTSC model the counter is $100 at screen line 0.
+    local line=(mem:read_u16(0x3c0006)>>7)-0x100
     -- défaut D : position d'un grand sprite de premier plan (245-380, tête de chaîne, 12 tuiles ou plus) changée
     -- pendant les lignes visibles : le haut et le bas de l'objet s'affichent à deux positions (objet coupé)
     local sl=addr&0x1ff
@@ -88,7 +89,10 @@ return function(h)
             end
           else
             defD=defD+1
-            if defD<=20 then log:write(string.format("D f%d emplacement %d ligne %d\n",f,sl,line)) end
+            if defD<=20 then
+              log:write(string.format("D f%d emplacement %d ligne %d VRAM %04x %04x->%04x PC %06x\n",
+                f,sl,line,addr,cur,data,h.cpu.state.CURPC.value))
+            end
           end
         end
       end
@@ -101,7 +105,11 @@ return function(h)
         local top=(512-(s3>>7))%512
         local cur=vram:read(addr)
         if (data>>7)~=(cur>>7) and not (addr<0x8400 and (data&0x40)~=0) and line>=16 and line<240 and (line-top)%512<16*(s3&0x3f) then
-          defE=defE+1; if defE<=10 then log:write(string.format("E f%d emplacement %d ligne %d (haut %d)\n",f,sl,line,top)) end
+          defE=defE+1
+          if defE<=10 then
+            log:write(string.format("E f%d emplacement %d ligne %d (haut %d) VRAM %04x %04x->%04x PC %06x\n",
+              f,sl,line,top,addr,cur,data,h.cpu.state.CURPC.value))
+          end
         end
       end
     end
@@ -113,7 +121,7 @@ return function(h)
       isline=(pc>=0x10ea00 and pc<0x10eb00) or (pc>=0x2093c6 and pc<0x2093ea)
     else
       -- Copie RAM complète (0xC0 octets) et écriture de B2_RSLOW en ROM.
-      isline=(pc>=0x10ea80 and pc<0x10eb40) or ((pc==slowpc or (S==0x18 and pc==0x2f2c0)) and addr==0x8432)
+      isline=(pc>=0x10ea80 and pc<0x10eb40) or ((pc==slowpc or pc==0x2f2c0) and addr==0x8432)
     end
     if isline then
       if g~="wh2" and pc==slowpc and addr==0x8432 then nslow=nslow+1 end

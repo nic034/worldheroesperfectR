@@ -234,6 +234,8 @@ def main():
                         help="tester les décors des huit stages Deathmatch (banc bgcheck.lua)")
     parser.add_argument("--background-speed", choices=("standard", "turbo"), default="standard",
                         help="vitesse sélectionnée pour les replays de décor")
+    parser.add_argument("--background-start", type=int,
+                        help="image de départ de la trajectoire dans les replays de décor (2300 par défaut)")
     parser.add_argument("--toss", action="store_true",
                         help="tester le tirage au sort à deux joueurs et l'accord sur DEATH MATCH (toss.lua)")
     parser.add_argument("--all", action="store_true",
@@ -245,6 +247,8 @@ def main():
         parser.error(f"MAME introuvable : {args.mame}")
     if not 0 < args.timeout < float("inf"):
         parser.error("--timeout doit être positif et fini")
+    if args.background_start is not None and args.background_start <= 0:
+        parser.error("--background-start doit être positif")
     paths = [Path(path).expanduser().resolve() for path in args.rompath.split(";")]
 
     output = args.output.expanduser().resolve()
@@ -280,8 +284,8 @@ def main():
             raster_pc = raster_write_pc(paths)
         except (OSError, ValueError, KeyError, TypeError) as exc:
             parser.error(f"reconstruire le set et sa carte raster : {exc}")
-    elif args.background_speed == "turbo":
-        parser.error("--background-speed turbo exige un replay de décor")
+    elif args.background_speed == "turbo" or args.background_start is not None:
+        parser.error("--background-speed turbo et --background-start exigent un replay de décor")
     program = None
     stage_banks = COMPACT_STAGE_BANKS if args.compact_banks else STAGE_BANKS
     if args.compact_banks:
@@ -297,11 +301,15 @@ def main():
     outcomes = set()
     for name in selected:
         log = output / f"{name}.log"
+        background_env = None
+        if name in BACKGROUND_CASES and args.background_start is not None:
+            background_env = {"T": args.background_start}
         attempts = 3 if args.compact_banks and TRAP_CASES.get(name, name) in STAGE_BANKS else 1
         for attempt in range(1, attempts + 1):
             error = run_scenario(name, str(Path(executable).resolve()), rompath, output, args.timeout, raster_pc,
                                  hashpath=args.hashpath.resolve(), system=args.system, bios=args.bios,
-                                 stage_banks=stage_banks, program=program, background_speed=args.background_speed)
+                                 stage_banks=stage_banks, program=program, extra_env=background_env,
+                                 background_speed=args.background_speed)
             if attempt == attempts or error != "échec des assertions Lua":
                 break
             lines = log.read_text(encoding="utf-8", errors="replace").splitlines()

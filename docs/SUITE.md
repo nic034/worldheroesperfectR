@@ -47,7 +47,10 @@
 - [ ] Check the reported PLAYER SELECT mosaic after Continue on the player's hardware and collect the exact kit fingerprint. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7).
 - [x] Route the MVS credit writer through the existing raster checkpoint. Across eight replays per system, floor offsets above 8 px fell from 170 to 27 frames on MVS and stayed at seven on AES. [Per-arena comparison](PATCHER_VALIDATION.md#mvs-floor-raster).
 - [x] Reduce the Jungle interrupt cost in the six Kidd routes and the Zeus control on both MAME profiles. Check the eight arenas in Standard and Turbo. [Jungle results](PATCHER_VALIDATION.md#jungle-interrupt-timing).
-- [x] Trace the two MVS `0x16` decor alerts to a foreground sprite chain entirely outside the viewport. Keep the two measured floor errors open. [Follow-up results](PATCHER_VALIDATION.md#follow-up-on-the-centered-zeus-kit-328c356).
+- [x] Trace the two MVS `0x16` decor alerts in the centered Zeus kit to a foreground sprite chain entirely outside the viewport. [Earlier measurements](PATCHER_VALIDATION.md#follow-up-on-the-centered-zeus-kit-328c356).
+- [x] Update the `0x16` floor and foreground timing and replay the AES Turbo report in MAME. [Pan and combat measurements](PATCHER_VALIDATION.md#saw-arena-floor-and-foreground).
+- [ ] Replay the Saw arena pan on physical AES and MVS and measure the remaining offsets under heavy sprite loads.
+- [ ] Move the water arena foreground relay earlier in MVS Turbo. The matched replays caught its sprite 300 update on visible scanline 16. [Decor comparison](PATCHER_VALIDATION.md#saw-arena-floor-and-foreground).
 - [ ] Resolve the remaining floor offsets and capture the reported Satellite Beam audio issue on MiSTer. [FPGA capture procedure](MISTER_AUDIO_VALIDATION.md).
 - [ ] Verify all transformed fighters and their hazard reactions.
 - [ ] Complete mode-select music if feasible. Existing WH2 Deathmatch music and SSG effects remain integrated.
