@@ -13,7 +13,8 @@ Rebuild from the same supported stock input with the corresponding IPS kit. Hash
 | [Previous kit with centered Zeus](https://github.com/nic034/worldheroesperfectR/tree/328c356/patches) | `dd4f73278e66c332467877132d50bc8226adc77263cd987ae604dcfaefd9a950` |
 | [Death Match clock and audio update](https://github.com/nic034/worldheroesperfectR/tree/0cc8936/patches) | `d47bfa1a0b5ce233442142ca95cbb9688404157b699982d2667476faee6a7472` |
 | [Jungle cadence update](https://github.com/nic034/worldheroesperfectR/tree/81c384f/patches) | `c3b6e16a26528bb17c29477dab3130519f0f4a317dc9e571dff74f3bc7b1a5f2` |
-| [Current kit](../patches/README.md) | `ec84f7d68c96798707c12f3c0065de83671a4956b21ab4275de4271da4fe0fa3` |
+| [Standard and Turbo update](https://github.com/nic034/worldheroesperfectR/tree/18445a8/patches) | `ec84f7d68c96798707c12f3c0065de83671a4956b21ab4275de4271da4fe0fa3` |
+| [Current kit](../patches/README.md) | `7b7eaf01780fc0b37670a0e67239e766c84d967aa8db92e9aee23de776fcade8` |
 
 The first two builds contain the same 256 KiB Z80 program and 8 MiB ADPCM data, with no second ADPCM region. The 68000 program differs. Equal audio data does not rule out changes in when the 68000 sends sound commands, nor does it test the core's playback.
 
@@ -40,7 +41,7 @@ The current kit routes `A3` to voice 5 when voice 6 is occupied and voice 5 is a
 
 Compare the two releases' `WHPR.neo` files on the same MiSTer core and audio output. In MAME, add `--satellite-all-beam-starts` to the capture command to fail a run when `A3` dispatches are missing distinct key-ons. Physical audio and variation across other fights remain open.
 
-The Jungle kit and the current Standard and Turbo kit passed the 1,200-frame replay with WAV capture on both profiles. Each profile recorded ten key-ons for `AA` and ten for `A3`.
+The Jungle and Standard/Turbo updates passed the 1,200-frame replay with WAV capture on both profiles. The current kit again recorded ten key-ons for `AA` and ten for `A3` on each profile.
 
 The `AA` and `A3` primary command entries match the supplied stock WH2 dump, and the 6,400-byte and 2,560-byte ADPCM samples match it byte for byte in the standard `WHPR.neo` rebuilt from either stock input. Both addresses fit in the 8 MiB V region. These checks cover command delivery, voice allocation in the emulator and the exported samples. The MiSTer core and its physical audio output still require the matched capture.
 

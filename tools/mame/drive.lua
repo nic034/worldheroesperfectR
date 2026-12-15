@@ -39,11 +39,13 @@ H.native_x_write = function(pc) return pc == 0x9c58 or (inline_motion and pc == 
 -- Existing combat scenarios request the default speed. Dedicated menu replays
 -- own the speed inputs whenever WHPR_NATIVE_TURBO is set.
 if (os.getenv("WHPR_NATIVE_TURBO") or "") == "" then
+  local turbo = os.getenv("WHPR_DECOR_SPEED") == "turbo"
   H.speed_default = H.mem:install_write_tap(0x105f80, 0x105f81, "whpr-default-speed", function(_, data, mask)
     if mask & 0x00ff == 0 or data & 0xff ~= 1 then return end
     if H.mem:read_u32(0x1d7c0) ~= 0x4eb90002 or H.mem:read_u16(0x1d7c4) ~= 0xcd2c then return end
     local players = H.mem:read_u8(0x10b408) & 3
     local confirm = players == 2 and H.p2 or H.p1
+    if turbo then confirm(frame+9, "Down", 4) end
     H.at(frame+14, function()
       if H.mem:read_u8(0x105f81) == 1 then confirm(frame+1, "A", 5) end
     end)

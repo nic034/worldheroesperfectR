@@ -136,6 +136,8 @@ return function(h)
   end
   local prev=nil; local prevpos=nil; local defC=0
   local stage_frames, cage_changes=0, 0
+  local turbo = os.getenv("WHPR_DECOR_SPEED") == "turbo"
+  local turbo_frames = 0
   local poolmax=0; local y8=nil; local y8n=0                                -- WHP R : curseur du pool d'objets (0x107200), base 0x107204
   local function snapshot()
     local t={}
@@ -149,6 +151,7 @@ return function(h)
   for f=T,C3 do h.at(f,function()
     if g~="wh2" and in_stage() then
       stage_frames=stage_frames+1
+      if turbo and mem:read_u8(0x105f80)==0xa5 then turbo_frames=turbo_frames+1 end
     end
     local pos=layers()..string.format(" cam %04x %04x",mem:read_u16(0x10b010),mem:read_u16(0x10b012))
     local cur=snapshot()
@@ -181,6 +184,10 @@ return function(h)
     if TAG and g~="wh2" then
       print(string.format("couverture : stage %02x, %d images de combat, %d changements en combat",S,stage_frames,cage_changes))
       local ok=stage_frames>=900 and nline>0 and (measured_floor or defA==0) and defD==0 and defE==0 and poolmax<=100 and (S~=0x1c or cage_changes>=stage_frames-60)
+      if turbo then
+        print(string.format("WHPR_DECOR_TURBO frames=%d active=%d", turbo_frames, stage_frames))
+        ok=ok and turbo_frames==stage_frames
+      end
       print(string.format("proximité A %d, défauts D %d, E %d, D hors champ %d, pool < %d, couche a6+8 : %d changements",defA,defD,defE,offscreenD,poolmax,y8n))
       print(string.format("raster : %d lignes, %d via B2_RSLOW",nline,nslow))
       print("WHPR_RESULT "..TAG..(ok and " PASS" or " FAIL"))

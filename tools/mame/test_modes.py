@@ -128,7 +128,7 @@ def raster_write_pc(paths):
 
 def run_scenario(name, executable, rompath, output, timeout, raster_pc=None, *,
                  hashpath=ROOT / "hash", system="aes", bios="unibios40", stage_banks=STAGE_BANKS, program=None,
-                 extra_env=None, execution=None):
+                 extra_env=None, execution=None, background_speed="standard"):
     base_env = os.environ if extra_env is None else {
         k: v for k, v in os.environ.items() if not k.startswith("WHPR_") and k not in {
             "DRIVE_SCRIPT", "OUT", "TILES", "MODE", "GAME", "S", "T", "TAG", "CASE", "D", "DM"}}
@@ -145,7 +145,7 @@ def run_scenario(name, executable, rompath, output, timeout, raster_pc=None, *,
         env = dict(base_env, DRIVE_SCRIPT=str(MAME_SCRIPTS / "raster_detail.lua"), GAME="whp",
                    S=name.removeprefix("decor_"), OUT=str(output / f"{name}-details"), TAG=name, T="2300",
                    WHPR_FINE_SCRIPT=str(MAME_SCRIPTS / "bgcheck.lua"), WHPR_DECOR_RASTER_DIR=str(raster_output),
-                   WHPR_RSLOW_PC=f"{raster_pc:x}")
+                   WHPR_RSLOW_PC=f"{raster_pc:x}", WHPR_DECOR_SPEED=background_speed)
     elif name in SERIES_CASES:
         env = dict(base_env, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_series.lua"), WHPR_SERIES_CASE=name)
     elif name in MUSIC_CASES:
@@ -232,6 +232,8 @@ def main():
     parser.add_argument("--music", action="store_true", help="tester la musique Deathmatch de WH2")
     parser.add_argument("--background", action="store_true",
                         help="tester les décors des huit stages Deathmatch (banc bgcheck.lua)")
+    parser.add_argument("--background-speed", choices=("standard", "turbo"), default="standard",
+                        help="vitesse sélectionnée pour les replays de décor")
     parser.add_argument("--toss", action="store_true",
                         help="tester le tirage au sort à deux joueurs et l'accord sur DEATH MATCH (toss.lua)")
     parser.add_argument("--all", action="store_true",
@@ -278,6 +280,8 @@ def main():
             raster_pc = raster_write_pc(paths)
         except (OSError, ValueError, KeyError, TypeError) as exc:
             parser.error(f"reconstruire le set et sa carte raster : {exc}")
+    elif args.background_speed == "turbo":
+        parser.error("--background-speed turbo exige un replay de décor")
     program = None
     stage_banks = COMPACT_STAGE_BANKS if args.compact_banks else STAGE_BANKS
     if args.compact_banks:
@@ -297,7 +301,7 @@ def main():
         for attempt in range(1, attempts + 1):
             error = run_scenario(name, str(Path(executable).resolve()), rompath, output, args.timeout, raster_pc,
                                  hashpath=args.hashpath.resolve(), system=args.system, bios=args.bios,
-                                 stage_banks=stage_banks, program=program)
+                                 stage_banks=stage_banks, program=program, background_speed=args.background_speed)
             if attempt == attempts or error != "échec des assertions Lua":
                 break
             lines = log.read_text(encoding="utf-8", errors="replace").splitlines()

@@ -6,9 +6,9 @@ Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [install
 
 | File | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `8f2ba4ac001e631ed5be50ce5fb2e20df472784289d9d50b1e097825d6f560fe` |
-| `WHPR.neo` | `ec84f7d68c96798707c12f3c0065de83671a4956b21ab4275de4271da4fe0fa3` |
-| `WHPR_NeoSD_C32.neo` | `f3e6f0c2a22ad5f773222e8cc00f1f868edd3315d223ba2bca5cbe99ff579290` |
+| `WHPR_IPS.zip` | `a8537ec1ec9a41bead98fbef268ef87da729c492c721c06790a48cdca15f69e7` |
+| `WHPR.neo` | `7b7eaf01780fc0b37670a0e67239e766c84d967aa8db92e9aee23de776fcade8` |
+| `WHPR_NeoSD_C32.neo` | `918ceb277d9ffdde34ab57bce21ea852272349788d9e27f5bfe1d22deb981fb8` |
 
 The MVS MODE SELECT printers for LEVEL, CREDIT and their digits use FIX palette 15. The imported palette had set the glyph fill colours to black in palette 0, which also supplies the black edge mask. In MAME 0.276, the pixel changes on MVS are confined to the caption row in solo and versus, before and after Continue. The corresponding AES menu captures are pixel-identical to the preceding kit. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
 
@@ -148,7 +148,7 @@ MAME 0.276 passed 32 Hanzou replays across all eight Death Match arenas on AES a
 
 On AES and MVS, joining as P2 during the solo speed prompt returned to fighter selection and opened a new prompt controlled by P1. Four solo and versus Continue replays chose Turbo before the first fight and Standard on the return. The round clock revealed `199` and reached `198` in all ten observed round intros. On MVS, all 20 paired Jungle checkpoints matched between the C32 export with and without the simulated 32 MiB alias.
 
-In four 718-frame Jungle replays, Standard matched a control with the same speed prompt and the original movement call. Shark Upper missed 50 and 47 updates on AES and MVS respectively, and Shark Knuckle missed 87 and 78. The earlier Jungle kit without the prompt missed 65 and 60 on Shark Knuckle. The prompt changes when the fight begins, and the newer replays included an additional blocked hit on each system. The long pan can still exceed the 8 px floor threshold. On AES, its measurements on `0x15`, `0x16` and `0x19` matched the prompt-only control, including three foreground writes flagged by the decor observer on `0x16`. Physical qualification remains open.
+In four 718-frame Jungle replays of `18445a8`, Standard matched a control with the same speed prompt and the original movement call. Shark Upper missed 50 and 47 updates on AES and MVS respectively, and Shark Knuckle missed 87 and 78. The earlier Jungle kit without the prompt missed 65 and 60 on Shark Knuckle. The prompt changes when the fight begins, and the newer replays included an additional blocked hit on each system. On AES, the long pan on `0x15`, `0x16` and `0x19` matched the prompt-only control, including three foreground writes flagged by the decor observer on `0x16`. [Current Jungle measurements](#jungle-interrupt-timing)
 
 For developer replays, use `python3 tools/build/turbo_preview.py OUT work/turbo-validation` with the 68000 binutils on PATH to generate the symbol file for the existing runtime observer. With `test_combat_performance.py`, use `--rom work/turbo-validation --case hanzou --native-turbo normal`, `p1`, `p2` or `timeout`. The P2 replay holds P1's fighter confirmation across entry, attempts Down and A on P2, then confirms Turbo on P1. Use `--native-turbo-dashes` to measure a forward and retreat dash as well.
 
@@ -232,6 +232,26 @@ The other seven arenas retained their floor and VRAM results on both profiles. A
 Four solo and versus Continue replays moved from Jungle to Exploding Spike on AES and MVS. They observed the Jungle reload value `$0301` during the first fight and the standard `$0180` reload and original IRQ handler after Continue. The clock reveal and subsequent step to `198` passed on all ten observed round intros.
 
 Compare cadence with `tools/mame/test_combat_performance.py --mode dm --stage 18 --raster --case kidd-upper --case kidd-knuckle --frames 720 --profile aes:unibios40 --profile neogeo:euro`. Run the eight-arena comparison with `tools/mame/test_modes.py --compact-banks --background` on each BIOS and both kit revisions. The raster observer measures both rows of each Jungle pair. It reports the existing displacement threshold independently of VRAM integrity. Timing on physical MiSTer, AES and MVS remains to be measured.
+
+### Jungle interrupt timing
+
+One unsigned bound check sends PCs outside `$BC12–$C0AB` straight to the original slow writer. The remaining comparisons use 16-bit offsets and select the same address restore for each supported sprite upload instruction. The handler retains the paired floor rows and the `$0301` timer reload. [68000 source](../src/asm/jungle_raster.s)
+
+These Standard replays compare the preceding Standard and Turbo kit `18445a8` with the revised interrupt handler in MAME 0.276. Each row measures 718 video frames on each profile.
+
+| Jungle replay | AES missed game updates | MVS missed game updates |
+| --- | ---: | ---: |
+| Kidd Shark Upper | 50 → 22 | 47 → 22 |
+| Kidd Shark Knuckle | 87 → 5 | 78 → 5 |
+| Kidd Pirate Ship Blast | 1 → 1 | 1 → 1 |
+| Kidd Spiral Kick | 3 → 1 | 3 → 1 |
+| Kidd Hyper Dash Kick | 2 → 0 | 2 → 0 |
+| Kidd Aerial Shark Kick | 1 → 0 | 1 → 0 |
+| Zeus Megaton Punch | 3 → 1 | 2 → 1 |
+
+All 32 Hanzou replays across the eight arenas passed VRAM and floor coverage checks. The other seven arenas matched all 112 paired image checkpoints across the two speeds and BIOS profiles. The four 1,021-frame Jungle pans stayed within 8 px and recorded zero invalid VRAM resumes. On MVS, the counts above 8 px fell from two to zero in Standard and from one to zero in Turbo. The MVS C32 replay on Jungle again matched all 20 checkpoints with the simulated 32 MiB alias enabled. NTSC emulation supplies these measurements. Physical AES, MVS and MiSTer results remain open.
+
+Use `tools/mame/test_modes.py --compact-banks --case decor_18` with the rebuilt kit and BIOS paths. Add `--background-speed turbo` to run the same pan after a verified Turbo selection. The separate `decor_16` replay can still exceed the floor threshold and flag a late foreground update.
 
 ## Death Match Continue
 

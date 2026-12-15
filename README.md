@@ -21,7 +21,7 @@ The kit fixes returning to character selection after a Death Match loss and Cont
 
 After confirming the fighters, choose **Standard** (Up) or **Turbo** (Down) beneath the portrait grid and press **A**. In versus, Player 1 chooses the speed for both fighters. Standard is the default after ten seconds. Turbo increases walking and dash speed by 12.5% outside the water arena and keeps the original attack timing. [Speed selection and MAME results](docs/PATCHER_VALIDATION.md#standard-and-turbo-in-the-ips-kit)
 
-Jungle uses a stage-specific floor update that reduces slowdowns during Captain Kidd's special moves. In MAME, the Shark Upper replay recorded 50 frames without a game update on AES and 48 on MVS, down from 107 and 103 over 718 frames. [Arena comparison](docs/PATCHER_VALIDATION.md#jungle-cadence-in-the-standard-kit)
+Jungle spends fewer CPU cycles handling floor interrupts during sprite uploads. In the 718-frame MAME Shark Knuckle replay, missed game updates fell from 87 to 5 on AES and from 78 to 5 on MVS. [Arena comparison](docs/PATCHER_VALIDATION.md#jungle-interrupt-timing)
 
 ### Supported WHP inputs
 

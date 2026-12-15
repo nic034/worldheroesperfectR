@@ -46,7 +46,7 @@
 - [x] Restore contrast for MVS LEVEL/CREDIT in MODE SELECT. Test the solo and versus Continue routes in MAME and record both selection screens. [Current kit and checkpoints](PATCHER_VALIDATION.md#current-compact-kit).
 - [ ] Check the reported PLAYER SELECT mosaic after Continue on the player's hardware and collect the exact kit fingerprint. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7).
 - [x] Route the MVS credit writer through the existing raster checkpoint. Across eight replays per system, floor offsets above 8 px fell from 170 to 27 frames on MVS and stayed at seven on AES. [Per-arena comparison](PATCHER_VALIDATION.md#mvs-floor-raster).
-- [x] Reduce missed Jungle updates in the six Kidd routes and the Zeus control on both MAME profiles. Check the same eight arena replays with the published kit. [Jungle results](PATCHER_VALIDATION.md#jungle-cadence-in-the-standard-kit).
+- [x] Reduce the Jungle interrupt cost in the six Kidd routes and the Zeus control on both MAME profiles. Check the eight arenas in Standard and Turbo. [Jungle results](PATCHER_VALIDATION.md#jungle-interrupt-timing).
 - [x] Trace the two MVS `0x16` decor alerts to a foreground sprite chain entirely outside the viewport. Keep the two measured floor errors open. [Follow-up results](PATCHER_VALIDATION.md#follow-up-on-the-centered-zeus-kit-328c356).
 - [ ] Resolve the remaining floor offsets and capture the reported Satellite Beam audio issue on MiSTer. [FPGA capture procedure](MISTER_AUDIO_VALIDATION.md).
 - [ ] Verify all transformed fighters and their hazard reactions.

@@ -35,36 +35,41 @@ jungle_install_midpoint:
 jungle_scb2:
         move.l  10(%sp),%d0
         subi.l  #0xbc12,%d0
-        cmpi.l  #0xbc6e-0xbc12,%d0
-        bcs.w   .Lsafe
-        cmpi.l  #0xbce4-0xbc12,%d0
-        beq.w   .Lsafe
-        cmpi.l  #0xbc70-0xbc12,%d0
-        bcs.s   .Lnext
-        cmpi.l  #0xbc92-0xbc12,%d0
-        bcs.w   .Lfill_prepare
-.Lnext:
-        cmpi.l  #0xbc92-0xbc12,%d0
-        beq.s   .Lfill_write
-        cmpi.l  #0xbc94-0xbc12,%d0
-        beq.s   .Lfill_advance
-        cmpi.l  #0xbdfa-0xbc12,%d0
-        bcs.s   .Lnext2
-        cmpi.l  #0xbe1c-0xbc12,%d0
+        | One unsigned range check covers PCs below and above this window.
+        | The remaining offsets fit in a word. Return to the bank's handler
+        | immediately for its sprite clears and other VRAM writers.
+        cmpi.l  #0xc0ac-0xbc12,%d0
+        bcc.s   .Lstock
+        cmpi.w  #0xbc6e-0xbc12,%d0
+        bcs.s   .Lsafe
+        cmpi.w  #0xbc70-0xbc12,%d0
+        bcs.s   .Lstock
+        cmpi.w  #0xbc92-0xbc12,%d0
         bcs.s   .Lfill_prepare
-.Lnext2:
-        subi.l  #0xbe30-0xbc12,%d0
-        cmpi.l  #0xbe38-0xbe30,%d0
-        bcs.w   .Lsafe
-        subi.l  #0xbf54-0xbe30,%d0
-        cmpi.l  #0xbf96-0xbf54,%d0
-        bcs.w   .Lsafe
-        subi.l  #0xc06e-0xbf54,%d0
-        cmpi.l  #0xc08c-0xc06e,%d0
-        bcs.w   .Lsafe
-        subi.l  #0xc08e-0xc06e,%d0
-        cmpi.l  #0xc0ac-0xc08e,%d0
-        bcs.w   .Lsafe
+        beq.s   .Lfill_write
+        cmpi.w  #0xbc94-0xbc12,%d0
+        beq.s   .Lfill_advance
+        cmpi.w  #0xbce4-0xbc12,%d0
+        beq.s   .Lsafe
+        cmpi.w  #0xbdfa-0xbc12,%d0
+        bcs.s   .Lstock
+        cmpi.w  #0xbe1c-0xbc12,%d0
+        bcs.s   .Lfill_prepare
+        cmpi.w  #0xbe30-0xbc12,%d0
+        bcs.s   .Lstock
+        cmpi.w  #0xbe38-0xbc12,%d0
+        bcs.s   .Lsafe
+        cmpi.w  #0xbf54-0xbc12,%d0
+        bcs.s   .Lstock
+        cmpi.w  #0xbf96-0xbc12,%d0
+        bcs.s   .Lsafe
+        cmpi.w  #0xc06e-0xbc12,%d0
+        bcs.s   .Lstock
+        cmpi.w  #0xc08c-0xbc12,%d0
+        bcs.s   .Lsafe
+        cmpi.w  #0xc08e-0xbc12,%d0
+        bcc.s   .Lsafe
+.Lstock:
         jmp     0x2f9e3e
 .Lsafe:
         moveq   #-2,%d0
@@ -87,6 +92,7 @@ jungle_scb2:
         | Safe IRQ path. A0 points to the second of the paired positions.
         | Round their midpoint while preserving the original tile owner and
         | advance the cursor by the word that remains after the IRQ prologue.
+        .org    jungle_midpoint+0x110  | keep the floor write at $2F2C0
 jungle_fast_floor:
         move.w  (%a0),%d0
         sub.w   -2(%a0),%d0
