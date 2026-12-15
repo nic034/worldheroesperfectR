@@ -6,9 +6,9 @@ Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [install
 
 | File | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `f303e999bd74c9e4f729140b5fc2047f5db8c2160fe5e5bddfdd8b028ed053b4` |
-| `WHPR.neo` | `78a73bb5a0a8be6d35f673ccc08f5db8505c4fdc7e8813fe758a7081e80b3b53` |
-| `WHPR_NeoSD_C32.neo` | `073096f0e9e5f21cbfb0323123b2f659865ac9969125cbafd4e83cfd1bb67886` |
+| `WHPR_IPS.zip` | `58d0e06c4777df6d3a6a9e71b12a640367d253077e003ef23c98e89e08f4450f` |
+| `WHPR.neo` | `a77364a8b719c4df58cf595d39db23901c9449ab4eb77a00db450c07cf01eca0` |
+| `WHPR_NeoSD_C32.neo` | `23762f2a92587e7a0b79a63eded5738294aa70d4ff516a6d4be8f501a43e157c` |
 
 The MVS MODE SELECT printers for LEVEL, CREDIT and their digits use FIX palette 15. The imported palette had set the glyph fill colours to black in palette 0, which also supplies the black edge mask. In MAME 0.276, the pixel changes on MVS are confined to the caption row in solo and versus, before and after Continue. The corresponding AES menu captures are pixel-identical to the preceding kit. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
 
@@ -257,7 +257,7 @@ Use `tools/mame/test_modes.py --compact-banks --case decor_18` with the rebuilt 
 
 The Saw arena reuses the paired floor interrupt with the `$0301` timer reload. The stage-specific handler preserves the VRAM address when it interrupts a compressed sprite column or a supported sprite control upload. The foreground copy runs only while the video counter leaves enough blanking time to complete it. [68000 source](../src/asm/saw_raster.s)
 
-MAME 0.276 measured the same 1,021-frame pan in the preceding kit `66d258b` and the current kit.
+MAME 0.276 measured the same 1,021-frame pan in the preceding kit `66d258b` and the Saw kit `828b8c3`.
 
 | Profile and speed | Peak floor offset before | Peak floor offset after |
 | --- | ---: | ---: |
@@ -284,7 +284,7 @@ The other seven arenas matched the preceding kit in all 28 paired pans and all 8
 | `0x1B` | 8 | 12 | 10 | 10 |
 | `0x1C` | 0 | 0 | 0 | 0 |
 
-Both kits showed the same late foreground write on the water arena (`0x15`) in MVS Turbo. At frame 2443, the foreground relay at `$2F83D4` moved sprite 300 from X=29 to X=37 on visible scanline 16. That case remains open.
+Both kits showed the same late foreground write on the water arena (`0x15`) in MVS Turbo. At frame 2443, the foreground relay at `$2F83D4` moved sprite 300 from X=29 to X=37 on visible scanline 16. That case was still open in the Saw kit; see the Water update below.
 
 Run `tools/mame/test_modes.py --compact-banks --case decor_16 --background-speed turbo` with the rebuilt kit and BIOS paths. Add `--background-start 2280` or `--background-start 2360` for the two alternate starts. Set `WHPR_PACKED_PALETTES=1` to check the reserved palette indices as well.
 
@@ -294,7 +294,41 @@ Use `--packed-palettes` (or `WHPR_PACKED_PALETTES=1`) with every alternate-start
 
 Each replay now verifies the requested speed on every active frame, including Standard, and independently checks the structured foreground, trap, sprite-pool, raster and cage counters before accepting a PASS. `scenario-results.json` retains the start frame, requested speed, palette-check setting and decor and floor metrics, including failures. Keep a separate output directory for each BIOS, speed and start frame.
 
-The ROM-free Lua observer regression (`python tools/mame/test_decor_probe.py`) injects the reported water-foreground condition (sprite 300, line 16, X=29 to 37), confirms that the same write during blanking is allowed, and checks offscreen, X-wrap and incorrect-speed controls. These synthetic tests validate the observer, not the game or hardware. The water relay and the remaining Saw combat offsets still require gameplay replays; the published IPS archive is unchanged by these test improvements.
+The ROM-free Lua observer regression (`python tools/mame/test_decor_probe.py`) injects the reported water-foreground condition (sprite 300, line 16, X=29 to 37), confirms that the same write during blanking is allowed, and checks offscreen, X-wrap and incorrect-speed controls. These synthetic tests validate the observer, not the game or hardware. These test improvements did not change the IPS archive at the time. The Water relay is addressed in the subsequent update below; the residual Saw combat offsets remain open.
+
+### Water arena floor and foreground
+
+The Water program bank (selector 2) now invokes the existing paired-line floor handler only for stage `0x15`. Its native VRAM resume path reuses the already-qualified Saw code; the stage check leaves Cage (`0x1C`) on its previous non-paired floor handler. Both paths move the foreground copy ahead of B2_POS in the shared bank. The update changes 204 bytes in P2; P1 and all graphics and audio chips are identical to the preceding compact kit `b8a8707`. [Stage gate](../src/asm/water_raster.s) · [Reproducer](../tools/build/water_raster.py).
+
+MAME 0.276, UniBIOS 4.0 (AES) and Europe BIOS (MVS), identical 1,021-active-frame pans starting at frame 2300:
+
+| Profile | Previous floor peak | Updated floor peak | Frames over 8 px before → after |
+|---|---:|---:|---:|
+| AES Standard | 12 | 6 | 1 → 0 |
+| AES Turbo | 14 | 8 | 2 → 0 |
+| MVS Standard | 8 | 5 | 0 → 0 |
+| MVS Turbo | 8 | 4 | 0 → 0 |
+
+All four updated pans had zero late visible foreground changes, trap changes, invalid VRAM resumes, out-of-table floor writes or references to reserved palette slots. The specific MVS Turbo sprite 300 update at scanline 16 is no longer observed.
+
+All 12 Water pans (four profiles at starts 2280, 2300 and 2360) passed, with peaks of 4–8 px and zero frames above 8 px. Reproduce with `tools/mame/test_modes.py --compact-banks --case decor_15 --packed-palettes --background-speed turbo --background-start 2360`, providing the appropriate MAME, ROM and BIOS paths; repeat for Standard and both BIOS profiles. [Machine-readable evidence](evidence/water-2026-12-15.json).
+
+The same 718-update-frame P1 special-move routes in stage 15 also measured 719 distinct raster frames per replay:
+
+| Profile / special | Peak floor px before → after | Missed game updates before → after |
+|---|---:|---:|
+| AES Shark Upper | 3 → 2 | 16 → 0 |
+| MVS Shark Upper | 4 → 3 | 15 → 0 |
+| AES Shark Knuckle | 1 → 1 | 43 → 0 |
+| MVS Shark Knuckle | 1 → 1 | 39 → 0 |
+
+There were no frames over 8 px, invalid VRAM resumes or writes outside the floor table in the four updated combat routes. These are deterministic emulator samples, not a proof over all fighters and moves.
+
+A separate attempt to expand the Saw native resume classification was **not included**: the AES P1 Shark Knuckle replay increased the peak from 10 to 18 px even though other routes improved. The published Saw code is unchanged. The residual combat offsets and physical-console validation remain open.
+
+Both original WHP input variants rebuilt all 24 components with identical standard and C32 NEO SHA-256 values; MAME `-verifysoftware neogeo` accepted both. The separate full export audit from version A also passed the independent BackBit and Darksoft reconstruction, overwrite protection and rejection of a damaged kit. The IPS base, C-ROM and audio patches, and C32 overlay remain byte-identical. The new P2 changes do not overlap the C32 overlay. The C32 replay on each BIOS matched all 20 reference checkpoints and all 20 alias/no-alias pairs, including identical SCB1 and tile placement traces. The standard reference reproduced the alias on 16 of 20 checkpoints on each profile. This is simulated, not physical NeoSD qualification.
+
+The full eight-arena, two-speed, two-BIOS sweep completed 32 pans. All four Water and all four Cage pans passed; the six other arenas retained exactly their previous peak floor offsets (see the Saw comparison above). The total was 22 passes and 10 pre-existing floor-limit failures on stages 17, 19, 1A and 1B. No new visible foreground, trap, offscreen, invalid VRAM resume or reserved-palette alerts were observed. The complete kit is therefore a targeted Water correction, not an all-stage raster resolution.
 
 ## Death Match Continue
 

@@ -14,7 +14,7 @@
       <feature name="slot" value="rom" />
       <dataarea name="maincpu" width="16" endianness="big" size="0x800000">
         <rom name="whpr-p1.p1" offset="0x0" size="0x200000" crc="c1f681b9" sha1="b677f4b13dbbd7a592b0e412a876ab66a11ea6d1" loadflag="load16_word_swap" />
-        <rom name="whpr-p2.p2" offset="0x200000" size="0x600000" crc="a9c69093" sha1="c34e562c98b92044273420d8c677a7eef7bc7763" loadflag="load16_word_swap" />
+        <rom name="whpr-p2.p2" offset="0x200000" size="0x600000" crc="e5bcb698" sha1="ad75244475ceff664139406763c832ec74cb6aa3" loadflag="load16_word_swap" />
       </dataarea>
       <dataarea name="fixed" size="0x20000">
         <rom name="whpr-s1.s1" offset="0x0" size="0x20000" crc="4a2b507a" sha1="e139c1c28baa3c021e136f9eea07f24b6804c64f" />

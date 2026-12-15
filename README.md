@@ -25,6 +25,8 @@ Jungle spends fewer CPU cycles handling floor interrupts during sprite uploads. 
 
 The Saw arena (`0x16`) uses paired floor updates, restores the sprite upload address after an interrupt and defers late foreground copies. [AES and MVS pan results](docs/PATCHER_VALIDATION.md#saw-arena-floor-and-foreground)
 
+The Water arena (`0x15`) now uses paired floor updates and schedules the foreground copy earlier. The shared Cage bank retains its original non-paired floor handler. [Water validation](docs/PATCHER_VALIDATION.md#water-arena-floor-and-foreground)
+
 ### Supported WHP inputs
 
 | Version | Tested source archive | C1 CRC-32 | MAME 0.276 stock audit |

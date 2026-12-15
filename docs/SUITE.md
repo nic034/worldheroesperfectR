@@ -50,8 +50,9 @@
 - [x] Trace the two MVS `0x16` decor alerts in the centered Zeus kit to a foreground sprite chain entirely outside the viewport. [Earlier measurements](PATCHER_VALIDATION.md#follow-up-on-the-centered-zeus-kit-328c356).
 - [x] Update the `0x16` floor and foreground timing and replay the AES Turbo report in MAME. [Pan and combat measurements](PATCHER_VALIDATION.md#saw-arena-floor-and-foreground).
 - [ ] Replay the Saw arena pan on physical AES and MVS and measure the remaining offsets under heavy sprite loads.
-- [ ] Move the water arena foreground relay earlier in MVS Turbo. The matched replays caught its sprite 300 update on visible scanline 16. [Decor comparison](PATCHER_VALIDATION.md#saw-arena-floor-and-foreground).
-- [x] Add ROM-free regression controls for the late foreground write, offscreen and wrap cases, actual Standard/Turbo coverage and reserved-palette checks with alternate start frames. [Observer gates](PATCHER_VALIDATION.md#decor-observer-regression-gates). This does not resolve the game timing defect.
+- [x] Move the Water arena foreground relay earlier and pair its floor updates. The previous MVS Turbo sprite 300 visible-line write is no longer observed; the four primary pans and four P1 combat routes passed in MAME. [Water comparison](PATCHER_VALIDATION.md#water-arena-floor-and-foreground).
+- [ ] Qualify the Water floor/decor correction on physical AES, MVS, NeoSD and MiSTer; expand combat coverage to other fighters and P2.
+- [x] Add ROM-free regression controls for the late foreground write, offscreen and wrap cases, actual Standard/Turbo coverage and reserved-palette checks with alternate start frames. [Observer gates](PATCHER_VALIDATION.md#decor-observer-regression-gates). The observer tests alone do not resolve game timing defects.
 - [ ] Resolve the remaining floor offsets and capture the reported Satellite Beam audio issue on MiSTer. [FPGA capture procedure](MISTER_AUDIO_VALIDATION.md).
 - [ ] Verify all transformed fighters and their hazard reactions.
 - [ ] Complete mode-select music if feasible. Existing WH2 Deathmatch music and SSG effects remain integrated.
