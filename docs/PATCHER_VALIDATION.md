@@ -6,9 +6,9 @@ Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [install
 
 | File | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `58d0e06c4777df6d3a6a9e71b12a640367d253077e003ef23c98e89e08f4450f` |
-| `WHPR.neo` | `a77364a8b719c4df58cf595d39db23901c9449ab4eb77a00db450c07cf01eca0` |
-| `WHPR_NeoSD_C32.neo` | `23762f2a92587e7a0b79a63eded5738294aa70d4ff516a6d4be8f501a43e157c` |
+| `WHPR_IPS.zip` | `5a92d3c92453b1bd58da983adb6fd6c05d72373db241d98da1d96796ff069e6f` |
+| `WHPR.neo` | `9950fbbddeeb74856942dcbb5db11527b43d9e773089203eca484784d46c1228` |
+| `WHPR_NeoSD_C32.neo` | `212291ce951ca016c7bb88e9730c29e58de0fdd4fb843a4d9dd4921a34b05c55` |
 
 The MVS MODE SELECT printers for LEVEL, CREDIT and their digits use FIX palette 15. The imported palette had set the glyph fill colours to black in palette 0, which also supplies the black edge mask. In MAME 0.276, the pixel changes on MVS are confined to the caption row in solo and versus, before and after Continue. The corresponding AES menu captures are pixel-identical to the preceding kit. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
 
@@ -329,6 +329,26 @@ A separate attempt to expand the Saw native resume classification was **not incl
 Both original WHP input variants rebuilt all 24 components with identical standard and C32 NEO SHA-256 values; MAME `-verifysoftware neogeo` accepted both. The separate full export audit from version A also passed the independent BackBit and Darksoft reconstruction, overwrite protection and rejection of a damaged kit. The IPS base, C-ROM and audio patches, and C32 overlay remain byte-identical. The new P2 changes do not overlap the C32 overlay. The C32 replay on each BIOS matched all 20 reference checkpoints and all 20 alias/no-alias pairs, including identical SCB1 and tile placement traces. The standard reference reproduced the alias on 16 of 20 checkpoints on each profile. This is simulated, not physical NeoSD qualification.
 
 The full eight-arena, two-speed, two-BIOS sweep completed 32 pans. All four Water and all four Cage pans passed; the six other arenas retained exactly their previous peak floor offsets (see the Saw comparison above). The total was 22 passes and 10 pre-existing floor-limit failures on stages 17, 19, 1A and 1B. No new visible foreground, trap, offscreen, invalid VRAM resume or reserved-palette alerts were observed. The complete kit is therefore a targeted Water correction, not an all-stage raster resolution.
+
+### Additional arena floor timing
+
+The two compact program banks for stages `0x19`, `0x1A` (Satellite Beam) and `0x1B` (Skinhead) now install the same paired-row floor handler and proven native resume code as the earlier Saw/Water update. This changes exactly 326 bytes of P2: 163 in selector 5 and 163 in selector 6. P1, selectors 1–4, graphics, FIX, audio and music are byte-identical to the Water kit `c6ccbf1`. No foreground copying or trap logic was changed. [68000 hooks](../src/asm/late_arena_raster.s) · [Local reproducer](../tools/build/late_arena_raster.py).
+
+MAME 0.276, UniBIOS 4.0 and Europe BIOS, 1,021 active frames per panorama. The reference is the preceding Water kit; the initial comparison used a candidate with a separate stage-17 install experiment in P1, which did not execute on these three stages and is not included in the published P1.
+
+| Stage | AES Standard | AES Turbo | MVS Standard | MVS Turbo |
+|---|---:|---:|---:|---:|
+| `0x19` | 12 → 5 px | 13 → 5 px | 8 → 5 px | 12 → 5 px |
+| `0x1A` | 10 → 5 px | 12 → 5 px | 11 → 5 px | 7 → 5 px |
+| `0x1B` | 8 → 3 px | 12 → 4 px | 10 → 5 px | 10 → 5 px |
+
+The 12 primary comparisons plus 12 Turbo runs starting at frames 2280 and 2360 all passed on the three stages. A complete new run of the reconstructed **published** program independently reproduced all 12 primary results. Across the 32 primary pans, 31 passed (previously 22); the only remaining floor-limit failure is AES Turbo stage 17 (14 px). All 20 primary pans of the five unchanged arenas retained their previous maximum offset and all 60 matched image checkpoints were byte-identical. [Machine-readable evidence](evidence/late-arenas-2026-12-15.json). Alternate peaks were 3–8 px; zero frames over 8 px, invalid VRAM resumes, out-of-table floor writes or references to reserved palette slots. All six trap/stage scenarios (19 and 1A trap collisions, 1B stage loading, each BIOS) passed.
+
+Using the exact final program, all six 718-update-frame P1 Shark Knuckle replays (three stages, both BIOS profiles) reached the move, recorded 719 measured raster frames, a peak of 1 px, no missed game updates, no outside-table writes, no invalid VRAM resumes and zero reserved-palette sprite writes. The combat runner now has an explicit `--packed-palettes` gate: the flag is propagated into MAME, and a missing, duplicated or nonzero verdict fails the replay. Previous combat runs that omitted this verdict cannot be used to claim palette qualification.
+
+The separate Saw native-resume change was again rejected: the AES P1 Shark Knuckle peak rose from 10 to 12 px and P2 had more frames above 8 px. Pairing stage 17 unconditionally also raised the AES Standard peak from 6 to 10 px. A subsequent stage-17 Turbo-only install, rerun with lower emulator concurrency, passed the four primary pans (AES Standard/Turbo 6/8 px; MVS Standard/Turbo 8/7 px). That variant still needs alternate starts, combat, and shared-bank Jungle regressions. All these stage-16/17 candidate changes remain excluded from the kit. The previously qualified Saw, Water and Jungle banks are unchanged.
+
+Both original WHP inputs rebuilt all 24 components with identical standard and C32 NEO SHA-256 values; MAME `-verifysoftware neogeo` accepted both. The IPS base, all C/S/M/V patches and the C32 overlay are unchanged, and the new P2 writes are disjoint from the C32 overlay. The independent export audit also passed BackBit and Darksoft reconstruction, damaged-kit rejection and overwrite protection. The Satellite Beam C32 replay on each BIOS matched all 20 reference checkpoints and all 20 C32 alias/no-alias pairs, including the SCB1 and tile placement trace. Emulator results do not replace physical NeoSD, MiSTer, AES and MVS validation.
 
 ## Death Match Continue
 

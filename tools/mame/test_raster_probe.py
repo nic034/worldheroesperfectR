@@ -26,7 +26,7 @@ PROBE_SOURCE = Path(__file__).with_name("raster_detail.lua")
 # The host supplies only APIs used by the probe. Samples remain in RAM; the
 # intercepted output streams intentionally do not touch the real filesystem.
 HOST = r'''
-local stage = ({paired_water=0x15, paired_saw=0x16, paired_second_row=0x18})[CASE] or 0x17
+local stage = ({paired_water=0x15, paired_saw=0x16, paired_second_row=0x18, paired_late_19=0x19, paired_late_1a=0x1a, paired_late_1b=0x1b})[CASE] or 0x17
 local paired = stage ~= 0x17
 local env = {
   WHPR_FINE_SCRIPT='in-memory-inner', S=string.format('%02x', stage), T='2300',
@@ -116,7 +116,7 @@ if CASE=='dense_one_frame' then
   end_frame()
 else
   local count=({zero_frames=0,one_frame=1,frames_899=899,frames_900=900,
-    pixel_error=900,outside_table_write=900,reset=900,gap_only=1,paired_second_row=900,paired_saw=900,paired_water=900})[CASE]
+    pixel_error=900,outside_table_write=900,reset=900,gap_only=1,paired_second_row=900,paired_saw=900,paired_water=900,paired_late_19=900,paired_late_1a=900,paired_late_1b=900})[CASE]
   assert(count,CASE)
   for i=1,count do
     frame=2299+i
@@ -249,7 +249,8 @@ class RasterProbeTests(unittest.TestCase):
         self.assertEqual(fields["bad_frames_gt8"], 1)
 
     def test_checks_the_second_line_of_each_pair(self):
-        for case, stage in (("paired_water", 15), ("paired_saw", 16), ("paired_second_row", 18)):
+        for case, stage in (("paired_water", 15), ("paired_saw", 16), ("paired_second_row", 18),
+                            ("paired_late_19", 19), ("paired_late_1a", "1a"), ("paired_late_1b", "1b")):
             with self.subTest(stage=stage):
                 output, fields = self.run_case(case, "FAIL", stage=stage)
                 self.assertIn("RASTER_PAIRED rows=900", output.splitlines())

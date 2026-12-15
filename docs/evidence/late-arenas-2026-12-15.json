@@ -1,0 +1,1769 @@
+{
+  "mame_version": "0.276",
+  "baseline_commit": "c6ccbf176eef92497be8f6c17fbf0cb6bc964af4",
+  "release": {
+    "kit_sha256": "5a92d3c92453b1bd58da983adb6fd6c05d72373db241d98da1d96796ff069e6f",
+    "base_ips": 19,
+    "final_ips": 17,
+    "p1": [
+      2097152,
+      "c1f681b9",
+      "b677f4b13dbbd7a592b0e412a876ab66a11ea6d1"
+    ],
+    "p2": [
+      6291456,
+      "18e731bb",
+      "a4583f061b1d06f931f61af331657b8a6a5af195"
+    ],
+    "neo_sha256": "9950fbbddeeb74856942dcbb5db11527b43d9e773089203eca484784d46c1228",
+    "neosd_c32_sha256": "212291ce951ca016c7bb88e9730c29e58de0fdd4fb843a4d9dd4921a34b05c55",
+    "components": 24
+  },
+  "p2_changed_bytes": 326,
+  "source_variants": {
+    "A": "PASS (24 chips; MAME verifysoftware)",
+    "B": "PASS (24 chips; MAME verifysoftware)"
+  },
+  "primary_final_pans": [
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "decor_15",
+      "status": "PASS",
+      "background_speed": "standard",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 24847,
+        "cage": 157
+      },
+      "floor_metrics": {
+        "samples": 39948,
+        "max_px": 6,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "decor_16",
+      "status": "PASS",
+      "background_speed": "standard",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 24665,
+        "cage": 174
+      },
+      "floor_metrics": {
+        "samples": 40014,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "decor_17",
+      "status": "PASS",
+      "background_speed": "standard",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 92,
+        "raster_lines": 47235,
+        "cage": 187
+      },
+      "floor_metrics": {
+        "samples": 37960,
+        "max_px": 6,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "decor_18",
+      "status": "PASS",
+      "background_speed": "standard",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 24175,
+        "cage": 150
+      },
+      "floor_metrics": {
+        "samples": 39188,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "decor_19",
+      "status": "PASS",
+      "background_speed": "standard",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1007,
+        "speed_frames": 1007,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 24792,
+        "cage": 223
+      },
+      "floor_metrics": {
+        "samples": 40798,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1006,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "decor_1a",
+      "status": "PASS",
+      "background_speed": "standard",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 24682,
+        "cage": 158
+      },
+      "floor_metrics": {
+        "samples": 39846,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "decor_1b",
+      "status": "PASS",
+      "background_speed": "standard",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 25343,
+        "cage": 65
+      },
+      "floor_metrics": {
+        "samples": 40630,
+        "max_px": 3,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "decor_1c",
+      "status": "PASS",
+      "background_speed": "standard",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 48791,
+        "cage": 1020
+      },
+      "floor_metrics": {
+        "samples": 38810,
+        "max_px": 0,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "decor_15",
+      "status": "PASS",
+      "background_speed": "standard",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 24134,
+        "cage": 120
+      },
+      "floor_metrics": {
+        "samples": 38810,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "decor_16",
+      "status": "PASS",
+      "background_speed": "standard",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 24416,
+        "cage": 194
+      },
+      "floor_metrics": {
+        "samples": 39486,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "decor_17",
+      "status": "PASS",
+      "background_speed": "standard",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 92,
+        "raster_lines": 47498,
+        "cage": 178
+      },
+      "floor_metrics": {
+        "samples": 38260,
+        "max_px": 8,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "decor_18",
+      "status": "PASS",
+      "background_speed": "standard",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 23796,
+        "cage": 122
+      },
+      "floor_metrics": {
+        "samples": 38908,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "decor_19",
+      "status": "PASS",
+      "background_speed": "standard",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 24392,
+        "cage": 174
+      },
+      "floor_metrics": {
+        "samples": 39518,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "decor_1a",
+      "status": "PASS",
+      "background_speed": "standard",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 24504,
+        "cage": 56
+      },
+      "floor_metrics": {
+        "samples": 39684,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "decor_1b",
+      "status": "PASS",
+      "background_speed": "standard",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 24195,
+        "cage": 191
+      },
+      "floor_metrics": {
+        "samples": 38738,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "decor_1c",
+      "status": "PASS",
+      "background_speed": "standard",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 47729,
+        "cage": 1019
+      },
+      "floor_metrics": {
+        "samples": 37832,
+        "max_px": 0,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1020,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "decor_15",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 24851,
+        "cage": 157
+      },
+      "floor_metrics": {
+        "samples": 39956,
+        "max_px": 8,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "decor_16",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 29498,
+        "cage": 173
+      },
+      "floor_metrics": {
+        "samples": 51794,
+        "max_px": 8,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "decor_17",
+      "status": "FAIL",
+      "background_speed": "turbo",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 92,
+        "raster_lines": 55732,
+        "cage": 198
+      },
+      "floor_metrics": {
+        "samples": 49315,
+        "max_px": 14,
+        "bad_frames_gt8": 6,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "FAIL"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "decor_18",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 23869,
+        "cage": 174
+      },
+      "floor_metrics": {
+        "samples": 38820,
+        "max_px": 7,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "decor_19",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 24799,
+        "cage": 172
+      },
+      "floor_metrics": {
+        "samples": 40242,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "decor_1a",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 24738,
+        "cage": 146
+      },
+      "floor_metrics": {
+        "samples": 39696,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "decor_1b",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 25214,
+        "cage": 67
+      },
+      "floor_metrics": {
+        "samples": 40432,
+        "max_px": 4,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "decor_1c",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 47918,
+        "cage": 1020
+      },
+      "floor_metrics": {
+        "samples": 37983,
+        "max_px": 0,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "decor_15",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 24125,
+        "cage": 120
+      },
+      "floor_metrics": {
+        "samples": 38800,
+        "max_px": 4,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "decor_16",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 23957,
+        "cage": 191
+      },
+      "floor_metrics": {
+        "samples": 38878,
+        "max_px": 7,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "decor_17",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 92,
+        "raster_lines": 46506,
+        "cage": 147
+      },
+      "floor_metrics": {
+        "samples": 37358,
+        "max_px": 7,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "decor_18",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 23982,
+        "cage": 135
+      },
+      "floor_metrics": {
+        "samples": 39382,
+        "max_px": 8,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "decor_19",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 23884,
+        "cage": 206
+      },
+      "floor_metrics": {
+        "samples": 38452,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "decor_1a",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 24564,
+        "cage": 118
+      },
+      "floor_metrics": {
+        "samples": 39454,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "decor_1b",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 24505,
+        "cage": 173
+      },
+      "floor_metrics": {
+        "samples": 39278,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "decor_1c",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2300,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 47418,
+        "cage": 1018
+      },
+      "floor_metrics": {
+        "samples": 37578,
+        "max_px": 0,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    }
+  ],
+  "unchanged_image_comparisons": [
+    {
+      "profile": "aes-standard",
+      "stage": "15",
+      "identical": 3,
+      "checkpoints": 3
+    },
+    {
+      "profile": "aes-standard",
+      "stage": "16",
+      "identical": 3,
+      "checkpoints": 3
+    },
+    {
+      "profile": "aes-standard",
+      "stage": "17",
+      "identical": 3,
+      "checkpoints": 3
+    },
+    {
+      "profile": "aes-standard",
+      "stage": "18",
+      "identical": 3,
+      "checkpoints": 3
+    },
+    {
+      "profile": "aes-standard",
+      "stage": "1c",
+      "identical": 3,
+      "checkpoints": 3
+    },
+    {
+      "profile": "neogeo-standard",
+      "stage": "15",
+      "identical": 3,
+      "checkpoints": 3
+    },
+    {
+      "profile": "neogeo-standard",
+      "stage": "16",
+      "identical": 3,
+      "checkpoints": 3
+    },
+    {
+      "profile": "neogeo-standard",
+      "stage": "17",
+      "identical": 3,
+      "checkpoints": 3
+    },
+    {
+      "profile": "neogeo-standard",
+      "stage": "18",
+      "identical": 3,
+      "checkpoints": 3
+    },
+    {
+      "profile": "neogeo-standard",
+      "stage": "1c",
+      "identical": 3,
+      "checkpoints": 3
+    },
+    {
+      "profile": "aes-turbo",
+      "stage": "15",
+      "identical": 3,
+      "checkpoints": 3
+    },
+    {
+      "profile": "aes-turbo",
+      "stage": "16",
+      "identical": 3,
+      "checkpoints": 3
+    },
+    {
+      "profile": "aes-turbo",
+      "stage": "17",
+      "identical": 3,
+      "checkpoints": 3
+    },
+    {
+      "profile": "aes-turbo",
+      "stage": "18",
+      "identical": 3,
+      "checkpoints": 3
+    },
+    {
+      "profile": "aes-turbo",
+      "stage": "1c",
+      "identical": 3,
+      "checkpoints": 3
+    },
+    {
+      "profile": "neogeo-turbo",
+      "stage": "15",
+      "identical": 3,
+      "checkpoints": 3
+    },
+    {
+      "profile": "neogeo-turbo",
+      "stage": "16",
+      "identical": 3,
+      "checkpoints": 3
+    },
+    {
+      "profile": "neogeo-turbo",
+      "stage": "17",
+      "identical": 3,
+      "checkpoints": 3
+    },
+    {
+      "profile": "neogeo-turbo",
+      "stage": "18",
+      "identical": 3,
+      "checkpoints": 3
+    },
+    {
+      "profile": "neogeo-turbo",
+      "stage": "1c",
+      "identical": 3,
+      "checkpoints": 3
+    }
+  ],
+  "alternate_pans": [
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "decor_19",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2280,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 24896,
+        "cage": 191
+      },
+      "floor_metrics": {
+        "samples": 40844,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "decor_1a",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2280,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 24954,
+        "cage": 173
+      },
+      "floor_metrics": {
+        "samples": 39976,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "decor_1b",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2280,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 29979,
+        "cage": 149
+      },
+      "floor_metrics": {
+        "samples": 52508,
+        "max_px": 8,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "decor_19",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2280,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 24328,
+        "cage": 209
+      },
+      "floor_metrics": {
+        "samples": 39220,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "decor_1a",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2280,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 24132,
+        "cage": 172
+      },
+      "floor_metrics": {
+        "samples": 38646,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "decor_1b",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2280,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 24002,
+        "cage": 168
+      },
+      "floor_metrics": {
+        "samples": 38568,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "decor_19",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2360,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 25161,
+        "cage": 171
+      },
+      "floor_metrics": {
+        "samples": 40984,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "decor_1a",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2360,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 25070,
+        "cage": 75
+      },
+      "floor_metrics": {
+        "samples": 40348,
+        "max_px": 3,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "decor_1b",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2360,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 24915,
+        "cage": 50
+      },
+      "floor_metrics": {
+        "samples": 39978,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "decor_19",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2360,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 25047,
+        "cage": 106
+      },
+      "floor_metrics": {
+        "samples": 41026,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "decor_1a",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2360,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 24436,
+        "cage": 182
+      },
+      "floor_metrics": {
+        "samples": 39288,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "decor_1b",
+      "status": "PASS",
+      "background_speed": "turbo",
+      "background_start": 2360,
+      "packed_palettes": true,
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 23615,
+        "cage": 164
+      },
+      "floor_metrics": {
+        "samples": 37798,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "bad_vram_resumes": 0,
+      "reserved_palette_writes": 0
+    }
+  ],
+  "alternate_candidate_note": "P1 had unrelated stage-17 init experiment, not reached on 19, 1A, 1B. Final P2 identical; published P1 is restored to baseline.",
+  "combat": [
+    {
+      "case": "kidd-knuckle",
+      "profile": "aes:unibios40",
+      "stage": "19",
+      "side": 1,
+      "frames": 718,
+      "zero_update_frames": 0,
+      "raster": {
+        "samples": 28672,
+        "skipped": 21,
+        "max_px": 1,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 719,
+        "reserved_palette_writes": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "case": "kidd-knuckle",
+      "profile": "aes:unibios40",
+      "stage": "1a",
+      "side": 1,
+      "frames": 718,
+      "zero_update_frames": 0,
+      "raster": {
+        "samples": 28608,
+        "skipped": 38,
+        "max_px": 1,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 719,
+        "reserved_palette_writes": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "case": "kidd-knuckle",
+      "profile": "aes:unibios40",
+      "stage": "1b",
+      "side": 1,
+      "frames": 718,
+      "zero_update_frames": 0,
+      "raster": {
+        "samples": 28648,
+        "skipped": 15,
+        "max_px": 1,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 719,
+        "reserved_palette_writes": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "case": "kidd-knuckle",
+      "profile": "neogeo:euro",
+      "stage": "19",
+      "side": 1,
+      "frames": 718,
+      "zero_update_frames": 0,
+      "raster": {
+        "samples": 28760,
+        "skipped": 21,
+        "max_px": 1,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 719,
+        "reserved_palette_writes": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "case": "kidd-knuckle",
+      "profile": "neogeo:euro",
+      "stage": "1a",
+      "side": 1,
+      "frames": 718,
+      "zero_update_frames": 0,
+      "raster": {
+        "samples": 28760,
+        "skipped": 39,
+        "max_px": 1,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 719,
+        "reserved_palette_writes": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "case": "kidd-knuckle",
+      "profile": "neogeo:euro",
+      "stage": "1b",
+      "side": 1,
+      "frames": 718,
+      "zero_update_frames": 0,
+      "raster": {
+        "samples": 28760,
+        "skipped": 24,
+        "max_px": 1,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 719,
+        "reserved_palette_writes": 0
+      },
+      "status": "PASS"
+    }
+  ],
+  "traps": [
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "trap_19",
+      "status": "PASS"
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "trap_1a",
+      "status": "PASS"
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "case": "stage_1b",
+      "status": "PASS"
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "trap_19",
+      "status": "PASS"
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "trap_1a",
+      "status": "PASS"
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "case": "stage_1b",
+      "status": "PASS"
+    }
+  ],
+  "c32_comparisons": {
+    "aes": [
+      {
+        "reference": "c32",
+        "comparison": "c32_alias",
+        "result": "egal",
+        "count": 20
+      },
+      {
+        "reference": "reference",
+        "comparison": "c32",
+        "result": "egal",
+        "count": 20
+      },
+      {
+        "reference": "reference",
+        "comparison": "reference_alias",
+        "result": "different",
+        "count": 16
+      },
+      {
+        "reference": "reference",
+        "comparison": "reference_alias",
+        "result": "egal",
+        "count": 4
+      }
+    ],
+    "mvs": [
+      {
+        "reference": "c32",
+        "comparison": "c32_alias",
+        "result": "egal",
+        "count": 20
+      },
+      {
+        "reference": "reference",
+        "comparison": "c32",
+        "result": "egal",
+        "count": 20
+      },
+      {
+        "reference": "reference",
+        "comparison": "reference_alias",
+        "result": "different",
+        "count": 16
+      },
+      {
+        "reference": "reference",
+        "comparison": "reference_alias",
+        "result": "egal",
+        "count": 4
+      }
+    ]
+  },
+  "release_audit": {
+    "static": "PASS",
+    "unit": "PASS",
+    "rebuild": "PASS",
+    "mame": "NOT_RUN",
+    "hardware": "NOT_RUN"
+  },
+  "export_hashes": {
+    "WHPR_NeoSD_C32.neo": "212291ce951ca016c7bb88e9730c29e58de0fdd4fb843a4d9dd4921a34b05c55",
+    "WHPR_Darksoft.zip": "3ac1e1eecc5e2d798a8daa68ccf6cd22c70abaa9c5f7c4ac88f5b4ddd6451530",
+    "WHPR_BackBit.zip": "b0391cab89c7b81fb6a7e85ad561cb5c856b7b48ad8cdf1909682b3d3ded3f43",
+    "WHPR.neo": "9950fbbddeeb74856942dcbb5db11527b43d9e773089203eca484784d46c1228",
+    "neogeo.xml": "f5eebdb4b5100ddcf68c59084e236cfdf6b537989dc773ce468c4c94b1c273c0",
+    "whpdm.zip": "35f7803173890bed58173188e455dd45916cf0de4c782e1020cd84ab11c8b920"
+  },
+  "physical_hardware": "NOT_RUN",
+  "excluded_stage17_turbo_only_candidate": {
+    "note": "Not part of kit; no final qualification.",
+    "pans": [
+      {
+        "system": "aes",
+        "bios": "unibios40",
+        "case": "decor_17",
+        "status": "PASS",
+        "background_speed": "standard",
+        "background_start": 2300,
+        "packed_palettes": true,
+        "decor_metrics": {
+          "active": 1021,
+          "speed_frames": 1021,
+          "foreground": 0,
+          "traps": 0,
+          "offscreen": 0,
+          "pool": 92,
+          "raster_lines": 47235,
+          "cage": 187
+        },
+        "floor_metrics": {
+          "samples": 37960,
+          "max_px": 6,
+          "bad_frames_gt8": 0,
+          "outside_table_writes": 0,
+          "measured_frames": 1021,
+          "status": "PASS"
+        },
+        "bad_vram_resumes": 0,
+        "reserved_palette_writes": 0
+      },
+      {
+        "system": "aes",
+        "bios": "unibios40",
+        "case": "decor_17",
+        "status": "PASS",
+        "background_speed": "turbo",
+        "background_start": 2300,
+        "packed_palettes": true,
+        "decor_metrics": {
+          "active": 1021,
+          "speed_frames": 1021,
+          "foreground": 0,
+          "traps": 0,
+          "offscreen": 0,
+          "pool": 92,
+          "raster_lines": 24262,
+          "cage": 261
+        },
+        "floor_metrics": {
+          "samples": 39190,
+          "max_px": 8,
+          "bad_frames_gt8": 0,
+          "outside_table_writes": 0,
+          "measured_frames": 1021,
+          "status": "PASS"
+        },
+        "bad_vram_resumes": 0,
+        "reserved_palette_writes": 0
+      },
+      {
+        "system": "neogeo",
+        "bios": "euro",
+        "case": "decor_17",
+        "status": "PASS",
+        "background_speed": "standard",
+        "background_start": 2300,
+        "packed_palettes": true,
+        "decor_metrics": {
+          "active": 1021,
+          "speed_frames": 1021,
+          "foreground": 0,
+          "traps": 0,
+          "offscreen": 0,
+          "pool": 92,
+          "raster_lines": 47498,
+          "cage": 178
+        },
+        "floor_metrics": {
+          "samples": 38260,
+          "max_px": 8,
+          "bad_frames_gt8": 0,
+          "outside_table_writes": 0,
+          "measured_frames": 1021,
+          "status": "PASS"
+        },
+        "bad_vram_resumes": 0,
+        "reserved_palette_writes": 0
+      },
+      {
+        "system": "neogeo",
+        "bios": "euro",
+        "case": "decor_17",
+        "status": "PASS",
+        "background_speed": "turbo",
+        "background_start": 2300,
+        "packed_palettes": true,
+        "decor_metrics": {
+          "active": 1021,
+          "speed_frames": 1021,
+          "foreground": 0,
+          "traps": 0,
+          "offscreen": 0,
+          "pool": 92,
+          "raster_lines": 23977,
+          "cage": 266
+        },
+        "floor_metrics": {
+          "samples": 38432,
+          "max_px": 7,
+          "bad_frames_gt8": 0,
+          "outside_table_writes": 0,
+          "measured_frames": 1021,
+          "status": "PASS"
+        },
+        "bad_vram_resumes": 0,
+        "reserved_palette_writes": 0
+      }
+    ]
+  }
+}

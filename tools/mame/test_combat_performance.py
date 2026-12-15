@@ -165,6 +165,14 @@ def read_satellite_audio(path):
     }
 
 
+def packed_palette_count(log):
+    """Require one unambiguous report from the actual VRAM observer."""
+    lines = [line for line in log.splitlines() if line.startswith('RASTER_PALETTE ')]
+    if len(lines) != 1 or lines[0] != 'RASTER_PALETTE reserved_attr_writes=0':
+        raise ValueError('missing, duplicate or nonzero reserved palette observation')
+    return 0
+
+
 def replay(args, job):
     case, profile, mode, stage, side = job
     move = CASES[case]
@@ -182,7 +190,7 @@ def replay(args, job):
         WHPR_CHAR=move.fighter, WHPR_TARGET=move.fighter if args.mirror else 16, WHPR_SIDE=side,
         WHPR_PERF_MIRROR=int(args.mirror), WHPR_PERF_DEFENSE=args.defense,
         WHPR_SATELLITE_AUDIO=int(args.satellite_audio),
-        WHPR_PERF_RASTER=int(args.raster),
+        WHPR_PERF_RASTER=int(args.raster), WHPR_PACKED_PALETTES=int(args.packed_palettes),
         WHPR_TURBO_MOVEMENT=int(args.turbo_movement),
         WHPR_NATIVE_TURBO=args.native_turbo or '',
         WHPR_FRAMES=args.frames, WHPR_PERF_SEQUENCE=inputs,
@@ -270,6 +278,8 @@ def replay(args, job):
                     raise ValueError('incomplete raster trace or invalid VRAM resume')
                 keys = ('samples', 'skipped', 'max_px', 'bad_frames_gt8', 'outside_table_writes')
                 result['raster'] = dict(zip(keys, map(int, details.groups())), measured_frames=int(coverage[1]))
+                if args.packed_palettes:
+                    result['raster']['reserved_palette_writes'] = packed_palette_count(log)
                 if result['raster']['outside_table_writes']:
                     raise ValueError('floor IRQ wrote a value sourced outside its table')
             if args.satellite_audio:
@@ -324,6 +334,8 @@ def main():
                         help='Require a key-on for every A3 laser effect dispatched during the replay')
     parser.add_argument('--raster', action='store_true',
                         help='Measure floor offsets and verify VRAM resumes during the combat replay')
+    parser.add_argument('--packed-palettes', action='store_true',
+                        help='Require zero reserved-palette sprite writes during raster combat')
     parser.add_argument('--turbo-movement', action='store_true',
                         help='Prototype +12.5%% walking displacement without changing display cadence')
     parser.add_argument('--native-turbo', choices=('normal', 'p1', 'p2', 'timeout'),
@@ -362,6 +374,8 @@ def main():
                 args.mode or ['dm']) != ['dm'] or (args.side or [1]) != [1] or args.mirror or args.defense != 'guard':
             parser.error('--satellite-audio requires Kidd Shark Upper against a guarding P2 on Death Match stage 1a')
         args.case, args.mode, args.stage, args.frames = ['kidd-upper'], ['dm'], ['1a'], max(args.frames, 1200)
+    if args.packed_palettes and not args.raster:
+        parser.error('--packed-palettes requires --raster')
     if args.raster and (args.mode or ['normal', 'dm']) != ['dm']:
         parser.error('--raster requires --mode dm')
     if not all((args.rom / name).is_file() for name in ('whpdm.zip', 'neogeo.xml')) or not args.bios_dir.is_dir():
@@ -374,7 +388,7 @@ def main():
             for stage in (['00'] if mode == 'normal' else args.stage or ['17'])]
     report = dict(mame_version=mame_version, rom_sha256=hashlib.sha256((args.rom / 'whpdm.zip').read_bytes()).hexdigest(),
                   target_video_hz=round(VIDEO_RATE, 6), mirror=args.mirror, defense=args.defense,
-                  turbo_movement=args.turbo_movement, native_turbo=args.native_turbo, results=[])
+                  turbo_movement=args.turbo_movement, native_turbo=args.native_turbo, packed_palettes=args.packed_palettes, results=[])
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         for result in pool.map(lambda job: replay(args, job), jobs):
             report['results'].append(result)

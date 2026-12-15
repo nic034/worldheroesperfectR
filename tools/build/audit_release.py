@@ -122,6 +122,7 @@ def audit():
             API["JUNGLE_IRQ_NEO_SHA256"]: API["JUNGLE_IRQ_C32_SHA256"],
             API["SAW_RASTER_NEO_SHA256"]: API["SAW_RASTER_C32_SHA256"],
             API["WATER_RASTER_NEO_SHA256"]: API["WATER_RASTER_C32_SHA256"],
+            API["LATE_ARENA_RASTER_NEO_SHA256"]: API["LATE_ARENA_RASTER_C32_SHA256"],
         }.get(meta["neo_sha256"])
         if expected_c32 is not None:
             check(expected[groups[2][0]] == API["DEATH_MATCH_HUD_M1"], "Unexpected Death Match M1")
@@ -192,6 +193,7 @@ def main():
         run([sys.executable, ROOT / "tools/build/test_backbit.py"])
         run([sys.executable, ROOT / "tools/build/test_stock_versions.py"])
         run([sys.executable, ROOT / "tools/mame/test_mode_results.py"])
+        run([sys.executable, ROOT / "tools/mame/test_combat_results.py"])
         run([sys.executable, ROOT / "tools/mame/test_hardware_bench.py"])
         run([sys.executable, ROOT / "tools/mame/test_hardware_inputs.py"])
         run([sys.executable, ROOT / "tools/mame/test_hardware_assets.py"])

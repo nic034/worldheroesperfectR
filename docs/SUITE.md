@@ -52,6 +52,8 @@
 - [ ] Replay the Saw arena pan on physical AES and MVS and measure the remaining offsets under heavy sprite loads.
 - [x] Move the Water arena foreground relay earlier and pair its floor updates. The previous MVS Turbo sprite 300 visible-line write is no longer observed; the four primary pans and four P1 combat routes passed in MAME. [Water comparison](PATCHER_VALIDATION.md#water-arena-floor-and-foreground).
 - [ ] Qualify the Water floor/decor correction on physical AES, MVS, NeoSD and MiSTer; expand combat coverage to other fighters and P2.
+- [x] Apply the paired floor renderer to stages 19, 1A and 1B and verify regular/alternate pans, guarded combat and traps under MAME. [Measurements](PATCHER_VALIDATION.md#additional-arena-floor-timing).
+- [ ] Measure stage 17 Turbo/Standard separately and solve the remaining Saw combat offsets without a peak or cadence regression. Physical validation of the three newly corrected arenas remains open.
 - [x] Add ROM-free regression controls for the late foreground write, offscreen and wrap cases, actual Standard/Turbo coverage and reserved-palette checks with alternate start frames. [Observer gates](PATCHER_VALIDATION.md#decor-observer-regression-gates). The observer tests alone do not resolve game timing defects.
 - [ ] Resolve the remaining floor offsets and capture the reported Satellite Beam audio issue on MiSTer. [FPGA capture procedure](MISTER_AUDIO_VALIDATION.md).
 - [ ] Verify all transformed fighters and their hazard reactions.

@@ -271,6 +271,8 @@ def make_neosd_c32(path, result, ordered, bundle, metadata):
         require(expected == SAW_RASTER_C32_SHA256, 'Incorrect NeoSD C32 hash for the Saw arena raster update.')
     elif metadata.get('neo_sha256') == WATER_RASTER_NEO_SHA256:
         require(expected == WATER_RASTER_C32_SHA256, 'Incorrect NeoSD C32 hash for the Water arena raster update.')
+    elif metadata.get('neo_sha256') == LATE_ARENA_RASTER_NEO_SHA256:
+        require(expected == LATE_ARENA_RASTER_C32_SHA256, 'Incorrect NeoSD C32 hash for the late arena raster update.')
     return make_neo(path, patched, ordered, expected)
 
 
@@ -422,6 +424,9 @@ SAW_RASTER_C32_SHA256 = '073096f0e9e5f21cbfb0323123b2f659865ac9969125cbafd4e83cf
 WATER_RASTER_P2 = (6291456, 'e5bcb698', 'ad75244475ceff664139406763c832ec74cb6aa3')
 WATER_RASTER_NEO_SHA256 = 'a77364a8b719c4df58cf595d39db23901c9449ab4eb77a00db450c07cf01eca0'
 WATER_RASTER_C32_SHA256 = '23762f2a92587e7a0b79a63eded5738294aa70d4ff516a6d4be8f501a43e157c'
+LATE_ARENA_RASTER_P2 = (6291456, '18e731bb', 'a4583f061b1d06f931f61af331657b8a6a5af195')
+LATE_ARENA_RASTER_NEO_SHA256 = '9950fbbddeeb74856942dcbb5db11527b43d9e773089203eca484784d46c1228'
+LATE_ARENA_RASTER_C32_SHA256 = '212291ce951ca016c7bb88e9730c29e58de0fdd4fb843a4d9dd4921a34b05c55'
 COMPACT_RELEASES = {
     (COMPACT_P1, (6291456, '48fc34f7', 'ad6fef4f2b883e266844a44573edaaa097049f27')):
         '8709c0d43a9f5df62a9591806870e094355f989fb1b85948da18e0556e0beeb8',
@@ -442,6 +447,7 @@ COMPACT_RELEASES = {
     (JUNGLE_IRQ_P1, JUNGLE_RASTER_P2): JUNGLE_IRQ_NEO_SHA256,
     (SAW_RASTER_P1, SAW_RASTER_P2): SAW_RASTER_NEO_SHA256,
     (SAW_RASTER_P1, WATER_RASTER_P2): WATER_RASTER_NEO_SHA256,
+    (SAW_RASTER_P1, LATE_ARENA_RASTER_P2): LATE_ARENA_RASTER_NEO_SHA256,
 }
 RELEASE_P1_IPS = bytes.fromhex('5041544348010c000001b9010c0100014e010c02000104010c040001de010c050001d704d7de00013904d7df00011004d7e000011004d7e100010004d7e200018804d7e30001fd04d7e500010c04d7e600016304d7e700010004d7e800010404d7e900016304d7ea00013c04d7eb00011004d7ec00016304d7ed00010004d7ee00017504d7ef00014e07945200010c07948200010c0794b200010c0794e400010c0829160001090a93be0001040af8e100010c0c4d0e0001050d5e5c00011a454f46')
 
@@ -486,10 +492,11 @@ def enforce_release(pack, result, xml, metadata, report):
         neo_hash = COMPACT_RELEASES.get((final_p1, p2))
         require(neo_hash is not None, 'Compact P2 verification failed')
         if neo_hash in (DEATH_MATCH_HUD_NEO_SHA256, JUNGLE_RASTER_NEO_SHA256,
-                        TURBO_NEO_SHA256, JUNGLE_IRQ_NEO_SHA256, SAW_RASTER_NEO_SHA256, WATER_RASTER_NEO_SHA256):
+                        TURBO_NEO_SHA256, JUNGLE_IRQ_NEO_SHA256, SAW_RASTER_NEO_SHA256, WATER_RASTER_NEO_SHA256, LATE_ARENA_RASTER_NEO_SHA256):
             require(identity(result['whpr-m1.m1']) == DEATH_MATCH_HUD_M1, 'Death Match M1 verification failed')
         revision = {
             (SAW_RASTER_P1, WATER_RASTER_P2): 'Water arena floor and foreground timing',
+            (SAW_RASTER_P1, LATE_ARENA_RASTER_P2): 'Floor raster timing for arenas 19, 1A and 1B',
             (CONTINUE_P1, COMBAT_P2): 'Death Match cadence update',
             (CONTINUE_P1, MODE_SELECT_P2): 'MODE SELECT text contrast fix',
             (CENTER_ZEUS_P1, DEATH_MATCH_HUD_P2): 'Death Match intro timer and Satellite Beam audio fixes',

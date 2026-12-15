@@ -122,6 +122,8 @@ The same IPS kit updates the floor and foreground timing in the Saw arena (`0x16
 
 The Water update (`0x15`) changes only 204 bytes in the compact P2. The standard and NeoSD C32 builds retain the same graphics and audio; both supported stock versions rebuild identical outputs. [Validation](../docs/PATCHER_VALIDATION.md#water-arena-floor-and-foreground)
 
+The following compact P2 update extends the floor correction to stages `0x19`, `0x1A` and `0x1B` while keeping P1, the other banks and all C/S/M/V ROMs unchanged. [Validation](../docs/PATCHER_VALIDATION.md#additional-arena-floor-timing)
+
 The [current-main audit](../docs/PATCHER_VALIDATION.md#current-main-release-audit) verifies the shipped ZIP, manifests, IPS syntax, standalone copies and release fingerprints. For a full local run with all exports, use `python tools/build/audit_release.py --stock /path/to/WHP.zip` from the repository root. Add `--bios-dir /path/to/bios` to exercise MAME AES and MVS (MAME must be installed). Native hardware validation is separate.
 
 See the [compact kit checksums and test coverage](../docs/PATCHER_VALIDATION.md). For a reported missing startup logo on MiSTer, use the [current compact release startup bench](../docs/STARTUP_LOGO_VALIDATION.md). The earlier SCB1 v2 report below does not establish title visibility on the current MiSTer core.

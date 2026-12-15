@@ -14,8 +14,8 @@ return function(h, combat)
   local stage = combat and combat.stage or assert(tonumber(assert(os.getenv('S')), 16))
   local packed_palettes = os.getenv('WHPR_PACKED_PALETTES') == '1'
   local first_packed_palette = ({[0x17] = 0xcd, [0x18] = 0xd0})[stage]
-  local water_bank = stage == 0x15 or stage == 0x1c
-  local packed_object_tail = water_bank or stage == 0x16 or first_packed_palette ~= nil
+  local paired_stage_bank = stage == 0x15 or stage == 0x1c or stage == 0x19 or stage == 0x1a or stage == 0x1b
+  local packed_object_tail = paired_stage_bank or stage == 0x16 or first_packed_palette ~= nil
   local reserved_palette_writes = 0
   if _G.whpr_raster_run then
     _G.whpr_raster_run.reset = true
@@ -151,7 +151,7 @@ return function(h, combat)
       local attr, palette = address:read(0), (data >> 8) & 0xff
       if attr < 0x8000 and attr % 2 == 1
          and ((first_packed_palette and palette >= first_packed_palette and palette <= 0xd6) or
-              ((water_bank or stage == 0x16) and palette >= 0xee and palette <= 0xef) or
+              ((paired_stage_bank or stage == 0x16) and palette >= 0xee and palette <= 0xef) or
               (palette >= 0xf7 and palette <= 0xfc)) and active() then
         reserved_palette_writes = reserved_palette_writes + 1
       end

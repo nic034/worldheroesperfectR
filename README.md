@@ -27,6 +27,8 @@ The Saw arena (`0x16`) uses paired floor updates, restores the sprite upload add
 
 The Water arena (`0x15`) now uses paired floor updates and schedules the foreground copy earlier. The shared Cage bank retains its original non-paired floor handler. [Water validation](docs/PATCHER_VALIDATION.md#water-arena-floor-and-foreground)
 
+The `0x19`, `0x1A` (Satellite Beam) and `0x1B` (Skinhead) arenas also use the paired floor update, reducing visible floor offsets in Standard and Turbo. [Measurements](docs/PATCHER_VALIDATION.md#additional-arena-floor-timing)
+
 ### Supported WHP inputs
 
 | Version | Tested source archive | C1 CRC-32 | MAME 0.276 stock audit |
