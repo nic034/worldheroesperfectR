@@ -9,6 +9,7 @@ from pathlib import Path
 
 from preview_rom import HISTORICAL_PROGRAM, P1, P1_SHA1, pinned_program, word_swap, write_candidate
 from verify_exports import require
+from jump_direction import apply_direction_delay_fix
 
 ORIGIN = 0x2CD2C
 LIMIT = 0x2CED0
@@ -28,6 +29,8 @@ TURBO_PROGRAMS = (
     ('b899413feb43c79a0b40aa4091b8e06a3928a0b1', '78b84835878bf8d061bbb17f2770f163a414a989'),
     ('3330b718582335535d92e496c38fb959ec5433eb', '78b84835878bf8d061bbb17f2770f163a414a989'),
     ('b677f4b13dbbd7a592b0e412a876ab66a11ea6d1', 'c34e562c98b92044273420d8c677a7eef7bc7763'),
+    ('b677f4b13dbbd7a592b0e412a876ab66a11ea6d1', 'a4583f061b1d06f931f61af331657b8a6a5af195'),
+    ('7254d41c9351beabc21aaf56396b4f44b29f0cd3', 'a4583f061b1d06f931f61af331657b8a6a5af195'),
 )
 
 
@@ -62,6 +65,9 @@ def build(source, destination, *, neo=False, fast_recovery=False, reserve_roster
                 f'Unexpected P1 bytes at {address:#x}')
         rom[address:address + len(updated)] = updated
 
+    # The selector reuses the all-zero stock direction-delay table. The
+    # decoder must return its original constant zero rather than code bytes.
+    apply_direction_delay_fix(rom)
     replace(ORIGIN, bytes(len(payload)), payload)
     replace(MOTION_ORIGIN, bytes(len(motion)), motion)
     replace(0x1D7C0, bytes.fromhex('303c00857208'), b'\x4e\xb9' + symbols['turbo_select'].to_bytes(4, 'big'))

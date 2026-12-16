@@ -6,9 +6,9 @@ Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [install
 
 | File | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `5a92d3c92453b1bd58da983adb6fd6c05d72373db241d98da1d96796ff069e6f` |
-| `WHPR.neo` | `9950fbbddeeb74856942dcbb5db11527b43d9e773089203eca484784d46c1228` |
-| `WHPR_NeoSD_C32.neo` | `212291ce951ca016c7bb88e9730c29e58de0fdd4fb843a4d9dd4921a34b05c55` |
+| `WHPR_IPS.zip` | `1fde00bd601986c6c59324e9999a4970747342163bd613f1165ac9d0b619b94d` |
+| `WHPR.neo` | `e821a3a2e11e8c0a06add88b40c96d6ee17b6b740d5a488c24cb9c97af11fd3b` |
+| `WHPR_NeoSD_C32.neo` | `2de8c29279a4ae619043ea0f8e81c76f31d43675bad648ec96602bf7b94adcae` |
 
 The MVS MODE SELECT printers for LEVEL, CREDIT and their digits use FIX palette 15. The imported palette had set the glyph fill colours to black in palette 0, which also supplies the black edge mask. In MAME 0.276, the pixel changes on MVS are confined to the caption row in solo and versus, before and after Continue. The corresponding AES menu captures are pixel-identical to the preceding kit. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
 
@@ -151,6 +151,29 @@ On AES and MVS, joining as P2 during the solo speed prompt returned to fighter s
 In four 718-frame Jungle replays of `18445a8`, Standard matched a control with the same speed prompt and the original movement call. Shark Upper missed 50 and 47 updates on AES and MVS respectively, and Shark Knuckle missed 87 and 78. The earlier Jungle kit without the prompt missed 65 and 60 on Shark Knuckle. The prompt changes when the fight begins, and the newer replays included an additional blocked hit on each system. On AES, the long pan on `0x15`, `0x16` and `0x19` matched the prompt-only control, including three foreground writes flagged by the decor observer on `0x16`. [Current Jungle measurements](#jungle-interrupt-timing)
 
 For developer replays, use `python3 tools/build/turbo_preview.py OUT work/turbo-validation` with the 68000 binutils on PATH to generate the symbol file for the existing runtime observer. With `test_combat_performance.py`, use `--rom work/turbo-validation --case hanzou --native-turbo normal`, `p1`, `p2` or `timeout`. The P2 replay holds P1's fighter confirmation across entry, attempts Down and A on P2, then confirms Turbo on P1. Use `--native-turbo-dashes` to measure a forward and retreat dash as well.
+
+#### Jump-direction input fix
+
+The fixed P1 direction decoder at `$2D2A8` indexes a 512-byte native delay table at `$2CD38` (32 fighter indices × 16 direction combinations). Both verified stock P1 dumps contain only zero bytes in that table. The Turbo selector and floor-resume code reused the range; 421 entries in the preceding compact release `6c62ae1` contained nonzero instruction/data bytes. The native decoder interpreted these bytes as a delay at player RAM `$6040(a5)` and could suppress movement even when the controller correctly sampled a diagonal. The defect affects **both** Standard and Turbo, since both load the same P1.
+
+The fix changes a single P1 byte at CPU address `$2D2AF`: the instruction `move.b (a1,d0.w),(a0)` (`10b10000`) becomes `move.b #0,(a0)` (`10bc0000`). This is the original lookup result for every one of the 512 entries. The instruction size, register usage and MOVE condition-code semantics are preserved; the previous LEA and both injected code regions are untouched. No jump velocity, acceleration, animation, walk/dash scaling, P2, sound, graphics, or C32 overlay is changed. The builder guards the opcode in [jump_direction.py](../tools/build/jump_direction.py) and applies the same fix if the speed selector is rebuilt.
+
+In MAME 0.276, Dragon on P1 in MVS NORMAL received a six-frame forward+up input, but the preceding release remained in walk state with a nonzero countdown and never launched. The candidate received the same control and launched in both speeds. Up, backward+up and forward+up all produced the expected horizontal movement (or no movement for straight up), with the delay remaining zero.
+
+With Dragon on P1 facing right (MVS NORMAL), four transition inputs per speed were repeated on `6c62ae1` and the corrected P1: horizontal-first (one frame) diagonals and an eight-frame walk followed by a diagonal, both forward and backward. All eight old attempts failed to launch despite controller and game-latched input coverage. All eight corrected attempts launched in the commanded direction. The maximum contaminated delay was 79 ticks backward and 38 ticks forward. The corrected decoder's actual writes at `$2D2AE` were all zero. In 22 corrected transition trials (11 per speed), pressing Up first for one frame elected the vertical jump, as expected from the native input ordering; forward dash into a diagonal launched in both speeds, whereas backward dash at native state 13 did not. No new buffering or dash-cancel rule was installed.
+
+[Per-trial measured results (CSV)](WHPR_JUMP_DIRECTION_2026-12-16.csv). The clean MAME matrix completed 16/16 NORMAL fights (AES UniBIOS 4.0 and MVS Europe, P1/P2, both facings through real fighting inputs and both speeds). All 48 direct jumps travelled in the commanded direction. All 96 observed initialization writes to the native delay were zero. Two additional MVS Death Match `0x17` fights completed ten direct and horizontal-first jumps in both speeds (24 delay writes, all zero). Hanzou Dragon Wave and Kidd Shark Knuckle in four AES/MVS NORMAL replays reached their expected special states, each with zero missed updates over 358 measured frames. A roster sweep with P1 in MVS NORMAL additionally exercised every one of the 19 fighters: 95/95 direct and horizontal-first jumps in Standard and 57/57 direct jumps in Turbo. In total the corrected P1 passed 232 controller checks across 58 fights, including 230 actual jumps and two preserved backward-dash lockout observations. All 500 observed native direction-delay initialization writes were zero.
+
+Reproduce the NORMAL matrix with the rebuilt kit and both BIOS archives:
+
+```sh
+python tools/mame/test_jump_direction.py --rom OUT --bios-dir bios --output jump-results --profile aes:unibios40 --profile neogeo:euro --fighter 1 --repeats 1 --frames 1100 --jobs 4
+```
+
+The fixture selects fighters and arena and uses active controller ports for steering, crossover and jumping; it never writes fighter coordinates, state, jump velocity, input history or the speed setting. `jumps.csv` and `delay-events.csv` log the received input, relative trajectory and actual native delay writes. `results.json` separates missing fixture coverage from observed trajectories. For transition tests, select `--side 1 --facing right --pattern direct --pattern horizontal-first --pattern up-first --pattern walk --pattern dash --frames 2000`. See the [analyzer tests](../tools/mame/test_jump_direction_results.py).
+
+The kit regenerated identical outputs from the two validated stock ROM archives. All 24 components, the ordinary and C32 NEO fingerprints, the BackBit and Darksoft exports, and both MAME software audits passed. The previous kit is still accepted by the standalone patcher. The paired floor handlers and all other ROM regions remain byte-identical. However, the MVS Turbo Jungle controller-driven pan now takes a different trajectory: one frame reached a 10 px floor offset (the prior run peaked at 8 px), with no foreground, out-of-table, VRAM-resume or reserved-palette error. In the corresponding stage `0x1A` pan, both revisions peaked at 5 px and passed those checks. This remains a separate floor-timing qualification item, not an assertion of pixel-identical rendering. Physical AES/MVS, NeoSD and MiSTer response remains to be confirmed.
+
 
 #### Experimental Turbo recovery
 

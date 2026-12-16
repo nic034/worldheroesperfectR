@@ -12,6 +12,9 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
+from jump_direction import CORRECTED, DECODER, verify_stock
+from preview_rom import word_swap
+
 ROOT = Path(__file__).resolve().parents[2]
 PATCHES = ROOT / "patches"
 API = runpy.run_path(str(PATCHES / "WHPR_Patcher.py"))
@@ -123,6 +126,7 @@ def audit():
             API["SAW_RASTER_NEO_SHA256"]: API["SAW_RASTER_C32_SHA256"],
             API["WATER_RASTER_NEO_SHA256"]: API["WATER_RASTER_C32_SHA256"],
             API["LATE_ARENA_RASTER_NEO_SHA256"]: API["LATE_ARENA_RASTER_C32_SHA256"],
+            API["JUMP_DIRECTION_NEO_SHA256"]: API["JUMP_DIRECTION_C32_SHA256"],
         }.get(meta["neo_sha256"])
         if expected_c32 is not None:
             check(expected[groups[2][0]] == API["DEATH_MATCH_HUD_M1"], "Unexpected Death Match M1")
@@ -141,14 +145,40 @@ def run(cmd):
     subprocess.run(list(map(str, cmd)), cwd=ROOT, check=True)
 
 
+def verify_jump_stock(stock):
+    """The two supported WHP input variants share this pinned program ROM."""
+    with ZipFile(stock) as archive:
+        matches = [info for info in archive.infolist()
+                   if info.file_size == 0x200000 and info.CRC == 0xafaa4702]
+        check(len(matches) == 1, "Expected one stock WHP P1 for direction-table audit")
+        p1 = archive.read(matches[0])
+    check(hashlib.sha1(p1).hexdigest() == "83d122fddf17d4774353abf4a0655f3939f7b752",
+          "Incorrect stock WHP P1 SHA-1 for direction-table audit")
+    # The original P1 uses the two 1 MiB halves in reverse file order. The
+    # 68000 view also swaps the bytes of each 16-bit word.
+    verify_stock(word_swap(p1[0x100000:] + p1[:0x100000]))
+
+
+def verify_jump_output(output):
+    with ZipFile(output / "whpdm.zip") as archive:
+        p1 = word_swap(archive.read("whpr-p1.p1"))
+    check(p1[DECODER:DECODER + len(CORRECTED)] == CORRECTED,
+          "Released direction decoder must not read the overwritten table")
+
+
 def rebuild(stock, work, expected):
     pack = PATCHES / "WHPR_IPS.zip"
     output = work / "OUT"
     source_hash = sha(stock.read_bytes())
+    jump_fix = expected["neo_sha256"] == API["JUMP_DIRECTION_NEO_SHA256"]
+    if jump_fix:
+        verify_jump_stock(stock)
     API["patch_rom"](stock, pack, output, backbit=True, darksoft=True, neosd=True)
     check(sha(stock.read_bytes()) == source_hash, "Stock input changed")
     check(sha((output / "WHPR.neo").read_bytes()) == expected["neo_sha256"], "NEO fingerprint mismatch")
     check(sha((output / API['NEOSD_NAME']).read_bytes()) == expected['neosd_c32_sha256'], 'NeoSD C32 fingerprint mismatch')
+    if jump_fix:
+        verify_jump_output(output)
     run([sys.executable, ROOT / "tools/build/verify_exports.py", output])
     hashes = {p.name: sha(p.read_bytes()) for p in output.iterdir() if p.is_file()}
     try:
@@ -192,6 +222,8 @@ def main():
         report["static"] = "PASS"
         run([sys.executable, ROOT / "tools/build/test_backbit.py"])
         run([sys.executable, ROOT / "tools/build/test_stock_versions.py"])
+        run([sys.executable, ROOT / "tools/build/test_jump_direction_fix.py"])
+        run([sys.executable, ROOT / "tools/mame/test_jump_direction_results.py"])
         run([sys.executable, ROOT / "tools/mame/test_mode_results.py"])
         run([sys.executable, ROOT / "tools/mame/test_combat_results.py"])
         run([sys.executable, ROOT / "tools/mame/test_hardware_bench.py"])

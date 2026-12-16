@@ -18,7 +18,7 @@ python WHPR_Patcher.py --apply "/path/to/WHP.zip"
 python WHPR_Patcher.py --apply "/path/to/whp_v2.zip"
 ```
 
-The kit includes the NeoSD title fixes, the Death Match Continue and combat timing fixes, and improved MVS MODE SELECT text contrast. It reduces intermittent MVS floor offsets, lowers the damage of selected Zeus and NEO-DIO attacks, and centers Zeus in PLAYER SELECT. In Death Match, the timer appears once the fighters are visible and Satellite Beam uses an alternate sound voice when needed. [Current release fingerprints and results](../docs/PATCHER_VALIDATION.md#current-compact-kit)
+The kit includes the NeoSD title fixes, the Death Match Continue and combat timing fixes, and improved MVS MODE SELECT text contrast. It also restores immediate native direction decoding in both Standard and Turbo, correcting unreliable diagonal jumps and movement. It reduces intermittent MVS floor offsets, lowers the damage of selected Zeus and NEO-DIO attacks, and centers Zeus in PLAYER SELECT. In Death Match, the timer appears once the fighters are visible and Satellite Beam uses an alternate sound voice when needed. [Current release fingerprints and results](../docs/PATCHER_VALIDATION.md#current-compact-kit)
 
 | Target | File and installation |
 |---|---|

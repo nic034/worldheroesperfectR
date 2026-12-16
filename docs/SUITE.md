@@ -34,6 +34,7 @@
 - [ ] Expand Muscle and NEO-DIO matchup and legitimate combo validation, including alternate hops and the throw-to-Super route.
 - [x] Measure grounded Zeus and NEO-DIO damage against the rest of the cast and tune selected attacks. Verify both sides in NORMAL and selected Death Match replays. [Damage measurements](PATCHER_VALIDATION.md#zeus-and-neo-dio-versus-damage).
 - [x] Add the Standard and Turbo choice after fighter confirmation, with a single setting chosen by P1 in versus. Verify both speeds across the Death Match arenas on AES and MVS in MAME. [Speed selection and replays](PATCHER_VALIDATION.md#standard-and-turbo-in-the-ips-kit).
+- [x] Restore the original native direction-delay result in Standard and Turbo. Verify straight and diagonal jumps and transitions through actual controller inputs in MAME. [Direction-input fix](PATCHER_VALIDATION.md#jump-direction-input-fix).
 - [ ] Check the speed selector and combat on MiSTer and physical Neo Geo. Expand combo, trap and prolonged panning coverage.
 - [ ] Audit boss hitboxes and projectile priority; distinguish intended mechanics from defects.
 - [x] Reject out-of-range MVS round duration before BCD conversion; preserve valid settings (14 comparison sessions, 3 regression tests). See [stock bug audit](KNOWN_BUGS_2026-11-29.md).
@@ -55,7 +56,7 @@
 - [x] Apply the paired floor renderer to stages 19, 1A and 1B and verify regular/alternate pans, guarded combat and traps under MAME. [Measurements](PATCHER_VALIDATION.md#additional-arena-floor-timing).
 - [ ] Measure stage 17 Turbo/Standard separately and solve the remaining Saw combat offsets without a peak or cadence regression. Physical validation of the three newly corrected arenas remains open.
 - [x] Add ROM-free regression controls for the late foreground write, offscreen and wrap cases, actual Standard/Turbo coverage and reserved-palette checks with alternate start frames. [Observer gates](PATCHER_VALIDATION.md#decor-observer-regression-gates). The observer tests alone do not resolve game timing defects.
-- [ ] Resolve the remaining floor offsets and capture the reported Satellite Beam audio issue on MiSTer. [FPGA capture procedure](MISTER_AUDIO_VALIDATION.md).
+- [ ] Resolve the remaining floor offsets and capture the reported Satellite Beam audio issue on MiSTer. The restored input decoder changes the path of the MVS Turbo Jungle pan; its floor peak now needs requalification (one frame at 10 px, previous run 8 px). [FPGA capture procedure](MISTER_AUDIO_VALIDATION.md).
 - [ ] Verify all transformed fighters and their hazard reactions.
 - [ ] Complete mode-select music if feasible. Existing WH2 Deathmatch music and SSG effects remain integrated.
 

@@ -17,6 +17,9 @@
 
 | The fighter IDs have already been written, and the original PLAYER SELECT
 | remains on screen. Resume at the native fade with its expected registers.
+| The linker places this selector over the former all-zero direction-delay
+| lookup. tools/build/jump_direction.py neutralises that lookup in native P1;
+| never install this payload without applying the guarded decoder replacement.
 turbo_select:
         clr.b   (SPEED-WORK_RAM)(%a6)
         movem.l %d0-%d7/%a0-%a3,-(%sp)
