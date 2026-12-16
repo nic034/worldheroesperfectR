@@ -56,7 +56,9 @@
 - [x] Apply the paired floor renderer to stages 19, 1A and 1B and verify regular/alternate pans, guarded combat and traps under MAME. [Measurements](PATCHER_VALIDATION.md#additional-arena-floor-timing).
 - [ ] Measure stage 17 Turbo/Standard separately and solve the remaining Saw combat offsets without a peak or cadence regression. Physical validation of the three newly corrected arenas remains open.
 - [x] Add ROM-free regression controls for the late foreground write, offscreen and wrap cases, actual Standard/Turbo coverage and reserved-palette checks with alternate start frames. [Observer gates](PATCHER_VALIDATION.md#decor-observer-regression-gates). The observer tests alone do not resolve game timing defects.
-- [ ] Resolve the remaining floor offsets and capture the reported Satellite Beam audio issue on MiSTer. The restored input decoder changes the path of the MVS Turbo Jungle pan; its floor peak now needs requalification (one frame at 10 px, previous run 8 px). [FPGA capture procedure](MISTER_AUDIO_VALIDATION.md).
+- [x] Requalify the current input-decoder kit with all 32 primary arena pans and add a fail-closed differential matrix runner (including alternate starts). [MAME evidence](PATCHER_VALIDATION.md#jungle-raster-follow-up--2026-12-16).
+- [ ] Fix the remaining Jungle floor skips without increasing raster latency or regressing other arenas. The current MVS Standard and Turbo peaks are 10 px; stages 17, 19 and 1B also have pre-existing over-limit cases. Tested candidate programs were rejected; the official IPS remains unchanged.
+- [ ] Capture the reported Satellite Beam audio issue on MiSTer. [FPGA capture procedure](MISTER_AUDIO_VALIDATION.md).
 - [ ] Verify all transformed fighters and their hazard reactions.
 - [ ] Complete mode-select music if feasible. Existing WH2 Deathmatch music and SSG effects remain integrated.
 

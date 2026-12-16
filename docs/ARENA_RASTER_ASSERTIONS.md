@@ -1,5 +1,18 @@
 # MAME arena background and raster assertions
 
+## Reproducible arena matrix (compact IPS sets)
+
+Use a freshly reconstructed `OUT` directory for each build, the same MAME executable and the same BIOS archives. The benchmark uses the real decor and raster probes (`test_modes.py`, `bgcheck.lua`, `raster_detail.lua`), exactly one uninterrupted run per combination. The default matrix is 32 profiles: all arenas `0x15`–`0x1C`, AES/UniBIOS 4.0 and MVS/Europe, Standard and Turbo. The pan starts at frame 2300 and has 1,021 active frames. `--start`, `--system`, `--speed` and `--stage` may select extra starts or a smaller targeted matrix; use identical selections for the baseline and candidate. A partial selection is explicitly not the default full matrix.
+
+```sh
+python3 tools/mame/test_arena_matrix.py run --mame mame --rom /path/to/old/OUT --bios /path/to/bios --output /tmp/whpr-before
+python3 tools/mame/test_arena_matrix.py run --mame mame --rom /path/to/new/OUT --bios /path/to/bios --output /tmp/whpr-after
+python3 tools/mame/test_arena_matrix.py compare --baseline /tmp/whpr-before --candidate /tmp/whpr-after --output /tmp/whpr-comparison.json
+python3 -m unittest discover -s tools/mame -p test_arena_matrix_results.py
+```
+
+Outputs must be new paths; the runner never overwrites a previous run. A `run` returns 0 when all assertions pass, 1 for a complete measured failure, and 2 for incomplete/error evidence. The raw floor and decor metrics, timing/VRAM/palette markers, screenshots, memory snapshots and trace files remain available per case. Complete measured failures are not discarded. The comparator rejects missing, duplicate, contradictory or incomplete results, or differing MAME executable, BIOS, and probe hashes. Changes in peak floor error (even within the existing 8 px limit), count of frames over 8 px, writes outside the floor table, unsafe VRAM resume, reserved palette writes, late foreground, trap errors, offscreen writes, invalid A6, resets, or reduced measured frame coverage are regressions. It also reports all other metric differences and checkpoint SHA-256 matches; a differing screenshot alone does not establish a visual defect because fighter state or camera position may have diverged. A comparison returns 1 for a regression, 2 for an invalid/incomparable report, 0 for no measured regression. A regression-free comparison is not equivalent to every baseline profile passing or to a guarantee of zero bugs on hardware.
+
 ## Probe correction, 6 December 2026
 
 The probe now requires floor measurements on at least **900 distinct active

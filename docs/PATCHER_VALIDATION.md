@@ -373,6 +373,61 @@ The separate Saw native-resume change was again rejected: the AES P1 Shark Knuck
 
 Both original WHP inputs rebuilt all 24 components with identical standard and C32 NEO SHA-256 values; MAME `-verifysoftware neogeo` accepted both. The IPS base, all C/S/M/V patches and the C32 overlay are unchanged, and the new P2 writes are disjoint from the C32 overlay. The independent export audit also passed BackBit and Darksoft reconstruction, damaged-kit rejection and overwrite protection. The Satellite Beam C32 replay on each BIOS matched all 20 reference checkpoints and all 20 C32 alias/no-alias pairs, including the SCB1 and tile placement trace. Emulator results do not replace physical NeoSD, MiSTer, AES and MVS validation.
 
+### Jungle raster follow-up — 2026-12-16
+
+The input-decoder fix in `c719c38` is the current reference. Both locally
+reconstructed stock inputs (A and B) reproduce the same 24 chip images,
+standard NEO and NeoSD C32 fingerprints above. In MAME 0.276 the 32 primary
+arena pans (all eight arenas × AES/UniBIOS 4.0 and MVS/Europe × Standard/Turbo)
+produced 32,671 measured active frames and 1,259,875 measured floor samples.
+25 of 32 replays meet the existing 8 px floor limit; all 32 completed the
+decor, VRAM and reserved-palette diagnostics. No foreground/trap/offscreen
+errors, outside-table writes, bad VRAM resumes or reserved-palette writes
+were recorded.
+
+| Arena | AES Standard | AES Turbo | MVS Standard | MVS Turbo |
+|---|---:|---:|---:|---:|
+| `0x15` | 5 | 5 | 5 | 5 |
+| `0x16` | 8 | 6 | 5 | 5 |
+| `0x17` | 7 | 10 | 8 | 10 |
+| Jungle `0x18` | 5 | 5 | 10 | 10 |
+| `0x19` | 5 | 5 | 5 | 9 |
+| `0x1A` | 5 | 5 | 5 | 5 |
+| `0x1B` | 10 | 10 | 5 | 5 |
+| `0x1C` | 0 | 0 | 0 | 0 |
+
+Values are maximum observed floor offset in pixels, not a per-frame hardware
+guarantee. At MVS Turbo frame 2942, the raster skips both paired updates at
+scanlines 217 and 219, interrupted at PCs `$D414` and `$E9D2`. The latter
+leaves floor X=112 versus the intended second-row X=122. Two traced
+interruptions at `$E9D2` next access VRAM by setting a fresh address at
+`$FB7A`, but classifying a resume as safe is not sufficient: the timing
+cost of the classifier can move missed writes elsewhere.
+
+**No candidate qualified for release.** A HUD fallback in selector 4 reduced
+Jungle's primary MVS Turbo peak to 8 px, but stage 17 went from 10 to 13 px
+and from 2 to 11 frames above 8 px in MVS Turbo. A shared P1 fallback reached
+5 px in that Jungle replay, but raised Water AES Turbo from 5 to 10 px and
+Jungle AES Turbo at alternate start 2280 from 6 to 15 px. The isolated
+selector-4 copy avoided modifying shared P1 yet failed alternate Jungle
+replays; adding verified address-recovery cases still left 9 px in the
+primary MVS Turbo replay. A guarded RAM skip interception reached 34 px on
+an alternate AES Turbo pan and was rejected. The paired floor installer
+is shared by several arenas; changing the common classifier can alter
+other stage timings even when program assets are unchanged.
+
+The official IPS, patcher, program and all graphics/audio data remain
+unchanged. The next code change needs latency-aware stage-local
+classification; it must pass the primary matrix, alternate starts 2280
+and 2360, combat cadence and the following stage transition, not just
+one successful Jungle pan. The alternate AES Standard run at 2360 reached
+only 1,015 active frames and is marked incomplete by the matrix runner.
+Physical hardware qualification remains open.
+The new [matrix runner and comparator](ARENA_RASTER_ASSERTIONS.md#reproducible-arena-matrix-compact-ips-sets)
+retains failures rather than hiding them, rejects incomplete observations
+and checks peaks even within the limit. [Measured reference and rejection
+evidence](evidence/jungle-2026-12-16.json).
+
 ## Death Match Continue
 
 The character selector now shuts down the Death Match raster and restores program bank 0 before entering the native WHP selection routine. The previous kit triggered a native 68000 address error on `$10082001` when continuing from Satellite Beam. The corrected program returns to character selection and the next fight under MAME. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)

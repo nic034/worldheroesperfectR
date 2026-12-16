@@ -225,6 +225,7 @@ def main():
         run([sys.executable, ROOT / "tools/build/test_jump_direction_fix.py"])
         run([sys.executable, ROOT / "tools/mame/test_jump_direction_results.py"])
         run([sys.executable, ROOT / "tools/mame/test_mode_results.py"])
+        run([sys.executable, ROOT / "tools/mame/test_arena_matrix_results.py"])
         run([sys.executable, ROOT / "tools/mame/test_combat_results.py"])
         run([sys.executable, ROOT / "tools/mame/test_hardware_bench.py"])
         run([sys.executable, ROOT / "tools/mame/test_hardware_inputs.py"])

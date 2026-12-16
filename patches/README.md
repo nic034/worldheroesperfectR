@@ -116,7 +116,7 @@ in PowerShell and compare the results with `SHA256SUMS`.
 
 The kit includes the Standard and Turbo selector on PLAYER SELECT. After confirming the fighters, press Up for Standard or Down for Turbo, and press A to confirm. Player 1 sets a single speed for both players in versus. [Speed selection and MAME results](../docs/PATCHER_VALIDATION.md#standard-and-turbo-in-the-ips-kit)
 
-The Jungle floor interrupt now reaches the original sprite writer sooner for addresses outside its stage-specific ranges. The AES and MVS replays measured all eight Death Match arenas in Standard and Turbo. [Cadence, floor and capture results](../docs/PATCHER_VALIDATION.md#jungle-interrupt-timing)
+The Jungle floor interrupt now reaches the original sprite writer sooner for addresses outside its stage-specific ranges. The AES and MVS replays measured all eight Death Match arenas in Standard and Turbo. [Cadence, floor and capture results](../docs/PATCHER_VALIDATION.md#jungle-interrupt-timing) The 2026-12-16 replay of the current kit still measured 10 px on Jungle MVS Standard/Turbo. The follow-up candidates did not qualify, so the IPS archive and checksums are unchanged. [Current results and regression gate](../docs/PATCHER_VALIDATION.md#jungle-raster-follow-up--2026-12-16).
 
 The same IPS kit updates the floor and foreground timing in the Saw arena (`0x16`). Use the current kit to rebuild any supported export from either original WHP input. [Pan and regression results](../docs/PATCHER_VALIDATION.md#saw-arena-floor-and-foreground)
 
