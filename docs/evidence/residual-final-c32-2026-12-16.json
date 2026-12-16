@@ -1,0 +1,472 @@
+{
+  "pass": true,
+  "mode": "mame",
+  "sample_every": 3,
+  "select_delay": 0,
+  "sha256": {
+    "reference": "d80d537a9eb3c326414619314cd6dc35d8f1802be7a9fcce3fc5938a6a0cabf5",
+    "c32": "28de4c516a4de0260e0b60914fec1f10a07856c1ed7bcc4f3b45610817b88686"
+  },
+  "checks": {
+    "zone_libre_28000": true,
+    "copie_40000_47fff": true,
+    "zone_libre_38000": true,
+    "copie_48000_4ffff": true,
+    "zone_libre_18400": true,
+    "copie_50400_57fff": true,
+    "tuiles_transparentes_source_50000_503ff": true,
+    "tuiles_transparentes_destination": true,
+    "ensemble_C_sous_32_Mio": true,
+    "ancien_C_superieur_preserve_ou_absent": true,
+    "P1_S_M_V_identiques": true
+  },
+  "runs": [
+    {
+      "case": "arene-17",
+      "variant": "reference",
+      "success": true,
+      "error": null,
+      "frames": {
+        "bonus-024": "137dbdb10236e98464a3b0279d1fda410bbc8ea87286e8ff469de77aedc8008d",
+        "bonus-096": "b517761ade542bb88e2d74bd38b7234bd0c5076c175b6109e5f3f08bf3cac5f5",
+        "combat-000": "cc7cbc58ad181dbc37be7dc3faed4eab29d3d1022ef7a00f5c1a0b1933f27a28",
+        "combat-024": "033ecf7994fd2d0ea129da8ba1841249107112a109141d9e2110c4c8cbee5a74",
+        "combat-072": "66f2d268eb6d6d0d892571697b94b2b031dc6c77e9c29744c7d4029d6ec6dc9d",
+        "combat-144": "0895be7d3f7173493d3344d7e4f6c7783ae7dbb0fdbf536a8f2bef64e0ab1aa5",
+        "combat-224": "161ef59eab09f530cf48121b66b78665381b2c5e209feea0a1b9b9034267dd57",
+        "combat-288": "70ef59212c14906b327cdca2e79f45653c4031b4477a4a4420688b468caa144d",
+        "combat-336": "31af18a66de96ec4e5bad02d7aa7471218504a1fb0bf2002d5852a0a567e3a31",
+        "compte-024": "724c12261d87d832b1e0a43f9b932cb17530d5ad3d420f07e9244900e8c8f9cd",
+        "compte-120": "c918cdb442cad489d1cc53e2e78c18fe0234df17caaf5f58a8622e4a538b0857",
+        "demarrage-700": "c13e77ffbcac5d75d44e4361430ea0fd31fbd9b7a617c0fe8ba441afa937c978",
+        "intro-096": "3f89cf05a6aa63c9a5e58ac2e03498d37631033b45a3821a183f2c37078eced4",
+        "mode-select-003": "7bfd502dbe7695a05843e69405463328f20dc8f614fa8c0b5db0b99c21cdc2af",
+        "mode-select-035": "56196353b4606279f9208ff33b2d653dacb4e739a78398b07a3f98c5440c3235",
+        "mode-select-080": "c7313de6fd110db97258b793ce9e5846f2a2dfd07f70da4b4ed0c1e43b968f03",
+        "personnages-048": "f1df4f33aa42991c0ccd243bcc2c5ad08207536b80944d87c2b61fba6ac932e8",
+        "resultat-030": "afe004ebe8b5230b764793404bbe75ab2410e751067c85731840dc124f17826c",
+        "versus-035": "bce05bd597d5206a745b8e879b792081b970770dafaaf658c036071c52aacba1",
+        "versus-075": "bb35119001726197a9b4facbf79668a07393569d292791c1a7f943c9f34ee998"
+      },
+      "traces": {
+        "scb1.tsv": "79c20c3cd361f86b8f991e0784deb0cb51841f304e85a669c3daa38d72dd76ae",
+        "placement.tsv": "d7af16821240a4f57177303a13fba04675bd0be24a568ac1b50e64236578a40b"
+      },
+      "demarrage_incomplet": false
+    },
+    {
+      "case": "arene-17",
+      "variant": "reference_alias",
+      "success": true,
+      "error": null,
+      "frames": {
+        "bonus-024": "c87d2da65569352372125ae6b9b26ff4a381788288a22efce777cb1e6139ce5c",
+        "bonus-096": "d67b7116763a6578ecba26dce7b02cb15bfad830c141fd5f2ee0f8ff7cb3fea6",
+        "combat-000": "2945bbf372d74dfc5f8684c2d4677ebcdf70812c522e7676df58b5909b184502",
+        "combat-024": "57ed731357f03e284e69969edb23768c54f2f4ffdac68e5552d43d5a4ac74c57",
+        "combat-072": "6402eb958b5adf3395b9f752d20f2f6dda287b029c144a403067e1f7dc152917",
+        "combat-144": "c9916c3d6efaca8debe41e7b5b502c8e477c9ed5aece67fcacdb9c3ccb6f00ad",
+        "combat-224": "301a333d564cf40f5504f9682dbfb92f9f888ea1b85b7fdead471684272105b7",
+        "combat-288": "146d17407c35bcf30c937bbe3bcead0847ff7747bd6bf5d2784a722e5b9ee7cf",
+        "combat-336": "d6541142ab06387e5e205302c238bb10ad529ba7f09556f9b888f99313c18152",
+        "compte-024": "0165c25a53224afddfd627fc4c055a621492133d00079175c3688cfa331fde96",
+        "compte-120": "c6ce3a3bf0407dbde8c454d1390cbdfe12af094c0f320ed10b7b4d478eed9206",
+        "demarrage-700": "c13e77ffbcac5d75d44e4361430ea0fd31fbd9b7a617c0fe8ba441afa937c978",
+        "intro-096": "7880871a965c2c6445832ec0d8782b22c1d07472c327154774961a53622108df",
+        "mode-select-003": "713ed47301780a125768b9f24334e1d181bcbf75a198ebc82d364d8dc8540d72",
+        "mode-select-035": "3a108546337c0837b0b92c136dacfec7a36483c497bfbecdd2b6752c9527434f",
+        "mode-select-080": "ac3a20f44a8f36224826cc2a8b1920a63d327d302eec903247fe257d871783a7",
+        "personnages-048": "f1df4f33aa42991c0ccd243bcc2c5ad08207536b80944d87c2b61fba6ac932e8",
+        "resultat-030": "6eaf845f90a4620b9192931f2229cd553a6d201cf47dc4772fc0c32fc394e48b",
+        "versus-035": "bce05bd597d5206a745b8e879b792081b970770dafaaf658c036071c52aacba1",
+        "versus-075": "bb35119001726197a9b4facbf79668a07393569d292791c1a7f943c9f34ee998"
+      },
+      "traces": {
+        "scb1.tsv": "79c20c3cd361f86b8f991e0784deb0cb51841f304e85a669c3daa38d72dd76ae",
+        "placement.tsv": "d7af16821240a4f57177303a13fba04675bd0be24a568ac1b50e64236578a40b"
+      },
+      "demarrage_incomplet": false
+    },
+    {
+      "case": "arene-17",
+      "variant": "c32",
+      "success": true,
+      "error": null,
+      "frames": {
+        "bonus-024": "137dbdb10236e98464a3b0279d1fda410bbc8ea87286e8ff469de77aedc8008d",
+        "bonus-096": "b517761ade542bb88e2d74bd38b7234bd0c5076c175b6109e5f3f08bf3cac5f5",
+        "combat-000": "cc7cbc58ad181dbc37be7dc3faed4eab29d3d1022ef7a00f5c1a0b1933f27a28",
+        "combat-024": "033ecf7994fd2d0ea129da8ba1841249107112a109141d9e2110c4c8cbee5a74",
+        "combat-072": "66f2d268eb6d6d0d892571697b94b2b031dc6c77e9c29744c7d4029d6ec6dc9d",
+        "combat-144": "0895be7d3f7173493d3344d7e4f6c7783ae7dbb0fdbf536a8f2bef64e0ab1aa5",
+        "combat-224": "161ef59eab09f530cf48121b66b78665381b2c5e209feea0a1b9b9034267dd57",
+        "combat-288": "70ef59212c14906b327cdca2e79f45653c4031b4477a4a4420688b468caa144d",
+        "combat-336": "31af18a66de96ec4e5bad02d7aa7471218504a1fb0bf2002d5852a0a567e3a31",
+        "compte-024": "724c12261d87d832b1e0a43f9b932cb17530d5ad3d420f07e9244900e8c8f9cd",
+        "compte-120": "c918cdb442cad489d1cc53e2e78c18fe0234df17caaf5f58a8622e4a538b0857",
+        "demarrage-700": "c13e77ffbcac5d75d44e4361430ea0fd31fbd9b7a617c0fe8ba441afa937c978",
+        "intro-096": "3f89cf05a6aa63c9a5e58ac2e03498d37631033b45a3821a183f2c37078eced4",
+        "mode-select-003": "7bfd502dbe7695a05843e69405463328f20dc8f614fa8c0b5db0b99c21cdc2af",
+        "mode-select-035": "56196353b4606279f9208ff33b2d653dacb4e739a78398b07a3f98c5440c3235",
+        "mode-select-080": "c7313de6fd110db97258b793ce9e5846f2a2dfd07f70da4b4ed0c1e43b968f03",
+        "personnages-048": "f1df4f33aa42991c0ccd243bcc2c5ad08207536b80944d87c2b61fba6ac932e8",
+        "resultat-030": "afe004ebe8b5230b764793404bbe75ab2410e751067c85731840dc124f17826c",
+        "versus-035": "bce05bd597d5206a745b8e879b792081b970770dafaaf658c036071c52aacba1",
+        "versus-075": "bb35119001726197a9b4facbf79668a07393569d292791c1a7f943c9f34ee998"
+      },
+      "traces": {
+        "scb1.tsv": "13d857ea58d4ace397147ce50dd24787c29169e26eb2b7f50093524f28bee770",
+        "placement.tsv": "d7af16821240a4f57177303a13fba04675bd0be24a568ac1b50e64236578a40b"
+      },
+      "demarrage_incomplet": false
+    },
+    {
+      "case": "arene-17",
+      "variant": "c32_alias",
+      "success": true,
+      "error": null,
+      "frames": {
+        "bonus-024": "137dbdb10236e98464a3b0279d1fda410bbc8ea87286e8ff469de77aedc8008d",
+        "bonus-096": "b517761ade542bb88e2d74bd38b7234bd0c5076c175b6109e5f3f08bf3cac5f5",
+        "combat-000": "cc7cbc58ad181dbc37be7dc3faed4eab29d3d1022ef7a00f5c1a0b1933f27a28",
+        "combat-024": "033ecf7994fd2d0ea129da8ba1841249107112a109141d9e2110c4c8cbee5a74",
+        "combat-072": "66f2d268eb6d6d0d892571697b94b2b031dc6c77e9c29744c7d4029d6ec6dc9d",
+        "combat-144": "0895be7d3f7173493d3344d7e4f6c7783ae7dbb0fdbf536a8f2bef64e0ab1aa5",
+        "combat-224": "161ef59eab09f530cf48121b66b78665381b2c5e209feea0a1b9b9034267dd57",
+        "combat-288": "70ef59212c14906b327cdca2e79f45653c4031b4477a4a4420688b468caa144d",
+        "combat-336": "31af18a66de96ec4e5bad02d7aa7471218504a1fb0bf2002d5852a0a567e3a31",
+        "compte-024": "724c12261d87d832b1e0a43f9b932cb17530d5ad3d420f07e9244900e8c8f9cd",
+        "compte-120": "c918cdb442cad489d1cc53e2e78c18fe0234df17caaf5f58a8622e4a538b0857",
+        "demarrage-700": "c13e77ffbcac5d75d44e4361430ea0fd31fbd9b7a617c0fe8ba441afa937c978",
+        "intro-096": "3f89cf05a6aa63c9a5e58ac2e03498d37631033b45a3821a183f2c37078eced4",
+        "mode-select-003": "7bfd502dbe7695a05843e69405463328f20dc8f614fa8c0b5db0b99c21cdc2af",
+        "mode-select-035": "56196353b4606279f9208ff33b2d653dacb4e739a78398b07a3f98c5440c3235",
+        "mode-select-080": "c7313de6fd110db97258b793ce9e5846f2a2dfd07f70da4b4ed0c1e43b968f03",
+        "personnages-048": "f1df4f33aa42991c0ccd243bcc2c5ad08207536b80944d87c2b61fba6ac932e8",
+        "resultat-030": "afe004ebe8b5230b764793404bbe75ab2410e751067c85731840dc124f17826c",
+        "versus-035": "bce05bd597d5206a745b8e879b792081b970770dafaaf658c036071c52aacba1",
+        "versus-075": "bb35119001726197a9b4facbf79668a07393569d292791c1a7f943c9f34ee998"
+      },
+      "traces": {
+        "scb1.tsv": "13d857ea58d4ace397147ce50dd24787c29169e26eb2b7f50093524f28bee770",
+        "placement.tsv": "d7af16821240a4f57177303a13fba04675bd0be24a568ac1b50e64236578a40b"
+      },
+      "demarrage_incomplet": false
+    },
+    {
+      "case": "arene-19",
+      "variant": "reference",
+      "success": true,
+      "error": null,
+      "frames": {
+        "bonus-024": "d99294e5ba323503f6ecbf3c5beb18d905b651e7936826e9edb29039d28a080c",
+        "bonus-096": "f71c3a0c0f0bb55b720c65a8bd3f6f8fcf8c4caea0128f0ad5822769b0515e5b",
+        "combat-000": "92064fe52f8662892095b5aa38ab1aa11b8bb32bfdd75903764564fcafe606cd",
+        "combat-024": "4ac0e61bb64d4094db31b6a261f7813fc56a53d737b58e676286a1325d84bf06",
+        "combat-072": "6f9864d95a2b0c07c4a4712aed2be62ca6b254dc270a9d99b444b2161dba6478",
+        "combat-144": "d37037a03d68d9a3de77c1de35ea10eb157311c4b62abcf59c1624f5ce86ab9e",
+        "combat-224": "4462b9c46a03fe59612b73e65e458871e748a223981a537f52733b7699a0c573",
+        "combat-288": "4261126dd7a342f1cc8324d7a4615c06fe8e9c50451c9fce17d7d7b93eb9944b",
+        "combat-336": "05eedab0dbe6af0539fa071d31fa644ae55c53112e0a97cfb13385e87a4c8dad",
+        "compte-024": "40227b8a3b67dbe4d583a62b1c4c1fc2edebed56c5161a3b3ae6a4e6d484c81d",
+        "compte-120": "5175cb2ca190b02baf8e837250de9f55c6c21f30569b48ffc50d5651213590b0",
+        "demarrage-700": "c13e77ffbcac5d75d44e4361430ea0fd31fbd9b7a617c0fe8ba441afa937c978",
+        "intro-096": "750ff9141e43733dd2c38640c714700d2e592f7fd79270818ccb12393d37fe86",
+        "mode-select-003": "7bfd502dbe7695a05843e69405463328f20dc8f614fa8c0b5db0b99c21cdc2af",
+        "mode-select-035": "56196353b4606279f9208ff33b2d653dacb4e739a78398b07a3f98c5440c3235",
+        "mode-select-080": "c7313de6fd110db97258b793ce9e5846f2a2dfd07f70da4b4ed0c1e43b968f03",
+        "personnages-048": "f1df4f33aa42991c0ccd243bcc2c5ad08207536b80944d87c2b61fba6ac932e8",
+        "resultat-030": "d0670e9ebd1591a11212a5fa4b08e2e58c3b9077ab3e26adca31edca7228bf84",
+        "versus-035": "bce05bd597d5206a745b8e879b792081b970770dafaaf658c036071c52aacba1",
+        "versus-075": "bb35119001726197a9b4facbf79668a07393569d292791c1a7f943c9f34ee998"
+      },
+      "traces": {
+        "scb1.tsv": "b9cb267b0bdc4cc33f7a8d8ca7e26df1d21c3ef61bc856091024e718aea9e6bc",
+        "placement.tsv": "e13c90b7f38819fd0c995485b0201294c865546628e00af545c75d518044f60b"
+      },
+      "demarrage_incomplet": false
+    },
+    {
+      "case": "arene-19",
+      "variant": "reference_alias",
+      "success": true,
+      "error": null,
+      "frames": {
+        "bonus-024": "3478a4df7330387071aece9ee87858b5e5adcfb27836ef4a56427f7e79ace13d",
+        "bonus-096": "988aca2edbb883ed36bdc5fff2fa0ca405e666522e219337b1ea2713a64be447",
+        "combat-000": "3d055216221e5a5f832170d06f47d7049576a146f81bf48cf997673ab8d3f0dd",
+        "combat-024": "483dde0e17a664dcc1fdff6da7349dc64107b0ec5a0f5a6cc61e436c1defd765",
+        "combat-072": "f7005140c317142a9cd3dfa3f6f75f87e27f8a11a149bd2709f88e2919a6e2e7",
+        "combat-144": "b1839bc2a0f947e3b67e84d0987c1066f60491fd2bc8dc7cf16dfd96f8cd25fd",
+        "combat-224": "974cb2a3ed6d019c73d6f6429b5d340fc6a8454c058eb11f90f912b8feadd66a",
+        "combat-288": "9407160bebce0f18f5befdffafefafbae0c19d0dade2be96f3554cecfc94dc99",
+        "combat-336": "2d597c2fd7d4ae5e0452fa4fe80f8fe7244856563fdea15b65e314d23e1b3961",
+        "compte-024": "aa0d1412dcb769c72e13bb81d476ab78c5698d45dd925650a92d0115497bda83",
+        "compte-120": "7ff0b46d89057e839775bc2e16693752af5d896c87a7a542e78fed2e562b822c",
+        "demarrage-700": "c13e77ffbcac5d75d44e4361430ea0fd31fbd9b7a617c0fe8ba441afa937c978",
+        "intro-096": "32a525f62232e1b25e9a887fd45a8e335a9f22c49cdec34aad365d29a05a474e",
+        "mode-select-003": "713ed47301780a125768b9f24334e1d181bcbf75a198ebc82d364d8dc8540d72",
+        "mode-select-035": "3a108546337c0837b0b92c136dacfec7a36483c497bfbecdd2b6752c9527434f",
+        "mode-select-080": "ac3a20f44a8f36224826cc2a8b1920a63d327d302eec903247fe257d871783a7",
+        "personnages-048": "f1df4f33aa42991c0ccd243bcc2c5ad08207536b80944d87c2b61fba6ac932e8",
+        "resultat-030": "42dcc9a2335d5c3f6348cedeba1ef671474e0c7217c36f174e56e049d9988711",
+        "versus-035": "bce05bd597d5206a745b8e879b792081b970770dafaaf658c036071c52aacba1",
+        "versus-075": "bb35119001726197a9b4facbf79668a07393569d292791c1a7f943c9f34ee998"
+      },
+      "traces": {
+        "scb1.tsv": "b9cb267b0bdc4cc33f7a8d8ca7e26df1d21c3ef61bc856091024e718aea9e6bc",
+        "placement.tsv": "e13c90b7f38819fd0c995485b0201294c865546628e00af545c75d518044f60b"
+      },
+      "demarrage_incomplet": false
+    },
+    {
+      "case": "arene-19",
+      "variant": "c32",
+      "success": true,
+      "error": null,
+      "frames": {
+        "bonus-024": "d99294e5ba323503f6ecbf3c5beb18d905b651e7936826e9edb29039d28a080c",
+        "bonus-096": "f71c3a0c0f0bb55b720c65a8bd3f6f8fcf8c4caea0128f0ad5822769b0515e5b",
+        "combat-000": "92064fe52f8662892095b5aa38ab1aa11b8bb32bfdd75903764564fcafe606cd",
+        "combat-024": "4ac0e61bb64d4094db31b6a261f7813fc56a53d737b58e676286a1325d84bf06",
+        "combat-072": "6f9864d95a2b0c07c4a4712aed2be62ca6b254dc270a9d99b444b2161dba6478",
+        "combat-144": "d37037a03d68d9a3de77c1de35ea10eb157311c4b62abcf59c1624f5ce86ab9e",
+        "combat-224": "4462b9c46a03fe59612b73e65e458871e748a223981a537f52733b7699a0c573",
+        "combat-288": "4261126dd7a342f1cc8324d7a4615c06fe8e9c50451c9fce17d7d7b93eb9944b",
+        "combat-336": "05eedab0dbe6af0539fa071d31fa644ae55c53112e0a97cfb13385e87a4c8dad",
+        "compte-024": "40227b8a3b67dbe4d583a62b1c4c1fc2edebed56c5161a3b3ae6a4e6d484c81d",
+        "compte-120": "5175cb2ca190b02baf8e837250de9f55c6c21f30569b48ffc50d5651213590b0",
+        "demarrage-700": "c13e77ffbcac5d75d44e4361430ea0fd31fbd9b7a617c0fe8ba441afa937c978",
+        "intro-096": "750ff9141e43733dd2c38640c714700d2e592f7fd79270818ccb12393d37fe86",
+        "mode-select-003": "7bfd502dbe7695a05843e69405463328f20dc8f614fa8c0b5db0b99c21cdc2af",
+        "mode-select-035": "56196353b4606279f9208ff33b2d653dacb4e739a78398b07a3f98c5440c3235",
+        "mode-select-080": "c7313de6fd110db97258b793ce9e5846f2a2dfd07f70da4b4ed0c1e43b968f03",
+        "personnages-048": "f1df4f33aa42991c0ccd243bcc2c5ad08207536b80944d87c2b61fba6ac932e8",
+        "resultat-030": "d0670e9ebd1591a11212a5fa4b08e2e58c3b9077ab3e26adca31edca7228bf84",
+        "versus-035": "bce05bd597d5206a745b8e879b792081b970770dafaaf658c036071c52aacba1",
+        "versus-075": "bb35119001726197a9b4facbf79668a07393569d292791c1a7f943c9f34ee998"
+      },
+      "traces": {
+        "scb1.tsv": "cd0e2c86ff268486e20bdbedf4c1f3f80a08b067e9aed0397d59b696d95627f1",
+        "placement.tsv": "e13c90b7f38819fd0c995485b0201294c865546628e00af545c75d518044f60b"
+      },
+      "demarrage_incomplet": false
+    },
+    {
+      "case": "arene-19",
+      "variant": "c32_alias",
+      "success": true,
+      "error": null,
+      "frames": {
+        "bonus-024": "d99294e5ba323503f6ecbf3c5beb18d905b651e7936826e9edb29039d28a080c",
+        "bonus-096": "f71c3a0c0f0bb55b720c65a8bd3f6f8fcf8c4caea0128f0ad5822769b0515e5b",
+        "combat-000": "92064fe52f8662892095b5aa38ab1aa11b8bb32bfdd75903764564fcafe606cd",
+        "combat-024": "4ac0e61bb64d4094db31b6a261f7813fc56a53d737b58e676286a1325d84bf06",
+        "combat-072": "6f9864d95a2b0c07c4a4712aed2be62ca6b254dc270a9d99b444b2161dba6478",
+        "combat-144": "d37037a03d68d9a3de77c1de35ea10eb157311c4b62abcf59c1624f5ce86ab9e",
+        "combat-224": "4462b9c46a03fe59612b73e65e458871e748a223981a537f52733b7699a0c573",
+        "combat-288": "4261126dd7a342f1cc8324d7a4615c06fe8e9c50451c9fce17d7d7b93eb9944b",
+        "combat-336": "05eedab0dbe6af0539fa071d31fa644ae55c53112e0a97cfb13385e87a4c8dad",
+        "compte-024": "40227b8a3b67dbe4d583a62b1c4c1fc2edebed56c5161a3b3ae6a4e6d484c81d",
+        "compte-120": "5175cb2ca190b02baf8e837250de9f55c6c21f30569b48ffc50d5651213590b0",
+        "demarrage-700": "c13e77ffbcac5d75d44e4361430ea0fd31fbd9b7a617c0fe8ba441afa937c978",
+        "intro-096": "750ff9141e43733dd2c38640c714700d2e592f7fd79270818ccb12393d37fe86",
+        "mode-select-003": "7bfd502dbe7695a05843e69405463328f20dc8f614fa8c0b5db0b99c21cdc2af",
+        "mode-select-035": "56196353b4606279f9208ff33b2d653dacb4e739a78398b07a3f98c5440c3235",
+        "mode-select-080": "c7313de6fd110db97258b793ce9e5846f2a2dfd07f70da4b4ed0c1e43b968f03",
+        "personnages-048": "f1df4f33aa42991c0ccd243bcc2c5ad08207536b80944d87c2b61fba6ac932e8",
+        "resultat-030": "d0670e9ebd1591a11212a5fa4b08e2e58c3b9077ab3e26adca31edca7228bf84",
+        "versus-035": "bce05bd597d5206a745b8e879b792081b970770dafaaf658c036071c52aacba1",
+        "versus-075": "bb35119001726197a9b4facbf79668a07393569d292791c1a7f943c9f34ee998"
+      },
+      "traces": {
+        "scb1.tsv": "cd0e2c86ff268486e20bdbedf4c1f3f80a08b067e9aed0397d59b696d95627f1",
+        "placement.tsv": "e13c90b7f38819fd0c995485b0201294c865546628e00af545c75d518044f60b"
+      },
+      "demarrage_incomplet": false
+    },
+    {
+      "case": "arene-1b",
+      "variant": "reference",
+      "success": true,
+      "error": null,
+      "frames": {
+        "bonus-024": "d2bf86de17b987d6581ff442da21159d423ca655d72701a3f0347314cde301b1",
+        "bonus-096": "4717180e28a6e4a012f3a06bd6934b9036d6463d166cf24c4fdf224be29680ea",
+        "combat-000": "1d7192d30e13c66c19dce8010250e9768f18b792c255db16fd48bb4811f49823",
+        "combat-024": "99603192ca1191a16624c70f585e06e0582c95c1c17ed626baeafcd4cb8f1c04",
+        "combat-072": "17658b6f6adca3a52a07368a12e402323a0876463e31b76fca6908868f808a00",
+        "combat-144": "37fb861a187c487698bd8292ba22788c3e80ddba447f81a00d1d9f1fef1119c4",
+        "combat-224": "b338791d35a448eb98c9914a2ccd3c76090e46b34a4819212bfdf5a26c660595",
+        "combat-288": "d228de2bfeda825327e7970f078665c9372bf5e361648488aa0ef9c26fc2362b",
+        "combat-336": "e313d3374f0f9044e93a53e76e5d3e6ccf4d21bd1e383bb36ea2a66835cc5f30",
+        "compte-024": "8defdaecfd00ceace042f0f6cc5d6d685afae58646e40913a79cea260923645f",
+        "compte-120": "d70aa9ac3edaea253683816be5f7ee2b101552d02b594860f334489c85e68f32",
+        "demarrage-700": "c13e77ffbcac5d75d44e4361430ea0fd31fbd9b7a617c0fe8ba441afa937c978",
+        "intro-096": "4c25aa8dc92938a6f5b378e8a659659d442ffcada47e9555af6589f0ed728ae1",
+        "mode-select-003": "7bfd502dbe7695a05843e69405463328f20dc8f614fa8c0b5db0b99c21cdc2af",
+        "mode-select-035": "56196353b4606279f9208ff33b2d653dacb4e739a78398b07a3f98c5440c3235",
+        "mode-select-080": "c7313de6fd110db97258b793ce9e5846f2a2dfd07f70da4b4ed0c1e43b968f03",
+        "personnages-048": "f1df4f33aa42991c0ccd243bcc2c5ad08207536b80944d87c2b61fba6ac932e8",
+        "resultat-030": "156de9c3301a8afb53315dbb435f2c64d2a79dad4d43a1e5f45e60e4c055ad3b",
+        "versus-035": "bce05bd597d5206a745b8e879b792081b970770dafaaf658c036071c52aacba1",
+        "versus-075": "bb35119001726197a9b4facbf79668a07393569d292791c1a7f943c9f34ee998"
+      },
+      "traces": {
+        "scb1.tsv": "18dd1c128aabab66bc5dcafabd35e66179c53c5e779c62fcc1a31b03ece42cff",
+        "placement.tsv": "29c950faa9eb37d066445702189f4fcd67c3a6667a2b5c7886552373fb73060f"
+      },
+      "demarrage_incomplet": false
+    },
+    {
+      "case": "arene-1b",
+      "variant": "reference_alias",
+      "success": true,
+      "error": null,
+      "frames": {
+        "bonus-024": "505c2a02279c8415ccb62746a535baa8220843682375b9cf30d4505a135ea9ed",
+        "bonus-096": "329fce9878b010cafd046efc04c2ac09c78e2e8365cf45b70cafb8a9e91c6fe6",
+        "combat-000": "4edbbac667a78966af7217b32d6eb39590d87cdb1b46c30bc0e82dc8329c3b94",
+        "combat-024": "98a383f6a30e508985e49bfa073fb898f710e045e199bb2220ee070c0d39d561",
+        "combat-072": "ff19c2ed0708dc88566bcb30e98b8a25fd7faebd08ae5d390697da59e9119866",
+        "combat-144": "b6f90518a31c4c8a2954f0f599747f817e0ee25938b34d01cc85bfdcf5849ef9",
+        "combat-224": "bb54add3f067ba766b9d058dff6da8fcd4500fb822426b2660d45233830d9dbd",
+        "combat-288": "2eaee126b15ba43d9274e69d54bcfdb84022a800eb592dd35f3569a5e6ee52c1",
+        "combat-336": "d4853e75421ef212282817ab5144af4a7df9ed094e6fe602b4167abe2ad4ca18",
+        "compte-024": "2cf8513544abe7b85d7b968d1b73e75441555c4ed95e2a22e60c29f79e9f2b3a",
+        "compte-120": "e736c28274edd30a7ceb58d522b6feb28024f4647a3d769027c4c660df8112c0",
+        "demarrage-700": "c13e77ffbcac5d75d44e4361430ea0fd31fbd9b7a617c0fe8ba441afa937c978",
+        "intro-096": "45d2cfca7f2f9f57641ce3bbbf35b45abca3029ba6ceacef2beacaf0e447491e",
+        "mode-select-003": "713ed47301780a125768b9f24334e1d181bcbf75a198ebc82d364d8dc8540d72",
+        "mode-select-035": "3a108546337c0837b0b92c136dacfec7a36483c497bfbecdd2b6752c9527434f",
+        "mode-select-080": "ac3a20f44a8f36224826cc2a8b1920a63d327d302eec903247fe257d871783a7",
+        "personnages-048": "f1df4f33aa42991c0ccd243bcc2c5ad08207536b80944d87c2b61fba6ac932e8",
+        "resultat-030": "6f8fac09192a0c93c3af6cfc43075d31b94018592beca253202abd30b096e292",
+        "versus-035": "bce05bd597d5206a745b8e879b792081b970770dafaaf658c036071c52aacba1",
+        "versus-075": "bb35119001726197a9b4facbf79668a07393569d292791c1a7f943c9f34ee998"
+      },
+      "traces": {
+        "scb1.tsv": "18dd1c128aabab66bc5dcafabd35e66179c53c5e779c62fcc1a31b03ece42cff",
+        "placement.tsv": "29c950faa9eb37d066445702189f4fcd67c3a6667a2b5c7886552373fb73060f"
+      },
+      "demarrage_incomplet": false
+    },
+    {
+      "case": "arene-1b",
+      "variant": "c32",
+      "success": true,
+      "error": null,
+      "frames": {
+        "bonus-024": "d2bf86de17b987d6581ff442da21159d423ca655d72701a3f0347314cde301b1",
+        "bonus-096": "4717180e28a6e4a012f3a06bd6934b9036d6463d166cf24c4fdf224be29680ea",
+        "combat-000": "1d7192d30e13c66c19dce8010250e9768f18b792c255db16fd48bb4811f49823",
+        "combat-024": "99603192ca1191a16624c70f585e06e0582c95c1c17ed626baeafcd4cb8f1c04",
+        "combat-072": "17658b6f6adca3a52a07368a12e402323a0876463e31b76fca6908868f808a00",
+        "combat-144": "37fb861a187c487698bd8292ba22788c3e80ddba447f81a00d1d9f1fef1119c4",
+        "combat-224": "b338791d35a448eb98c9914a2ccd3c76090e46b34a4819212bfdf5a26c660595",
+        "combat-288": "d228de2bfeda825327e7970f078665c9372bf5e361648488aa0ef9c26fc2362b",
+        "combat-336": "e313d3374f0f9044e93a53e76e5d3e6ccf4d21bd1e383bb36ea2a66835cc5f30",
+        "compte-024": "8defdaecfd00ceace042f0f6cc5d6d685afae58646e40913a79cea260923645f",
+        "compte-120": "d70aa9ac3edaea253683816be5f7ee2b101552d02b594860f334489c85e68f32",
+        "demarrage-700": "c13e77ffbcac5d75d44e4361430ea0fd31fbd9b7a617c0fe8ba441afa937c978",
+        "intro-096": "4c25aa8dc92938a6f5b378e8a659659d442ffcada47e9555af6589f0ed728ae1",
+        "mode-select-003": "7bfd502dbe7695a05843e69405463328f20dc8f614fa8c0b5db0b99c21cdc2af",
+        "mode-select-035": "56196353b4606279f9208ff33b2d653dacb4e739a78398b07a3f98c5440c3235",
+        "mode-select-080": "c7313de6fd110db97258b793ce9e5846f2a2dfd07f70da4b4ed0c1e43b968f03",
+        "personnages-048": "f1df4f33aa42991c0ccd243bcc2c5ad08207536b80944d87c2b61fba6ac932e8",
+        "resultat-030": "156de9c3301a8afb53315dbb435f2c64d2a79dad4d43a1e5f45e60e4c055ad3b",
+        "versus-035": "bce05bd597d5206a745b8e879b792081b970770dafaaf658c036071c52aacba1",
+        "versus-075": "bb35119001726197a9b4facbf79668a07393569d292791c1a7f943c9f34ee998"
+      },
+      "traces": {
+        "scb1.tsv": "da3454a9d91d0f1ae5ca87355b6188c27b18df391d866936c2fb24686d60ed9a",
+        "placement.tsv": "29c950faa9eb37d066445702189f4fcd67c3a6667a2b5c7886552373fb73060f"
+      },
+      "demarrage_incomplet": false
+    },
+    {
+      "case": "arene-1b",
+      "variant": "c32_alias",
+      "success": true,
+      "error": null,
+      "frames": {
+        "bonus-024": "d2bf86de17b987d6581ff442da21159d423ca655d72701a3f0347314cde301b1",
+        "bonus-096": "4717180e28a6e4a012f3a06bd6934b9036d6463d166cf24c4fdf224be29680ea",
+        "combat-000": "1d7192d30e13c66c19dce8010250e9768f18b792c255db16fd48bb4811f49823",
+        "combat-024": "99603192ca1191a16624c70f585e06e0582c95c1c17ed626baeafcd4cb8f1c04",
+        "combat-072": "17658b6f6adca3a52a07368a12e402323a0876463e31b76fca6908868f808a00",
+        "combat-144": "37fb861a187c487698bd8292ba22788c3e80ddba447f81a00d1d9f1fef1119c4",
+        "combat-224": "b338791d35a448eb98c9914a2ccd3c76090e46b34a4819212bfdf5a26c660595",
+        "combat-288": "d228de2bfeda825327e7970f078665c9372bf5e361648488aa0ef9c26fc2362b",
+        "combat-336": "e313d3374f0f9044e93a53e76e5d3e6ccf4d21bd1e383bb36ea2a66835cc5f30",
+        "compte-024": "8defdaecfd00ceace042f0f6cc5d6d685afae58646e40913a79cea260923645f",
+        "compte-120": "d70aa9ac3edaea253683816be5f7ee2b101552d02b594860f334489c85e68f32",
+        "demarrage-700": "c13e77ffbcac5d75d44e4361430ea0fd31fbd9b7a617c0fe8ba441afa937c978",
+        "intro-096": "4c25aa8dc92938a6f5b378e8a659659d442ffcada47e9555af6589f0ed728ae1",
+        "mode-select-003": "7bfd502dbe7695a05843e69405463328f20dc8f614fa8c0b5db0b99c21cdc2af",
+        "mode-select-035": "56196353b4606279f9208ff33b2d653dacb4e739a78398b07a3f98c5440c3235",
+        "mode-select-080": "c7313de6fd110db97258b793ce9e5846f2a2dfd07f70da4b4ed0c1e43b968f03",
+        "personnages-048": "f1df4f33aa42991c0ccd243bcc2c5ad08207536b80944d87c2b61fba6ac932e8",
+        "resultat-030": "156de9c3301a8afb53315dbb435f2c64d2a79dad4d43a1e5f45e60e4c055ad3b",
+        "versus-035": "bce05bd597d5206a745b8e879b792081b970770dafaaf658c036071c52aacba1",
+        "versus-075": "bb35119001726197a9b4facbf79668a07393569d292791c1a7f943c9f34ee998"
+      },
+      "traces": {
+        "scb1.tsv": "da3454a9d91d0f1ae5ca87355b6188c27b18df391d866936c2fb24686d60ed9a",
+        "placement.tsv": "29c950faa9eb37d066445702189f4fcd67c3a6667a2b5c7886552373fb73060f"
+      },
+      "demarrage_incomplet": false
+    }
+  ],
+  "comparisons": [
+    {
+      "case": "arene-17",
+      "normal_vs_alias": [
+        4,
+        20
+      ],
+      "normal_vs_c32": [
+        20,
+        20
+      ],
+      "c32_vs_c32_alias": [
+        20,
+        20
+      ],
+      "c32_traces_exact": true
+    },
+    {
+      "case": "arene-19",
+      "normal_vs_alias": [
+        4,
+        20
+      ],
+      "normal_vs_c32": [
+        20,
+        20
+      ],
+      "c32_vs_c32_alias": [
+        20,
+        20
+      ],
+      "c32_traces_exact": true
+    },
+    {
+      "case": "arene-1b",
+      "normal_vs_alias": [
+        4,
+        20
+      ],
+      "normal_vs_c32": [
+        20,
+        20
+      ],
+      "c32_vs_c32_alias": [
+        20,
+        20
+      ],
+      "c32_traces_exact": true
+    }
+  ],
+  "original_report_sha256": "78ba65225a368a0475d2ce7304b108c356c3d71faf7e24083bf945d51e19095b"
+}

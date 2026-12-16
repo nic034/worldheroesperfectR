@@ -1,0 +1,52 @@
+{
+  "all": {
+    "cases": 41,
+    "passed_before": 36,
+    "passed_after": 41,
+    "samples": 1603249,
+    "measured_frames": 41861,
+    "bad_frames": 0,
+    "png_matches": [
+      123,
+      123
+    ],
+    "capture_matches": [
+      369,
+      369
+    ],
+    "timer_equal_all": true,
+    "latency_non_increase_all": true
+  },
+  "target": {
+    "cases": 5,
+    "passed_before": 0,
+    "passed_after": 5,
+    "samples": 211194,
+    "measured_frames": 5105,
+    "bad_frames": 0
+  },
+  "affected": {
+    "cases": 12,
+    "passed_before": 7,
+    "passed_after": 12,
+    "samples": 480827,
+    "measured_frames": 12252,
+    "bad_frames": 0
+  },
+  "jungle": {
+    "cases": 13,
+    "passed_before": 13,
+    "passed_after": 13,
+    "samples": 493972,
+    "measured_frames": 13273,
+    "bad_frames": 0
+  },
+  "other": {
+    "cases": 16,
+    "passed_before": 16,
+    "passed_after": 16,
+    "samples": 628450,
+    "measured_frames": 16336,
+    "bad_frames": 0
+  }
+}

@@ -6,9 +6,9 @@ Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [install
 
 | File | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `0cb44ae8b46c2abae60abc8118f4782f941482be3ebb403f2d5f516c2655c182` |
-| `WHPR.neo` | `a9ac852efd5534d0cec9e7899f733a6dee330601efe40805c8de75df37cd13b5` |
-| `WHPR_NeoSD_C32.neo` | `6773d5206f8040e6ac1de84def5f04f42d324e6d308cf8cbc621f4c187de6206` |
+| `WHPR_IPS.zip` | `8de2a51352e027e3be7d5bf85f246821d0517f77e571340a1a12518dc60f1cb0` |
+| `WHPR.neo` | `d80d537a9eb3c326414619314cd6dc35d8f1802be7a9fcce3fc5938a6a0cabf5` |
+| `WHPR_NeoSD_C32.neo` | `28de4c516a4de0260e0b60914fec1f10a07856c1ed7bcc4f3b45610817b88686` |
 
 The MVS MODE SELECT printers for LEVEL, CREDIT and their digits use FIX palette 15. The imported palette had set the glyph fill colours to black in palette 0, which also supplies the black edge mask. In MAME 0.276, the pixel changes on MVS are confined to the caption row in solo and versus, before and after Continue. The corresponding AES menu captures are pixel-identical to the preceding kit. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
 
@@ -618,6 +618,199 @@ tamper rejection. NeoSD C32 MVS Jungle passes all four normal/alias cases;
 all 20 standard/C32 and 20 C32 alias/no-alias PNG comparisons match.
 Original hardware and the incomplete AES observation remain open.
 [Machine-readable comparison](evidence/jungle-scb2-2026-12-16.json).
+
+### Residual arena stage-local raster recovery
+
+The reference is the published Jungle SCB2 kit `61a2ba2`. The new
+program changes exactly **212 P2 bytes** (136 in selector 4 and 76 in
+selector 5); fixed P1 and all 22 other ROM components remain byte-identical.
+The existing NeoSD C32 overlay has 1,099 records; none intersects the
+changed raw P2 byte offsets, and applying it preserves exactly the same
+212-byte delta. The stock base IPS and C32 overlay are unchanged.
+
+Selector 4 is shared by Exploding Spike (`0x17`) and Jungle (`0x18`).
+The normal installer still restores the original RAM handler before
+stage activation. The bank-4 prefix replaces the long JSR with a short
+BSR.W and extends the stage-18 conditional branch. Jungle falls through
+into the original setup at the same address, including its unchanged
+final tail JMP. The alternate local installer checks **stage 0x17 only**
+before switching the RAM classifier and retaining the interrupted PC
+in its busy diagnostic. The native negative PC ranges `$BF54–$BF95`
+and `$C08E–$C0AB` prepare sprite data and will set a fresh VRAM
+address before the next data access. Recover the formerly skipped floor
+write through the original checked writer. The earlier native accepted
+paths use latency-balancing shims and preserve the original continuation
+state. Unlike the rejected V4 prototype, which overwrote palette D7
+reservation bytes, the final selector-4 code uses only verified
+`.org` padding, the generated corner-script tail and a lookup-table
+reservation after its RTS. D7 and all existing palette allocations are
+unchanged. The Jungle SCB2 classifier, HUD threshold, native handler
+bytes and final installer jump are untouched. The other selectors are unchanged.
+
+Selector 5 is shared by `0x19` and Skinhead (`0x1B`). After the original
+signed-negative native PC dispatch has excluded the P1 compressed-map
+range, redirect only that former fallback. Recover the exact `$BCD4`
+SCB3 clear with the saved D0 word (twice the preceding index) shifted
+right and increased by `$8201`; VRAM modulo is +1. The native paths
+at `$BE66`, `$C1B2` and `$C2A6` start fresh-address operations, and
+therefore take the existing checked no-restore continuation. The two
+new local dispatch branches retain the 80-cycle former fallback on
+all other negative PCs. No other native accepted path, IRQ entry, P1
+or timer-reload code is modified.
+
+The independent focused MAME 0.276 pans compare the original `61a2ba2`
+and exact acceptance candidates V5c (selector 4) and V3 (selector 5)
+composing this build. The rejected V4 results are not used in this table. All primary
+cases below use the 2300-frame start and the 8 px floor assertion.
+The measured maximum acknowledgement-to-write cycle counts are shown
+as before → after; these measure the IRQ write phase, not full IRQ
+runtime or real hardware wait states.
+
+| Arena | Profile | Peak px before → after | Max ack→write cycles before → after |
+|---|---|---:|---:|
+| `0x17` | AES Standard | 7 → 6 | 646 → 646 |
+| `0x17` | AES Turbo | 10 → 7 | 646 → 646 |
+| `0x17` | MVS Standard | 8 → 8 | 646 → 646 |
+| `0x17` | MVS Turbo | 10 → 8 | 646 → 646 |
+| `0x19` | AES Standard | 5 → 5 | 790 → 790 |
+| `0x19` | AES Turbo | 5 → 5 | 1022 → 1022 |
+| `0x19` | MVS Standard | 5 → 5 | 790 → 790 |
+| `0x19` | MVS Turbo | 9 → 5 | 1042 → 1042 |
+| `0x1B` | AES Standard | 10 → 5 | 1022 → 1022 |
+| `0x1B` | AES Turbo | 10 → 6 | 1048 → 1048 |
+| `0x1B` | MVS Standard | 5 → 5 | 790 → 790 |
+| `0x1B` | MVS Turbo | 5 → 5 | 1022 → 1022 |
+
+The detailed selector-5 traces record 81,054 common serviced writes
+for `0x19` and 86,957 for `0x1B` in the four primary profiles, each
+with identical measured acknowledgement-to-write cycles. The Skinhead
+2200-series alternate-start traces (2280 and 2360) extend the matching
+common write count to 171,044 for that arena, with zero changed or lost
+already-serviced writes. Its AES Turbo start 2360 peak improves 9→6 px
+with an unchanged maximum of 1,022 cycles; the four selected alternate
+starts all meet the threshold. This previously failing 2360 alternate
+was also rerun on the **combined final candidate** with 1,021 measured
+frames, nine identical capture hashes and zero VRAM/palette/decor
+integrity failures ([combined stress evidence](evidence/residual-final-stress-1b-2026-12-16.json)). The final V5c AES Turbo Exploding Spike
+2280 alternate improves 10→8 px (one over-limit frame removed) with the
+maximum unchanged at 646 cycles. The four primary traces and this
+alternate compare **125,799 common serviced writes**, matched by frame,
+raster line, interrupted PC/SR and writer PC, with exactly equal latency.
+All 57 newly serviced target rows write at 458 or 482 cycles and the next
+native VRAM access is a fresh address write. The original stage-17 AES Turbo
+2300 detailed trace is one measured frame
+short of the complete window and must not be counted in the complete
+matrix unless its independent rerun finishes. The focused traces include
+no new invalid VRAM resumes, out-of-table or reserved-palette writes.
+
+[Independent focused evidence: stage 17](evidence/residual-stage17-v5c-2026-12-16.json) · [stage 19](evidence/residual-stage19-v3-2026-12-16.json) · [stage 1B](evidence/residual-stage1b-v3-2026-12-16.json) · [exact combined component fingerprints](evidence/residual-merged-fingerprints-2026-12-16.json) · [independent static D7 and Jungle audit](evidence/residual-v5c-static-2026-12-16.json).
+
+An independent detailed comparison of all 12 target-stage primary profiles
+uses the exact byte-equivalent component program banks from V5c/V3;
+the six combined P2 slices and the other 23 chips were verified exactly.
+It records **274,173 common accepted writes, all at the same cycle count**,
+zero lost common writes, 32 newly serviced common interrupted-PC events,
+and all 108 checkpoint files identical. This is separate from the
+coarser complete matrix and is not an extra additive sample count.
+[Component latency](evidence/residual-final-component-latency-2026-12-16.json) ·
+[ROM slice equivalence](evidence/residual-final-component-equivalence-2026-12-16.json).
+
+The complete combined MAME 0.276 matrix covers 41 cases (32 primary
+arena/profile/speed combinations plus nine additional Jungle starts).
+All 41 candidate pans meet the 8 px floor assertion, compared with
+36/41 in the baseline. This recovers all five previous failing profiles
+without a new failure. The candidate covers 41,861 measured frames and
+1,603,249 floor samples, with zero over-limit frames, zero invalid VRAM
+resumes, zero out-of-table or reserved-palette writes. The timer reload
+values match and measured maximum acknowledgement-to-write latency never
+increases. All 123 PNG checkpoints and all 369 total checkpoint hashes
+match. The 13 Jungle cases and all 16 cases on the four unaffected arenas
+meet the threshold. The strict differential gate is qualified, with no
+blockers. The initial minor Jungle MVS Turbo 2280 trace difference is
+accounted for by an exact paired reproduction. On unaffected Satellite
+Beam MVS Turbo, an initial four-sample idle-PC histogram shift (EACA ↔
+EACE) is retained in the evidence; five baseline reruns and an independent
+final-candidate rerun match the archived trace exactly, with equal floor,
+cycle maximum, safety and checkpoints throughout.
+[Complete matrix summary](evidence/residual-final-matrix-aggregate-2026-12-16.json) ·
+[Comparison](evidence/residual-final-matrix-comparison-2026-12-16.json) ·
+[Strict gate](evidence/residual-final-matrix-qualification-2026-12-16.json) ·
+[Raw-run summary](evidence/residual-final-matrix-summary-2026-12-16.json) ·
+[Satellite paired replay](evidence/residual-final-satellite-replay-2026-12-16.json).
+
+The MVS C32 diagnostic on the final NEO pair passes all 11 static checks
+and all 12 executions (three corrected arenas in ordinary NEO, ordinary NEO
+with simulated 32 MiB alias, C32 and C32 alias variants). All 60 standard/C32 and 60
+C32 alias/no-alias PNG comparisons match. All three C32 SCB1 and placement
+trace pairs match exactly; no tile address remains to investigate. The
+normal export under the simulated alias changes 48 captures, verifying
+that the control is meaningful. This is a MAME address-alias simulation,
+not a physical NeoSD qualification. [C32 evidence](evidence/residual-final-c32-2026-12-16.json).
+
+Two accelerated solo Continue routes `0x17 → 0x18` and `0x18 → 0x19`
+on the final ROM both pass the character/speed selection return, clock,
+stage signature and active-bank guards. The first route observes the
+stage-17 EAC6 threshold, `$2F7DAE` classifier and `4A80` busy result,
+then the Jungle E9CC threshold, `$2FFEE8` classifier and `7001` result.
+The second restores the native EAC6 threshold, `$02F1FA` classifier and
+`7001` busy result when entering stage 19. Across the two routes all
+25 monitored installer writes and mapped bank checks pass; no active-bank
+writes or invalid signature events occur. The MVS bank-register tap does
+not observe writes, so mapped ROM signatures are the direct evidence.
+The previous soft-reset fixtures remain recorded above; this update's
+new transition evidence is specifically these two Continue routes.
+[Transition evidence](evidence/residual-final-transitions-2026-12-16.json).
+
+The IPS installer rebuilds the exact 24 candidate chip payloads from each
+supported stock (A and B); the normal and C32 NEO, MAME, Darksoft and
+BackBit exports match across the two sources. Both MAME software audits
+and independent flash-export checks pass. The previous `61a2ba2`
+IPS kit still rebuilds all six outputs exactly with the new patcher;
+existing output files cannot be overwritten. The isolated release audit
+passes the static checks, all 143 automated tests and stock rebuild;
+ROM-free guards also pass with Python assertions disabled. All nine freshly linked
+68000 payload sections (including the new stage-specific bank-4 prefix)
+match the candidate bytes, with pinned P1 and old/new P2 SHA-256, exact
+old bytes, region and changed-byte guards.
+
+[Guarded reproducer](../tools/build/residual_arena_raster.py) ·
+[Exploding Spike source](../src/asm/residual_arena_spike.s) ·
+[Selector 5 source](../src/asm/residual_arena_selector5.s).
+To cross-check the optional source payloads independently (GNU binutils
+for m68k, temporary scratch directory and exact prior `61a2ba2` patched
+program files from your own stock ROM), use:
+
+```sh
+m68k-linux-gnu-as -m68000 -o spike.o src/asm/residual_arena_spike.s
+m68k-linux-gnu-ld --section-start=.spike_class=0x2f7dae \
+  --section-start=.spike_install=0x2fff92 --section-start=.spike_prefix=0x2ffe9c \
+  --section-start=.spike_shim1=0x2f9bb8 --section-start=.spike_shim2=0x2f9bbe \
+  --section-start=.spike_shim3=0x2f88f8 --section-start=.spike_shim4=0x2faa34 \
+  --defsym native_fast=0x2f9e50 --defsym native_write=0x2f9fb0 \
+  --defsym native_high=0x2f9fde --defsym native_safe=0x2f9ffa \
+  --defsym native_compressed=0x2f9f98 --defsym native_install=0x2f9d66 \
+  -e spike_prefix -o spike.elf spike.o
+for section in prefix class install shim1 shim2 shim3 shim4; do
+  m68k-linux-gnu-objcopy -j ".spike_$section" -O binary spike.elf "spike_$section.bin"
+done
+m68k-linux-gnu-as -m68000 -o selector5.o src/asm/residual_arena_selector5.s
+m68k-linux-gnu-ld --section-start=.pad=0x2f877e \
+  --section-start=.extra=0x2fafcc -e 0x2f877e -o selector5.elf selector5.o
+m68k-linux-gnu-objcopy -j .pad -O binary selector5.elf selector5_pad.bin
+m68k-linux-gnu-objcopy -j .extra -O binary selector5.elf selector5_extra.bin
+python3 tools/build/residual_arena_raster.py whpr-p1.p1 whpr-p2.p2 corrected.p2 \
+  --payload spike_prefix spike_prefix.bin --payload spike_class spike_class.bin \
+  --payload spike_install spike_install.bin --payload spike_shim1 spike_shim1.bin \
+  --payload spike_shim2 spike_shim2.bin --payload spike_shim3 spike_shim3.bin \
+  --payload spike_shim4 spike_shim4.bin --payload selector5_pad selector5_pad.bin \
+  --payload selector5_extra selector5_extra.bin
+```
+
+The source reproducer modifies P2 only and refuses unknown ROM versions,
+repeat application or a mismatched linked payload. Physical AES/MVS,
+NeoSD and MiSTer testing remains open. The measured floor limit in these
+replays is 8 px; zero latency regression in sampled data is not a proof
+for all possible gameplay paths or hardware timing.
 
 ## Death Match Continue
 

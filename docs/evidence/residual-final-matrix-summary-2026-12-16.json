@@ -1,0 +1,4488 @@
+{
+  "schema": 1,
+  "rom_zip_sha256": "d9dd013cadde7fcb2fae008fd107b4f84aba95ff8121285fbb64caca7236ddcd",
+  "hash_xml_sha256": "c7468c5928ebe710cf7f4f4f4ceca658a7e7cd6a90581844521a8dba5a1f8062",
+  "mame_version": "0.276 (unknown)",
+  "mame_sha256": "55f39b75e2ee14e7fae9f28f3824e20be2302e8954a5df990684f697811c5104",
+  "raster_pc": "2f9e64",
+  "bios_sha256": {
+    "aes": "36a47cf50a585cafc812e19ef7646ad1556a5de90440d9dcb06f373926cd68ea",
+    "neogeo": "36a47cf50a585cafc812e19ef7646ad1556a5de90440d9dcb06f373926cd68ea"
+  },
+  "probe_sha256": {
+    "test_modes.py": "0d321383fd1283e3a5f51b1192183511d58f43216c03b03d2437445ad24db3b2",
+    "drive.lua": "904f8b7c4b67adcf6af30b0d6a0857d155e781c1c4db67c9844c6f780deefa5a",
+    "bgcheck.lua": "b49c8c4cf4e355066196e4026827dfc7fecf5c1d31ac1efa806475131563a0c2",
+    "raster_detail.lua": "ac9da979785c65eee9c240615edba7ec29da27e0203dd618286a4922623e516c"
+  },
+  "tasks": [
+    [
+      "neogeo",
+      "turbo",
+      "15",
+      2300
+    ],
+    [
+      "neogeo",
+      "standard",
+      "15",
+      2300
+    ],
+    [
+      "aes",
+      "turbo",
+      "15",
+      2300
+    ],
+    [
+      "aes",
+      "standard",
+      "15",
+      2300
+    ],
+    [
+      "neogeo",
+      "turbo",
+      "16",
+      2300
+    ],
+    [
+      "neogeo",
+      "standard",
+      "16",
+      2300
+    ],
+    [
+      "aes",
+      "turbo",
+      "16",
+      2300
+    ],
+    [
+      "aes",
+      "standard",
+      "16",
+      2300
+    ],
+    [
+      "neogeo",
+      "turbo",
+      "17",
+      2300
+    ],
+    [
+      "neogeo",
+      "standard",
+      "17",
+      2300
+    ],
+    [
+      "aes",
+      "turbo",
+      "17",
+      2300
+    ],
+    [
+      "aes",
+      "standard",
+      "17",
+      2300
+    ],
+    [
+      "neogeo",
+      "turbo",
+      "18",
+      2300
+    ],
+    [
+      "neogeo",
+      "standard",
+      "18",
+      2300
+    ],
+    [
+      "aes",
+      "turbo",
+      "18",
+      2300
+    ],
+    [
+      "aes",
+      "standard",
+      "18",
+      2300
+    ],
+    [
+      "neogeo",
+      "turbo",
+      "19",
+      2300
+    ],
+    [
+      "neogeo",
+      "standard",
+      "19",
+      2300
+    ],
+    [
+      "aes",
+      "turbo",
+      "19",
+      2300
+    ],
+    [
+      "aes",
+      "standard",
+      "19",
+      2300
+    ],
+    [
+      "neogeo",
+      "turbo",
+      "1a",
+      2300
+    ],
+    [
+      "neogeo",
+      "standard",
+      "1a",
+      2300
+    ],
+    [
+      "aes",
+      "turbo",
+      "1a",
+      2300
+    ],
+    [
+      "aes",
+      "standard",
+      "1a",
+      2300
+    ],
+    [
+      "neogeo",
+      "turbo",
+      "1b",
+      2300
+    ],
+    [
+      "neogeo",
+      "standard",
+      "1b",
+      2300
+    ],
+    [
+      "aes",
+      "turbo",
+      "1b",
+      2300
+    ],
+    [
+      "aes",
+      "standard",
+      "1b",
+      2300
+    ],
+    [
+      "neogeo",
+      "turbo",
+      "1c",
+      2300
+    ],
+    [
+      "neogeo",
+      "standard",
+      "1c",
+      2300
+    ],
+    [
+      "aes",
+      "turbo",
+      "1c",
+      2300
+    ],
+    [
+      "aes",
+      "standard",
+      "1c",
+      2300
+    ],
+    [
+      "neogeo",
+      "turbo",
+      "18",
+      2280
+    ],
+    [
+      "neogeo",
+      "standard",
+      "18",
+      2280
+    ],
+    [
+      "aes",
+      "turbo",
+      "18",
+      2280
+    ],
+    [
+      "aes",
+      "standard",
+      "18",
+      2280
+    ],
+    [
+      "neogeo",
+      "turbo",
+      "18",
+      2360
+    ],
+    [
+      "neogeo",
+      "standard",
+      "18",
+      2360
+    ],
+    [
+      "aes",
+      "turbo",
+      "18",
+      2360
+    ],
+    [
+      "aes",
+      "standard",
+      "18",
+      2340
+    ],
+    [
+      "aes",
+      "standard",
+      "18",
+      2350
+    ]
+  ],
+  "cases": [
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "turbo",
+      "stage": "15",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "neogeo",
+          "-bios",
+          "euro",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 36026,
+          "skipped": 22,
+          "error_gt2": 34,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1232,
+          "next_data": 272,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1078
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 19
+        },
+        "RASTER_PAIRED": {
+          "rows": 18013
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_15-details_1.bin": "e69a558d55bc1dca380c73c5693e7758fcc468c32b32a9ffca73e387e5994e05",
+        "decor_15-details_1.png": "e86df1b6a3456e62072243877f438bbaeb90c5d359aa5e6e605c12642d4398f1",
+        "decor_15-details_1.txt": "434928772e77e1a6624657b118c366e6150d1648c3301f3fdd8f64a6d764a4bc",
+        "decor_15-details_2.bin": "b8caa94e8aff00aab39940c02892cf9d29c306f677601e2dc8b662b165338d8b",
+        "decor_15-details_2.png": "c1009c848b8b1b2eeb99e3b73fed80a0c1ec1f76dd305d2ed33131a1dff66df3",
+        "decor_15-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_15-details_3.bin": "bd3b9589fb2ca075a8e0fcea6d00b60ce10b76a1a4ca0365c2cd66672730bf68",
+        "decor_15-details_3.png": "ac97606388a73ba39cd76a31ad3da1f7ef32a527477a7f1c8b49fbcefca36cee",
+        "decor_15-details_3.txt": "bcc68b67770a38943f96a02ce5d9e3c4d8ee8016f7caac17a235f716bbf15741"
+      },
+      "path": "arena_late_final_combined/neogeo_turbo_15_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 22394,
+        "cage": 165
+      },
+      "floor_metrics": {
+        "samples": 36026,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "standard",
+      "stage": "15",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "neogeo",
+          "-bios",
+          "euro",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 36306,
+          "skipped": 25,
+          "error_gt2": 54,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1235,
+          "next_data": 188,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1058
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 16
+        },
+        "RASTER_PAIRED": {
+          "rows": 18153
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_15-details_1.bin": "e69a558d55bc1dca380c73c5693e7758fcc468c32b32a9ffca73e387e5994e05",
+        "decor_15-details_1.png": "e86df1b6a3456e62072243877f438bbaeb90c5d359aa5e6e605c12642d4398f1",
+        "decor_15-details_1.txt": "434928772e77e1a6624657b118c366e6150d1648c3301f3fdd8f64a6d764a4bc",
+        "decor_15-details_2.bin": "b8caa94e8aff00aab39940c02892cf9d29c306f677601e2dc8b662b165338d8b",
+        "decor_15-details_2.png": "c1009c848b8b1b2eeb99e3b73fed80a0c1ec1f76dd305d2ed33131a1dff66df3",
+        "decor_15-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_15-details_3.bin": "d339f6eab9b40cd5ae6b68fa2f80e5eda4547628f236b887b4b4e275c54a856b",
+        "decor_15-details_3.png": "d8e873f6c07a82c32f6284d94b3856edf698497a55a707c680ddd1dc11e275c0",
+        "decor_15-details_3.txt": "bcc68b67770a38943f96a02ce5d9e3c4d8ee8016f7caac17a235f716bbf15741"
+      },
+      "path": "arena_late_final_combined/neogeo_standard_15_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 22668,
+        "cage": 194
+      },
+      "floor_metrics": {
+        "samples": 36306,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "turbo",
+      "stage": "15",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "aes",
+          "-bios",
+          "unibios40",
+          "-cart",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 42196,
+          "skipped": 54,
+          "error_gt2": 137,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1480,
+          "next_data": 638,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1078
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 136
+        },
+        "RASTER_PAIRED": {
+          "rows": 21098
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_15-details_1.bin": "91e2418bbe539c1bd0aa9f51f9830554349dc79b80c4e4236107291ac9ab3e85",
+        "decor_15-details_1.png": "9430f097f8390be1ae81fa40b1e6adcc5cd533d41c9dd66c950b76d8b0c68eb6",
+        "decor_15-details_1.txt": "80d5b23e526d8e1616f1e97e2b0d8d81389930ca09be491c8797ecbc5dcaee14",
+        "decor_15-details_2.bin": "b55b7543ca064327b52185784ed36c5fbf57490f5ecca05ba353f3e517be4e7f",
+        "decor_15-details_2.png": "af78e37c71aabaf67dc281fdcf444508634eae3920b64ac151498f241ca729ea",
+        "decor_15-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_15-details_3.bin": "749afa7149df531da84a6d0998b729b4ac2e988d70d9da7af0191c7d327ef833",
+        "decor_15-details_3.png": "54e16554b796449650d8d0fc5937b621d9f7a4fe78d95cedbd3d07b816355a88",
+        "decor_15-details_3.txt": "c8c975c1b14cf05566a3ff9af4fd8fa83293230d1229f3c84a9c9da978585c59"
+      },
+      "path": "arena_late_final_combined/aes_turbo_15_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 25256,
+        "cage": 185
+      },
+      "floor_metrics": {
+        "samples": 42196,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "standard",
+      "stage": "15",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "aes",
+          "-bios",
+          "unibios40",
+          "-cart",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 42198,
+          "skipped": 53,
+          "error_gt2": 147,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1459,
+          "next_data": 626,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1078
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 135
+        },
+        "RASTER_PAIRED": {
+          "rows": 21099
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_15-details_1.bin": "91e2418bbe539c1bd0aa9f51f9830554349dc79b80c4e4236107291ac9ab3e85",
+        "decor_15-details_1.png": "9430f097f8390be1ae81fa40b1e6adcc5cd533d41c9dd66c950b76d8b0c68eb6",
+        "decor_15-details_1.txt": "80d5b23e526d8e1616f1e97e2b0d8d81389930ca09be491c8797ecbc5dcaee14",
+        "decor_15-details_2.bin": "b55b7543ca064327b52185784ed36c5fbf57490f5ecca05ba353f3e517be4e7f",
+        "decor_15-details_2.png": "af78e37c71aabaf67dc281fdcf444508634eae3920b64ac151498f241ca729ea",
+        "decor_15-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_15-details_3.bin": "749afa7149df531da84a6d0998b729b4ac2e988d70d9da7af0191c7d327ef833",
+        "decor_15-details_3.png": "54e16554b796449650d8d0fc5937b621d9f7a4fe78d95cedbd3d07b816355a88",
+        "decor_15-details_3.txt": "c8c975c1b14cf05566a3ff9af4fd8fa83293230d1229f3c84a9c9da978585c59"
+      },
+      "path": "arena_late_final_combined/aes_standard_15_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 25280,
+        "cage": 185
+      },
+      "floor_metrics": {
+        "samples": 42198,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "turbo",
+      "stage": "16",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "neogeo",
+          "-bios",
+          "euro",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 36220,
+          "skipped": 39,
+          "error_gt2": 54,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1399,
+          "next_data": 430,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1022
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 42
+        },
+        "RASTER_PAIRED": {
+          "rows": 18110
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_16-details_1.bin": "fc6e2397c15bc82b39ccd663866d27c1cb389731cb986b8bfc327e54d844ebb4",
+        "decor_16-details_1.png": "43a0bbed09db16585002d9288d877cd8b2225627b0b372e0c346e2b1ca1221ee",
+        "decor_16-details_1.txt": "434928772e77e1a6624657b118c366e6150d1648c3301f3fdd8f64a6d764a4bc",
+        "decor_16-details_2.bin": "ccc45e76b724ab786714f8a9509970829401d8e94db425572627f5f4c5efd136",
+        "decor_16-details_2.png": "dcb3bd59937536ff27d86be3a1ed499c7fd0e82a2bf51fe1994f4e66ed18db91",
+        "decor_16-details_2.txt": "a36264772bd16ef9013d657929b4906f7463748710967fc52fb2c838fa0d87ef",
+        "decor_16-details_3.bin": "fe67a5e257aa1be0e97d0b20873ce465b3f6a49bb3babbd99daa0ef77b9c8af5",
+        "decor_16-details_3.png": "f3c13a7f4cd1f991efc8589aaad1ded937aa8429192cf79d3c44f7f1542764d2",
+        "decor_16-details_3.txt": "bcc68b67770a38943f96a02ce5d9e3c4d8ee8016f7caac17a235f716bbf15741"
+      },
+      "path": "arena_late_final_combined/neogeo_turbo_16_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 22261,
+        "cage": 189
+      },
+      "floor_metrics": {
+        "samples": 36220,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "standard",
+      "stage": "16",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "neogeo",
+          "-bios",
+          "euro",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 36794,
+          "skipped": 31,
+          "error_gt2": 105,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1313,
+          "next_data": 271,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1036
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 24
+        },
+        "RASTER_PAIRED": {
+          "rows": 18397
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_16-details_1.bin": "fc6e2397c15bc82b39ccd663866d27c1cb389731cb986b8bfc327e54d844ebb4",
+        "decor_16-details_1.png": "43a0bbed09db16585002d9288d877cd8b2225627b0b372e0c346e2b1ca1221ee",
+        "decor_16-details_1.txt": "434928772e77e1a6624657b118c366e6150d1648c3301f3fdd8f64a6d764a4bc",
+        "decor_16-details_2.bin": "a8edab91edfa6523010943299ec2547ee03765d94ea98732f1c80fe90043f278",
+        "decor_16-details_2.png": "2d51ec73b1aa414330088fedd2eae68461bf4ef9917fd97dd9a1359a03497035",
+        "decor_16-details_2.txt": "0e6d62194efe706c30d5bde9d2c7edfd8cb6da44b194e8aa7526da80bfaae430",
+        "decor_16-details_3.bin": "77b7ee00d095a1cc9ba1272a5136d3c0971f7d06255b7ae37f871f08a5072027",
+        "decor_16-details_3.png": "22e6d6565b3f91bc57d70e1075574c1e40d791f4a418f32f55bb1617676f3fcb",
+        "decor_16-details_3.txt": "bcc68b67770a38943f96a02ce5d9e3c4d8ee8016f7caac17a235f716bbf15741"
+      },
+      "path": "arena_late_final_combined/neogeo_standard_16_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 22791,
+        "cage": 203
+      },
+      "floor_metrics": {
+        "samples": 36794,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "turbo",
+      "stage": "16",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "aes",
+          "-bios",
+          "unibios40",
+          "-cart",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 45436,
+          "skipped": 40,
+          "error_gt2": 89,
+          "max_px": 6,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1375,
+          "next_data": 637,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1022
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 155
+        },
+        "RASTER_PAIRED": {
+          "rows": 22718
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_16-details_1.bin": "2628bbc443f34592e65552462ca4505641a427ff6ab2e918b14812db5f94d40d",
+        "decor_16-details_1.png": "736315d7afbe20de2c0ccfa74496b28fb05e408f1f349c6869ce1c03cee3235c",
+        "decor_16-details_1.txt": "80d5b23e526d8e1616f1e97e2b0d8d81389930ca09be491c8797ecbc5dcaee14",
+        "decor_16-details_2.bin": "0b891dada9c6369a4aa4b6365d77e388219eff23b5a44fd143b570bc77049aa0",
+        "decor_16-details_2.png": "a757bd5ff45908abbb724d4fbeb7bf8ec1d1a80d052c677cf62a2dde798c4c8b",
+        "decor_16-details_2.txt": "0e0064aab0f8c36816f1f9561e6457d1e60ee4dd55afa9a36f00567c05bbb375",
+        "decor_16-details_3.bin": "5b7cf7f483f9ca09a75dc261c88bb665af32fbf75776074702fa480ec70515c7",
+        "decor_16-details_3.png": "a31d405cc8e4ee0b55e43240b09c967ebd239304b23f20cd09ec541700345ca2",
+        "decor_16-details_3.txt": "c8c975c1b14cf05566a3ff9af4fd8fa83293230d1229f3c84a9c9da978585c59"
+      },
+      "path": "arena_late_final_combined/aes_turbo_16_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 26971,
+        "cage": 140
+      },
+      "floor_metrics": {
+        "samples": 45436,
+        "max_px": 6,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "standard",
+      "stage": "16",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "aes",
+          "-bios",
+          "unibios40",
+          "-cart",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 51664,
+          "skipped": 49,
+          "error_gt2": 113,
+          "max_px": 8,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1614,
+          "next_data": 959,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1042
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 184
+        },
+        "RASTER_PAIRED": {
+          "rows": 25832
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_16-details_1.bin": "14c227f36a4c4d9172e557172757116910733afc85a623035f5f81cf3003451b",
+        "decor_16-details_1.png": "8d6ef44071197eaf9de03f8002b63ec5a7b97cf1be518029cb9d3e0b138bff67",
+        "decor_16-details_1.txt": "80d5b23e526d8e1616f1e97e2b0d8d81389930ca09be491c8797ecbc5dcaee14",
+        "decor_16-details_2.bin": "636a9d249abbb343a612e173885fdaea975fcd55a50e3d393a936bd8953797e2",
+        "decor_16-details_2.png": "912be7da29b5ade15dcbf57c76f61222080b44db474f94be5a11a5f12c344d93",
+        "decor_16-details_2.txt": "84aa582625ff305608abff353df2303a89a6d9767b78e60629d12517b4425028",
+        "decor_16-details_3.bin": "e3e5b80c930cfbf7ff57e8ea7a47a8442cb5c3d0742b5f8b1c9a5eed0b92dfd1",
+        "decor_16-details_3.png": "18ea19608f2049138515e815373f910850d8dc0773f89c0e670d4e57c6f9c2ea",
+        "decor_16-details_3.txt": "f88dd1db1c28e4f1d913b8b3477996389dba6ab15dc495c91f05e2622258cc59"
+      },
+      "path": "arena_late_final_combined/aes_standard_16_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 29798,
+        "cage": 169
+      },
+      "floor_metrics": {
+        "samples": 51664,
+        "max_px": 8,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "turbo",
+      "stage": "17",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "neogeo",
+          "-bios",
+          "euro",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 35101,
+          "skipped": 146,
+          "error_gt2": 37,
+          "max_px": 8,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1103,
+          "next_data": 354,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0180",
+          "max_ack_to_write": 646
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 329
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_17-details_1.bin": "2e167520cee01bb15f31bee0d740b24067c0b725a9f15d9b913bc7e3856398c8",
+        "decor_17-details_1.png": "ad3c6a561ba77871758db0898b27c3c8e6f23a58a881c723cf9af775188a032c",
+        "decor_17-details_1.txt": "434928772e77e1a6624657b118c366e6150d1648c3301f3fdd8f64a6d764a4bc",
+        "decor_17-details_2.bin": "312f8fce5c7b871b842bda918b8a092adc2d4dd43ad883d7584790d46da0498a",
+        "decor_17-details_2.png": "8d580c385ffc1be605b11ba1056113e48bac69a79e4af3397b361547f8ee5516",
+        "decor_17-details_2.txt": "8d6798c374225a9a784c1c1b7a7426c307f09f48b5df5838bb539b9717fcd4ca",
+        "decor_17-details_3.bin": "eef92086591c02874d01cd75fbf67f6b0d3ee0642f87f3079ef48714e24fc286",
+        "decor_17-details_3.png": "e22d8a06ca95d561e63f516ad09f018ab092de8ec291c497a117489c446a2613",
+        "decor_17-details_3.txt": "bcc68b67770a38943f96a02ce5d9e3c4d8ee8016f7caac17a235f716bbf15741"
+      },
+      "path": "arena_late_final_combined/neogeo_turbo_17_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 92,
+        "raster_lines": 43820,
+        "cage": 187
+      },
+      "floor_metrics": {
+        "samples": 35101,
+        "max_px": 8,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "standard",
+      "stage": "17",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "neogeo",
+          "-bios",
+          "euro",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 35099,
+          "skipped": 66,
+          "error_gt2": 19,
+          "max_px": 8,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1060,
+          "next_data": 192,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0180",
+          "max_ack_to_write": 646
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 237
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_17-details_1.bin": "2e167520cee01bb15f31bee0d740b24067c0b725a9f15d9b913bc7e3856398c8",
+        "decor_17-details_1.png": "ad3c6a561ba77871758db0898b27c3c8e6f23a58a881c723cf9af775188a032c",
+        "decor_17-details_1.txt": "434928772e77e1a6624657b118c366e6150d1648c3301f3fdd8f64a6d764a4bc",
+        "decor_17-details_2.bin": "802d73a0d323cc216e390d292fbfd345cc54004f5591043ffe886f653401e41a",
+        "decor_17-details_2.png": "0584aa668311c8bc9e6aaf8b19f71163c95fc78a52279bb5876e0659630ae52b",
+        "decor_17-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_17-details_3.bin": "5000dd9f35c638c9a8e2686f71c5abce7c696847c24a063dcb5eeffd7d7b2176",
+        "decor_17-details_3.png": "a5464aaa3af934efc23a8de7f6facbe2049c2ef7a90a053ac6983f77e438873c",
+        "decor_17-details_3.txt": "bcc68b67770a38943f96a02ce5d9e3c4d8ee8016f7caac17a235f716bbf15741"
+      },
+      "path": "arena_late_final_combined/neogeo_standard_17_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 92,
+        "raster_lines": 44353,
+        "cage": 187
+      },
+      "floor_metrics": {
+        "samples": 35099,
+        "max_px": 8,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "turbo",
+      "stage": "17",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "aes",
+          "-bios",
+          "unibios40",
+          "-cart",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 36943,
+          "skipped": 79,
+          "error_gt2": 13,
+          "max_px": 7,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1037,
+          "next_data": 267,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0180",
+          "max_ack_to_write": 646
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 319
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_17-details_1.bin": "fca868d681804c53b6d654dc7e34635f2f9fda3acf7b8b82d18bab784a0d9837",
+        "decor_17-details_1.png": "bbff13381a6e9501b723afed4862c7cb6ba2a538ea44d5ea607b3a46b811bbf6",
+        "decor_17-details_1.txt": "80d5b23e526d8e1616f1e97e2b0d8d81389930ca09be491c8797ecbc5dcaee14",
+        "decor_17-details_2.bin": "7c254feff7ecaa470ef2ba6732ea2c6663bd31c7d192591e457807cf102bb243",
+        "decor_17-details_2.png": "28ee305832d6358f0a7bbf48ef1c818b81ef012b3104d65831f2579715174f30",
+        "decor_17-details_2.txt": "6e0624f1740d1a4dd5e77cd0e84ec6fe912c58938b881d90723fe3a0432e4783",
+        "decor_17-details_3.bin": "b7fa832df91c7391d6ffa4aa3d06b66d9789b4a4ccfcc115e4b7036d9e3fde37",
+        "decor_17-details_3.png": "6d531124c4ca76e5e7a5fbd54f2109b4604a7ad1777d884dc3fca4f9cabd8bf4",
+        "decor_17-details_3.txt": "ee0310b671fd74771cfc990547162b831c7b3246e4f2097ec5193b3121691756"
+      },
+      "path": "arena_late_final_combined/aes_turbo_17_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 92,
+        "raster_lines": 45797,
+        "cage": 186
+      },
+      "floor_metrics": {
+        "samples": 36943,
+        "max_px": 7,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "standard",
+      "stage": "17",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "aes",
+          "-bios",
+          "unibios40",
+          "-cart",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 36504,
+          "skipped": 76,
+          "error_gt2": 19,
+          "max_px": 6,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1046,
+          "next_data": 334,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0180",
+          "max_ack_to_write": 646
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 270
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_17-details_1.bin": "66219d790dba1ee24d1d17243f7b4d058c114323111e2b276d092a570f85ab7d",
+        "decor_17-details_1.png": "205fa485c9b6ebf67ce9baf1b025dfec74050007b1fcb7d3d599ffc13af82a5f",
+        "decor_17-details_1.txt": "80d5b23e526d8e1616f1e97e2b0d8d81389930ca09be491c8797ecbc5dcaee14",
+        "decor_17-details_2.bin": "66f1ac2d8f95e301076b0c24ba170ed23edeb2ce78ad8e7c96445ef258d88a00",
+        "decor_17-details_2.png": "117a2cdcfec0adc2227ab665a5794765ed3543eb84298871c437a0df0fea974c",
+        "decor_17-details_2.txt": "64e1d8a71a109bf75759ac5173e0041e118b62e01eb0e9e999820c55125a44cb",
+        "decor_17-details_3.bin": "d4c6b56d9aa8aadc6c20df0a634c3daaf888f2c7cd7013018bfae68094ed0384",
+        "decor_17-details_3.png": "62d6a4b5e2772e3a1268a6f3e54a8bc77acc47bc8c966f869560fcf646bf49f0",
+        "decor_17-details_3.txt": "bcc68b67770a38943f96a02ce5d9e3c4d8ee8016f7caac17a235f716bbf15741"
+      },
+      "path": "arena_late_final_combined/aes_standard_17_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 92,
+        "raster_lines": 45717,
+        "cage": 177
+      },
+      "floor_metrics": {
+        "samples": 36504,
+        "max_px": 6,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "turbo",
+      "stage": "18",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "neogeo",
+          "-bios",
+          "euro",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 37848,
+          "skipped": 87,
+          "error_gt2": 357,
+          "max_px": 8,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1493,
+          "next_data": 567,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 754
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 29
+        },
+        "RASTER_PAIRED": {
+          "rows": 18924
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "1268c19f79b2e41be3c3f5c257c2c8021f78c715aa2ff5df02331f1907107956",
+        "decor_18-details_1.png": "d5087220eec4b0969446614c7ffe804f8f66595fd862313b78f250714ce6e530",
+        "decor_18-details_1.txt": "a375c1c279920122a4aba57478c011a7f49bd771881acd01632616187b88f936",
+        "decor_18-details_2.bin": "138dd6d3150210e983dee87b6e51564a5747ab2f98437456df8e5750054d3bff",
+        "decor_18-details_2.png": "fbc64480da1658b7232c4f52061bdd036b0e79c24a1a6a6d28f357ecce37cd49",
+        "decor_18-details_2.txt": "977ff5111131424dad88467b0fed8ad2cd9d7489308a840883937f603a9addf4",
+        "decor_18-details_3.bin": "33650d51a01e9b3afecc5b80be0545d8580462dfa5d9c9f1b9b25bc5cae2f5ca",
+        "decor_18-details_3.png": "fa9b37cdb356366395ab62d69661c9a3d7af7e24e5ae467fbda9602aacd334c9",
+        "decor_18-details_3.txt": "480d65f486c041f9f65e4f8073a3a5679dda6af13c8484d6e426b2760ff973c2"
+      },
+      "path": "arena_late_final_combined/neogeo_turbo_18_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 23001,
+        "cage": 105
+      },
+      "floor_metrics": {
+        "samples": 37848,
+        "max_px": 8,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "standard",
+      "stage": "18",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "neogeo",
+          "-bios",
+          "euro",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 37666,
+          "skipped": 124,
+          "error_gt2": 150,
+          "max_px": 7,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1656,
+          "next_data": 712,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 754
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 29
+        },
+        "RASTER_PAIRED": {
+          "rows": 18833
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "1268c19f79b2e41be3c3f5c257c2c8021f78c715aa2ff5df02331f1907107956",
+        "decor_18-details_1.png": "d5087220eec4b0969446614c7ffe804f8f66595fd862313b78f250714ce6e530",
+        "decor_18-details_1.txt": "a375c1c279920122a4aba57478c011a7f49bd771881acd01632616187b88f936",
+        "decor_18-details_2.bin": "a63c03d4be2dca3237dc1af6c8fa8da02e7abd3398f75f70b9f4748db48d6b0a",
+        "decor_18-details_2.png": "e33cca80f5a73a5205cf3908a9e19ef03d0131d36a2ec0013336ea8380d35cf8",
+        "decor_18-details_2.txt": "0e6d62194efe706c30d5bde9d2c7edfd8cb6da44b194e8aa7526da80bfaae430",
+        "decor_18-details_3.bin": "9f29665ee0220557541378c976322960e110348f209d70bd50baf8236039255c",
+        "decor_18-details_3.png": "59ee1918dfe416236a908d7b84d3b0e3dd96b2657d8db1c9959178126046962b",
+        "decor_18-details_3.txt": "cf615dceb80d10de31e2eb191690bc366ff68f220bd6c5e8d8e79e49fab417ec"
+      },
+      "path": "arena_late_final_combined/neogeo_standard_18_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 22798,
+        "cage": 203
+      },
+      "floor_metrics": {
+        "samples": 37666,
+        "max_px": 7,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "turbo",
+      "stage": "18",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "aes",
+          "-bios",
+          "unibios40",
+          "-cart",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 37260,
+          "skipped": 58,
+          "error_gt2": 63,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1312,
+          "next_data": 428,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 840
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 57
+        },
+        "RASTER_PAIRED": {
+          "rows": 18630
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "6f2f329d6054282726d197662b1580bc4a5ac010d9398a370f41cec55a4b7a18",
+        "decor_18-details_1.png": "bb9cd0a0187360a9250ff2158af042e503660c4a0b26e589c2f0ace3cabc0435",
+        "decor_18-details_1.txt": "9aa6d832ee4ba556e9f1409f2bca1197e3acadb21d856a2c7914a491fff37583",
+        "decor_18-details_2.bin": "79be599119b564caeadb66d22fcc16a9c9728af5df123c81638a6475fba9488b",
+        "decor_18-details_2.png": "d6600ef1a8eb5cc02fec1890b1f90a4926be65da74c70fd907108282ac42ede4",
+        "decor_18-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_18-details_3.bin": "22fee147eec1f7bf115f1127901a96547cca693a5296514e4a866b9f6a3c28c3",
+        "decor_18-details_3.png": "7f42fa93fef848d5a50036edcffb38045752249d5705a7f1eb82c6ba78edc7a1",
+        "decor_18-details_3.txt": "5809726c1a5877ee6fbe8a1f91f2cb2d3d435461cf3493616fad630b819d2ae7"
+      },
+      "path": "arena_late_final_combined/aes_turbo_18_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 22999,
+        "cage": 161
+      },
+      "floor_metrics": {
+        "samples": 37260,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "standard",
+      "stage": "18",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "aes",
+          "-bios",
+          "unibios40",
+          "-cart",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 37814,
+          "skipped": 66,
+          "error_gt2": 107,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1254,
+          "next_data": 428,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 840
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 72
+        },
+        "RASTER_PAIRED": {
+          "rows": 18907
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "6ddf482454d3167ee208dc889700efe68bef5dfc2ed75e38966415663b702c37",
+        "decor_18-details_1.png": "f9bcd990db039198e42263ed324e02bb1c26c1ac66883727bb736b9759c33b2c",
+        "decor_18-details_1.txt": "9aa6d832ee4ba556e9f1409f2bca1197e3acadb21d856a2c7914a491fff37583",
+        "decor_18-details_2.bin": "3e86e49a8c29a620df80dfb3b684c15bf7bfed0456a4062c1d0d6cfcf9ac3904",
+        "decor_18-details_2.png": "feba56e3d2104b06ef997907658b7ec5641064d9b62ea36a9cecfe0c366fb423",
+        "decor_18-details_2.txt": "a89f3c7e37c8a08935dc24a51cc4a401559d15f3286d971a091265bc9410f85b",
+        "decor_18-details_3.bin": "b3c1932e181ac87b88e30949aed3a5c4fe63314f7eb1aee954ab2c2dbf89846f",
+        "decor_18-details_3.png": "3096c86d53ead173ca360dc5c858ba0688230c7ce7dc042010e195583976d29d",
+        "decor_18-details_3.txt": "9dd043b02fedba766da8dc26d65ee412c0d060b73cd423b5439aea4ae8e9ac60"
+      },
+      "path": "arena_late_final_combined/aes_standard_18_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 23313,
+        "cage": 246
+      },
+      "floor_metrics": {
+        "samples": 37814,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "turbo",
+      "stage": "19",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "neogeo",
+          "-bios",
+          "euro",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 36828,
+          "skipped": 12,
+          "error_gt2": 67,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1139,
+          "next_data": 146,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1042
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 3
+        },
+        "RASTER_PAIRED": {
+          "rows": 18414
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_19-details_1.bin": "1e0f61dee8bd9bd30998ffc52470f08a23d740016335b886edf8e9945455f488",
+        "decor_19-details_1.png": "d222d77f0d9f188938146cd50988f298e047a606aad3d3eb080e1fc01ff473d3",
+        "decor_19-details_1.txt": "434928772e77e1a6624657b118c366e6150d1648c3301f3fdd8f64a6d764a4bc",
+        "decor_19-details_2.bin": "09c652577f18d8aa139a273e926a2f210e44b8f6f26c9cfca1b8f95eef80daf1",
+        "decor_19-details_2.png": "ef0cae5f4565c6668bf87caf2c352fba96f3082da8dc44d4255b0996a83255d6",
+        "decor_19-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_19-details_3.bin": "0679ced790c9d2f3e4d62058fa589b5ecc168a3ede164c078f8c918069d999d7",
+        "decor_19-details_3.png": "d113aecdb5907389acebbaf845ad1fc14cf9dcc996019a2d43f88bfcde56d9de",
+        "decor_19-details_3.txt": "b3c7951ef4ef8356de193f1f5fa553fe89218709d34ebf39f8fa530ef9d84c8f"
+      },
+      "path": "arena_late_final_combined/neogeo_turbo_19_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 22974,
+        "cage": 188
+      },
+      "floor_metrics": {
+        "samples": 36828,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "standard",
+      "stage": "19",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "neogeo",
+          "-bios",
+          "euro",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 36668,
+          "skipped": 18,
+          "error_gt2": 59,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1152,
+          "next_data": 115,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 790
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 8
+        },
+        "RASTER_PAIRED": {
+          "rows": 18334
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_19-details_1.bin": "1e0f61dee8bd9bd30998ffc52470f08a23d740016335b886edf8e9945455f488",
+        "decor_19-details_1.png": "d222d77f0d9f188938146cd50988f298e047a606aad3d3eb080e1fc01ff473d3",
+        "decor_19-details_1.txt": "434928772e77e1a6624657b118c366e6150d1648c3301f3fdd8f64a6d764a4bc",
+        "decor_19-details_2.bin": "70f0567830396b3a4949d47978627c36c2ff367ea6675186e91cfc95991fc024",
+        "decor_19-details_2.png": "29142c58be86a59d36f466a5f8a591fdb79bd5f2414f02be662ea020e1d29215",
+        "decor_19-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_19-details_3.bin": "9ea15756f0448958e10452933a9a678a96018c96243d49e3732837d5e63206a3",
+        "decor_19-details_3.png": "9e3bbcccbb745ac5593a18da5cada5457b2171fd6d2c7c14abd1d8866293ccd2",
+        "decor_19-details_3.txt": "cfbe75ce60a51867c164f2d9b019d35182b6fbf64ec7efb5a9eba31240cc0a27"
+      },
+      "path": "arena_late_final_combined/neogeo_standard_19_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 22973,
+        "cage": 214
+      },
+      "floor_metrics": {
+        "samples": 36668,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "turbo",
+      "stage": "19",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "aes",
+          "-bios",
+          "unibios40",
+          "-cart",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 50808,
+          "skipped": 24,
+          "error_gt2": 131,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1256,
+          "next_data": 345,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1022
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 76
+        },
+        "RASTER_PAIRED": {
+          "rows": 25404
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_19-details_1.bin": "399d2a5be80630e7458658fc913753a4ce118d6cba30f3d98c582a933cef6d62",
+        "decor_19-details_1.png": "56553e84166b9fc95d696731ef7e3bb9d13d53c6cdfdd7b26ad3de6aaf59f4e0",
+        "decor_19-details_1.txt": "80d5b23e526d8e1616f1e97e2b0d8d81389930ca09be491c8797ecbc5dcaee14",
+        "decor_19-details_2.bin": "bb292ffa886a0c717f5475f57c6bf7ac62ea70605e70c70485064ee3d60f717f",
+        "decor_19-details_2.png": "926cd8bc8178d31a01dd1bae8cf85297836a6f1f2fbf77c8e1b012008f4e0ee9",
+        "decor_19-details_2.txt": "a9640f0aa75e6cddc3d24f44574f626f526cfc0c0c0b4b3530488740d85dd03e",
+        "decor_19-details_3.bin": "6589d6f85e28f0e0e951f02337d802fe1e14ede0da78daaba5d78e4d7130e922",
+        "decor_19-details_3.png": "18b8ac054387d5f530bb48a9a6caa9de0ee245534bb579146a806d9a54c3e97a",
+        "decor_19-details_3.txt": "29888e6d2f8ce1d9a4a0486495ed4778b6e8d467e85504fa436a0a84aaaad485"
+      },
+      "path": "arena_late_final_combined/aes_turbo_19_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 29947,
+        "cage": 148
+      },
+      "floor_metrics": {
+        "samples": 50808,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "standard",
+      "stage": "19",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "aes",
+          "-bios",
+          "unibios40",
+          "-cart",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 38038,
+          "skipped": 10,
+          "error_gt2": 29,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1108,
+          "next_data": 129,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 790
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 35
+        },
+        "RASTER_PAIRED": {
+          "rows": 19019
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_19-details_1.bin": "6e82d7845b1f0f40808960e9bc11daa98736bc54878da4179ba4644a75e67dc9",
+        "decor_19-details_1.png": "f8d36b34f81b0d72a8ed720f1e8228886ffbe0e41a3a20ff0a375da4792ed87e",
+        "decor_19-details_1.txt": "80d5b23e526d8e1616f1e97e2b0d8d81389930ca09be491c8797ecbc5dcaee14",
+        "decor_19-details_2.bin": "fe376422bce007a2f5ecb1ea225b807252eaaeab13ed70fe84edc480c22e4520",
+        "decor_19-details_2.png": "077849f2b3086b03657a1d89c7cffaef65bcbb62a4758543e1d917a6c12f2956",
+        "decor_19-details_2.txt": "71b48386189b3e96623899f6d4d41f130dfa8dbe48c2fddcdc5996b4ecab9b0b",
+        "decor_19-details_3.bin": "22abd1f4e6e798464045fc20dcc825bdd0a820fd5ce0a4571dbfb3231e3236f4",
+        "decor_19-details_3.png": "f21066d4b8af07b3f68cdb62b0d92a6d9058d5f5afad58c3eef78060f03b2fc3",
+        "decor_19-details_3.txt": "6607fb42e106875d343aef3f82114f022e79be8f56c05be6316046ab91a4f750"
+      },
+      "path": "arena_late_final_combined/aes_standard_19_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 23725,
+        "cage": 192
+      },
+      "floor_metrics": {
+        "samples": 38038,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "turbo",
+      "stage": "1a",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "neogeo",
+          "-bios",
+          "euro",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 37000,
+          "skipped": 22,
+          "error_gt2": 45,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1179,
+          "next_data": 138,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1022
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 5
+        },
+        "RASTER_PAIRED": {
+          "rows": 18500
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_1a-details_1.bin": "f469a175a94393dad9a448a9041c19bd1bf1c0a7be82dfd4ecbd6c7dd003772d",
+        "decor_1a-details_1.png": "63efc3bf26294c5911c6ef79d6fa21fd82f22d3551540ac91db4aeab76a37646",
+        "decor_1a-details_1.txt": "a375c1c279920122a4aba57478c011a7f49bd771881acd01632616187b88f936",
+        "decor_1a-details_2.bin": "0b619aa0c49181a59e1d8726e7ebb3590841fe6479a96af98ccb631868fe3fe6",
+        "decor_1a-details_2.png": "d9d30042f988763514ef002b90287561814e44717783dd819cfdfcb29346afc7",
+        "decor_1a-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_1a-details_3.bin": "1759bc3823ce7bb8b7314e855e6339912f7407df24024e41df896bfddaa6fe40",
+        "decor_1a-details_3.png": "c237cd9d35744644d374f0baabae1406a1b54265174bab78a547e490c12eddb6",
+        "decor_1a-details_3.txt": "bcc68b67770a38943f96a02ce5d9e3c4d8ee8016f7caac17a235f716bbf15741"
+      },
+      "path": "arena_late_final_pristine_pair_candidate_replay/neogeo_turbo_1a_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 23171,
+        "cage": 158
+      },
+      "floor_metrics": {
+        "samples": 37000,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "standard",
+      "stage": "1a",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "neogeo",
+          "-bios",
+          "euro",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 36738,
+          "skipped": 21,
+          "error_gt2": 34,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1174,
+          "next_data": 118,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1042
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 4
+        },
+        "RASTER_PAIRED": {
+          "rows": 18369
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_1a-details_1.bin": "f469a175a94393dad9a448a9041c19bd1bf1c0a7be82dfd4ecbd6c7dd003772d",
+        "decor_1a-details_1.png": "63efc3bf26294c5911c6ef79d6fa21fd82f22d3551540ac91db4aeab76a37646",
+        "decor_1a-details_1.txt": "a375c1c279920122a4aba57478c011a7f49bd771881acd01632616187b88f936",
+        "decor_1a-details_2.bin": "eff098f6e4ac9f574d57d93132272d77d8b4b8c9436b4114bf6d40c89c5ada7a",
+        "decor_1a-details_2.png": "3b354f89d92850567127956532257c8dac017a921d6b6ffb165163d7fb42166d",
+        "decor_1a-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_1a-details_3.bin": "f4218bea4dc24b90dc09c07acf91cb90166f0a1db64ffb8ab848ddba1f02aaa0",
+        "decor_1a-details_3.png": "a4e291cd86712697e275d425529f70cf46c0a328362ae92cfbd665f9e8df726f",
+        "decor_1a-details_3.txt": "3281a7d968718da71d7666db53d7264499068663af0dfbea96d2f9fb63bbf53c"
+      },
+      "path": "arena_late_final_combined/neogeo_standard_1a_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 23019,
+        "cage": 173
+      },
+      "floor_metrics": {
+        "samples": 36738,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "turbo",
+      "stage": "1a",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "aes",
+          "-bios",
+          "unibios40",
+          "-cart",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 44262,
+          "skipped": 31,
+          "error_gt2": 119,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1378,
+          "next_data": 612,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1036
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 127
+        },
+        "RASTER_PAIRED": {
+          "rows": 22131
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_1a-details_1.bin": "107d58fa5e330e7f3d76adfd5df68c0de9438db4fed09811a83842dc54aee198",
+        "decor_1a-details_1.png": "02e3af8732db62f664f23d5343e3a7044604c5932373f32760354c3ed4e4c030",
+        "decor_1a-details_1.txt": "9aa6d832ee4ba556e9f1409f2bca1197e3acadb21d856a2c7914a491fff37583",
+        "decor_1a-details_2.bin": "324e975e3c7aedc79070ac63d85610621e737fb65b9422cfc9d39d234ab0bf81",
+        "decor_1a-details_2.png": "16771b647abc44dbacd717df9f4a7db84858a075f25bc2a04b017f71086fed25",
+        "decor_1a-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_1a-details_3.bin": "90a419b37d5ef5394079e9828f4df449ac62792cf62b7f2c39fe0cfa2e012952",
+        "decor_1a-details_3.png": "a7d102eb18f084436d64f8fac7cb12119f8c16b5b42cfca8afb4461929bbcab5",
+        "decor_1a-details_3.txt": "c8c975c1b14cf05566a3ff9af4fd8fa83293230d1229f3c84a9c9da978585c59"
+      },
+      "path": "arena_late_final_combined/aes_turbo_1a_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 26453,
+        "cage": 165
+      },
+      "floor_metrics": {
+        "samples": 44262,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "standard",
+      "stage": "1a",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "aes",
+          "-bios",
+          "unibios40",
+          "-cart",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 38788,
+          "skipped": 16,
+          "error_gt2": 80,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1112,
+          "next_data": 149,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1022
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 60
+        },
+        "RASTER_PAIRED": {
+          "rows": 19394
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_1a-details_1.bin": "fe8d66e45f6b68e28543d63757e81f17875ed444256947e13d3c71e351e72ffb",
+        "decor_1a-details_1.png": "cf598cb9ad6fc8f44fd15b34a33e09f283c49e6e43ce872535c6f80a4896c15a",
+        "decor_1a-details_1.txt": "9aa6d832ee4ba556e9f1409f2bca1197e3acadb21d856a2c7914a491fff37583",
+        "decor_1a-details_2.bin": "cf79e89bd8695190bdf6fc257c23422acee8b105869fcd105e38b9a916dbb42e",
+        "decor_1a-details_2.png": "373aad38647ce5fe0a2436ac8a3091a1c5d0a8b8b60eb1c9ba845c251fa5e4a7",
+        "decor_1a-details_2.txt": "01162148d01cab8a7e5398798a0add72912f72c618e5f102a3ae59526b26116e",
+        "decor_1a-details_3.bin": "33ed2b3a15e353ebfc37a54c506a9f8a58413bbc98635d51505ca575a13bc137",
+        "decor_1a-details_3.png": "c4bdb1a97913d9e1892e7951de7498ed10b001d94420321e276712901102d107",
+        "decor_1a-details_3.txt": "827ad1c6198de4a38307644be8742403e9641aa5982a678ed8739754c13eaa12"
+      },
+      "path": "arena_late_final_combined/aes_standard_1a_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 24150,
+        "cage": 169
+      },
+      "floor_metrics": {
+        "samples": 38788,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "turbo",
+      "stage": "1b",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "neogeo",
+          "-bios",
+          "euro",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 36308,
+          "skipped": 34,
+          "error_gt2": 103,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1235,
+          "next_data": 225,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1022
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 13
+        },
+        "RASTER_PAIRED": {
+          "rows": 18154
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_1b-details_1.bin": "843980c6bcdb74b09b1441b71191b2452fd13355a8fbc1be6a9be60d0e3a9c77",
+        "decor_1b-details_1.png": "094d5a42bac50bcbb36924496f3ca028512ecf73bf09a0251a218126294ae921",
+        "decor_1b-details_1.txt": "434928772e77e1a6624657b118c366e6150d1648c3301f3fdd8f64a6d764a4bc",
+        "decor_1b-details_2.bin": "cb9800a94bfbab50ba735f33ddf32dba5ab18c12b1291eaad5d0a66e0475dd1f",
+        "decor_1b-details_2.png": "4260ebfcba00d35973d8d99288b28eae651bc764be42a617339c9ef159d566ff",
+        "decor_1b-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_1b-details_3.bin": "c1c4fae76df6e89f57232958376af5b303e3987cf36cb0b9f81cdb4946f8100b",
+        "decor_1b-details_3.png": "33db42435aa7043cdeed587cfc4d7a3444ccbcce98860307c2a446aeb97f93d7",
+        "decor_1b-details_3.txt": "bcc68b67770a38943f96a02ce5d9e3c4d8ee8016f7caac17a235f716bbf15741"
+      },
+      "path": "arena_late_final_combined/neogeo_turbo_1b_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 22653,
+        "cage": 188
+      },
+      "floor_metrics": {
+        "samples": 36308,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "standard",
+      "stage": "1b",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "neogeo",
+          "-bios",
+          "euro",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 36208,
+          "skipped": 3,
+          "error_gt2": 32,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1098,
+          "next_data": 61,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 790
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 4
+        },
+        "RASTER_PAIRED": {
+          "rows": 18104
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_1b-details_1.bin": "843980c6bcdb74b09b1441b71191b2452fd13355a8fbc1be6a9be60d0e3a9c77",
+        "decor_1b-details_1.png": "094d5a42bac50bcbb36924496f3ca028512ecf73bf09a0251a218126294ae921",
+        "decor_1b-details_1.txt": "434928772e77e1a6624657b118c366e6150d1648c3301f3fdd8f64a6d764a4bc",
+        "decor_1b-details_2.bin": "ab43a22f7242758a02ebd74d833e1a22bc437fc92d2353f3bee85639234c3f97",
+        "decor_1b-details_2.png": "3f2e394c4356028107552584d37c24ba42fbc6ce1ae3ae836d9f0c060c5b50f7",
+        "decor_1b-details_2.txt": "cc8c52796b6483dba6b136e606f566b9ba90dd3e900ad8ba2bd7da6660e9d024",
+        "decor_1b-details_3.bin": "f1e19b5768b79b17e6be1bf447e237d64d3de881166f3aef14bcd523a08e437d",
+        "decor_1b-details_3.png": "f61dfba36848a4d34093354bff2fa789618565dc05ed018c7b95801a3ac58fa0",
+        "decor_1b-details_3.txt": "3829549ba0622ab0ac2d28964bc5d0f8222899a5daf56c6b2b1c0389fd2dc5e8"
+      },
+      "path": "arena_late_final_combined/neogeo_standard_1b_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 22831,
+        "cage": 146
+      },
+      "floor_metrics": {
+        "samples": 36208,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "turbo",
+      "stage": "1b",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "aes",
+          "-bios",
+          "unibios40",
+          "-cart",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 51134,
+          "skipped": 44,
+          "error_gt2": 153,
+          "max_px": 6,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1391,
+          "next_data": 625,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1048
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 117
+        },
+        "RASTER_PAIRED": {
+          "rows": 25567
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_1b-details_1.bin": "5cb903aa915c37d2c0835887685c4379b4cacdda67cbe6faf6af9dbb8961a7a5",
+        "decor_1b-details_1.png": "4da80d262ee543faf347df8cf94719363eb9686b14432751b7849be0657029db",
+        "decor_1b-details_1.txt": "80d5b23e526d8e1616f1e97e2b0d8d81389930ca09be491c8797ecbc5dcaee14",
+        "decor_1b-details_2.bin": "f1a3f42cf9ced4129f7e2904fd38bf7ead7bc8a39443275aaeb4663f5a80f0f1",
+        "decor_1b-details_2.png": "2dcaea9ee8959528139b318cce49e4065c182fc707f6cd6f709a3cf145481907",
+        "decor_1b-details_2.txt": "bb76b9008650356a28f0d16b13f1c3fb2a52816e632c32eff36ecbc4b136975b",
+        "decor_1b-details_3.bin": "9f6b3681927d069e96a6862ff9e206f606b7a23304bf2281d2ed367c4ababd53",
+        "decor_1b-details_3.png": "63fcbe45d76838a6e6f9b370dfbf994b5243709dcf48eb53c2185c39ca23b7e7",
+        "decor_1b-details_3.txt": "f88dd1db1c28e4f1d913b8b3477996389dba6ab15dc495c91f05e2622258cc59"
+      },
+      "path": "arena_late_final_combined/aes_turbo_1b_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 29907,
+        "cage": 167
+      },
+      "floor_metrics": {
+        "samples": 51134,
+        "max_px": 6,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "standard",
+      "stage": "1b",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "aes",
+          "-bios",
+          "unibios40",
+          "-cart",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 51188,
+          "skipped": 41,
+          "error_gt2": 143,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1391,
+          "next_data": 549,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1022
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 96
+        },
+        "RASTER_PAIRED": {
+          "rows": 25594
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_1b-details_1.bin": "f53a6076edff57ba9b1aa7a20abf9315e378aa7b0e0cd199e459f669b24d8a2b",
+        "decor_1b-details_1.png": "9f7cbb6f69769d49190a0019825525d43cb37ee805b1e7e0745b505b4c431e18",
+        "decor_1b-details_1.txt": "80d5b23e526d8e1616f1e97e2b0d8d81389930ca09be491c8797ecbc5dcaee14",
+        "decor_1b-details_2.bin": "b53a92f72b7f6897931eaebd8893e005cc0be165a6590a2af3166a6d358c763b",
+        "decor_1b-details_2.png": "2dcaea9ee8959528139b318cce49e4065c182fc707f6cd6f709a3cf145481907",
+        "decor_1b-details_2.txt": "bb76b9008650356a28f0d16b13f1c3fb2a52816e632c32eff36ecbc4b136975b",
+        "decor_1b-details_3.bin": "a8c32b7554b681b877d660737578dbd4a8cd8a8d0ed647fb5d5f84f2f00a3959",
+        "decor_1b-details_3.png": "52852a332cf995ddf2a1624e49a7631dc6aa3c17f1003a7960af29303a083f79",
+        "decor_1b-details_3.txt": "f88dd1db1c28e4f1d913b8b3477996389dba6ab15dc495c91f05e2622258cc59"
+      },
+      "path": "arena_late_final_combined/aes_standard_1b_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 29930,
+        "cage": 171
+      },
+      "floor_metrics": {
+        "samples": 51188,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "turbo",
+      "stage": "1c",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "neogeo",
+          "-bios",
+          "euro",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 35028,
+          "skipped": 15,
+          "error_gt2": 0,
+          "max_px": 0,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1033,
+          "next_data": 69,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0180",
+          "max_ack_to_write": 586
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 209
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_1c-details_1.bin": "c03a231f4a3088571424eab05a2bfb79829b1a586aa842928130c15aac77919b",
+        "decor_1c-details_1.png": "13025e33cb40be64b7f9c24121cdf92745e19b21fda94ad969ce088338271c15",
+        "decor_1c-details_1.txt": "332035333782828c8f8be330c720670510059c121d29eedbf5ac2f65cbd629df",
+        "decor_1c-details_2.bin": "286556d6ecce401badc6bca46385ea5629491d1d381b86c991b9a1fb994c75de",
+        "decor_1c-details_2.png": "b1528e0345653004fe2a444b4433f35194e698241c2324a303b971229d3779b2",
+        "decor_1c-details_2.txt": "78d62f0fb2beed351861dba667b9a33920860e7006590f358f39cc807e1d7d2f",
+        "decor_1c-details_3.bin": "38e996a4605d3c64b1e37abbcead0c07a68a1067eaa5bc9c26fa623643242e17",
+        "decor_1c-details_3.png": "d3c422ce918f854cd3b2e861d81034491573168cc7040554c7e2c0fb8baa24ac",
+        "decor_1c-details_3.txt": "d7a4338559da1519d245efd343a8c8eddd05ecac9c75cb3f7642cf9a48379fcb"
+      },
+      "path": "arena_late_final_combined/neogeo_turbo_1c_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 44858,
+        "cage": 1020
+      },
+      "floor_metrics": {
+        "samples": 35028,
+        "max_px": 0,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "standard",
+      "stage": "1c",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "neogeo",
+          "-bios",
+          "euro",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 35221,
+          "skipped": 19,
+          "error_gt2": 0,
+          "max_px": 0,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1038,
+          "next_data": 87,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0180",
+          "max_ack_to_write": 586
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 198
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_1c-details_1.bin": "c03a231f4a3088571424eab05a2bfb79829b1a586aa842928130c15aac77919b",
+        "decor_1c-details_1.png": "13025e33cb40be64b7f9c24121cdf92745e19b21fda94ad969ce088338271c15",
+        "decor_1c-details_1.txt": "332035333782828c8f8be330c720670510059c121d29eedbf5ac2f65cbd629df",
+        "decor_1c-details_2.bin": "d80133825f56eac4c38d0062b07179848d89ec862a4d16b3d836b31649f9c584",
+        "decor_1c-details_2.png": "31bf9bd730d16dae97d2912a5f9d4feff24aede5803071321c2291927a28a507",
+        "decor_1c-details_2.txt": "78d62f0fb2beed351861dba667b9a33920860e7006590f358f39cc807e1d7d2f",
+        "decor_1c-details_3.bin": "b1c1a33c30e915c014a2efb28d2197a0bc0f70d2fc10aa21cc75dfc12fa52410",
+        "decor_1c-details_3.png": "64f13ee9acff4e1bf2511a039487187bdcf539a18e1435b206faa6623797082d",
+        "decor_1c-details_3.txt": "20cfc1a9fcc2a89af2700fbca93661d424b13e0a9346adca33b07e7dc084113a"
+      },
+      "path": "arena_late_final_combined/neogeo_standard_1c_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 45030,
+        "cage": 1020
+      },
+      "floor_metrics": {
+        "samples": 35221,
+        "max_px": 0,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "turbo",
+      "stage": "1c",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "aes",
+          "-bios",
+          "unibios40",
+          "-cart",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 36447,
+          "skipped": 12,
+          "error_gt2": 0,
+          "max_px": 0,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 5,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1019,
+          "next_data": 43,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0180",
+          "max_ack_to_write": 646
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 205
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_1c-details_1.bin": "2a41b5307a99c962f765a5f556077f4892cbe05c21a6f5323e74be093377e954",
+        "decor_1c-details_1.png": "917230e8275c6b13aee32162300fdb2ad21715169379912fb1157fe1234d5cbb",
+        "decor_1c-details_1.txt": "4d7bf3217e662247650e5d8efca117c879dce7f8a1bab9f246135320b9a6b5d0",
+        "decor_1c-details_2.bin": "73003ed41989adc2fc074ab86ecba47ba635b0bad2f6a0bb1d3927f8d5298741",
+        "decor_1c-details_2.png": "9ee77c474dd62d1f64167251f4fa4fa2ed7e315a8aee899b42a70653fd7c0718",
+        "decor_1c-details_2.txt": "05dd9eb6b4229ad9a57979f6d464d6bafc7c17e34db62ddf5ed7b955b0e30a8e",
+        "decor_1c-details_3.bin": "170b711a670c299e3e0aa4c7c4ae95905b952b79ba651479ebadba0d1fc49ad2",
+        "decor_1c-details_3.png": "8bdf829906e2c21b7d5a626b97683f4e6c4c4b3e7983325276af2353530dd511",
+        "decor_1c-details_3.txt": "59732b85059f74cd437db055fa578e257a9561b10619970ecfb02d182f786457"
+      },
+      "path": "arena_late_final_combined/aes_turbo_1c_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 46219,
+        "cage": 1018
+      },
+      "floor_metrics": {
+        "samples": 36447,
+        "max_px": 0,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "standard",
+      "stage": "1c",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "aes",
+          "-bios",
+          "unibios40",
+          "-cart",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 38126,
+          "skipped": 27,
+          "error_gt2": 0,
+          "max_px": 0,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1028,
+          "next_data": 74,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0180",
+          "max_ack_to_write": 646
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 266
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_1c-details_1.bin": "33061ee87046ecad8f40918f1fdc3b1da1ba76a4860750b6a2e12a3aa6c082a1",
+        "decor_1c-details_1.png": "3750ec7149384547a4782c5fcb088f5a22f479b6bc381ea8409e0c9653ffc2d1",
+        "decor_1c-details_1.txt": "4d7bf3217e662247650e5d8efca117c879dce7f8a1bab9f246135320b9a6b5d0",
+        "decor_1c-details_2.bin": "43b9cded5a3e3604d0bf9e91f0bb815a9868efb02d88fd147695da0201e97811",
+        "decor_1c-details_2.png": "6c54d1ed6460a2bf30f62a6c955b4e9558a198d871f5f0b05026bf64a1dcd2c8",
+        "decor_1c-details_2.txt": "05dd9eb6b4229ad9a57979f6d464d6bafc7c17e34db62ddf5ed7b955b0e30a8e",
+        "decor_1c-details_3.bin": "f9840f103b966d6ed8223c721c3ab42b7601b3e0ffd1a1bf0fd0964fffbda400",
+        "decor_1c-details_3.png": "7eb50b9b3fd9fb25699dfd071da1d4c4dcb100c36b47435ec7ed06bbbe8c4e3d",
+        "decor_1c-details_3.txt": "50a34ab29507cbe17ce21881f1f54ee40d93710ab1d223cdd8077f16b857eaf6"
+      },
+      "path": "arena_late_final_combined/aes_standard_1c_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 47823,
+        "cage": 1016
+      },
+      "floor_metrics": {
+        "samples": 38126,
+        "max_px": 0,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "turbo",
+      "stage": "18",
+      "start": 2280,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "neogeo",
+          "-bios",
+          "euro",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 37402,
+          "skipped": 83,
+          "error_gt2": 234,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1420,
+          "next_data": 462,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 754
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 23
+        },
+        "RASTER_PAIRED": {
+          "rows": 18701
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "d664c025607b1dd07315578841432f11c253e643cc244d47312efade5164dad4",
+        "decor_18-details_1.png": "9c74e3a4f65175212bd936f2fcffb8da320b8bc43b43e6a2071418cfe48dc6c6",
+        "decor_18-details_1.txt": "a375c1c279920122a4aba57478c011a7f49bd771881acd01632616187b88f936",
+        "decor_18-details_2.bin": "31f74c03c75fbb554781fb87bee3e365b2bb21ce194cea7c4a445b2b4ad626b4",
+        "decor_18-details_2.png": "3776bd101f14d7ca3bcad73bbbc9ec8c0cb4e4c480b1026f32e1daed25fbd1ec",
+        "decor_18-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_18-details_3.bin": "edbe2ca7c231d350231b1c6df5282e55e5a13bc167a3650c6b16e4f960cd1837",
+        "decor_18-details_3.png": "38880e153e0fa43f5bb6f17d19376a01145e73058c8fe476a014b308018b50b7",
+        "decor_18-details_3.txt": "bcc68b67770a38943f96a02ce5d9e3c4d8ee8016f7caac17a235f716bbf15741"
+      },
+      "path": "arena_late_final_combined/neogeo_turbo_18_2280",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 22971,
+        "cage": 172
+      },
+      "floor_metrics": {
+        "samples": 37402,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "standard",
+      "stage": "18",
+      "start": 2280,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "neogeo",
+          "-bios",
+          "euro",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 37052,
+          "skipped": 82,
+          "error_gt2": 239,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1378,
+          "next_data": 379,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 754
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 29
+        },
+        "RASTER_PAIRED": {
+          "rows": 18526
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "d664c025607b1dd07315578841432f11c253e643cc244d47312efade5164dad4",
+        "decor_18-details_1.png": "9c74e3a4f65175212bd936f2fcffb8da320b8bc43b43e6a2071418cfe48dc6c6",
+        "decor_18-details_1.txt": "a375c1c279920122a4aba57478c011a7f49bd771881acd01632616187b88f936",
+        "decor_18-details_2.bin": "184359643eccec99951419d44bb0e159709bb0938b0723a20c9b8cad7ec6fcdf",
+        "decor_18-details_2.png": "140fecf4d795407bab20f1c0e5b7192f2e25bbbc83763e13ea3e9a9b79922b7b",
+        "decor_18-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_18-details_3.bin": "7be4f0ee637852664fbb74d26e71174ff4f9dd29864539d79c6977586747c468",
+        "decor_18-details_3.png": "8973557c42b18f64afb0969e7007eff300550f2ddf52eb989241e586bfa514a3",
+        "decor_18-details_3.txt": "bcc68b67770a38943f96a02ce5d9e3c4d8ee8016f7caac17a235f716bbf15741"
+      },
+      "path": "arena_late_final_combined/neogeo_standard_18_2280",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 22874,
+        "cage": 181
+      },
+      "floor_metrics": {
+        "samples": 37052,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "turbo",
+      "stage": "18",
+      "start": 2280,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "aes",
+          "-bios",
+          "unibios40",
+          "-cart",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 39174,
+          "skipped": 102,
+          "error_gt2": 246,
+          "max_px": 6,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1633,
+          "next_data": 1264,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 840
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 200
+        },
+        "RASTER_PAIRED": {
+          "rows": 19587
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "47a4f41c01b7dcad44b09cf2ab02967ab48b7cac5e78974c226e1b865d2fe46f",
+        "decor_18-details_1.png": "c42060bf8cbce4f1f546ee850920982f3cc496182b1e6c89ff462093f88bd338",
+        "decor_18-details_1.txt": "2a5367c97cfbe4cf46255a7216333b89d791b83c6af181b19dc0875091c37747",
+        "decor_18-details_2.bin": "64abd514ea513b08687728c7179916b1cc13865bba70ccd0d95ad077ae3ee7ee",
+        "decor_18-details_2.png": "a163d4628d9a573b6406bd83e5f867a9089fd3b0e97896f7f00cb43f832971dc",
+        "decor_18-details_2.txt": "01162148d01cab8a7e5398798a0add72912f72c618e5f102a3ae59526b26116e",
+        "decor_18-details_3.bin": "2e5ec7c988384393b05ac6d2d26e1e4504782a2b49ffa04d71eed5cef2f55ba9",
+        "decor_18-details_3.png": "37585ba44297d8ea9d4a58b6aef4f77f0217a0e0481b368eab90802c28677a8c",
+        "decor_18-details_3.txt": "bcc68b67770a38943f96a02ce5d9e3c4d8ee8016f7caac17a235f716bbf15741"
+      },
+      "path": "arena_late_final_combined/aes_turbo_18_2280",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 22926,
+        "cage": 169
+      },
+      "floor_metrics": {
+        "samples": 39174,
+        "max_px": 6,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "standard",
+      "stage": "18",
+      "start": 2280,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "aes",
+          "-bios",
+          "unibios40",
+          "-cart",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 37196,
+          "skipped": 68,
+          "error_gt2": 67,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1301,
+          "next_data": 492,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 754
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 92
+        },
+        "RASTER_PAIRED": {
+          "rows": 18598
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "9f0f5b301060a8d9f29b1bbab708fb3d3507476d982022506a49532f5d93f1d9",
+        "decor_18-details_1.png": "2af9d9addf4f7c42dd51b86c8a2805bf714656d1c8177311355d6f04f480a956",
+        "decor_18-details_1.txt": "2a5367c97cfbe4cf46255a7216333b89d791b83c6af181b19dc0875091c37747",
+        "decor_18-details_2.bin": "713fd02fc320efba38603561d87541953dab66cae4c59e872cad9e900b173e65",
+        "decor_18-details_2.png": "df010b0cf33bc455da8c29f3bbf3a4376810b02d1a24a24bfb3dbd140c57a037",
+        "decor_18-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_18-details_3.bin": "665eae7c594544b05b5009259f14d2a28fcd409364f8b3bde519960215e10285",
+        "decor_18-details_3.png": "43c363816a7e01ff2f5246eb2f0db58705ddad2b4649e5570ed6fba1c80f0952",
+        "decor_18-details_3.txt": "7921aa51fd2936d08251dea2536b21bba0ca3ed6456003dcf7d6e58a56f44cc6"
+      },
+      "path": "arena_late_final_combined/aes_standard_18_2280",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 22871,
+        "cage": 217
+      },
+      "floor_metrics": {
+        "samples": 37196,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "turbo",
+      "stage": "18",
+      "start": 2360,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "neogeo",
+          "-bios",
+          "euro",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 38028,
+          "skipped": 169,
+          "error_gt2": 873,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1898,
+          "next_data": 1061,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 754
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 63
+        },
+        "RASTER_PAIRED": {
+          "rows": 19014
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "515c74b1f7a6faeebf58d7a514650735c42caf860598d428befb53715c3980b0",
+        "decor_18-details_1.png": "9f696bf38e13d8cce16ca3076307c16a2a5a725134c5ff42cff3e661ff154e98",
+        "decor_18-details_1.txt": "80d5b23e526d8e1616f1e97e2b0d8d81389930ca09be491c8797ecbc5dcaee14",
+        "decor_18-details_2.bin": "686e309d332681dcb7702413eb3f5f5927c03d65db193a5e6ce1c4dd3c3da153",
+        "decor_18-details_2.png": "1e4e57e8d50bf70fdfbd2b9d858348417f8f6be4e80c8fc9f81a2097545bd8b0",
+        "decor_18-details_2.txt": "c792080c8fed7761583e60d41adb76cc17ebf5c52490909544325e0786e04ef6",
+        "decor_18-details_3.bin": "c4184971d6892e56f93e9953092ebaac4961c3b3e4a32f2ee28dbd864f8f126b",
+        "decor_18-details_3.png": "99934b0de05b0f5f1cea12f4efe17d7c8ef1e66fef0d0deb6158b8c31fc17a65",
+        "decor_18-details_3.txt": "bcc68b67770a38943f96a02ce5d9e3c4d8ee8016f7caac17a235f716bbf15741"
+      },
+      "path": "arena_late_final_combined/neogeo_turbo_18_2360",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 22426,
+        "cage": 228
+      },
+      "floor_metrics": {
+        "samples": 38028,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "standard",
+      "stage": "18",
+      "start": 2360,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "neogeo",
+          "-bios",
+          "euro",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 38472,
+          "skipped": 102,
+          "error_gt2": 188,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1569,
+          "next_data": 668,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 754
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 27
+        },
+        "RASTER_PAIRED": {
+          "rows": 19236
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "16f56238661f2fdbb1d9c93611847ae9e44dfa0a0933586816973a57b6e125a8",
+        "decor_18-details_1.png": "dce8b658ad6967f0590942c5e62c0679c0e1da8bc337607cca3fde3f0e7f2a30",
+        "decor_18-details_1.txt": "80d5b23e526d8e1616f1e97e2b0d8d81389930ca09be491c8797ecbc5dcaee14",
+        "decor_18-details_2.bin": "096f52a19a31d05d33e4c9f33f590a5447a22a4a547c9aae0500468e7b4bdcd0",
+        "decor_18-details_2.png": "0c78ae6ea1acf9b7100d91f09aec5d99ada3c80138aacfeb0226fe4ab842e835",
+        "decor_18-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_18-details_3.bin": "9e152dfcc932895d487fef0dd0262e830fe166b27a8337e6f0c0f404a2505a24",
+        "decor_18-details_3.png": "e8919201d13a96142367681ef03d692da1f7d16149764aae71567d0d6075a43c",
+        "decor_18-details_3.txt": "bcc68b67770a38943f96a02ce5d9e3c4d8ee8016f7caac17a235f716bbf15741"
+      },
+      "path": "arena_late_final_combined/neogeo_standard_18_2360",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 23156,
+        "cage": 183
+      },
+      "floor_metrics": {
+        "samples": 38472,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "turbo",
+      "stage": "18",
+      "start": 2360,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "aes",
+          "-bios",
+          "unibios40",
+          "-cart",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 38134,
+          "skipped": 53,
+          "error_gt2": 160,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1170,
+          "next_data": 339,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 754
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 60
+        },
+        "RASTER_PAIRED": {
+          "rows": 19067
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "4dc01f2c775ca8dd6bf1e0832df3defe06e7ff1b51658352460565f2126bcbbc",
+        "decor_18-details_1.png": "1f0f5519279ea3ec7633d688681cf0ff8e7a36373d9b6f118e9aac949dbe848a",
+        "decor_18-details_1.txt": "28b4632599e240cc64b51c8048042b3a8d62c6700e220c0bde6cefa56996f358",
+        "decor_18-details_2.bin": "1d66c0f441ffe6ba11aa672a4cd6e8ca6d486049d04fc1fef4fc6ed37d78dc5f",
+        "decor_18-details_2.png": "6dbd075605cffeb8fd710635202f5f4814d07c1020d50d540699d14ddf2d2175",
+        "decor_18-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_18-details_3.bin": "dc336089f28a9bd2436c38b822d53552b6c56d7d04b8e3aee6ddda1629bc20ac",
+        "decor_18-details_3.png": "e5cfa509139ede2101b74fbc7c6e7d08d19aa5226c79851b598c80614e221f71",
+        "decor_18-details_3.txt": "36db4405cecc780cb7855d150e9fbd05bab668d5dccd6a130c29cd9bec850ae9"
+      },
+      "path": "arena_late_final_combined/aes_turbo_18_2360",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 23572,
+        "cage": 121
+      },
+      "floor_metrics": {
+        "samples": 38134,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "standard",
+      "stage": "18",
+      "start": 2340,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "aes",
+          "-bios",
+          "unibios40",
+          "-cart",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 37362,
+          "skipped": 72,
+          "error_gt2": 119,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1376,
+          "next_data": 597,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 754
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 127
+        },
+        "RASTER_PAIRED": {
+          "rows": 18681
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "09fd01524f09e00a61eff559e1a83ceaae8d2ffc7c2acc5e5f2368ae01003f13",
+        "decor_18-details_1.png": "b6bb3f9e8559f88169838ff3c69dfb06538fc54ca56f4b3888f7f11cdbefce1d",
+        "decor_18-details_1.txt": "28b4632599e240cc64b51c8048042b3a8d62c6700e220c0bde6cefa56996f358",
+        "decor_18-details_2.bin": "0054f20885591b819a6d42d9b9bdd9b47bced8995cc8a26be4fac1084545f61a",
+        "decor_18-details_2.png": "575bed9259f2644cc0086724b6e5bf7e03d025df7dce89bfe1e5ebb9bac4c6b1",
+        "decor_18-details_2.txt": "47675edc5cfdd5bb4341d3c2de251cd2a60da09d623ec26910d28c30eecdbbf3",
+        "decor_18-details_3.bin": "3516bc5a6b5978e1129a39950f5366bc4b7a806304ba9d14e25f45b223a5735b",
+        "decor_18-details_3.png": "e45a0e35dc2803c4cd2b51f5b82e2657af99b8dee2bf0e23a5164727eb7086ed",
+        "decor_18-details_3.txt": "bcc68b67770a38943f96a02ce5d9e3c4d8ee8016f7caac17a235f716bbf15741"
+      },
+      "path": "arena_late_final_combined/aes_standard_18_2340",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 22786,
+        "cage": 242
+      },
+      "floor_metrics": {
+        "samples": 37362,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "standard",
+      "stage": "18",
+      "start": 2350,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "bin/mame",
+          "aes",
+          "-bios",
+          "unibios40",
+          "-cart",
+          "whpdm",
+          "-hashpath",
+          "residual_merge_v5cv3",
+          "-rompath",
+          "residual_merge_v5cv3;rom-inputs",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "repo/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 40564,
+          "skipped": 81,
+          "error_gt2": 476,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1547,
+          "next_data": 858,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 754
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 93
+        },
+        "RASTER_PAIRED": {
+          "rows": 20282
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "5fc48b8bf0f8b8a6aca2f1ba4d291aaac1aa37f33fee1ec64a86f00f589f030b",
+        "decor_18-details_1.png": "723b8207e1a24144e0a154501ea931665ae54fb243ef067398ae33427546c449",
+        "decor_18-details_1.txt": "28b4632599e240cc64b51c8048042b3a8d62c6700e220c0bde6cefa56996f358",
+        "decor_18-details_2.bin": "ac5098bd1bc015006c27be1b79a9ff4da94bb8f5e370567d54ea95c17ba4b0b9",
+        "decor_18-details_2.png": "f9d3bf1136ea1cfbd2a0e8aea60168a3b879459fa47c1e021fe6f45233d7a8a1",
+        "decor_18-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_18-details_3.bin": "d546bd22a672920a5776818304cc5e1e26b01df2db6b085176ab55fa1c84a6f9",
+        "decor_18-details_3.png": "7d4789b6cb218f272780422f283d9951d0d8f3932f4fe421b1943a74c661af42",
+        "decor_18-details_3.txt": "434eb9d0a6ed5d5a11a47feb73aa08b05defadf70e2f25963dd67d5fb9179d6f"
+      },
+      "path": "arena_late_final_combined/aes_standard_18_2350",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 24015,
+        "cage": 88
+      },
+      "floor_metrics": {
+        "samples": 40564,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true
+    }
+  ]
+}

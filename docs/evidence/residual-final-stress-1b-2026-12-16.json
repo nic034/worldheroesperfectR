@@ -1,0 +1,175 @@
+{
+  "reference": {
+    "log_sha256": "792d990706944901677913631699883fcdd81b6ba2dcb7d1115d87f3def71d46",
+    "trace_sha256": "424fc7748eaf58df24a36eebcd3e2f8842de9e94e62bef070fa0c517b5743c12",
+    "captures": {
+      "decor_1b-details_1.bin": "d2131f2e20b37ba13ff7002fec0a6397ca4688b3e25a7a022fec308a8ef0ea3e",
+      "decor_1b-details_1.png": "d4df2080e98cb34f5404faf95c0559a4e2f900c5c7840e79353186c17494b12c",
+      "decor_1b-details_1.txt": "9c5292c87b7760246db6a6570267861d295ff8511823e34824d18e12d7114677",
+      "decor_1b-details_2.bin": "13a6973623ef31dbf028ad0d42b2ce1c7d9d19c843f002d66889d0d4573bddad",
+      "decor_1b-details_2.png": "dd10470e6e63594faf2b828efeb53179eff0b96c14a9784df6c8a5611a0f56ec",
+      "decor_1b-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+      "decor_1b-details_3.bin": "0909ec4ba0ce7a46db87b3e9e3c578b1b28e815b2c136ae8606e3d8e1c4560a6",
+      "decor_1b-details_3.png": "3e12c55cb38b76d98671bfe7bedfdf57060f557284a12d1780564088b32d29aa",
+      "decor_1b-details_3.txt": "c8c975c1b14cf05566a3ff9af4fd8fa83293230d1229f3c84a9c9da978585c59"
+    },
+    "decor_metrics": {
+      "active": 1021,
+      "speed_frames": 1021,
+      "foreground": 0,
+      "traps": 0,
+      "offscreen": 0,
+      "pool": 94,
+      "raster_lines": 26254,
+      "cage": 157
+    },
+    "floor_metrics": {
+      "samples": 43674,
+      "max_px": 9,
+      "bad_frames_gt8": 1,
+      "outside_table_writes": 0,
+      "measured_frames": 1021,
+      "status": "FAIL"
+    },
+    "markers": {
+      "RASTER": {
+        "samples": 43674,
+        "skipped": 35,
+        "error_gt2": 135,
+        "max_px": 9,
+        "bad_frames_gt8": 1,
+        "a6_ne_108000": 0,
+        "outside_table": 0,
+        "outside_table_writes": 0
+      },
+      "RASTER_VRAM": {
+        "next_address": 1353,
+        "next_data": 497,
+        "bad_resumes": 0
+      },
+      "RASTER_TIMING": {
+        "timer_reload": "0301",
+        "max_ack_to_write": 1022
+      },
+      "RASTER_COVERAGE": {
+        "measured_frames": 1021,
+        "unmeasured_samples": 124
+      },
+      "RASTER_PAIRED": {
+        "rows": 21837
+      },
+      "RASTER_PALETTE": {
+        "reserved_attr_writes": 0
+      }
+    },
+    "trace_rows": 21837,
+    "observed_writes": 21802,
+    "verdict_error": "\u00e9chec des assertions raster"
+  },
+  "candidate": {
+    "system": "aes",
+    "bios": "unibios40",
+    "speed": "turbo",
+    "stage": "1b",
+    "start": 2360,
+    "status": "PASS",
+    "error": null,
+    "execution": {
+      "command": [
+        "bin/mame",
+        "aes",
+        "-bios",
+        "unibios40",
+        "-cart",
+        "whpdm",
+        "-hashpath",
+        "residual_merge_v5cv3",
+        "-rompath",
+        "residual_merge_v5cv3;rom-inputs",
+        "-noreadconfig",
+        "-noautosave",
+        "-skip_gameinfo",
+        "-video",
+        "none",
+        "-sound",
+        "none",
+        "-nothrottle",
+        "-seconds_to_run",
+        "75",
+        "-autoboot_script",
+        "repo/tools/mame/drive.lua"
+      ],
+      "returncode": 0,
+      "error": null
+    },
+    "markers": {
+      "RASTER": {
+        "samples": 43674,
+        "skipped": 37,
+        "error_gt2": 136,
+        "max_px": 6,
+        "bad_frames_gt8": 0,
+        "a6_ne_108000": 0,
+        "outside_table": 0,
+        "outside_table_writes": 0
+      },
+      "RASTER_VRAM": {
+        "next_address": 1353,
+        "next_data": 495,
+        "bad_resumes": 0
+      },
+      "RASTER_TIMING": {
+        "timer_reload": "0301",
+        "max_ack_to_write": 1022
+      },
+      "RASTER_COVERAGE": {
+        "measured_frames": 1021,
+        "unmeasured_samples": 124
+      },
+      "RASTER_PAIRED": {
+        "rows": 21837
+      },
+      "RASTER_PALETTE": {
+        "reserved_attr_writes": 0
+      }
+    },
+    "captures": {
+      "decor_1b-details_1.bin": "d2131f2e20b37ba13ff7002fec0a6397ca4688b3e25a7a022fec308a8ef0ea3e",
+      "decor_1b-details_1.png": "d4df2080e98cb34f5404faf95c0559a4e2f900c5c7840e79353186c17494b12c",
+      "decor_1b-details_1.txt": "9c5292c87b7760246db6a6570267861d295ff8511823e34824d18e12d7114677",
+      "decor_1b-details_2.bin": "13a6973623ef31dbf028ad0d42b2ce1c7d9d19c843f002d66889d0d4573bddad",
+      "decor_1b-details_2.png": "dd10470e6e63594faf2b828efeb53179eff0b96c14a9784df6c8a5611a0f56ec",
+      "decor_1b-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+      "decor_1b-details_3.bin": "0909ec4ba0ce7a46db87b3e9e3c578b1b28e815b2c136ae8606e3d8e1c4560a6",
+      "decor_1b-details_3.png": "3e12c55cb38b76d98671bfe7bedfdf57060f557284a12d1780564088b32d29aa",
+      "decor_1b-details_3.txt": "c8c975c1b14cf05566a3ff9af4fd8fa83293230d1229f3c84a9c9da978585c59"
+    },
+    "path": "aes_turbo_1b_2360",
+    "parse_errors": [],
+    "decor_metrics": {
+      "active": 1021,
+      "speed_frames": 1021,
+      "foreground": 0,
+      "traps": 0,
+      "offscreen": 0,
+      "pool": 94,
+      "raster_lines": 26253,
+      "cage": 157
+    },
+    "floor_metrics": {
+      "samples": 43674,
+      "max_px": 6,
+      "bad_frames_gt8": 0,
+      "outside_table_writes": 0,
+      "measured_frames": 1021,
+      "status": "PASS"
+    },
+    "decor_status": "PASS",
+    "raster_status": "PASS",
+    "reset": 0,
+    "integrity_errors": [],
+    "complete": true,
+    "seconds": 38.776
+  },
+  "captures_exact": true
+}

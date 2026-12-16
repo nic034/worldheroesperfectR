@@ -1,0 +1,43 @@
+{
+  "paths": [
+    "arena_be1_frozen",
+    "stage17_fix/candidate_v5c",
+    "stage1b_fix/candidate_v3",
+    "residual_merge_v5cv3"
+  ],
+  "p2_slices": [
+    {
+      "physical_slice": 0,
+      "matches": "arena_be1_frozen",
+      "sha256": "e6d3e201169ded21a7a2b0b1447d4e643aa6322c78c5e0e0062029f72c412e8a"
+    },
+    {
+      "physical_slice": 1,
+      "matches": "arena_be1_frozen",
+      "sha256": "972260efd823840a1a97781f67fbefa7da1cf2aa95a29a526fc985aa83887978"
+    },
+    {
+      "physical_slice": 2,
+      "matches": "arena_be1_frozen",
+      "sha256": "e7e54fea5f3c27f3dcd4d0a7e7cc13d1d32cbe05361ca2d4527aefed1bc7cab2"
+    },
+    {
+      "physical_slice": 3,
+      "matches": "stage17_fix/candidate_v5c",
+      "sha256": "2db5f4439cf3ffdc6696b9432c9db9e12b44fc145df095071453a177bb81ead9"
+    },
+    {
+      "physical_slice": 4,
+      "matches": "stage1b_fix/candidate_v3",
+      "sha256": "36315ace6f2b8fac9d393617ec0b07813a751eda9549a99982145c024d75d67a"
+    },
+    {
+      "physical_slice": 5,
+      "matches": "arena_be1_frozen",
+      "sha256": "3f743c14b311a5c203dc231df8c08bcc0e394d7fa12cfb9d8326f9b7456a714c"
+    }
+  ],
+  "all_other_23_chips_exact": true,
+  "p2_delta_bytes": 212,
+  "D7_both_slots_exact": true
+}

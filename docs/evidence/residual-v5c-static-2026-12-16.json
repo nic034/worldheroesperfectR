@@ -1,0 +1,557 @@
+{
+  "reference_commit": "61a2ba22a10cd038b4cd413014a193c238619c4a",
+  "baseline_zip_sha256": "2108f05c2558380741eb510b8d96c146b64bae104e96b4ef1a68c5e9b90f983e",
+  "stage17_v5c_zip_sha256": "fd4afe5a437c9c5670f1ca6b381244aece5ce831021b192e9b37607b2711f58b",
+  "selector5_v3_zip_sha256": "e4a3b078267b98672dde3d18bcd0f5b525af0d55965c897c25dba12c83245abb",
+  "final_zip_sha256": "d9dd013cadde7fcb2fae008fd107b4f84aba95ff8121285fbb64caca7236ddcd",
+  "final_xml_sha256": "c7468c5928ebe710cf7f4f4f4ceca658a7e7cd6a90581844521a8dba5a1f8062",
+  "final_p2_sha256": "64e99fb14d38e7adcbb80a339094883d5437b4ac0e3ed83e9284becebf01019c",
+  "final_p2_sha1": "f53c81e4767a41a41eaeac874718a13ed8f016a1",
+  "final_p2_crc32": "2328cbf5",
+  "all_23_other_chips_identical": true,
+  "fixed_P1_sha256": "868fd0df744bd149f241c48147e7880082bdb9d07f375e578a9ac19d341d9e51",
+  "only_P2_changed": true,
+  "selector4_changed_bytes": 136,
+  "selector5_changed_bytes": 76,
+  "final_P2_changed_bytes": 212,
+  "no_overlap_between_patches": true,
+  "untouched_selectors": [
+    1,
+    2,
+    3,
+    6
+  ],
+  "selector4_exact_changed_ranges_cpu_endian": [
+    [
+      4160942,
+      4160944
+    ],
+    [
+      4160946,
+      4160950
+    ],
+    [
+      4160953,
+      4160955
+    ],
+    [
+      4160956,
+      4160960
+    ],
+    [
+      4160962,
+      4160968
+    ],
+    [
+      4160971,
+      4160973
+    ],
+    [
+      4160974,
+      4160977
+    ],
+    [
+      4160978,
+      4160986
+    ],
+    [
+      4160987,
+      4160989
+    ],
+    [
+      4160990,
+      4160998
+    ],
+    [
+      4160999,
+      4161008
+    ],
+    [
+      4161009,
+      4161014
+    ],
+    [
+      4161015,
+      4161021
+    ],
+    [
+      4161022,
+      4161024
+    ],
+    [
+      4163832,
+      4163837
+    ],
+    [
+      4163838,
+      4163840
+    ],
+    [
+      4168632,
+      4168635
+    ],
+    [
+      4168636,
+      4168641
+    ],
+    [
+      4168642,
+      4168644
+    ],
+    [
+      4172340,
+      4172346
+    ],
+    [
+      4193948,
+      4193962
+    ],
+    [
+      4194194,
+      4194230
+    ]
+  ],
+  "selector5_exact_changed_ranges_cpu_endian": [
+    [
+      5212030,
+      5212037
+    ],
+    [
+      5212038,
+      5212055
+    ],
+    [
+      5212056,
+      5212059
+    ],
+    [
+      5212060,
+      5212062
+    ],
+    [
+      5218293,
+      5218294
+    ],
+    [
+      5218298,
+      5218302
+    ],
+    [
+      5222348,
+      5222390
+    ]
+  ],
+  "final_exact_changed_ranges_cpu_endian": [
+    [
+      4160942,
+      4160944
+    ],
+    [
+      4160946,
+      4160950
+    ],
+    [
+      4160953,
+      4160955
+    ],
+    [
+      4160956,
+      4160960
+    ],
+    [
+      4160962,
+      4160968
+    ],
+    [
+      4160971,
+      4160973
+    ],
+    [
+      4160974,
+      4160977
+    ],
+    [
+      4160978,
+      4160986
+    ],
+    [
+      4160987,
+      4160989
+    ],
+    [
+      4160990,
+      4160998
+    ],
+    [
+      4160999,
+      4161008
+    ],
+    [
+      4161009,
+      4161014
+    ],
+    [
+      4161015,
+      4161021
+    ],
+    [
+      4161022,
+      4161024
+    ],
+    [
+      4163832,
+      4163837
+    ],
+    [
+      4163838,
+      4163840
+    ],
+    [
+      4168632,
+      4168635
+    ],
+    [
+      4168636,
+      4168641
+    ],
+    [
+      4168642,
+      4168644
+    ],
+    [
+      4172340,
+      4172346
+    ],
+    [
+      4193948,
+      4193962
+    ],
+    [
+      4194194,
+      4194230
+    ],
+    [
+      5212030,
+      5212037
+    ],
+    [
+      5212038,
+      5212055
+    ],
+    [
+      5212056,
+      5212059
+    ],
+    [
+      5212060,
+      5212062
+    ],
+    [
+      5218293,
+      5218294
+    ],
+    [
+      5218298,
+      5218302
+    ],
+    [
+      5222348,
+      5222390
+    ]
+  ],
+  "final_exact_changed_ranges_raw_endian": [
+    [
+      4160942,
+      4160944
+    ],
+    [
+      4160946,
+      4160950
+    ],
+    [
+      4160952,
+      4160953
+    ],
+    [
+      4160955,
+      4160960
+    ],
+    [
+      4160962,
+      4160968
+    ],
+    [
+      4160970,
+      4160971
+    ],
+    [
+      4160973,
+      4160976
+    ],
+    [
+      4160977,
+      4160987
+    ],
+    [
+      4160989,
+      4160999
+    ],
+    [
+      4161000,
+      4161009
+    ],
+    [
+      4161010,
+      4161015
+    ],
+    [
+      4161016,
+      4161020
+    ],
+    [
+      4161021,
+      4161024
+    ],
+    [
+      4163832,
+      4163836
+    ],
+    [
+      4163837,
+      4163840
+    ],
+    [
+      4168632,
+      4168634
+    ],
+    [
+      4168635,
+      4168640
+    ],
+    [
+      4168641,
+      4168644
+    ],
+    [
+      4172340,
+      4172346
+    ],
+    [
+      4193948,
+      4193962
+    ],
+    [
+      4194194,
+      4194230
+    ],
+    [
+      5212030,
+      5212036
+    ],
+    [
+      5212037,
+      5212054
+    ],
+    [
+      5212055,
+      5212058
+    ],
+    [
+      5212059,
+      5212062
+    ],
+    [
+      5218292,
+      5218293
+    ],
+    [
+      5218298,
+      5218302
+    ],
+    [
+      5222348,
+      5222390
+    ]
+  ],
+  "selector4_payload_reservations": [
+    {
+      "name": "class",
+      "p2_cpu_start": "3F7DAE",
+      "p2_cpu_end_exclusive": "3F7E00",
+      "cpu_start": "2F7DAE",
+      "size": 82,
+      "old_fill": "00",
+      "payload_sha256": "5a5fae36bd41643cc8c4370da3710b76a56b47cd0a320d856cfad5b0defcfb4f",
+      "basis": "build_dm.py CORNER_ZONES: all 13 allocated corner scripts parsed through final FFFF; end at 2F7DAE; slots24..47 end2F7E00"
+    },
+    {
+      "name": "install",
+      "p2_cpu_start": "3FFF92",
+      "p2_cpu_end_exclusive": "3FFFB6",
+      "cpu_start": "2FFF92",
+      "size": 36,
+      "old_fill": "FF",
+      "payload_sha256": "f6e6aa08f835cff440ba8f04bffb166885743a69715060551df51df8a83b66a0",
+      "basis": "jungle_be1_raster.py payload ends2FFF92; reserved FF tail until round_clock_preview.py HELPER2FFFC0"
+    },
+    {
+      "name": "shim1",
+      "p2_cpu_start": "3F9BB8",
+      "p2_cpu_end_exclusive": "3F9BBE",
+      "cpu_start": "2F9BB8",
+      "size": 6,
+      "old_fill": "00",
+      "payload_sha256": "89a525291ab14a2a369dcdafe82ccc9226a0cdeaa261a5246c02ec7f5376034d",
+      "basis": "b2code.s .org .Lcpu_getup_slot+0x40; RTS2F9BB6 and next instruction2F9BC4; first half of 12B explicit pad"
+    },
+    {
+      "name": "shim2",
+      "p2_cpu_start": "3F9BBE",
+      "p2_cpu_end_exclusive": "3F9BC4",
+      "cpu_start": "2F9BBE",
+      "size": 6,
+      "old_fill": "00",
+      "payload_sha256": "605a5a7a0e80376e0ebddc0b09dabdbffd0f1422af4ef51c781d42ace2dedd86",
+      "basis": "same explicit 12B .org pad, second half"
+    },
+    {
+      "name": "shim3",
+      "p2_cpu_start": "3F88F8",
+      "p2_cpu_end_exclusive": "3F8900",
+      "cpu_start": "2F88F8",
+      "size": 8,
+      "old_fill": "00",
+      "payload_sha256": "c132ec087235af82cd67e2f079ba013cc827959d562772d5e76749cd87aab391",
+      "basis": "b2code.s .org 0x100 after unconditional 2F88F4 branch; before pano at2F8900"
+    },
+    {
+      "name": "shim4",
+      "p2_cpu_start": "3FAA34",
+      "p2_cpu_end_exclusive": "3FAA3A",
+      "cpu_start": "2FAA34",
+      "size": 6,
+      "old_fill": "FF",
+      "payload_sha256": "583b3672c036ccbfe6abdd86a265da50e56427d598fce80df34f36042058a9a6",
+      "basis": "build_dm.py .fire_lookup 32B reserved interval2FAA20..2FAA40, actual 20B code terminates RTS2FAA32; unused FF suffix"
+    }
+  ],
+  "prefix": {
+    "cpu_address": "2FFE9C",
+    "old_hex": "4eb9002f9d660c2e001830056638",
+    "new_hex": "61009ec80c2e00183005660000ea",
+    "native_call_target": "2F9D66",
+    "native_return": "2FFEA0",
+    "stage_compare_immediate": "18",
+    "non_jungle_branch_target": "2FFF92",
+    "jungle_fallthrough": "2FFEAA",
+    "jungle_stock_tail": "2FFEE2 -> 2FA864",
+    "stage17_installer_checks_stage_again": true
+  },
+  "preserved_ranges": [
+    {
+      "name": "jungle_body_and_stock_tail",
+      "p2_cpu_start": "3FFEAA",
+      "p2_cpu_end_exclusive": "3FFEE8",
+      "sha256": "8448be25cdc2e4c57ece07727d77aba474cdf40a0519ad4c9d4de01bfd7ebfb4",
+      "exact": true
+    },
+    {
+      "name": "jungle_classifier_clone",
+      "p2_cpu_start": "3FFEE8",
+      "p2_cpu_end_exclusive": "3FFF92",
+      "sha256": "b86a886460de6a76608186d10f6b5166b50b57560e99ab4e734f1c760b983299",
+      "exact": true
+    },
+    {
+      "name": "native_raster_installer_and_classifier",
+      "p2_cpu_start": "3F9D66",
+      "p2_cpu_end_exclusive": "3FA000",
+      "sha256": "ef8b34da8b25c09223450c7b6741642bfb4052f9b320ddba3911b837716ebfb7",
+      "exact": true
+    },
+    {
+      "name": "native_install_destination",
+      "p2_cpu_start": "3FA864",
+      "p2_cpu_end_exclusive": "3FA870",
+      "sha256": "8b5039323e854912a68326900f0d161c43dc58cc05cd782e4424993b8128537f",
+      "exact": true
+    },
+    {
+      "name": "round_clock_helper_and_tail",
+      "p2_cpu_start": "3FFFC0",
+      "p2_cpu_end_exclusive": "400000",
+      "sha256": "56264f4ec22d0ee7e9502b80360719e4bceb4baaa8897593fc675fd9b919917e",
+      "exact": true
+    },
+    {
+      "name": "D7_first_half_palette",
+      "p2_cpu_start": "3F7AE0",
+      "p2_cpu_end_exclusive": "3F7B00",
+      "sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+      "exact": true
+    },
+    {
+      "name": "D7_second_half_palette",
+      "p2_cpu_start": "3F82E0",
+      "p2_cpu_end_exclusive": "3F8300",
+      "sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+      "exact": true
+    }
+  ],
+  "selector5_replacements": [
+    {
+      "p2_cpu_start": "4F9FF4",
+      "size": 2,
+      "payload_sha256": "d3f340d4fc171d035bf1b6977971292a8c59177017ada0e7d306e9bf0136e64b"
+    },
+    {
+      "p2_cpu_start": "4F9FFA",
+      "size": 4,
+      "payload_sha256": "f5f923256d626646781e9f7cfbc26aec6f80a7fe7d05432d96c9fe0dd57c0f7f"
+    },
+    {
+      "p2_cpu_start": "4F877E",
+      "size": 32,
+      "payload_sha256": "cea0575d70999c563e946380b11f218ec509fbe2a90ff5f7990398660b8de0af"
+    },
+    {
+      "p2_cpu_start": "4FAFCC",
+      "size": 42,
+      "payload_sha256": "adb91a11d44f5361d426b9a77bacae7bd741effae1c04a4e97202962cc16a558"
+    }
+  ],
+  "old_safe_cycle_shim": "LSL.L #8,D0 24 cycles + LSL.L #3,D0 14 cycles + BRA.W 10 cycles = 48; prior EXG 6 + 8*NOP 32 + BRA.W 10 = 48. Native MOVEQ #-2 overwrites D0; writer does not consume X, RTE restores interrupted CCR.",
+  "cave_static_proof_script_sha256": "b67e4d6b16191e3e7ff545b027bd6dc50bcf33735aa55f0d896c55fc8c1c870a",
+  "cave_static_proof_stdout": [
+    "Corner ch1 $2F7B00..$2F7B36 (54B)",
+    "Corner ch2 $2F7B36..$2F7B5C (38B)",
+    "Corner ch3 $2F7B5C..$2F7B8A (46B)",
+    "Corner ch4 $2F7B8A..$2F7BC8 (62B)",
+    "Corner ch5 $2F7BC8..$2F7C06 (62B)",
+    "Corner ch6 $2F7C06..$2F7C3C (54B)",
+    "Corner ch7 $2F7C3C..$2F7C5A (30B)",
+    "Corner ch8 $2F7C5A..$2F7C90 (54B)",
+    "Corner ch9 $2F7C90..$2F7CBE (46B)",
+    "Corner ch10 $2F7CBE..$2F7CFC (62B)",
+    "Corner ch11 $2F7CFC..$2F7D5A (94B)",
+    "Corner ch12 $2F7D5A..$2F7D80 (38B)",
+    "Corner ch13 $2F7D80..$2F7DAE (46B)",
+    "Selector4 unused corner tail $2F7DAE..$2F7E00 (exclusive), 82B",
+    "Stage $19 layer: 00,C1,C2,C5,C6,C8,CC,CD,CE,CF,D0,D1,D2,D3,D4,D5,D6,D7",
+    "Stage $19 pano: 00,C0,C3,C4,C7,C9,CA",
+    "Stage $19 trap: CB",
+    "Stage $19: 24 contiguous used palette slots; max $D7",
+    "Stage $1B layer: 00,C0,C1,C2,C3,C4,C7",
+    "Stage $1B pano: 00,C5,C6,C8,C9,CA,CB,CC,CD,CE,CF",
+    "Stage $1B trap: CE",
+    "Stage $1B: 16 contiguous used palette slots; max $CF",
+    "Selector5 unused second-half palette slots16..23 $2F8200..$2F8300 (exclusive), 256B",
+    "Selector4 stage $17: layer/panorama max $CC",
+    "Selector4 stage $18: layer/panorama max $CF",
+    "Selector4 all 33 private trap frame palettes: C0,C2,CB,CC",
+    "Selector4 unused slot23 $2F7AE0..$2F7B00 and $2F82E0..$2F8300 (exclusive), 32B each",
+    "Selector4 proved non-palette padding: $2F88F8..$2F8900 8B, $2F9BB8..$2F9BC4 12B, $2FAA34..$2FAA40 12B"
+  ],
+  "D7_design_note": "The palette table can load all slots C0..FF, including D7 reserved for the native sprite engine. Static generated-art refs alone cannot prove D7 safe for new code; final keeps both source slots byte-identical to baseline.",
+  "scope": "Static byte/control-flow/reservation verification only. No new MAME run; prior D7 V4 dynamic audit is supplementary and not attributed to final V5c ROM."
+}

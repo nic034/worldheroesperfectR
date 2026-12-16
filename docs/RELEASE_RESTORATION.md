@@ -1,5 +1,22 @@
 # Release restoration
 
+## Previous Jungle SCB2 fill restoration kit (2026-12-16)
+
+The published `61a2ba2` release preserves the stage-local Jungle HUD
+threshold and corrected native SCB2 `$BE1C/$BE1E` raster address recovery.
+Its original kit remains supported by the current patcher: prior
+reconstruction is byte-identical across the 24 chips, ordinary/C32 NEO,
+MAME XML, BackBit and Darksoft output. Retrieve the exact earlier kit from
+[the pinned commit](https://github.com/nic034/worldheroesperfectR/tree/61a2ba22a10cd038b4cd413014a193c238619c4a/patches), not an additional current IPS archive.
+
+| File | SHA-256 |
+|---|---|
+| `WHPR_IPS.zip` | `0cb44ae8b46c2abae60abc8118f4782f941482be3ebb403f2d5f516c2655c182` |
+| `WHPR.neo` | `a9ac852efd5534d0cec9e7899f733a6dee330601efe40805c8de75df37cd13b5` |
+| `WHPR_NeoSD_C32.neo` | `6773d5206f8040e6ac1de84def5f04f42d324e6d308cf8cbc621f4c187de6206` |
+
+[Prior qualification](PATCHER_VALIDATION.md#jungle-stage-local-scb2-fill-restoration).
+
 ## Previous Jungle HUD threshold kit (2026-12-16)
 
 The `003d840` release corrected the stage-local HUD raster threshold.

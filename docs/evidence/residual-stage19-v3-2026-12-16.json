@@ -1,0 +1,406 @@
+{
+  "stage": "19",
+  "reference_commit": "61a2ba22a10cd038b4cd413014a193c238619c4a",
+  "candidate_p2_sha256": "745d03627956b9927c35b6001619ddbf0918551028df8fdae8535f21f3f72c8e",
+  "candidate_zip_sha256": "e4a3b078267b98672dde3d18bcd0f5b525af0d55965c897c25dba12c83245abb",
+  "qualification": "all 4 observed primary profiles pass (v3)",
+  "instrumentation": "stage19_fix/raster_trace.lua",
+  "start": 2300,
+  "window_frames": 1021,
+  "cases": {
+    "aes_standard": {
+      "baseline": {
+        "WHPR_RESULT": "WHPR_RESULT decor_19 PASS",
+        "RASTER": {
+          "samples": 38038,
+          "skipped": 10,
+          "error_gt2": 29,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1108,
+          "next_data": 129,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": 301,
+          "max_ack_to_write": 790
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 35
+        },
+        "RASTER_PAIRED": {
+          "rows": 19019
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        },
+        "RASTER_RESULT": "RASTER_RESULT PASS stage=19 reset=0",
+        "RASTER_FLOOR_RESULT": "RASTER_FLOOR_RESULT PASS stage=19 samples=38038 max_px=5 bad_frames_gt8=0 outside_table_writes=0 measured_frames=1021"
+      },
+      "candidate": {
+        "WHPR_RESULT": "WHPR_RESULT decor_19 PASS",
+        "RASTER": {
+          "samples": 38038,
+          "skipped": 10,
+          "error_gt2": 29,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1108,
+          "next_data": 129,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": 301,
+          "max_ack_to_write": 790
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 35
+        },
+        "RASTER_PAIRED": {
+          "rows": 19019
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        },
+        "RASTER_RESULT": "RASTER_RESULT PASS stage=19 reset=0",
+        "RASTER_FLOOR_RESULT": "RASTER_FLOOR_RESULT PASS stage=19 samples=38038 max_px=5 bad_frames_gt8=0 outside_table_writes=0 measured_frames=1021"
+      },
+      "latency_group_summary": {
+        "key": "interrupted_pc/write_pc",
+        "shared": 98,
+        "before_only": 0,
+        "after_only": 0,
+        "range_increase_groups": []
+      },
+      "exact_occurrences": {
+        "key": "frame/line/interrupted_pc/interrupted_sr/write_pc",
+        "shared": 19009,
+        "unchanged": 19009,
+        "increase": 0,
+        "decrease": 0,
+        "increase_examples": [],
+        "decrease_examples": []
+      },
+      "baseline_trace_sha256": "63db8d933d45722c3dbe919adfaf4d58235b2a3796fbb23556dfa01f4811e936",
+      "candidate_trace_sha256": "63db8d933d45722c3dbe919adfaf4d58235b2a3796fbb23556dfa01f4811e936"
+    },
+    "aes_turbo": {
+      "baseline": {
+        "WHPR_RESULT": "WHPR_RESULT decor_19 PASS",
+        "RASTER": {
+          "samples": 50808,
+          "skipped": 24,
+          "error_gt2": 131,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1256,
+          "next_data": 345,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": 301,
+          "max_ack_to_write": 1022
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 76
+        },
+        "RASTER_PAIRED": {
+          "rows": 25404
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        },
+        "RASTER_RESULT": "RASTER_RESULT PASS stage=19 reset=0",
+        "RASTER_FLOOR_RESULT": "RASTER_FLOOR_RESULT PASS stage=19 samples=50808 max_px=5 bad_frames_gt8=0 outside_table_writes=0 measured_frames=1021"
+      },
+      "candidate": {
+        "WHPR_RESULT": "WHPR_RESULT decor_19 PASS",
+        "RASTER": {
+          "samples": 50808,
+          "skipped": 24,
+          "error_gt2": 131,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1256,
+          "next_data": 345,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": 301,
+          "max_ack_to_write": 1022
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 76
+        },
+        "RASTER_PAIRED": {
+          "rows": 25404
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        },
+        "RASTER_RESULT": "RASTER_RESULT PASS stage=19 reset=0",
+        "RASTER_FLOOR_RESULT": "RASTER_FLOOR_RESULT PASS stage=19 samples=50808 max_px=5 bad_frames_gt8=0 outside_table_writes=0 measured_frames=1021"
+      },
+      "latency_group_summary": {
+        "key": "interrupted_pc/write_pc",
+        "shared": 145,
+        "before_only": 0,
+        "after_only": 0,
+        "range_increase_groups": []
+      },
+      "exact_occurrences": {
+        "key": "frame/line/interrupted_pc/interrupted_sr/write_pc",
+        "shared": 25380,
+        "unchanged": 25380,
+        "increase": 0,
+        "decrease": 0,
+        "increase_examples": [],
+        "decrease_examples": []
+      },
+      "baseline_trace_sha256": "a7c0c133d418e9f488dc8a5e9c57717397e96d6ffb33182c883a889a4a19ea96",
+      "candidate_trace_sha256": "a7c0c133d418e9f488dc8a5e9c57717397e96d6ffb33182c883a889a4a19ea96"
+    },
+    "neogeo_standard": {
+      "baseline": {
+        "WHPR_RESULT": "WHPR_RESULT decor_19 PASS",
+        "RASTER": {
+          "samples": 36668,
+          "skipped": 18,
+          "error_gt2": 59,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1152,
+          "next_data": 115,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": 301,
+          "max_ack_to_write": 790
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 8
+        },
+        "RASTER_PAIRED": {
+          "rows": 18334
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        },
+        "RASTER_RESULT": "RASTER_RESULT PASS stage=19 reset=0",
+        "RASTER_FLOOR_RESULT": "RASTER_FLOOR_RESULT PASS stage=19 samples=36668 max_px=5 bad_frames_gt8=0 outside_table_writes=0 measured_frames=1021"
+      },
+      "candidate": {
+        "WHPR_RESULT": "WHPR_RESULT decor_19 PASS",
+        "RASTER": {
+          "samples": 36668,
+          "skipped": 18,
+          "error_gt2": 59,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1152,
+          "next_data": 115,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": 301,
+          "max_ack_to_write": 790
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 8
+        },
+        "RASTER_PAIRED": {
+          "rows": 18334
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        },
+        "RASTER_RESULT": "RASTER_RESULT PASS stage=19 reset=0",
+        "RASTER_FLOOR_RESULT": "RASTER_FLOOR_RESULT PASS stage=19 samples=36668 max_px=5 bad_frames_gt8=0 outside_table_writes=0 measured_frames=1021"
+      },
+      "latency_group_summary": {
+        "key": "interrupted_pc/write_pc",
+        "shared": 91,
+        "before_only": 0,
+        "after_only": 0,
+        "range_increase_groups": []
+      },
+      "exact_occurrences": {
+        "key": "frame/line/interrupted_pc/interrupted_sr/write_pc",
+        "shared": 18316,
+        "unchanged": 18316,
+        "increase": 0,
+        "decrease": 0,
+        "increase_examples": [],
+        "decrease_examples": []
+      },
+      "baseline_trace_sha256": "6c3bb6fc2f53abf58ecc63d41f64faac4333a7a6a721d2488e53ee538ed706c3",
+      "candidate_trace_sha256": "6c3bb6fc2f53abf58ecc63d41f64faac4333a7a6a721d2488e53ee538ed706c3"
+    },
+    "neogeo_turbo": {
+      "baseline": {
+        "WHPR_RESULT": "WHPR_RESULT decor_19 PASS",
+        "RASTER": {
+          "samples": 36828,
+          "skipped": 16,
+          "error_gt2": 73,
+          "max_px": 9,
+          "bad_frames_gt8": 1,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1146,
+          "next_data": 135,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": 301,
+          "max_ack_to_write": 1042
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 3
+        },
+        "RASTER_PAIRED": {
+          "rows": 18414
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        },
+        "RASTER_RESULT": "RASTER_RESULT PASS stage=19 reset=0",
+        "RASTER_FLOOR_RESULT": "RASTER_FLOOR_RESULT FAIL stage=19 samples=36828 max_px=9 bad_frames_gt8=1 outside_table_writes=0 measured_frames=1021"
+      },
+      "candidate": {
+        "WHPR_RESULT": "WHPR_RESULT decor_19 PASS",
+        "RASTER": {
+          "samples": 36828,
+          "skipped": 12,
+          "error_gt2": 68,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1139,
+          "next_data": 146,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": 301,
+          "max_ack_to_write": 1042
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 3
+        },
+        "RASTER_PAIRED": {
+          "rows": 18414
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        },
+        "RASTER_RESULT": "RASTER_RESULT PASS stage=19 reset=0",
+        "RASTER_FLOOR_RESULT": "RASTER_FLOOR_RESULT PASS stage=19 samples=36828 max_px=5 bad_frames_gt8=0 outside_table_writes=0 measured_frames=1021"
+      },
+      "latency_group_summary": {
+        "key": "interrupted_pc/write_pc",
+        "shared": 92,
+        "before_only": 9,
+        "after_only": 7,
+        "range_increase_groups": []
+      },
+      "exact_occurrences": {
+        "key": "frame/line/interrupted_pc/interrupted_sr/write_pc",
+        "shared": 18349,
+        "unchanged": 18349,
+        "increase": 0,
+        "decrease": 0,
+        "increase_examples": [],
+        "decrease_examples": []
+      },
+      "baseline_trace_sha256": "3cb043d1ddb73df364b852cb0eaaca7bf2310a58c9298a7853a914e2b06896ed",
+      "candidate_trace_sha256": "b5545281150e9fb62f6ad7e68ece38b14a28368d1513f65a47aaa9c2e545d11a"
+    }
+  },
+  "rejected_candidate": "late selector5 fallback d79e805080b5b09c55eafa464fe9e96bc9f32e2273e62431ea614db053ad494d; worsened max ACK latency to 1148 cycles and failed both Turbo stage19 profiles",
+  "incomplete_attempt": null,
+  "patch_cpu_physical_ranges": "see stage1b_fix guarded v3 builder; shared selector5 candidate",
+  "fallback": "Negative PC<C39A, cannot hit P1 C52C..C57A; both lower and upper v3 dispatch paths cycle balanced to 80 cycles; target C1B2 added under proof of fresh address; unchanged original routes for all other PCs.",
+  "target_vram": [
+    {
+      "irq_frame": "2938",
+      "irq_line": "217",
+      "irq_pc": "bcd4",
+      "irq_sr": "2000",
+      "access_frame": "2938",
+      "access_line": "218",
+      "access_pc": "bcda",
+      "kind": "write",
+      "address_before_irq": "8288",
+      "address_before_access": "8288",
+      "modulo": "1",
+      "d0": "10e",
+      "d4": "d",
+      "d5": "1031e980",
+      "formula": "8288"
+    },
+    {
+      "irq_frame": "2941",
+      "irq_line": "207",
+      "irq_pc": "bcd4",
+      "irq_sr": "2000",
+      "access_frame": "2941",
+      "access_line": "208",
+      "access_pc": "bcda",
+      "kind": "write",
+      "address_before_irq": "828a",
+      "address_before_access": "828a",
+      "modulo": "1",
+      "d0": "112",
+      "d4": "c",
+      "d5": "1031ec00",
+      "formula": "828a"
+    }
+  ],
+  "exact_common_writes": 81054,
+  "common_increases": 0
+}

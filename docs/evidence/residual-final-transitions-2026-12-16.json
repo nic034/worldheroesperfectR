@@ -1,0 +1,39 @@
+{
+  "candidate_zip_sha256": "d9dd013cadde7fcb2fae008fd107b4f84aba95ff8121285fbb64caca7236ddcd",
+  "cases": [
+    {
+      "route": "17_18",
+      "status": "PASS",
+      "log_sha256": "04891fa99614d541ed50bfa2f000221ca7e9159f7782d236290830f19157547c",
+      "threshold_tsv_sha256": "67351359c1ec63db95e431660937a9179387a3a715572e78a8c040d8a693998e",
+      "markers": [
+        "CONTINUE_COVERAGE case=continue_solo cursors=2 modes=2 first_fight_frames=120 second_fight_frames=120 accelerated=true continue_seen=true returned=true",
+        "WHPR_RESULT continue_solo PASS",
+        "CONTINUE_CLOCK round=1 route=first stage=17 internal_199=1395 ready=1491 drawn=1491 next_tick=true PASS",
+        "CONTINUE_CLOCK round=2 route=return stage=18 internal_199=3952 ready=4048 drawn=4048 next_tick=true PASS",
+        "CONTINUE_CLOCK_RESULT PASS rounds=2",
+        "THRESHOLD stage=17 irq=83895 vbl=1708 initial=eac6 classifier=2f7dae skip=4e68548860ca busy=4a80 invalid=0",
+        "THRESHOLD stage=18 irq=8469 vbl=353 initial=e9cc classifier=2ffee8 skip=4e68548860ca busy=7001 invalid=0",
+        "THRESHOLD_RESULT PASS failures=0 transitions=80",
+        "BANK_RESULT PASS install_writes=14 install_bad=0 mapped_bad=0 bank_tap_writes=0 active_bank_writes=0"
+      ]
+    },
+    {
+      "route": "18_19",
+      "status": "PASS",
+      "log_sha256": "8fd1d400f6bfdd0964530a4bb1732968ebaf3c9bcfcc6048ed69a361a0fc63bc",
+      "threshold_tsv_sha256": "560c978f35d45f5acfddd06b03f8b7c862a6e2fa2d63c959d2b4e618289fa42f",
+      "markers": [
+        "CONTINUE_COVERAGE case=continue_solo cursors=2 modes=2 first_fight_frames=120 second_fight_frames=120 accelerated=true continue_seen=true returned=true",
+        "WHPR_RESULT continue_solo PASS",
+        "CONTINUE_CLOCK round=1 route=first stage=18 internal_199=1394 ready=1490 drawn=1490 next_tick=true PASS",
+        "CONTINUE_CLOCK round=2 route=return stage=19 internal_199=3950 ready=4046 drawn=4046 next_tick=true PASS",
+        "CONTINUE_CLOCK_RESULT PASS rounds=2",
+        "THRESHOLD stage=18 irq=41551 vbl=1707 initial=e9cc classifier=2ffee8 skip=4e68548860ca busy=7001 invalid=0",
+        "THRESHOLD stage=19 irq=8651 vbl=353 initial=eac6 classifier=02f1fa skip=4e68548860ca busy=7001 invalid=0",
+        "THRESHOLD_RESULT PASS failures=0 transitions=79",
+        "BANK_RESULT PASS install_writes=11 install_bad=0 mapped_bad=0 bank_tap_writes=0 active_bank_writes=0"
+      ]
+    }
+  ]
+}

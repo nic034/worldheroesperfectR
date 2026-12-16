@@ -21,13 +21,13 @@ The kit fixes returning to character selection after a Death Match loss and Cont
 
 After confirming the fighters, choose **Standard** (Up) or **Turbo** (Down) beneath the portrait grid and press **A**. In versus, Player 1 chooses the speed for both fighters. Standard is the default after ten seconds. Turbo increases walking and dash speed by 12.5% outside the water arena and keeps the original attack timing. Jump direction handling is restored to the native zero-delay decoder in both speeds. The fix removes direction-dependent freezes without altering jump physics. [Jump-direction validation](docs/PATCHER_VALIDATION.md#jump-direction-input-fix) [Speed selection and MAME results](docs/PATCHER_VALIDATION.md#standard-and-turbo-in-the-ips-kit)
 
-Jungle spends fewer CPU cycles handling floor interrupts during sprite uploads. The current kit retains the Jungle-only HUD threshold and restores the VRAM address during the native SCB2 fill at `$BE1C/$BE1E`. All 13 complete Jungle pans on AES/MVS in Standard and Turbo meet the 8 px limit, compared with 12/13 on the preceding kit. MVS Standard alternate peak falls from 9 to 5 px and MVS Turbo alternate from 8 to 5 px without increasing measured IRQ acknowledgement-to-write latency. No new regression was measured on the other seven arenas. [Current raster bench](docs/PATCHER_VALIDATION.md#jungle-stage-local-scb2-fill-restoration). Physical hardware validation remains open.
+Jungle retains its stage-specific HUD threshold and native SCB2 fill address restoration at `$BE1C/$BE1E`. The new kit also corrects the residual raster skips in Exploding Spike (`0x17`), stage `0x19` and Skinhead (`0x1B`), with separate program-bank handlers. The fixed P1, Jungle raster handler and unrelated banks remain byte-identical. [Raster timing and regression bench](docs/PATCHER_VALIDATION.md#residual-arena-stage-local-raster-recovery). Physical hardware validation remains open.
 
 The Saw arena (`0x16`) uses paired floor updates, restores the sprite upload address after an interrupt and defers late foreground copies. [AES and MVS pan results](docs/PATCHER_VALIDATION.md#saw-arena-floor-and-foreground)
 
 The Water arena (`0x15`) now uses paired floor updates and schedules the foreground copy earlier. The shared Cage bank retains its original non-paired floor handler. [Water validation](docs/PATCHER_VALIDATION.md#water-arena-floor-and-foreground)
 
-The `0x19`, `0x1A` (Satellite Beam) and `0x1B` (Skinhead) arenas also use the paired floor update, reducing visible floor offsets in Standard and Turbo. [Measurements](docs/PATCHER_VALIDATION.md#additional-arena-floor-timing)
+The `0x19`, `0x1A` (Satellite Beam) and `0x1B` (Skinhead) arenas also use the paired floor update. The stage-local residual raster correction preserves this timer configuration and leaves Satellite Beam unchanged. [Measurements](docs/PATCHER_VALIDATION.md#additional-arena-floor-timing)
 
 ### Supported WHP inputs
 

@@ -54,12 +54,13 @@
 - [x] Move the Water arena foreground relay earlier and pair its floor updates. The previous MVS Turbo sprite 300 visible-line write is no longer observed; the four primary pans and four P1 combat routes passed in MAME. [Water comparison](PATCHER_VALIDATION.md#water-arena-floor-and-foreground).
 - [ ] Qualify the Water floor/decor correction on physical AES, MVS, NeoSD and MiSTer; expand combat coverage to other fighters and P2.
 - [x] Apply the paired floor renderer to stages 19, 1A and 1B and verify regular/alternate pans, guarded combat and traps under MAME. [Measurements](PATCHER_VALIDATION.md#additional-arena-floor-timing).
-- [ ] Measure stage 17 Turbo/Standard separately and solve the remaining Saw combat offsets without a peak or cadence regression. Physical validation of the three newly corrected arenas remains open.
+- [ ] Expand the stage-17 combat-route coverage in Turbo and Standard, and solve the remaining Saw combat offsets without a peak or cadence regression. Physical validation remains open.
 - [x] Add ROM-free regression controls for the late foreground write, offscreen and wrap cases, actual Standard/Turbo coverage and reserved-palette checks with alternate start frames. [Observer gates](PATCHER_VALIDATION.md#decor-observer-regression-gates). The observer tests alone do not resolve game timing defects.
 - [x] Requalify the current input-decoder kit with all 32 primary arena pans and add a fail-closed differential matrix runner (including alternate starts). [MAME evidence](PATCHER_VALIDATION.md#jungle-raster-follow-up--2026-12-16).
 - [x] Correct the targeted Jungle HUD raster skips in the stage-local installer, without additional IRQ instructions or increased observed latency. All six complete Turbo pans meet the 8 px limit. [Qualified update](PATCHER_VALIDATION.md#jungle-stage-local-hud-raster-threshold).
 - [x] Correct the independent Jungle SCB2 `$BE1C/$BE1E` raster skips. All 13 complete Jungle pans pass; the incomplete AES Standard 2360 observation improves from 10 to 5 px but remains excluded from the complete matrix. [Qualified update](PATCHER_VALIDATION.md#jungle-stage-local-scb2-fill-restoration).
-- [ ] Resolve the pre-existing over-limit floor cases on stages 17, 19 and 1B separately. Verify raster corrections on original AES/MVS, NeoSD and MiSTer hardware.
+- [x] Implement stage-local raster resume fixes for the pre-existing floor offsets in stages 17, 19 and 1B. Focused primary and alternate-pan measurements and reproducible P2 source are recorded here. [Residual arena results](PATCHER_VALIDATION.md#residual-arena-stage-local-raster-recovery).
+- [ ] Verify these floor corrections and raster timing on physical AES/MVS, NeoSD and MiSTer; expand the sprite-load and combat paths beyond the measured replay coverage.
 - [ ] Capture the reported Satellite Beam audio issue on MiSTer. [FPGA capture procedure](MISTER_AUDIO_VALIDATION.md).
 - [ ] Verify all transformed fighters and their hazard reactions.
 - [ ] Complete mode-select music if feasible. Existing WH2 Deathmatch music and SSG effects remain integrated.

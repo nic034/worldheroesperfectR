@@ -1,0 +1,1027 @@
+{
+  "qualified": true,
+  "case_count": 41,
+  "blockers": [],
+  "pristine_observations": [
+    {
+      "task": [
+        "neogeo",
+        "turbo",
+        "18",
+        2280
+      ],
+      "metrics_same": false,
+      "raw_trace_exact": [
+        "vram_resume_errors.tsv"
+      ],
+      "paired_reproduction": {
+        "task": [
+          "neogeo",
+          "turbo",
+          "18",
+          2280
+        ],
+        "comparison": {
+          "system": "neogeo",
+          "speed": "turbo",
+          "stage": "18",
+          "start": 2280,
+          "flags": [],
+          "status": [
+            "PASS",
+            "PASS"
+          ],
+          "floor": {
+            "samples": [
+              37402,
+              37402
+            ],
+            "max_px": [
+              5,
+              5
+            ],
+            "bad_frames_gt8": [
+              0,
+              0
+            ],
+            "outside_table_writes": [
+              0,
+              0
+            ],
+            "measured_frames": [
+              1021,
+              1021
+            ]
+          },
+          "decor": {
+            "active": [
+              1021,
+              1021
+            ],
+            "speed_frames": [
+              1021,
+              1021
+            ],
+            "foreground": [
+              0,
+              0
+            ],
+            "traps": [
+              0,
+              0
+            ],
+            "offscreen": [
+              0,
+              0
+            ],
+            "pool": [
+              82,
+              82
+            ],
+            "raster_lines": [
+              22971,
+              22971
+            ],
+            "cage": [
+              172,
+              172
+            ]
+          },
+          "markers": {
+            "RASTER": [
+              {
+                "samples": 37402,
+                "skipped": 83,
+                "error_gt2": 234,
+                "max_px": 5,
+                "bad_frames_gt8": 0,
+                "a6_ne_108000": 0,
+                "outside_table": 0,
+                "outside_table_writes": 0
+              },
+              {
+                "samples": 37402,
+                "skipped": 83,
+                "error_gt2": 234,
+                "max_px": 5,
+                "bad_frames_gt8": 0,
+                "a6_ne_108000": 0,
+                "outside_table": 0,
+                "outside_table_writes": 0
+              }
+            ],
+            "RASTER_VRAM": [
+              {
+                "next_address": 1420,
+                "next_data": 462,
+                "bad_resumes": 0
+              },
+              {
+                "next_address": 1420,
+                "next_data": 462,
+                "bad_resumes": 0
+              }
+            ],
+            "RASTER_TIMING": [
+              {
+                "timer_reload": "0301",
+                "max_ack_to_write": 754
+              },
+              {
+                "timer_reload": "0301",
+                "max_ack_to_write": 754
+              }
+            ],
+            "RASTER_COVERAGE": [
+              {
+                "measured_frames": 1021,
+                "unmeasured_samples": 23
+              },
+              {
+                "measured_frames": 1021,
+                "unmeasured_samples": 23
+              }
+            ],
+            "RASTER_PAIRED": [
+              {
+                "rows": 18701
+              },
+              {
+                "rows": 18701
+              }
+            ],
+            "RASTER_PALETTE": [
+              {
+                "reserved_attr_writes": 0
+              },
+              {
+                "reserved_attr_writes": 0
+              }
+            ]
+          },
+          "capture_matches": [
+            9,
+            9
+          ],
+          "image_matches": [
+            3,
+            3
+          ],
+          "identical_diagnostics_and_captures": true
+        },
+        "pair_trace_hashes": {
+          "raster.tsv": "1cc4b9e3b90c37ab40329623fec1b69d082acc0c1157f95973679a266b4ac235",
+          "floor_errors.tsv": "f331d5191feb3f12db034461b739fb258f371a643bdc78805030bd0a54dbcd02",
+          "vram_resume_errors.tsv": "febbca1d932e43c679f3a2583a07bd3cbd62cf77ec5af5851f94922b4f6d9f88"
+        },
+        "candidate_metrics": {
+          "floor_metrics": {
+            "samples": 37402,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "outside_table_writes": 0,
+            "measured_frames": 1021,
+            "status": "PASS"
+          },
+          "decor_metrics": {
+            "active": 1021,
+            "speed_frames": 1021,
+            "foreground": 0,
+            "traps": 0,
+            "offscreen": 0,
+            "pool": 82,
+            "raster_lines": 22971,
+            "cage": 172
+          },
+          "markers": {
+            "RASTER": {
+              "samples": 37402,
+              "skipped": 83,
+              "error_gt2": 234,
+              "max_px": 5,
+              "bad_frames_gt8": 0,
+              "a6_ne_108000": 0,
+              "outside_table": 0,
+              "outside_table_writes": 0
+            },
+            "RASTER_VRAM": {
+              "next_address": 1420,
+              "next_data": 462,
+              "bad_resumes": 0
+            },
+            "RASTER_TIMING": {
+              "timer_reload": "0301",
+              "max_ack_to_write": 754
+            },
+            "RASTER_COVERAGE": {
+              "measured_frames": 1021,
+              "unmeasured_samples": 23
+            },
+            "RASTER_PAIRED": {
+              "rows": 18701
+            },
+            "RASTER_PALETTE": {
+              "reserved_attr_writes": 0
+            }
+          },
+          "captures": {
+            "decor_18-details_1.bin": "d664c025607b1dd07315578841432f11c253e643cc244d47312efade5164dad4",
+            "decor_18-details_1.png": "9c74e3a4f65175212bd936f2fcffb8da320b8bc43b43e6a2071418cfe48dc6c6",
+            "decor_18-details_1.txt": "a375c1c279920122a4aba57478c011a7f49bd771881acd01632616187b88f936",
+            "decor_18-details_2.bin": "31f74c03c75fbb554781fb87bee3e365b2bb21ce194cea7c4a445b2b4ad626b4",
+            "decor_18-details_2.png": "3776bd101f14d7ca3bcad73bbbc9ec8c0cb4e4c480b1026f32e1daed25fbd1ec",
+            "decor_18-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+            "decor_18-details_3.bin": "edbe2ca7c231d350231b1c6df5282e55e5a13bc167a3650c6b16e4f960cd1837",
+            "decor_18-details_3.png": "38880e153e0fa43f5bb6f17d19376a01145e73058c8fe476a014b308018b50b7",
+            "decor_18-details_3.txt": "bcc68b67770a38943f96a02ce5d9e3c4d8ee8016f7caac17a235f716bbf15741"
+          },
+          "reset": 0
+        }
+      }
+    }
+  ],
+  "target_evidence": [
+    {
+      "task": [
+        "aes",
+        "standard",
+        "1b",
+        2300
+      ],
+      "before_high_errors": [
+        {
+          "frame": "2874",
+          "line": "190",
+          "pc": "00be66",
+          "sr": "2000",
+          "actual_x": "71",
+          "expected_x": "81",
+          "error_px": "10",
+          "written": "0",
+          "usp": "10860e"
+        }
+      ],
+      "after_high_errors": [],
+      "peak": [
+        10,
+        5
+      ],
+      "timing": [
+        {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1022
+        },
+        {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1022
+        }
+      ],
+      "captures": [
+        9,
+        9
+      ]
+    },
+    {
+      "task": [
+        "aes",
+        "turbo",
+        "17",
+        2300
+      ],
+      "before_high_errors": [
+        {
+          "frame": "2540",
+          "line": "203",
+          "pc": "00c0a2",
+          "sr": "2008",
+          "actual_x": "64",
+          "expected_x": "74",
+          "error_px": "10",
+          "written": "0",
+          "usp": "108608"
+        },
+        {
+          "frame": "3207",
+          "line": "206",
+          "pc": "00bf72",
+          "sr": "2000",
+          "actual_x": "256",
+          "expected_x": "246",
+          "error_px": "10",
+          "written": "0",
+          "usp": "108608"
+        }
+      ],
+      "after_high_errors": [],
+      "peak": [
+        10,
+        7
+      ],
+      "timing": [
+        {
+          "timer_reload": "0180",
+          "max_ack_to_write": 646
+        },
+        {
+          "timer_reload": "0180",
+          "max_ack_to_write": 646
+        }
+      ],
+      "captures": [
+        9,
+        9
+      ]
+    },
+    {
+      "task": [
+        "aes",
+        "turbo",
+        "1b",
+        2300
+      ],
+      "before_high_errors": [
+        {
+          "frame": "2877",
+          "line": "188",
+          "pc": "00c2a6",
+          "sr": "2004",
+          "actual_x": "31",
+          "expected_x": "41",
+          "error_px": "10",
+          "written": "0",
+          "usp": "10860a"
+        }
+      ],
+      "after_high_errors": [],
+      "peak": [
+        10,
+        6
+      ],
+      "timing": [
+        {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1048
+        },
+        {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1048
+        }
+      ],
+      "captures": [
+        9,
+        9
+      ]
+    },
+    {
+      "task": [
+        "neogeo",
+        "turbo",
+        "17",
+        2300
+      ],
+      "before_high_errors": [
+        {
+          "frame": "2630",
+          "line": "203",
+          "pc": "00bf6c",
+          "sr": "2000",
+          "actual_x": "50",
+          "expected_x": "60",
+          "error_px": "10",
+          "written": "0",
+          "usp": "108608"
+        },
+        {
+          "frame": "3146",
+          "line": "203",
+          "pc": "00c09a",
+          "sr": "2004",
+          "actual_x": "256",
+          "expected_x": "246",
+          "error_px": "10",
+          "written": "0",
+          "usp": "108608"
+        }
+      ],
+      "after_high_errors": [],
+      "peak": [
+        10,
+        8
+      ],
+      "timing": [
+        {
+          "timer_reload": "0180",
+          "max_ack_to_write": 646
+        },
+        {
+          "timer_reload": "0180",
+          "max_ack_to_write": 646
+        }
+      ],
+      "captures": [
+        9,
+        9
+      ]
+    },
+    {
+      "task": [
+        "neogeo",
+        "turbo",
+        "19",
+        2300
+      ],
+      "before_high_errors": [
+        {
+          "frame": "2941",
+          "line": "208",
+          "pc": "00bcd4",
+          "sr": "2000",
+          "actual_x": "252",
+          "expected_x": "243",
+          "error_px": "9",
+          "written": "0",
+          "usp": "108616"
+        }
+      ],
+      "after_high_errors": [],
+      "peak": [
+        9,
+        5
+      ],
+      "timing": [
+        {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1042
+        },
+        {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1042
+        }
+      ],
+      "captures": [
+        9,
+        9
+      ]
+    }
+  ],
+  "raw_trace_exact": [
+    {
+      "task": [
+        "aes",
+        "standard",
+        "15",
+        2300
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "aes",
+        "standard",
+        "16",
+        2300
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "aes",
+        "standard",
+        "17",
+        2300
+      ],
+      "identical": [
+        "vram_resume_errors.tsv"
+      ],
+      "all": false
+    },
+    {
+      "task": [
+        "aes",
+        "standard",
+        "18",
+        2280
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "aes",
+        "standard",
+        "18",
+        2300
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "aes",
+        "standard",
+        "18",
+        2340
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "aes",
+        "standard",
+        "18",
+        2350
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "aes",
+        "standard",
+        "19",
+        2300
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "aes",
+        "standard",
+        "1a",
+        2300
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "aes",
+        "standard",
+        "1b",
+        2300
+      ],
+      "identical": [
+        "vram_resume_errors.tsv"
+      ],
+      "all": false
+    },
+    {
+      "task": [
+        "aes",
+        "standard",
+        "1c",
+        2300
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "aes",
+        "turbo",
+        "15",
+        2300
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "aes",
+        "turbo",
+        "16",
+        2300
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "aes",
+        "turbo",
+        "17",
+        2300
+      ],
+      "identical": [
+        "vram_resume_errors.tsv"
+      ],
+      "all": false
+    },
+    {
+      "task": [
+        "aes",
+        "turbo",
+        "18",
+        2280
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "aes",
+        "turbo",
+        "18",
+        2300
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "aes",
+        "turbo",
+        "18",
+        2360
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "aes",
+        "turbo",
+        "19",
+        2300
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "aes",
+        "turbo",
+        "1a",
+        2300
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "aes",
+        "turbo",
+        "1b",
+        2300
+      ],
+      "identical": [
+        "vram_resume_errors.tsv"
+      ],
+      "all": false
+    },
+    {
+      "task": [
+        "aes",
+        "turbo",
+        "1c",
+        2300
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "neogeo",
+        "standard",
+        "15",
+        2300
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "neogeo",
+        "standard",
+        "16",
+        2300
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "neogeo",
+        "standard",
+        "17",
+        2300
+      ],
+      "identical": [
+        "vram_resume_errors.tsv"
+      ],
+      "all": false
+    },
+    {
+      "task": [
+        "neogeo",
+        "standard",
+        "18",
+        2280
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "neogeo",
+        "standard",
+        "18",
+        2300
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "neogeo",
+        "standard",
+        "18",
+        2360
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "neogeo",
+        "standard",
+        "19",
+        2300
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "neogeo",
+        "standard",
+        "1a",
+        2300
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "neogeo",
+        "standard",
+        "1b",
+        2300
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "neogeo",
+        "standard",
+        "1c",
+        2300
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "neogeo",
+        "turbo",
+        "15",
+        2300
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "neogeo",
+        "turbo",
+        "16",
+        2300
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "neogeo",
+        "turbo",
+        "17",
+        2300
+      ],
+      "identical": [
+        "vram_resume_errors.tsv"
+      ],
+      "all": false
+    },
+    {
+      "task": [
+        "neogeo",
+        "turbo",
+        "18",
+        2280
+      ],
+      "identical": [
+        "vram_resume_errors.tsv"
+      ],
+      "all": false
+    },
+    {
+      "task": [
+        "neogeo",
+        "turbo",
+        "18",
+        2300
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "neogeo",
+        "turbo",
+        "18",
+        2360
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "neogeo",
+        "turbo",
+        "19",
+        2300
+      ],
+      "identical": [
+        "vram_resume_errors.tsv"
+      ],
+      "all": false
+    },
+    {
+      "task": [
+        "neogeo",
+        "turbo",
+        "1a",
+        2300
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    },
+    {
+      "task": [
+        "neogeo",
+        "turbo",
+        "1b",
+        2300
+      ],
+      "identical": [
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": false
+    },
+    {
+      "task": [
+        "neogeo",
+        "turbo",
+        "1c",
+        2300
+      ],
+      "identical": [
+        "raster.tsv",
+        "floor_errors.tsv",
+        "vram_resume_errors.tsv"
+      ],
+      "all": true
+    }
+  ],
+  "identical_diagnostics_and_captures": 32
+}

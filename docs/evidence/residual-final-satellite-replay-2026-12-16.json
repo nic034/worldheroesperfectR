@@ -1,0 +1,125 @@
+{
+  "task": [
+    "neogeo",
+    "turbo",
+    "1a",
+    2300
+  ],
+  "original_candidate_retained": true,
+  "all_same_floor_decor_timing_markers_checkpoints": true,
+  "base_replays_exact_archive": 5,
+  "candidate_repeat_raw_exact_archive": true,
+  "initial_candidate_raw_differences": [
+    {
+      "row": 87,
+      "reference": "00eaca\t2004\t12476\t0\t0\t2",
+      "initial_candidate": "00eaca\t2004\t12480\t0\t0\t2"
+    },
+    {
+      "row": 88,
+      "reference": "00eace\t2004\t23716\t0\t0\t2",
+      "initial_candidate": "00eace\t2004\t23712\t0\t0\t2"
+    }
+  ],
+  "sources": [
+    {
+      "source": "arena_late_reference",
+      "rom_zip_sha256": "2108f05c2558380741eb510b8d96c146b64bae104e96b4ef1a68c5e9b90f983e",
+      "metrics_exact_to_archive": true,
+      "raw_trace_sha256s": {
+        "raster.tsv": "320372a88c2e1ceded4f7c46051e4ee0f761e0f920789f66aeb1e842ad92e9e8",
+        "floor_errors.tsv": "d5d1ed8a85ef1247ed57a2a593daba39efcf0dd511bad1da1a8c7da4afdb8c73",
+        "vram_resume_errors.tsv": "febbca1d932e43c679f3a2583a07bd3cbd62cf77ec5af5851f94922b4f6d9f88"
+      },
+      "raster_rows_eaca_eace": [
+        "00eaca\t2004\t12476\t0\t0\t2",
+        "00eace\t2004\t23716\t0\t0\t2"
+      ]
+    },
+    {
+      "source": "arena_late_final_pristine_pair_base",
+      "rom_zip_sha256": "2108f05c2558380741eb510b8d96c146b64bae104e96b4ef1a68c5e9b90f983e",
+      "metrics_exact_to_archive": true,
+      "raw_trace_sha256s": {
+        "raster.tsv": "320372a88c2e1ceded4f7c46051e4ee0f761e0f920789f66aeb1e842ad92e9e8",
+        "floor_errors.tsv": "d5d1ed8a85ef1247ed57a2a593daba39efcf0dd511bad1da1a8c7da4afdb8c73",
+        "vram_resume_errors.tsv": "febbca1d932e43c679f3a2583a07bd3cbd62cf77ec5af5851f94922b4f6d9f88"
+      },
+      "raster_rows_eaca_eace": [
+        "00eaca\t2004\t12476\t0\t0\t2",
+        "00eace\t2004\t23716\t0\t0\t2"
+      ]
+    },
+    {
+      "source": "arena_late_final_pristine_pair_base2",
+      "rom_zip_sha256": "2108f05c2558380741eb510b8d96c146b64bae104e96b4ef1a68c5e9b90f983e",
+      "metrics_exact_to_archive": true,
+      "raw_trace_sha256s": {
+        "raster.tsv": "320372a88c2e1ceded4f7c46051e4ee0f761e0f920789f66aeb1e842ad92e9e8",
+        "floor_errors.tsv": "d5d1ed8a85ef1247ed57a2a593daba39efcf0dd511bad1da1a8c7da4afdb8c73",
+        "vram_resume_errors.tsv": "febbca1d932e43c679f3a2583a07bd3cbd62cf77ec5af5851f94922b4f6d9f88"
+      },
+      "raster_rows_eaca_eace": [
+        "00eaca\t2004\t12476\t0\t0\t2",
+        "00eace\t2004\t23716\t0\t0\t2"
+      ]
+    },
+    {
+      "source": "arena_late_final_pristine_pair_base3",
+      "rom_zip_sha256": "2108f05c2558380741eb510b8d96c146b64bae104e96b4ef1a68c5e9b90f983e",
+      "metrics_exact_to_archive": true,
+      "raw_trace_sha256s": {
+        "raster.tsv": "320372a88c2e1ceded4f7c46051e4ee0f761e0f920789f66aeb1e842ad92e9e8",
+        "floor_errors.tsv": "d5d1ed8a85ef1247ed57a2a593daba39efcf0dd511bad1da1a8c7da4afdb8c73",
+        "vram_resume_errors.tsv": "febbca1d932e43c679f3a2583a07bd3cbd62cf77ec5af5851f94922b4f6d9f88"
+      },
+      "raster_rows_eaca_eace": [
+        "00eaca\t2004\t12476\t0\t0\t2",
+        "00eace\t2004\t23716\t0\t0\t2"
+      ]
+    },
+    {
+      "source": "arena_late_final_pristine_pair_base4",
+      "rom_zip_sha256": "2108f05c2558380741eb510b8d96c146b64bae104e96b4ef1a68c5e9b90f983e",
+      "metrics_exact_to_archive": true,
+      "raw_trace_sha256s": {
+        "raster.tsv": "320372a88c2e1ceded4f7c46051e4ee0f761e0f920789f66aeb1e842ad92e9e8",
+        "floor_errors.tsv": "d5d1ed8a85ef1247ed57a2a593daba39efcf0dd511bad1da1a8c7da4afdb8c73",
+        "vram_resume_errors.tsv": "febbca1d932e43c679f3a2583a07bd3cbd62cf77ec5af5851f94922b4f6d9f88"
+      },
+      "raster_rows_eaca_eace": [
+        "00eaca\t2004\t12476\t0\t0\t2",
+        "00eace\t2004\t23716\t0\t0\t2"
+      ]
+    },
+    {
+      "source": "arena_late_final_combined",
+      "rom_zip_sha256": "d9dd013cadde7fcb2fae008fd107b4f84aba95ff8121285fbb64caca7236ddcd",
+      "metrics_exact_to_archive": true,
+      "raw_trace_sha256s": {
+        "raster.tsv": "16396d6110d29b94f2c0eb7fbe40e0c48c69476b1895399315767c11109880d3",
+        "floor_errors.tsv": "d5d1ed8a85ef1247ed57a2a593daba39efcf0dd511bad1da1a8c7da4afdb8c73",
+        "vram_resume_errors.tsv": "febbca1d932e43c679f3a2583a07bd3cbd62cf77ec5af5851f94922b4f6d9f88"
+      },
+      "raster_rows_eaca_eace": [
+        "00eaca\t2004\t12480\t0\t0\t2",
+        "00eace\t2004\t23712\t0\t0\t2"
+      ]
+    },
+    {
+      "source": "arena_late_final_pristine_pair_candidate_replay",
+      "rom_zip_sha256": "d9dd013cadde7fcb2fae008fd107b4f84aba95ff8121285fbb64caca7236ddcd",
+      "metrics_exact_to_archive": true,
+      "raw_trace_sha256s": {
+        "raster.tsv": "320372a88c2e1ceded4f7c46051e4ee0f761e0f920789f66aeb1e842ad92e9e8",
+        "floor_errors.tsv": "d5d1ed8a85ef1247ed57a2a593daba39efcf0dd511bad1da1a8c7da4afdb8c73",
+        "vram_resume_errors.tsv": "febbca1d932e43c679f3a2583a07bd3cbd62cf77ec5af5851f94922b4f6d9f88"
+      },
+      "raster_rows_eaca_eace": [
+        "00eaca\t2004\t12476\t0\t0\t2",
+        "00eace\t2004\t23716\t0\t0\t2"
+      ]
+    }
+  ],
+  "conclusion": "The initial candidate had a four-sample IRQ PC histogram redistribution with every safety, timing, capture and floor observation identical. Five reference acquisitions and an actual second candidate acquisition give exact raw identity. Selector6 and P1 are byte-identical across the ROMs; preserve initial run, use independently acquired exact candidate replay for qualification matrix, not a synthetic row."
+}

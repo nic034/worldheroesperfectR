@@ -116,7 +116,7 @@ in PowerShell and compare the results with `SHA256SUMS`.
 
 The kit includes the Standard and Turbo selector on PLAYER SELECT. After confirming the fighters, press Up for Standard or Down for Turbo, and press A to confirm. Player 1 sets a single speed for both players in versus. [Speed selection and MAME results](../docs/PATCHER_VALIDATION.md#standard-and-turbo-in-the-ips-kit)
 
-The current kit retains the Jungle-specific HUD threshold and corrects the native SCB2 fill interruptions `$BE1C/$BE1E` with an exact saved VRAM address. All 13 complete Jungle pans in Standard and Turbo on AES/MVS meet the 8 px limit with unchanged measured maximum raster latency. The other seven arenas retain their previous results. [Current results and regression gate](../docs/PATCHER_VALIDATION.md#jungle-stage-local-scb2-fill-restoration). Both stock input variants rebuild the same compact program and C32 export.
+The kit retains the Jungle-specific HUD threshold and native SCB2 fill address recovery. Stage-local residual raster recovery also corrects floor offsets in `0x17` (Exploding Spike), `0x19` and `0x1B` (Skinhead), with only 212 new P2 bytes relative to the preceding kit. All other chips and the existing NeoSD C32 IPS overlay are unchanged. [Current timing and regression gate](../docs/PATCHER_VALIDATION.md#residual-arena-stage-local-raster-recovery). Both original stock input variants rebuild the same compact program and C32 export. Physical hardware qualification remains open.
 
 The same IPS kit updates the floor and foreground timing in the Saw arena (`0x16`). Use the current kit to rebuild any supported export from either original WHP input. [Pan and regression results](../docs/PATCHER_VALIDATION.md#saw-arena-floor-and-foreground)
 

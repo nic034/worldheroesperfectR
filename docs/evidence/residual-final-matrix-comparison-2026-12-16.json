@@ -1,0 +1,6048 @@
+{
+  "schema": 1,
+  "baseline": "2108f05c2558380741eb510b8d96c146b64bae104e96b4ef1a68c5e9b90f983e",
+  "candidate": "d9dd013cadde7fcb2fae008fd107b4f84aba95ff8121285fbb64caca7236ddcd",
+  "cases": 41,
+  "full_default_matrix": false,
+  "baseline_failures": 5,
+  "candidate_failures": 0,
+  "regressions": 0,
+  "rows": [
+    {
+      "system": "aes",
+      "speed": "standard",
+      "stage": "15",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          42198,
+          42198
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          25280,
+          25280
+        ],
+        "cage": [
+          185,
+          185
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 42198,
+            "skipped": 53,
+            "error_gt2": 147,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 42198,
+            "skipped": 53,
+            "error_gt2": 147,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1459,
+            "next_data": 626,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1459,
+            "next_data": 626,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1078
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1078
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 135
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 135
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 21099
+          },
+          {
+            "rows": 21099
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "aes",
+      "speed": "standard",
+      "stage": "16",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          51664,
+          51664
+        ],
+        "max_px": [
+          8,
+          8
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          29798,
+          29798
+        ],
+        "cage": [
+          169,
+          169
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 51664,
+            "skipped": 49,
+            "error_gt2": 113,
+            "max_px": 8,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 51664,
+            "skipped": 49,
+            "error_gt2": 113,
+            "max_px": 8,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1614,
+            "next_data": 959,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1614,
+            "next_data": 959,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1042
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1042
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 184
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 184
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 25832
+          },
+          {
+            "rows": 25832
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "aes",
+      "speed": "standard",
+      "stage": "17",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          36527,
+          36504
+        ],
+        "max_px": [
+          7,
+          6
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          92,
+          92
+        ],
+        "raster_lines": [
+          45743,
+          45717
+        ],
+        "cage": [
+          177,
+          177
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 36527,
+            "skipped": 80,
+            "error_gt2": 22,
+            "max_px": 7,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 36504,
+            "skipped": 76,
+            "error_gt2": 19,
+            "max_px": 6,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1041,
+            "next_data": 333,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1046,
+            "next_data": 334,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0180",
+            "max_ack_to_write": 646
+          },
+          {
+            "timer_reload": "0180",
+            "max_ack_to_write": 646
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 270
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 270
+          }
+        ],
+        "RASTER_PAIRED": [
+          null,
+          null
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": false
+    },
+    {
+      "system": "aes",
+      "speed": "standard",
+      "stage": "18",
+      "start": 2280,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          37196,
+          37196
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          22871,
+          22871
+        ],
+        "cage": [
+          217,
+          217
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 37196,
+            "skipped": 68,
+            "error_gt2": 67,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 37196,
+            "skipped": 68,
+            "error_gt2": 67,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1301,
+            "next_data": 492,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1301,
+            "next_data": 492,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 754
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 754
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 92
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 92
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 18598
+          },
+          {
+            "rows": 18598
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "aes",
+      "speed": "standard",
+      "stage": "18",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          37814,
+          37814
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          23313,
+          23313
+        ],
+        "cage": [
+          246,
+          246
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 37814,
+            "skipped": 66,
+            "error_gt2": 107,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 37814,
+            "skipped": 66,
+            "error_gt2": 107,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1254,
+            "next_data": 428,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1254,
+            "next_data": 428,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 840
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 840
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 72
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 72
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 18907
+          },
+          {
+            "rows": 18907
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "aes",
+      "speed": "standard",
+      "stage": "18",
+      "start": 2340,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          37362,
+          37362
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          22786,
+          22786
+        ],
+        "cage": [
+          242,
+          242
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 37362,
+            "skipped": 72,
+            "error_gt2": 119,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 37362,
+            "skipped": 72,
+            "error_gt2": 119,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1376,
+            "next_data": 597,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1376,
+            "next_data": 597,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 754
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 754
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 127
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 127
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 18681
+          },
+          {
+            "rows": 18681
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "aes",
+      "speed": "standard",
+      "stage": "18",
+      "start": 2350,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          40564,
+          40564
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          24015,
+          24015
+        ],
+        "cage": [
+          88,
+          88
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 40564,
+            "skipped": 81,
+            "error_gt2": 476,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 40564,
+            "skipped": 81,
+            "error_gt2": 476,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1547,
+            "next_data": 858,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1547,
+            "next_data": 858,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 754
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 754
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 93
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 93
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 20282
+          },
+          {
+            "rows": 20282
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "aes",
+      "speed": "standard",
+      "stage": "19",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          38038,
+          38038
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          94,
+          94
+        ],
+        "raster_lines": [
+          23725,
+          23725
+        ],
+        "cage": [
+          192,
+          192
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 38038,
+            "skipped": 10,
+            "error_gt2": 29,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 38038,
+            "skipped": 10,
+            "error_gt2": 29,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1108,
+            "next_data": 129,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1108,
+            "next_data": 129,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 790
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 790
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 35
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 35
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 19019
+          },
+          {
+            "rows": 19019
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "aes",
+      "speed": "standard",
+      "stage": "1a",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          38788,
+          38788
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          24150,
+          24150
+        ],
+        "cage": [
+          169,
+          169
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 38788,
+            "skipped": 16,
+            "error_gt2": 80,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 38788,
+            "skipped": 16,
+            "error_gt2": 80,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1112,
+            "next_data": 149,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1112,
+            "next_data": 149,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1022
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1022
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 60
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 60
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 19394
+          },
+          {
+            "rows": 19394
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "aes",
+      "speed": "standard",
+      "stage": "1b",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "FAIL",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          51188,
+          51188
+        ],
+        "max_px": [
+          10,
+          5
+        ],
+        "bad_frames_gt8": [
+          1,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          94,
+          94
+        ],
+        "raster_lines": [
+          29931,
+          29930
+        ],
+        "cage": [
+          171,
+          171
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 51188,
+            "skipped": 41,
+            "error_gt2": 143,
+            "max_px": 10,
+            "bad_frames_gt8": 1,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 51188,
+            "skipped": 41,
+            "error_gt2": 143,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1387,
+            "next_data": 552,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1391,
+            "next_data": 549,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1022
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1022
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 96
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 96
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 25594
+          },
+          {
+            "rows": 25594
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": false
+    },
+    {
+      "system": "aes",
+      "speed": "standard",
+      "stage": "1c",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          38126,
+          38126
+        ],
+        "max_px": [
+          0,
+          0
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          47823,
+          47823
+        ],
+        "cage": [
+          1016,
+          1016
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 38126,
+            "skipped": 27,
+            "error_gt2": 0,
+            "max_px": 0,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 38126,
+            "skipped": 27,
+            "error_gt2": 0,
+            "max_px": 0,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1028,
+            "next_data": 74,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1028,
+            "next_data": 74,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0180",
+            "max_ack_to_write": 646
+          },
+          {
+            "timer_reload": "0180",
+            "max_ack_to_write": 646
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 266
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 266
+          }
+        ],
+        "RASTER_PAIRED": [
+          null,
+          null
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "aes",
+      "speed": "turbo",
+      "stage": "15",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          42196,
+          42196
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          25256,
+          25256
+        ],
+        "cage": [
+          185,
+          185
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 42196,
+            "skipped": 54,
+            "error_gt2": 137,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 42196,
+            "skipped": 54,
+            "error_gt2": 137,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1480,
+            "next_data": 638,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1480,
+            "next_data": 638,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1078
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1078
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 136
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 136
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 21098
+          },
+          {
+            "rows": 21098
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "aes",
+      "speed": "turbo",
+      "stage": "16",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          45436,
+          45436
+        ],
+        "max_px": [
+          6,
+          6
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          26971,
+          26971
+        ],
+        "cage": [
+          140,
+          140
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 45436,
+            "skipped": 40,
+            "error_gt2": 89,
+            "max_px": 6,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 45436,
+            "skipped": 40,
+            "error_gt2": 89,
+            "max_px": 6,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1375,
+            "next_data": 637,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1375,
+            "next_data": 637,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1022
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1022
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 155
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 155
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 22718
+          },
+          {
+            "rows": 22718
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "aes",
+      "speed": "turbo",
+      "stage": "17",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "FAIL",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          36925,
+          36943
+        ],
+        "max_px": [
+          10,
+          7
+        ],
+        "bad_frames_gt8": [
+          2,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1020,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          92,
+          92
+        ],
+        "raster_lines": [
+          45759,
+          45797
+        ],
+        "cage": [
+          186,
+          186
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 36925,
+            "skipped": 95,
+            "error_gt2": 25,
+            "max_px": 10,
+            "bad_frames_gt8": 2,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 36943,
+            "skipped": 79,
+            "error_gt2": 13,
+            "max_px": 7,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1028,
+            "next_data": 260,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1037,
+            "next_data": 267,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0180",
+            "max_ack_to_write": 646
+          },
+          {
+            "timer_reload": "0180",
+            "max_ack_to_write": 646
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1020,
+            "unmeasured_samples": 319
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 319
+          }
+        ],
+        "RASTER_PAIRED": [
+          null,
+          null
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": false
+    },
+    {
+      "system": "aes",
+      "speed": "turbo",
+      "stage": "18",
+      "start": 2280,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          39174,
+          39174
+        ],
+        "max_px": [
+          6,
+          6
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          22926,
+          22926
+        ],
+        "cage": [
+          169,
+          169
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 39174,
+            "skipped": 102,
+            "error_gt2": 246,
+            "max_px": 6,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 39174,
+            "skipped": 102,
+            "error_gt2": 246,
+            "max_px": 6,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1633,
+            "next_data": 1264,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1633,
+            "next_data": 1264,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 840
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 840
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 200
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 200
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 19587
+          },
+          {
+            "rows": 19587
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "aes",
+      "speed": "turbo",
+      "stage": "18",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          37260,
+          37260
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          22999,
+          22999
+        ],
+        "cage": [
+          161,
+          161
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 37260,
+            "skipped": 58,
+            "error_gt2": 63,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 37260,
+            "skipped": 58,
+            "error_gt2": 63,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1312,
+            "next_data": 428,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1312,
+            "next_data": 428,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 840
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 840
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 57
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 57
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 18630
+          },
+          {
+            "rows": 18630
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "aes",
+      "speed": "turbo",
+      "stage": "18",
+      "start": 2360,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          38134,
+          38134
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          23572,
+          23572
+        ],
+        "cage": [
+          121,
+          121
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 38134,
+            "skipped": 53,
+            "error_gt2": 160,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 38134,
+            "skipped": 53,
+            "error_gt2": 160,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1170,
+            "next_data": 339,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1170,
+            "next_data": 339,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 754
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 754
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 60
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 60
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 19067
+          },
+          {
+            "rows": 19067
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "aes",
+      "speed": "turbo",
+      "stage": "19",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          50808,
+          50808
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          94,
+          94
+        ],
+        "raster_lines": [
+          29947,
+          29947
+        ],
+        "cage": [
+          148,
+          148
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 50808,
+            "skipped": 24,
+            "error_gt2": 131,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 50808,
+            "skipped": 24,
+            "error_gt2": 131,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1256,
+            "next_data": 345,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1256,
+            "next_data": 345,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1022
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1022
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 76
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 76
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 25404
+          },
+          {
+            "rows": 25404
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "aes",
+      "speed": "turbo",
+      "stage": "1a",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          44262,
+          44262
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          26453,
+          26453
+        ],
+        "cage": [
+          165,
+          165
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 44262,
+            "skipped": 31,
+            "error_gt2": 119,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 44262,
+            "skipped": 31,
+            "error_gt2": 119,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1378,
+            "next_data": 612,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1378,
+            "next_data": 612,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1036
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1036
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 127
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 127
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 22131
+          },
+          {
+            "rows": 22131
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "aes",
+      "speed": "turbo",
+      "stage": "1b",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "FAIL",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          51134,
+          51134
+        ],
+        "max_px": [
+          10,
+          6
+        ],
+        "bad_frames_gt8": [
+          1,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          94,
+          94
+        ],
+        "raster_lines": [
+          29906,
+          29907
+        ],
+        "cage": [
+          167,
+          167
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 51134,
+            "skipped": 48,
+            "error_gt2": 154,
+            "max_px": 10,
+            "bad_frames_gt8": 1,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 51134,
+            "skipped": 44,
+            "error_gt2": 153,
+            "max_px": 6,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1389,
+            "next_data": 622,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1391,
+            "next_data": 625,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1048
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1048
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 117
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 117
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 25567
+          },
+          {
+            "rows": 25567
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": false
+    },
+    {
+      "system": "aes",
+      "speed": "turbo",
+      "stage": "1c",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          36447,
+          36447
+        ],
+        "max_px": [
+          0,
+          0
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          46219,
+          46219
+        ],
+        "cage": [
+          1018,
+          1018
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 36447,
+            "skipped": 12,
+            "error_gt2": 0,
+            "max_px": 0,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 5,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 36447,
+            "skipped": 12,
+            "error_gt2": 0,
+            "max_px": 0,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 5,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1019,
+            "next_data": 43,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1019,
+            "next_data": 43,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0180",
+            "max_ack_to_write": 646
+          },
+          {
+            "timer_reload": "0180",
+            "max_ack_to_write": 646
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 205
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 205
+          }
+        ],
+        "RASTER_PAIRED": [
+          null,
+          null
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "neogeo",
+      "speed": "standard",
+      "stage": "15",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          36306,
+          36306
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          22668,
+          22668
+        ],
+        "cage": [
+          194,
+          194
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 36306,
+            "skipped": 25,
+            "error_gt2": 54,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 36306,
+            "skipped": 25,
+            "error_gt2": 54,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1235,
+            "next_data": 188,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1235,
+            "next_data": 188,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1058
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1058
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 16
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 16
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 18153
+          },
+          {
+            "rows": 18153
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "neogeo",
+      "speed": "standard",
+      "stage": "16",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          36794,
+          36794
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          22791,
+          22791
+        ],
+        "cage": [
+          203,
+          203
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 36794,
+            "skipped": 31,
+            "error_gt2": 105,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 36794,
+            "skipped": 31,
+            "error_gt2": 105,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1313,
+            "next_data": 271,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1313,
+            "next_data": 271,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1036
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1036
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 24
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 24
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 18397
+          },
+          {
+            "rows": 18397
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "neogeo",
+      "speed": "standard",
+      "stage": "17",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          35091,
+          35099
+        ],
+        "max_px": [
+          8,
+          8
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          92,
+          92
+        ],
+        "raster_lines": [
+          44345,
+          44353
+        ],
+        "cage": [
+          187,
+          187
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 35091,
+            "skipped": 69,
+            "error_gt2": 17,
+            "max_px": 8,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 35099,
+            "skipped": 66,
+            "error_gt2": 19,
+            "max_px": 8,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1056,
+            "next_data": 190,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1060,
+            "next_data": 192,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0180",
+            "max_ack_to_write": 646
+          },
+          {
+            "timer_reload": "0180",
+            "max_ack_to_write": 646
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 235
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 237
+          }
+        ],
+        "RASTER_PAIRED": [
+          null,
+          null
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": false
+    },
+    {
+      "system": "neogeo",
+      "speed": "standard",
+      "stage": "18",
+      "start": 2280,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          37052,
+          37052
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          22874,
+          22874
+        ],
+        "cage": [
+          181,
+          181
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 37052,
+            "skipped": 82,
+            "error_gt2": 239,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 37052,
+            "skipped": 82,
+            "error_gt2": 239,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1378,
+            "next_data": 379,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1378,
+            "next_data": 379,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 754
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 754
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 29
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 29
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 18526
+          },
+          {
+            "rows": 18526
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "neogeo",
+      "speed": "standard",
+      "stage": "18",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          37666,
+          37666
+        ],
+        "max_px": [
+          7,
+          7
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          22798,
+          22798
+        ],
+        "cage": [
+          203,
+          203
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 37666,
+            "skipped": 124,
+            "error_gt2": 150,
+            "max_px": 7,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 37666,
+            "skipped": 124,
+            "error_gt2": 150,
+            "max_px": 7,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1656,
+            "next_data": 712,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1656,
+            "next_data": 712,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 754
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 754
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 29
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 29
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 18833
+          },
+          {
+            "rows": 18833
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "neogeo",
+      "speed": "standard",
+      "stage": "18",
+      "start": 2360,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          38472,
+          38472
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          23156,
+          23156
+        ],
+        "cage": [
+          183,
+          183
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 38472,
+            "skipped": 102,
+            "error_gt2": 188,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 38472,
+            "skipped": 102,
+            "error_gt2": 188,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1569,
+            "next_data": 668,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1569,
+            "next_data": 668,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 754
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 754
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 27
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 27
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 19236
+          },
+          {
+            "rows": 19236
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "neogeo",
+      "speed": "standard",
+      "stage": "19",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          36668,
+          36668
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          94,
+          94
+        ],
+        "raster_lines": [
+          22973,
+          22973
+        ],
+        "cage": [
+          214,
+          214
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 36668,
+            "skipped": 18,
+            "error_gt2": 59,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 36668,
+            "skipped": 18,
+            "error_gt2": 59,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1152,
+            "next_data": 115,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1152,
+            "next_data": 115,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 790
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 790
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 8
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 8
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 18334
+          },
+          {
+            "rows": 18334
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "neogeo",
+      "speed": "standard",
+      "stage": "1a",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          36738,
+          36738
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          23019,
+          23019
+        ],
+        "cage": [
+          173,
+          173
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 36738,
+            "skipped": 21,
+            "error_gt2": 34,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 36738,
+            "skipped": 21,
+            "error_gt2": 34,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1174,
+            "next_data": 118,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1174,
+            "next_data": 118,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1042
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1042
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 4
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 4
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 18369
+          },
+          {
+            "rows": 18369
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "neogeo",
+      "speed": "standard",
+      "stage": "1b",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          36208,
+          36208
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          94,
+          94
+        ],
+        "raster_lines": [
+          22831,
+          22831
+        ],
+        "cage": [
+          146,
+          146
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 36208,
+            "skipped": 3,
+            "error_gt2": 32,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 36208,
+            "skipped": 3,
+            "error_gt2": 32,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1098,
+            "next_data": 61,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1098,
+            "next_data": 61,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 790
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 790
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 4
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 4
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 18104
+          },
+          {
+            "rows": 18104
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "neogeo",
+      "speed": "standard",
+      "stage": "1c",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          35221,
+          35221
+        ],
+        "max_px": [
+          0,
+          0
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          45030,
+          45030
+        ],
+        "cage": [
+          1020,
+          1020
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 35221,
+            "skipped": 19,
+            "error_gt2": 0,
+            "max_px": 0,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 35221,
+            "skipped": 19,
+            "error_gt2": 0,
+            "max_px": 0,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1038,
+            "next_data": 87,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1038,
+            "next_data": 87,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0180",
+            "max_ack_to_write": 586
+          },
+          {
+            "timer_reload": "0180",
+            "max_ack_to_write": 586
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 198
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 198
+          }
+        ],
+        "RASTER_PAIRED": [
+          null,
+          null
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "neogeo",
+      "speed": "turbo",
+      "stage": "15",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          36026,
+          36026
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          22394,
+          22394
+        ],
+        "cage": [
+          165,
+          165
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 36026,
+            "skipped": 22,
+            "error_gt2": 34,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 36026,
+            "skipped": 22,
+            "error_gt2": 34,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1232,
+            "next_data": 272,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1232,
+            "next_data": 272,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1078
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1078
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 19
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 19
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 18013
+          },
+          {
+            "rows": 18013
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "neogeo",
+      "speed": "turbo",
+      "stage": "16",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          36220,
+          36220
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          22261,
+          22261
+        ],
+        "cage": [
+          189,
+          189
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 36220,
+            "skipped": 39,
+            "error_gt2": 54,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 36220,
+            "skipped": 39,
+            "error_gt2": 54,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1399,
+            "next_data": 430,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1399,
+            "next_data": 430,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1022
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1022
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 42
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 42
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 18110
+          },
+          {
+            "rows": 18110
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "neogeo",
+      "speed": "turbo",
+      "stage": "17",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "FAIL",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          35104,
+          35101
+        ],
+        "max_px": [
+          10,
+          8
+        ],
+        "bad_frames_gt8": [
+          2,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          92,
+          92
+        ],
+        "raster_lines": [
+          43830,
+          43820
+        ],
+        "cage": [
+          187,
+          187
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 35104,
+            "skipped": 163,
+            "error_gt2": 48,
+            "max_px": 10,
+            "bad_frames_gt8": 2,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 35101,
+            "skipped": 146,
+            "error_gt2": 37,
+            "max_px": 8,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1095,
+            "next_data": 355,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1103,
+            "next_data": 354,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0180",
+            "max_ack_to_write": 646
+          },
+          {
+            "timer_reload": "0180",
+            "max_ack_to_write": 646
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 324
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 329
+          }
+        ],
+        "RASTER_PAIRED": [
+          null,
+          null
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": false
+    },
+    {
+      "system": "neogeo",
+      "speed": "turbo",
+      "stage": "18",
+      "start": 2280,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          37402,
+          37402
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          22971,
+          22971
+        ],
+        "cage": [
+          172,
+          172
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 37402,
+            "skipped": 82,
+            "error_gt2": 234,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 37402,
+            "skipped": 83,
+            "error_gt2": 234,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1420,
+            "next_data": 463,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1420,
+            "next_data": 462,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 754
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 754
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 23
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 23
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 18701
+          },
+          {
+            "rows": 18701
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": false
+    },
+    {
+      "system": "neogeo",
+      "speed": "turbo",
+      "stage": "18",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          37848,
+          37848
+        ],
+        "max_px": [
+          8,
+          8
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          23001,
+          23001
+        ],
+        "cage": [
+          105,
+          105
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 37848,
+            "skipped": 87,
+            "error_gt2": 357,
+            "max_px": 8,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 37848,
+            "skipped": 87,
+            "error_gt2": 357,
+            "max_px": 8,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1493,
+            "next_data": 567,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1493,
+            "next_data": 567,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 754
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 754
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 29
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 29
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 18924
+          },
+          {
+            "rows": 18924
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "neogeo",
+      "speed": "turbo",
+      "stage": "18",
+      "start": 2360,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          38028,
+          38028
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          22426,
+          22426
+        ],
+        "cage": [
+          228,
+          228
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 38028,
+            "skipped": 169,
+            "error_gt2": 873,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 38028,
+            "skipped": 169,
+            "error_gt2": 873,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1898,
+            "next_data": 1061,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1898,
+            "next_data": 1061,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 754
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 754
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 63
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 63
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 19014
+          },
+          {
+            "rows": 19014
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "neogeo",
+      "speed": "turbo",
+      "stage": "19",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "FAIL",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          36828,
+          36828
+        ],
+        "max_px": [
+          9,
+          5
+        ],
+        "bad_frames_gt8": [
+          1,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          94,
+          94
+        ],
+        "raster_lines": [
+          22974,
+          22974
+        ],
+        "cage": [
+          188,
+          188
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 36828,
+            "skipped": 16,
+            "error_gt2": 73,
+            "max_px": 9,
+            "bad_frames_gt8": 1,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 36828,
+            "skipped": 12,
+            "error_gt2": 67,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1146,
+            "next_data": 135,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1139,
+            "next_data": 146,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1042
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1042
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 3
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 3
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 18414
+          },
+          {
+            "rows": 18414
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": false
+    },
+    {
+      "system": "neogeo",
+      "speed": "turbo",
+      "stage": "1a",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          37000,
+          37000
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          23171,
+          23171
+        ],
+        "cage": [
+          158,
+          158
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 37000,
+            "skipped": 22,
+            "error_gt2": 45,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 37000,
+            "skipped": 22,
+            "error_gt2": 45,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1179,
+            "next_data": 138,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1179,
+            "next_data": 138,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1022
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1022
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 5
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 5
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 18500
+          },
+          {
+            "rows": 18500
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    },
+    {
+      "system": "neogeo",
+      "speed": "turbo",
+      "stage": "1b",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          36308,
+          36308
+        ],
+        "max_px": [
+          5,
+          5
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          94,
+          94
+        ],
+        "raster_lines": [
+          22653,
+          22653
+        ],
+        "cage": [
+          188,
+          188
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 36308,
+            "skipped": 35,
+            "error_gt2": 103,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 36308,
+            "skipped": 34,
+            "error_gt2": 103,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1235,
+            "next_data": 224,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1235,
+            "next_data": 225,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1022
+          },
+          {
+            "timer_reload": "0301",
+            "max_ack_to_write": 1022
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 13
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 13
+          }
+        ],
+        "RASTER_PAIRED": [
+          {
+            "rows": 18154
+          },
+          {
+            "rows": 18154
+          }
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": false
+    },
+    {
+      "system": "neogeo",
+      "speed": "turbo",
+      "stage": "1c",
+      "start": 2300,
+      "flags": [],
+      "status": [
+        "PASS",
+        "PASS"
+      ],
+      "floor": {
+        "samples": [
+          35028,
+          35028
+        ],
+        "max_px": [
+          0,
+          0
+        ],
+        "bad_frames_gt8": [
+          0,
+          0
+        ],
+        "outside_table_writes": [
+          0,
+          0
+        ],
+        "measured_frames": [
+          1021,
+          1021
+        ]
+      },
+      "decor": {
+        "active": [
+          1021,
+          1021
+        ],
+        "speed_frames": [
+          1021,
+          1021
+        ],
+        "foreground": [
+          0,
+          0
+        ],
+        "traps": [
+          0,
+          0
+        ],
+        "offscreen": [
+          0,
+          0
+        ],
+        "pool": [
+          82,
+          82
+        ],
+        "raster_lines": [
+          44858,
+          44858
+        ],
+        "cage": [
+          1020,
+          1020
+        ]
+      },
+      "markers": {
+        "RASTER": [
+          {
+            "samples": 35028,
+            "skipped": 15,
+            "error_gt2": 0,
+            "max_px": 0,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          },
+          {
+            "samples": 35028,
+            "skipped": 15,
+            "error_gt2": 0,
+            "max_px": 0,
+            "bad_frames_gt8": 0,
+            "a6_ne_108000": 0,
+            "outside_table": 0,
+            "outside_table_writes": 0
+          }
+        ],
+        "RASTER_VRAM": [
+          {
+            "next_address": 1033,
+            "next_data": 69,
+            "bad_resumes": 0
+          },
+          {
+            "next_address": 1033,
+            "next_data": 69,
+            "bad_resumes": 0
+          }
+        ],
+        "RASTER_TIMING": [
+          {
+            "timer_reload": "0180",
+            "max_ack_to_write": 586
+          },
+          {
+            "timer_reload": "0180",
+            "max_ack_to_write": 586
+          }
+        ],
+        "RASTER_COVERAGE": [
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 209
+          },
+          {
+            "measured_frames": 1021,
+            "unmeasured_samples": 209
+          }
+        ],
+        "RASTER_PAIRED": [
+          null,
+          null
+        ],
+        "RASTER_PALETTE": [
+          {
+            "reserved_attr_writes": 0
+          },
+          {
+            "reserved_attr_writes": 0
+          }
+        ]
+      },
+      "capture_matches": [
+        9,
+        9
+      ],
+      "image_matches": [
+        3,
+        3
+      ],
+      "identical_diagnostics_and_captures": true
+    }
+  ]
+}

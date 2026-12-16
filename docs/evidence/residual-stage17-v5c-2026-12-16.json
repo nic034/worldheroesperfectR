@@ -1,0 +1,792 @@
+{
+  "P2_sha256": "aa7e4e2ab5a0eff3ac6184f307365bb93cbda183d007630a8fc1deef3cb33238",
+  "changed_bytes": 136,
+  "physical_ranges": [
+    "3F7DAE..3F7E00",
+    "3F88F8..3F8900",
+    "3F9BB8..3F9BC4",
+    "3FAA34..3FAA3A",
+    "3FFE9C..3FFEAA",
+    "3FFF92..3FFFB6"
+  ],
+  "cases": [
+    {
+      "profile": "AES Turbo 2300",
+      "baseline_metrics": {
+        "stage": 17,
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 92,
+        "raster_lines": 45759,
+        "cage": 186,
+        "samples": 36925,
+        "skipped": 95,
+        "error_gt2": 25,
+        "max_px": 10,
+        "bad_frames_gt8": 2,
+        "a6_ne_108000": 0,
+        "outside_table": 0,
+        "outside_table_writes": 0,
+        "next_address": 1028,
+        "next_data": 260,
+        "bad_resumes": 0,
+        "timer_reload": 180,
+        "max_ack_to_write": 646,
+        "measured_frames": 1020,
+        "unmeasured_samples": 319,
+        "reserved_attr_writes": 0
+      },
+      "candidate_metrics": {
+        "stage": 17,
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 92,
+        "raster_lines": 45797,
+        "cage": 186,
+        "samples": 36943,
+        "skipped": 79,
+        "error_gt2": 13,
+        "max_px": 7,
+        "bad_frames_gt8": 0,
+        "a6_ne_108000": 0,
+        "outside_table": 0,
+        "outside_table_writes": 0,
+        "next_address": 1037,
+        "next_data": 267,
+        "bad_resumes": 0,
+        "timer_reload": 180,
+        "max_ack_to_write": 646,
+        "measured_frames": 1021,
+        "unmeasured_samples": 319,
+        "reserved_attr_writes": 0
+      },
+      "old_target_trace": [
+        {
+          "pc": "bf54",
+          "cycles": -1,
+          "samples": 2
+        },
+        {
+          "pc": "bf56",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "bf5e",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "bf64",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "bf68",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "bf72",
+          "cycles": -1,
+          "samples": 2
+        },
+        {
+          "pc": "bf74",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "c090",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "c0a2",
+          "cycles": -1,
+          "samples": 4
+        }
+      ],
+      "new_target_trace": [
+        {
+          "pc": "bf54",
+          "cycles": 458,
+          "samples": 1
+        },
+        {
+          "pc": "bf56",
+          "cycles": 458,
+          "samples": 2
+        },
+        {
+          "pc": "bf5e",
+          "cycles": 458,
+          "samples": 1
+        },
+        {
+          "pc": "bf62",
+          "cycles": 458,
+          "samples": 1
+        },
+        {
+          "pc": "bf68",
+          "cycles": 458,
+          "samples": 1
+        },
+        {
+          "pc": "bf72",
+          "cycles": 458,
+          "samples": 2
+        },
+        {
+          "pc": "bf74",
+          "cycles": 458,
+          "samples": 1
+        },
+        {
+          "pc": "c090",
+          "cycles": 482,
+          "samples": 1
+        },
+        {
+          "pc": "c092",
+          "cycles": 482,
+          "samples": 1
+        },
+        {
+          "pc": "c096",
+          "cycles": 482,
+          "samples": 1
+        },
+        {
+          "pc": "c09a",
+          "cycles": 482,
+          "samples": 1
+        },
+        {
+          "pc": "c0a0",
+          "cycles": 482,
+          "samples": 1
+        },
+        {
+          "pc": "c0a2",
+          "cycles": 482,
+          "samples": 2
+        }
+      ],
+      "next_access": [
+        {
+          "kind": "address",
+          "pc": "c39a",
+          "samples": 1
+        },
+        {
+          "kind": "address",
+          "pc": "c3f0",
+          "samples": 15
+        }
+      ],
+      "exact_common_serviced_samples": 22040,
+      "changed_common_latencies": 0,
+      "baseline_dir": "base_aes",
+      "candidate_dir": "cand5c_turbo_aes"
+    },
+    {
+      "profile": "MVS Turbo 2300",
+      "baseline_metrics": {
+        "stage": 17,
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 92,
+        "raster_lines": 43830,
+        "cage": 187,
+        "samples": 35104,
+        "skipped": 163,
+        "error_gt2": 48,
+        "max_px": 10,
+        "bad_frames_gt8": 2,
+        "a6_ne_108000": 0,
+        "outside_table": 0,
+        "outside_table_writes": 0,
+        "next_address": 1095,
+        "next_data": 355,
+        "bad_resumes": 0,
+        "timer_reload": 180,
+        "max_ack_to_write": 646,
+        "measured_frames": 1021,
+        "unmeasured_samples": 324,
+        "reserved_attr_writes": 0
+      },
+      "candidate_metrics": {
+        "stage": 17,
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 92,
+        "raster_lines": 43820,
+        "cage": 187,
+        "samples": 35101,
+        "skipped": 146,
+        "error_gt2": 37,
+        "max_px": 8,
+        "bad_frames_gt8": 0,
+        "a6_ne_108000": 0,
+        "outside_table": 0,
+        "outside_table_writes": 0,
+        "next_address": 1103,
+        "next_data": 354,
+        "bad_resumes": 0,
+        "timer_reload": 180,
+        "max_ack_to_write": 646,
+        "measured_frames": 1021,
+        "unmeasured_samples": 329,
+        "reserved_attr_writes": 0
+      },
+      "old_target_trace": [
+        {
+          "pc": "bf56",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "bf5a",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "bf62",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "bf68",
+          "cycles": -1,
+          "samples": 2
+        },
+        {
+          "pc": "bf6c",
+          "cycles": -1,
+          "samples": 2
+        },
+        {
+          "pc": "bf72",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "bf74",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "c096",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "c09a",
+          "cycles": -1,
+          "samples": 2
+        },
+        {
+          "pc": "c0a0",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "c0a2",
+          "cycles": -1,
+          "samples": 2
+        },
+        {
+          "pc": "c0a6",
+          "cycles": -1,
+          "samples": 2
+        }
+      ],
+      "new_target_trace": [
+        {
+          "pc": "bf56",
+          "cycles": 458,
+          "samples": 1
+        },
+        {
+          "pc": "bf5a",
+          "cycles": 458,
+          "samples": 1
+        },
+        {
+          "pc": "bf62",
+          "cycles": 458,
+          "samples": 1
+        },
+        {
+          "pc": "bf66",
+          "cycles": 458,
+          "samples": 1
+        },
+        {
+          "pc": "bf68",
+          "cycles": 458,
+          "samples": 1
+        },
+        {
+          "pc": "bf6c",
+          "cycles": 458,
+          "samples": 1
+        },
+        {
+          "pc": "c08e",
+          "cycles": 482,
+          "samples": 1
+        },
+        {
+          "pc": "c090",
+          "cycles": 482,
+          "samples": 1
+        },
+        {
+          "pc": "c096",
+          "cycles": 482,
+          "samples": 1
+        },
+        {
+          "pc": "c09a",
+          "cycles": 482,
+          "samples": 4
+        },
+        {
+          "pc": "c0a0",
+          "cycles": 482,
+          "samples": 3
+        },
+        {
+          "pc": "c0a2",
+          "cycles": 482,
+          "samples": 2
+        },
+        {
+          "pc": "c0a6",
+          "cycles": 482,
+          "samples": 1
+        }
+      ],
+      "next_access": [
+        {
+          "kind": "address",
+          "pc": "bc6c",
+          "samples": 1
+        },
+        {
+          "kind": "address",
+          "pc": "c3f0",
+          "samples": 18
+        }
+      ],
+      "exact_common_serviced_samples": 25175,
+      "changed_common_latencies": 0,
+      "baseline_dir": "base_neogeo",
+      "candidate_dir": "cand5c_turbo_neogeo"
+    },
+    {
+      "profile": "AES Standard 2300",
+      "baseline_metrics": {
+        "stage": 17,
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 92,
+        "raster_lines": 45743,
+        "cage": 177,
+        "samples": 36527,
+        "skipped": 80,
+        "error_gt2": 22,
+        "max_px": 7,
+        "bad_frames_gt8": 0,
+        "a6_ne_108000": 0,
+        "outside_table": 0,
+        "outside_table_writes": 0,
+        "next_address": 1041,
+        "next_data": 333,
+        "bad_resumes": 0,
+        "timer_reload": 180,
+        "max_ack_to_write": 646,
+        "measured_frames": 1021,
+        "unmeasured_samples": 270,
+        "reserved_attr_writes": 0
+      },
+      "candidate_metrics": {
+        "stage": 17,
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 92,
+        "raster_lines": 45717,
+        "cage": 177,
+        "samples": 36504,
+        "skipped": 76,
+        "error_gt2": 19,
+        "max_px": 6,
+        "bad_frames_gt8": 0,
+        "a6_ne_108000": 0,
+        "outside_table": 0,
+        "outside_table_writes": 0,
+        "next_address": 1046,
+        "next_data": 334,
+        "bad_resumes": 0,
+        "timer_reload": 180,
+        "max_ack_to_write": 646,
+        "measured_frames": 1021,
+        "unmeasured_samples": 270,
+        "reserved_attr_writes": 0
+      },
+      "old_target_trace": [
+        {
+          "pc": "bf5e",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "c08e",
+          "cycles": -1,
+          "samples": 2
+        },
+        {
+          "pc": "c09a",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "c0a0",
+          "cycles": -1,
+          "samples": 2
+        }
+      ],
+      "new_target_trace": [
+        {
+          "pc": "bf5e",
+          "cycles": 458,
+          "samples": 1
+        },
+        {
+          "pc": "c08e",
+          "cycles": 482,
+          "samples": 2
+        },
+        {
+          "pc": "c09a",
+          "cycles": 482,
+          "samples": 1
+        },
+        {
+          "pc": "c09c",
+          "cycles": 482,
+          "samples": 1
+        },
+        {
+          "pc": "c09e",
+          "cycles": 482,
+          "samples": 1
+        },
+        {
+          "pc": "c0a0",
+          "cycles": 482,
+          "samples": 1
+        }
+      ],
+      "next_access": [
+        {
+          "kind": "address",
+          "pc": "c3f0",
+          "samples": 7
+        }
+      ],
+      "exact_common_serviced_samples": 35206,
+      "changed_common_latencies": 0,
+      "baseline_dir": "base_standard_aes",
+      "candidate_dir": "cand5c_standard_aes"
+    },
+    {
+      "profile": "MVS Standard 2300",
+      "baseline_metrics": {
+        "stage": 17,
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 92,
+        "raster_lines": 44345,
+        "cage": 187,
+        "samples": 35091,
+        "skipped": 69,
+        "error_gt2": 17,
+        "max_px": 8,
+        "bad_frames_gt8": 0,
+        "a6_ne_108000": 0,
+        "outside_table": 0,
+        "outside_table_writes": 0,
+        "next_address": 1056,
+        "next_data": 190,
+        "bad_resumes": 0,
+        "timer_reload": 180,
+        "max_ack_to_write": 646,
+        "measured_frames": 1021,
+        "unmeasured_samples": 235,
+        "reserved_attr_writes": 0
+      },
+      "candidate_metrics": {
+        "stage": 17,
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 92,
+        "raster_lines": 44353,
+        "cage": 187,
+        "samples": 35099,
+        "skipped": 66,
+        "error_gt2": 19,
+        "max_px": 8,
+        "bad_frames_gt8": 0,
+        "a6_ne_108000": 0,
+        "outside_table": 0,
+        "outside_table_writes": 0,
+        "next_address": 1060,
+        "next_data": 192,
+        "bad_resumes": 0,
+        "timer_reload": 180,
+        "max_ack_to_write": 646,
+        "measured_frames": 1021,
+        "unmeasured_samples": 237,
+        "reserved_attr_writes": 0
+      },
+      "old_target_trace": [
+        {
+          "pc": "bf62",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "bf6c",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "c092",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "c096",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "c0a0",
+          "cycles": -1,
+          "samples": 1
+        }
+      ],
+      "new_target_trace": [
+        {
+          "pc": "bf62",
+          "cycles": 458,
+          "samples": 1
+        },
+        {
+          "pc": "bf6c",
+          "cycles": 458,
+          "samples": 1
+        },
+        {
+          "pc": "c092",
+          "cycles": 482,
+          "samples": 1
+        },
+        {
+          "pc": "c096",
+          "cycles": 482,
+          "samples": 1
+        },
+        {
+          "pc": "c0a0",
+          "cycles": 482,
+          "samples": 2
+        }
+      ],
+      "next_access": [
+        {
+          "kind": "address",
+          "pc": "c3f0",
+          "samples": 6
+        }
+      ],
+      "exact_common_serviced_samples": 23741,
+      "changed_common_latencies": 0,
+      "baseline_dir": "base_standard_neogeo",
+      "candidate_dir": "cand5c_standard_neogeo"
+    },
+    {
+      "profile": "AES Turbo 2280",
+      "baseline_metrics": {
+        "stage": 17,
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 92,
+        "raster_lines": 45736,
+        "cage": 171,
+        "samples": 36382,
+        "skipped": 78,
+        "error_gt2": 24,
+        "max_px": 10,
+        "bad_frames_gt8": 1,
+        "a6_ne_108000": 0,
+        "outside_table": 0,
+        "outside_table_writes": 0,
+        "next_address": 1052,
+        "next_data": 361,
+        "bad_resumes": 0,
+        "timer_reload": 180,
+        "max_ack_to_write": 646,
+        "measured_frames": 1021,
+        "unmeasured_samples": 277,
+        "reserved_attr_writes": 0
+      },
+      "candidate_metrics": {
+        "stage": 17,
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 92,
+        "raster_lines": 45718,
+        "cage": 171,
+        "samples": 36348,
+        "skipped": 63,
+        "error_gt2": 21,
+        "max_px": 8,
+        "bad_frames_gt8": 0,
+        "a6_ne_108000": 0,
+        "outside_table": 0,
+        "outside_table_writes": 0,
+        "next_address": 1055,
+        "next_data": 359,
+        "bad_resumes": 0,
+        "timer_reload": 180,
+        "max_ack_to_write": 646,
+        "measured_frames": 1021,
+        "unmeasured_samples": 286,
+        "reserved_attr_writes": 0
+      },
+      "old_target_trace": [
+        {
+          "pc": "bf54",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "bf56",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "bf62",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "bf6c",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "bf72",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "c09e",
+          "cycles": -1,
+          "samples": 1
+        },
+        {
+          "pc": "c0a2",
+          "cycles": -1,
+          "samples": 1
+        }
+      ],
+      "new_target_trace": [
+        {
+          "pc": "bf54",
+          "cycles": 458,
+          "samples": 2
+        },
+        {
+          "pc": "bf62",
+          "cycles": 458,
+          "samples": 1
+        },
+        {
+          "pc": "bf6c",
+          "cycles": 458,
+          "samples": 1
+        },
+        {
+          "pc": "c08e",
+          "cycles": 482,
+          "samples": 1
+        },
+        {
+          "pc": "c096",
+          "cycles": 482,
+          "samples": 2
+        },
+        {
+          "pc": "c09a",
+          "cycles": 482,
+          "samples": 1
+        },
+        {
+          "pc": "c0a0",
+          "cycles": 482,
+          "samples": 1
+        }
+      ],
+      "next_access": [
+        {
+          "kind": "address",
+          "pc": "c3f0",
+          "samples": 9
+        }
+      ],
+      "exact_common_serviced_samples": 19637,
+      "changed_common_latencies": 0,
+      "baseline_dir": "base_2280_aes",
+      "candidate_dir": "cand5c_2280_aes"
+    }
+  ],
+  "excluded": [
+    "MVS 2280 baseline incomplete (MAME -9); no paired result. 2360 not attempted to leave resources for combined gate."
+  ]
+}
