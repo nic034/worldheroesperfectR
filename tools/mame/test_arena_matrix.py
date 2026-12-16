@@ -319,6 +319,11 @@ def compare_reports(baseline, candidate):
                 flags.append(field + '_increase')
         if after['reset'] > before['reset']:
             flags.append('reset_increase')
+        before_timing, after_timing = row['markers']['RASTER_TIMING']
+        if after_timing['max_ack_to_write'] > before_timing['max_ack_to_write']:
+            flags.append('max_ack_to_write_increase')
+        if after_timing['timer_reload'] != before_timing['timer_reload']:
+            flags.append('timer_reload_change')
         # The number of sampled scanlines depends on interrupt timing. Report
         # skipped/over-2-pixel samples and all timing/coverage counts, but don't
         # equate a change in those diagnostics with an over-8-pixel failure.

@@ -6,9 +6,9 @@ Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [install
 
 | File | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `1fde00bd601986c6c59324e9999a4970747342163bd613f1165ac9d0b619b94d` |
-| `WHPR.neo` | `e821a3a2e11e8c0a06add88b40c96d6ee17b6b740d5a488c24cb9c97af11fd3b` |
-| `WHPR_NeoSD_C32.neo` | `2de8c29279a4ae619043ea0f8e81c76f31d43675bad648ec96602bf7b94adcae` |
+| `WHPR_IPS.zip` | `9d4f19c7d6a42d0603a71ab9174fab2766303b4aadbb1e4aa15be9a78a03dfbf` |
+| `WHPR.neo` | `244b919f52dcad32798caa5f710927333abc41ad82e5e9accf816f7cfcece57a` |
+| `WHPR_NeoSD_C32.neo` | `91ae55f9239075d48a9f0aeb1e8e42dab7b0552c277c41edc2bee9dad080fa32` |
 
 The MVS MODE SELECT printers for LEVEL, CREDIT and their digits use FIX palette 15. The imported palette had set the glyph fill colours to black in palette 0, which also supplies the black edge mask. In MAME 0.276, the pixel changes on MVS are confined to the caption row in solo and versus, before and after Continue. The corresponding AES menu captures are pixel-identical to the preceding kit. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
 
@@ -375,9 +375,10 @@ Both original WHP inputs rebuilt all 24 components with identical standard and C
 
 ### Jungle raster follow-up — 2026-12-16
 
-The input-decoder fix in `c719c38` is the current reference. Both locally
-reconstructed stock inputs (A and B) reproduce the same 24 chip images,
-standard NEO and NeoSD C32 fingerprints above. In MAME 0.276 the 32 primary
+The input-decoder fix in `c719c38` was the reference for this investigation.
+Both locally reconstructed stock inputs (A and B) reproduced the same 24 chip
+images from that previous kit. Its fingerprints are preserved in the
+[machine-readable reference evidence](evidence/jungle-2026-12-16.json). In MAME 0.276 the 32 primary
 arena pans (all eight arenas × AES/UniBIOS 4.0 and MVS/Europe × Standard/Turbo)
 produced 32,671 measured active frames and 1,259,875 measured floor samples.
 25 of 32 replays meet the existing 8 px floor limit; all 32 completed the
@@ -404,7 +405,7 @@ interruptions at `$E9D2` next access VRAM by setting a fresh address at
 `$FB7A`, but classifying a resume as safe is not sufficient: the timing
 cost of the classifier can move missed writes elsewhere.
 
-**No candidate qualified for release.** A HUD fallback in selector 4 reduced
+**No candidate qualified in this initial diagnostic batch.** A HUD fallback in selector 4 reduced
 Jungle's primary MVS Turbo peak to 8 px, but stage 17 went from 10 to 13 px
 and from 2 to 11 frames above 8 px in MVS Turbo. A shared P1 fallback reached
 5 px in that Jungle replay, but raised Water AES Turbo from 5 to 10 px and
@@ -416,17 +417,114 @@ an alternate AES Turbo pan and was rejected. The paired floor installer
 is shared by several arenas; changing the common classifier can alter
 other stage timings even when program assets are unchanged.
 
-The official IPS, patcher, program and all graphics/audio data remain
-unchanged. The next code change needs latency-aware stage-local
+The official IPS, patcher, program and all graphics/audio data remained
+unchanged at the end of that diagnostic batch. A subsequent code change needed latency-aware stage-local
 classification; it must pass the primary matrix, alternate starts 2280
 and 2360, combat cadence and the following stage transition, not just
 one successful Jungle pan. The alternate AES Standard run at 2360 reached
-only 1,015 active frames and is marked incomplete by the matrix runner.
+only 1,015 measured frames (1,016 active) and is marked incomplete by the matrix runner.
 Physical hardware qualification remains open.
 The new [matrix runner and comparator](ARENA_RASTER_ASSERTIONS.md#reproducible-arena-matrix-compact-ips-sets)
 retains failures rather than hiding them, rejects incomplete observations
 and checks peaks even within the limit. [Measured reference and rejection
 evidence](evidence/jungle-2026-12-16.json).
+
+### Jungle stage-local HUD raster threshold
+
+The narrow fix leaves the native fixed-P1, paired raster writer, shared
+classifier and every other P2 bank byte-identical. Selector 4 now installs
+the usual RAM raster code and, **only for Jungle (0x18)**, writes `$E9CC`
+instead of `$EAC6` into the low immediate word at `$10EB1C`. The stage's
+RAM classifier at `$10EB18` uses the existing `cmpi.l` and branch: no new
+instruction, timer change, or register restore is performed in the IRQ
+handler. This newly accepts interrupted PCs in `[$E9CC,$EAC6)` via the
+existing paired midpoint writer. The stage-local installer is assembled
+at `$2FFE9C` in selector 4's generated unused tail. Three hook bytes and
+76 installer bytes change, exclusively in P2; the fixed P1, C/S/M/V ROMs
+and C32 overlay are unchanged. The guard checks the entire 292-byte
+reserved tail, the old install hook and native classifier before writing.
+[Reproducer](../tools/build/jungle_hud_raster.py).
+
+The native stage installer restores the original RAM classifier before
+each new arena; stage 17 retains the original threshold and instruction
+sequence. On MVS Turbo frame 2942, the second affected update at `$E9D2`
+now writes at 350 CPU cycles, with actual X=121 / expected second-row
+X=122; its maximum paired error is 2 px instead of 10. Across the 11
+complete Jungle replays, the two HUD sites E9CC/E9D2 changed from 76
+skipped interrupts in 152 sampled rows to no skipped updates in 158 rows.
+The detailed primary MVS trace recorded 19 newly accepted interruptions,
+all taking 350 cycles, followed by a fresh native VRAM address selection
+(6 at FB7A and 13 at 2F8BD2); independent bus tracing additionally
+observed a newly safe VBlank at EA10 resuming with a fresh address.
+These results cover the observed ordinary gameplay paths, not all BIOS,
+debug, or hardware states.
+
+| Profile | Start frame | Peak px before → after | Frames >8 px before → after | Max ack→write cycles before / after |
+|---|---:|---:|---:|---:|
+| MVS Turbo | 2300 | 10 → 8 | 1 → 0 | 754 / 754 |
+| MVS Turbo | 2280 | 10 → 5 | 2 → 0 | 754 / 754 |
+| MVS Turbo | 2360 | 10 → 8 | 4 → 0 | 754 / 754 |
+| AES Turbo | 2300 | 5 → 5 | 0 → 0 | 840 / 840 |
+| AES Turbo | 2280 | 6 → 6 | 0 → 0 | 840 / 840 |
+| AES Turbo | 2360 | 5 → 5 | 0 → 0 | 754 / 754 |
+| MVS Standard | 2300 | 10 → 7 | 1 → 0 | 754 / 754 |
+| MVS Standard | 2280 | 10 → 9 | 2 → 1 | 754 / 754 |
+| MVS Standard | 2360 | 10 → 5 | 1 → 0 | 754 / 754 |
+| AES Standard | 2300 | 5 → 5 | 0 → 0 | 840 / 840 |
+| AES Standard | 2280 | 5 → 5 | 0 → 0 | 754 / 754 |
+
+All six Turbo replays meet the 8 px limit and all 11 comparable Jungle
+replays retain their maximum acknowledgement-to-write latency. No new
+VRAM, reserved-palette or foreground/trap/offscreen errors were observed.
+The independent MVS Standard 2280 `$BE1C` interruption (frame 2384,
+line 216, X=63 vs 72) still produces the same 9 px peak; this is a known
+remaining issue rather than a new regression. The AES Standard 2360
+baseline and candidate were both incomplete (1,016 active and 1,015 measured
+frames, not 1,021 active) and are excluded from the strict comparison. In
+that partial observation the independent BE1E 10 px error at frame 2852,
+line 209 is identical to the predecessor; all nine checkpoint files and
+the maximum latency are unchanged.
+
+The complete matrix covers 32 primary and 7 comparable alternate
+replays. The primary passes increase from 25/32 to 27/32 and alternate
+passes from 3/7 to 6/7 (33/39 overall versus 28/39). Frames above 8 px
+decrease from 18 to 8 across these 39 replays, with zero new regression
+flags, unchanged timer reload and unchanged maximum IRQ acknowledgement-to-write
+latency in every case. All 117 captured images and all 351 checkpoint
+file hashes match their respective reference, including 84 images/252 files
+in the 28 non-Jungle replays. All non-Jungle floor peaks, over-limit frames,
+safety verdicts and latency maxima are unchanged. Twenty-seven of 28
+non-Jungle cases have identical complete numeric diagnostics on the
+first comparison. MAME's two-sample observation difference on MVS Turbo
+Cage (1C) disappeared on a paired rerun (both 35028 samples, zero px).
+A paired Water MVS Turbo rerun likewise reproduced identical raw traces;
+the two-sample EACA/EACE wait-PC histogram redistribution on stage 19
+does not alter any floor/error/capture metrics. All 56 unrelated-arena
+floor-error and VRAM-error trace files match byte for byte. Remaining
+primary failures are the two stage 17 Turbo profiles, stage 19 MVS Turbo
+and both stage 1B AES profiles, all pre-existing and unchanged.
+[Machine-readable comparison](evidence/jungle-latency-2026-12-16.json).
+
+The four 718-frame native-Turbo combat replays for Kidd's Shark Knuckle and
+Shark Upper preserve or improve cadence (missed updates AES 51→51 and 27→27;
+MVS 51→50 and 27→27). Peak floor error is AES 6→6 and 8→8; MVS 6→6 and
+7→4; maximum acknowledgement-to-write is 754 cycles in every replay.
+The accelerated Continue fixture explicitly routed Jungle→Exploding Spike
+using the existing stage-selection latch on AES and MVS. Both clock
+reveals and Continuations passed; the threshold monitor recorded only
+E9CC in active Jungle IRQ/VBL and EAC6 on stage 17. A further replay of
+the reconstructed A export under MVS Turbo passed the same checks.
+The [transition monitor](../tools/mame/jungle_threshold_transition.lua)
+checks the actual RAM word and opcode at every observed active IRQ/VBL
+rather than relying solely on static source.
+
+Both supported input ROM variants reconstruct identical 24 chips, standard
+NEO and C32 NEO with the fingerprints above. MAME software audits,
+independent BackBit/Darksoft exports, old-kit compatibility and IPS integrity
+guards passed. The MVS C32 Jungle replay passed all four variants
+(reference, reference alias, C32, C32 alias), all 20 C32 alias/no-alias
+image comparisons and identical SCB1/placement traces. This does not
+replace NeoSD, MiSTer or original AES/MVS hardware validation.
 
 ## Death Match Continue
 

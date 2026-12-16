@@ -1,6 +1,7 @@
 | Fixed P1 helper for the compact IPS kit. The hook at $2F8E10 lives in
-| selector 4 (Exploding Spike and Jungle). It reinstalls the native RAM
-| handler for each stage and only redirects it for Jungle ($18).
+| selector 4 historically called this installer. The current selector-4
+| installer is in jungle_hud_raster.s; fixed P1 bytes and the shared
+| paired-floor/classifier entry points are preserved for other arenas.
         .text
         .global jungle_midpoint, jungle_install_midpoint, floor_enable_pairs, jungle_floor_write
 | IRQ2 phase stays anchored by the original VBlank timer. The handler

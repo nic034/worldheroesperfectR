@@ -1,5 +1,23 @@
 # Release restoration
 
+## Previous input-decoder / raster diagnostic release (2026-12-16)
+
+The predecessor `c719c38` (same IPS kit at `093b995`) restored native
+jump-direction decoding and supplied the baseline for the subsequent Jungle
+raster qualification. Its original fingerprint remains accepted by the
+current patcher:
+
+| File | SHA-256 |
+|---|---|
+| `WHPR_IPS.zip` | `1fde00bd601986c6c59324e9999a4970747342163bd613f1165ac9d0b619b94d` |
+| `WHPR.neo` | `e821a3a2e11e8c0a06add88b40c96d6ee17b6b740d5a488c24cb9c97af11fd3b` |
+| `WHPR_NeoSD_C32.neo` | `2de8c29279a4ae619043ea0f8e81c76f31d43675bad648ec96602bf7b94adcae` |
+
+The [Jungle qualification](PATCHER_VALIDATION.md#jungle-stage-local-hud-raster-threshold)
+compares its unchanged program and rendering behavior with the stage-local
+installer update. The original bundle is available at the pinned predecessor
+commit, not as an additional IPS archive in the current release.
+
 ## Zeus Saturn and MODE SELECT audio
 
 The character grid uses the Saturn Zeus thumbnail in four tiles at `0x18230–0x18233`. The large portrait and selection navigation retain their existing data. The cursor plays its sound once per change of option. The two-player controller input and all four confirmation buttons still use the current BIOS state.

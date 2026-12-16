@@ -11,7 +11,7 @@ python3 tools/mame/test_arena_matrix.py compare --baseline /tmp/whpr-before --ca
 python3 -m unittest discover -s tools/mame -p test_arena_matrix_results.py
 ```
 
-Outputs must be new paths; the runner never overwrites a previous run. A `run` returns 0 when all assertions pass, 1 for a complete measured failure, and 2 for incomplete/error evidence. The raw floor and decor metrics, timing/VRAM/palette markers, screenshots, memory snapshots and trace files remain available per case. Complete measured failures are not discarded. The comparator rejects missing, duplicate, contradictory or incomplete results, or differing MAME executable, BIOS, and probe hashes. Changes in peak floor error (even within the existing 8 px limit), count of frames over 8 px, writes outside the floor table, unsafe VRAM resume, reserved palette writes, late foreground, trap errors, offscreen writes, invalid A6, resets, or reduced measured frame coverage are regressions. It also reports all other metric differences and checkpoint SHA-256 matches; a differing screenshot alone does not establish a visual defect because fighter state or camera position may have diverged. A comparison returns 1 for a regression, 2 for an invalid/incomparable report, 0 for no measured regression. A regression-free comparison is not equivalent to every baseline profile passing or to a guarantee of zero bugs on hardware.
+Outputs must be new paths; the runner never overwrites a previous run. A `run` returns 0 when all assertions pass, 1 for a complete measured failure, and 2 for incomplete/error evidence. The raw floor and decor metrics, timing/VRAM/palette markers, screenshots, memory snapshots and trace files remain available per case. Complete measured failures are not discarded. The comparator rejects missing, duplicate, contradictory or incomplete results, or differing MAME executable, BIOS, and probe hashes. Changes in peak floor error (even within the existing 8 px limit), count of frames over 8 px, writes outside the floor table, unsafe VRAM resume, reserved palette writes, late foreground, trap errors, offscreen writes, invalid A6, resets, increased measured maximum acknowledgement-to-write latency, changes in the reported raster timer reload, or reduced measured frame coverage are regressions. It also reports all other metric differences and checkpoint SHA-256 matches; a differing screenshot alone does not establish a visual defect because fighter state or camera position may have diverged. A comparison returns 1 for a regression, 2 for an invalid/incomparable report, 0 for no measured regression. A regression-free comparison is not equivalent to every baseline profile passing or to a guarantee of zero bugs on hardware.
 
 ## Probe correction, 6 December 2026
 
@@ -85,3 +85,29 @@ The background replay measures frames in the intended active fight. The raster p
 The background assertions pass in 10/16 runs. The direct floor assertion passes in 1/16 runs. D and E count writes moving a visible foreground or hazard sprite chain head during the scanline window. The separate active sprite list and physical output were outside this replay.
 
 From the repository root, run python3 tools/mame/test_modes.py --background with the patcher output as --hashpath and with both the output and the BIOS folder on --rompath, separated by a semicolon. Add --system neogeo --bios euro for MVS.
+
+## Stage-local threshold restore after Continue
+
+For the Jungle HUD raster release, the diagnostic runs the established
+accelerated Continue route with the pre-existing stage-selection latch:
+Jungle first, then Exploding Spike. It observes the actual RAM word and
+opcode at each active IRQ2/VBlank. It does not write the bank, interrupt
+state or classifier threshold. Expected markers are `WHPR_RESULT
+continue_solo PASS`, `CONTINUE_CLOCK_RESULT PASS` and `THRESHOLD_RESULT PASS`
+with nonzero observations for both stages and zero invalid accesses.
+
+From the repository root, using the reconstructed current kit:
+
+```sh
+WHPR_FORCE_ROUTE=1 WHPR_EXPECT_THRESHOLD=E9CC \
+WHPR_THRESHOLD_LOG=/tmp/whpr-threshold.tsv WHPR_HW_CASE=continue_solo \
+WHPR_DECOR_SPEED=turbo DRIVE_SCRIPT="$PWD/tools/mame/jungle_threshold_transition.lua" \
+mame neogeo -bios euro whpdm -hashpath /path/to/OUT \
+  -rompath '/path/to/OUT;/path/to/bios' -noreadconfig -noautosave \
+  -skip_gameinfo -video none -sound none -nothrottle -seconds_to_run 140 \
+  -autoboot_script "$PWD/tools/mame/drive.lua"
+```
+
+For AES use `aes -bios unibios40 -cart whpdm` instead of
+`neogeo -bios euro whpdm`. This is a monitored emulator diagnostic, not a
+claim of natural-round or original hardware qualification.

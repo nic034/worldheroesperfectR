@@ -170,6 +170,18 @@ class MatrixEvidenceTests(unittest.TestCase):
                 self.assertTrue(new['complete'], new['integrity_errors'])
                 self.assertIn(flag, compare_reports(old, report(new))['rows'][0]['flags'])
 
+    def test_raster_latency_and_reload_regressions_even_with_equal_floor(self):
+        old = report(fixture())
+        raised = copy.deepcopy(old)
+        raised['cases'][0]['markers']['RASTER_TIMING']['max_ack_to_write'] += 2
+        row = compare_reports(old, raised)['rows'][0]
+        self.assertIn('max_ack_to_write_increase', row['flags'])
+        lowered = copy.deepcopy(old)
+        lowered['cases'][0]['markers']['RASTER_TIMING']['max_ack_to_write'] -= 2
+        self.assertEqual(compare_reports(old, lowered)['regressions'], 0)
+        changed = report(fixture(log(paired=True)))
+        self.assertIn('timer_reload_change', compare_reports(old, changed)['rows'][0]['flags'])
+
     def test_screenshots_diff_is_reported_not_assumed_corruption(self):
         baseline = report(fixture())
         candidate = copy.deepcopy(baseline)
