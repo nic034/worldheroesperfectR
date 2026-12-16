@@ -58,7 +58,8 @@
 - [x] Add ROM-free regression controls for the late foreground write, offscreen and wrap cases, actual Standard/Turbo coverage and reserved-palette checks with alternate start frames. [Observer gates](PATCHER_VALIDATION.md#decor-observer-regression-gates). The observer tests alone do not resolve game timing defects.
 - [x] Requalify the current input-decoder kit with all 32 primary arena pans and add a fail-closed differential matrix runner (including alternate starts). [MAME evidence](PATCHER_VALIDATION.md#jungle-raster-follow-up--2026-12-16).
 - [x] Correct the targeted Jungle HUD raster skips in the stage-local installer, without additional IRQ instructions or increased observed latency. All six complete Turbo pans meet the 8 px limit. [Qualified update](PATCHER_VALIDATION.md#jungle-stage-local-hud-raster-threshold).
-- [ ] Resolve the independent MVS Standard Jungle BE1C 9 px alternate-pan error and the existing over-limit cases on stages 17, 19 and 1B. Verify the raster correction on original AES/MVS, NeoSD and MiSTer hardware.
+- [x] Correct the independent Jungle SCB2 `$BE1C/$BE1E` raster skips. All 13 complete Jungle pans pass; the incomplete AES Standard 2360 observation improves from 10 to 5 px but remains excluded from the complete matrix. [Qualified update](PATCHER_VALIDATION.md#jungle-stage-local-scb2-fill-restoration).
+- [ ] Resolve the pre-existing over-limit floor cases on stages 17, 19 and 1B separately. Verify raster corrections on original AES/MVS, NeoSD and MiSTer hardware.
 - [ ] Capture the reported Satellite Beam audio issue on MiSTer. [FPGA capture procedure](MISTER_AUDIO_VALIDATION.md).
 - [ ] Verify all transformed fighters and their hazard reactions.
 - [ ] Complete mode-select music if feasible. Existing WH2 Deathmatch music and SSG effects remain integrated.

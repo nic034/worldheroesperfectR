@@ -6,9 +6,9 @@ Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [install
 
 | File | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `9d4f19c7d6a42d0603a71ab9174fab2766303b4aadbb1e4aa15be9a78a03dfbf` |
-| `WHPR.neo` | `244b919f52dcad32798caa5f710927333abc41ad82e5e9accf816f7cfcece57a` |
-| `WHPR_NeoSD_C32.neo` | `91ae55f9239075d48a9f0aeb1e8e42dab7b0552c277c41edc2bee9dad080fa32` |
+| `WHPR_IPS.zip` | `0cb44ae8b46c2abae60abc8118f4782f941482be3ebb403f2d5f516c2655c182` |
+| `WHPR.neo` | `a9ac852efd5534d0cec9e7899f733a6dee330601efe40805c8de75df37cd13b5` |
+| `WHPR_NeoSD_C32.neo` | `6773d5206f8040e6ac1de84def5f04f42d324e6d308cf8cbc621f4c187de6206` |
 
 The MVS MODE SELECT printers for LEVEL, CREDIT and their digits use FIX palette 15. The imported palette had set the glyph fill colours to black in palette 0, which also supplies the black edge mask. In MAME 0.276, the pixel changes on MVS are confined to the caption row in solo and versus, before and after Continue. The corresponding AES menu captures are pixel-identical to the preceding kit. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
 
@@ -525,6 +525,99 @@ guards passed. The MVS C32 Jungle replay passed all four variants
 (reference, reference alias, C32, C32 alias), all 20 C32 alias/no-alias
 image comparisons and identical SCB1/placement traces. This does not
 replace NeoSD, MiSTer or original AES/MVS hardware validation.
+
+### Jungle stage-local SCB2 fill restoration
+
+This update is based on the published `003d840` Jungle HUD threshold kit.
+The stage-local installer still restores the original RAM raster handler
+before each stage. Only for Jungle (`0x18`) does its classifier pointer
+at `$10EB0C` now select the 142-byte shared P1 classifier clone at
+`$2FFEE8` in selector 4. The clone is byte-identical except for a single
+branch displacement selecting a 28-byte SCB2 handler. For the native
+write at `$BE1C` the resume address is the saved D0 word + D4.w - D5.w;
+at the subsequent DBF `$BE1E`, one word has already been written, so
+add one. The native sprite loop uses VRAM modulo +1. The existing checked
+writer at `$2F9FB0` restores the calculated address. The final DBF iteration
+exits to a fresh address write. For the other PCs in the former BE range,
+re-enter the original classifier at `$2F9E48` with exactly its original
+PC-relative offset and flags (six CPU cycles less than the preceding
+reload/subtract path). All other classifier paths have identical
+instruction sequences and clocks. The original P1 helper is unchanged.
+The 246-byte total installer/clone/extension fits the reserved 292-byte
+tail, with 46 bytes before the existing clock helper. **173 P2 bytes**
+change relative to `003d840`; all 23 other chips and the existing C32 IPS
+overlay are identical. [Guarded reproducer](../tools/build/jungle_be1_raster.py).
+
+MAME 0.276: the original 39 complete pairs and two additional complete
+AES Standard Jungle starts (2340, 2350) produce 41 complete paired
+replays, 41,860 measured candidate frames and
+1,603,249 measured candidate floor samples. 13/13 complete Jungle
+pans meet the 8 px assertion (before 12/13). All 28 non-Jungle
+cases have unchanged floor peak, over-limit counts, timer and maximum
+acknowledgement-to-write latency; the five previous failing profiles are
+retained, not silently counted as passes. There are 36/41 total passes
+(before 35/41) and 8→7 frames over 8 px. No new
+VRAM, palette, out-of-table or decor errors were detected. 123/123 PNG
+checkpoints and 369/369 total checkpoint hashes are identical. On MVS Water, two initially observed
+clean wait-PC histogram shifts (two and four samples) disappeared on paired
+replays; raster, floor-error and VRAM-error TSV files and captures match.
+
+| Jungle profile | Start frame | Peak px before → after | Over 8 px frames | Max ack→write cycles |
+|---|---:|---:|---:|---:|
+| AES Standard | 2280 | 5 → 5 | 0 → 0 | 754 / 754 |
+| AES Standard | 2300 | 5 → 5 | 0 → 0 | 840 / 840 |
+| AES Standard | 2340 | 5 → 5 | 0 → 0 | 754 / 754 |
+| AES Standard | 2350 | 5 → 5 | 0 → 0 | 754 / 754 |
+| AES Turbo | 2280 | 6 → 6 | 0 → 0 | 840 / 840 |
+| AES Turbo | 2300 | 5 → 5 | 0 → 0 | 840 / 840 |
+| AES Turbo | 2360 | 5 → 5 | 0 → 0 | 754 / 754 |
+| MVS Standard | 2280 | 9 → 5 | 1 → 0 | 754 / 754 |
+| MVS Standard | 2300 | 7 → 7 | 0 → 0 | 754 / 754 |
+| MVS Standard | 2360 | 5 → 5 | 0 → 0 | 754 / 754 |
+| MVS Turbo | 2280 | 5 → 5 | 0 → 0 | 754 / 754 |
+| MVS Turbo | 2300 | 8 → 8 | 0 → 0 | 754 / 754 |
+| MVS Turbo | 2360 | 8 → 5 | 0 → 0 | 754 / 754 |
+
+The specific BE1C/BE1E sites yielded 40→42 measured paired rows and 20→0
+skipped IRQs across the 11 original complete Jungle pans; the site peak
+fell 9→3 px. The two extra complete AES Standard pans remove another
+four skips. The partial AES Standard 2360 replay (1,016 active / 1,015
+measured frames in both revisions) removes BE1E's 10 px defect and measures
+5 px overall, but is **excluded** from the complete matrix. In the three
+focused detailed traces all 14 candidate BE1C/BE1E interrupts wrote at
+628 cycles; the derived address matched actual pre-IRQ and next native
+access in every observed row. The 56,265 common already-serviced writes,
+matched by frame, raster line, interrupted PC/SR and write PC, had exactly
+the same measured cycle count. No common interrupted-PC/write-PC latency
+range increased in those traces. This measures acknowledgement-to-write,
+not physical hardware wait states or universal IRQ execution duration.
+
+The four 718-frame Kidd native Turbo combat routes retain exactly the same
+cadence, floor metrics and latency as `003d840`. Both AES and MVS Turbo
+Continue tests restored the native `$2F9E3E` pointer and EAC6 threshold on
+stage 17 before enabling RASOK; the 122,167 active IRQ2/VBlank observations
+also checked the live mapped selector-4 ROM signatures. All nine install
+word writes per system occurred with RASOK=0. The selector register tap
+recorded AES writes; the MVS tap did not capture writes, so the mapped
+signature check is the direct evidence in MVS. Separate soft resets during Jungle bank 4 on
+MVS Europe and AES Japan return to bank 0 and reach 240 Normal fight frames
+without overlay leakage or errors. [Monitor](../tools/mame/jungle_scb2_transition.lua).
+
+The jump direction regression compares 28 Turbo Jungle trials per ROM
+(AES/MVS, P1/P2) and all 2,060 frame rows and delay event files match.
+All tested jumps launch in the commanded direction without a nonzero
+native delay. The strict result is 24/28 on each revision: the same P2
+horizontal-first forward trial suffers post-landing damage and the same
+P2 walk/back trial encounters the arena edge on both systems. These four
+fixture limitations are not new direction failures.
+
+Stock A and B rebuild the identical 24 chips, compact standard and C32
+NEO, MAME, BackBit and Darksoft output. 138 automated tests pass, including
+source assembly equivalence, exact-byte guards, old kit compatibility and
+tamper rejection. NeoSD C32 MVS Jungle passes all four normal/alias cases;
+all 20 standard/C32 and 20 C32 alias/no-alias PNG comparisons match.
+Original hardware and the incomplete AES observation remain open.
+[Machine-readable comparison](evidence/jungle-scb2-2026-12-16.json).
 
 ## Death Match Continue
 

@@ -111,3 +111,28 @@ mame neogeo -bios euro whpdm -hashpath /path/to/OUT \
 For AES use `aes -bios unibios40 -cart whpdm` instead of
 `neogeo -bios euro whpdm`. This is a monitored emulator diagnostic, not a
 claim of natural-round or original hardware qualification.
+
+
+## Stage-local SCB2 classifier restore after Continue
+
+The SCB2 update extends the threshold check to the RAM jump pointer and
+live bank mapping. It observes the actual `JMP` opcode/pointer, threshold,
+selector-4 ROM signatures and install writes while RASOK=0. The existing
+forced route latch selects Jungle first and Exploding Spike second. Run
+from the repository root with the current reconstructed `OUT`:
+
+```sh
+WHPR_FORCE_ROUTE=1 WHPR_EXPECT_THRESHOLD=E9CC WHPR_EXPECT_CLASSIFIER=2FFEE8 \
+WHPR_THRESHOLD_LOG=/tmp/whpr-scb2.tsv WHPR_HW_CASE=continue_solo \
+WHPR_DECOR_SPEED=turbo DRIVE_SCRIPT="$PWD/tools/mame/jungle_scb2_transition.lua" \
+mame neogeo -bios euro whpdm -hashpath /path/to/OUT \
+  -rompath '/path/to/OUT;/path/to/bios' -noreadconfig -noautosave \
+  -skip_gameinfo -video none -sound none -nothrottle -seconds_to_run 140 \
+  -autoboot_delay 0 -autoboot_script "$PWD/tools/mame/drive.lua"
+```
+
+For AES use `aes -bios unibios40 -cart whpdm`. Require `BANK_RESULT PASS`,
+`THRESHOLD_RESULT PASS`, `CONTINUE_CLOCK_RESULT PASS` and
+`WHPR_RESULT continue_solo PASS`. No bank or raster state is forced by the
+observer. The direct mapped-ROM observations qualify the emulated ROM
+window even on MVS where the bank-register tap returned zero writes.

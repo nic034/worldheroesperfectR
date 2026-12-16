@@ -1,5 +1,18 @@
 # Release restoration
 
+## Previous Jungle HUD threshold kit (2026-12-16)
+
+The `003d840` release corrected the stage-local HUD raster threshold.
+Its original kit remains supported by the current patcher, and the next
+SCB2 update retains its threshold and fixed P1 bytes. Retrieve the earlier
+kit from [the pinned commit](https://github.com/nic034/worldheroesperfectR/tree/003d84078db015c024ee4385dbc261782a3e0a9c/patches), not an additional current IPS archive.
+
+| File | SHA-256 |
+|---|---|
+| `WHPR_IPS.zip` | `9d4f19c7d6a42d0603a71ab9174fab2766303b4aadbb1e4aa15be9a78a03dfbf` |
+| `WHPR.neo` | `244b919f52dcad32798caa5f710927333abc41ad82e5e9accf816f7cfcece57a` |
+| `WHPR_NeoSD_C32.neo` | `91ae55f9239075d48a9f0aeb1e8e42dab7b0552c277c41edc2bee9dad080fa32` |
+
 ## Previous input-decoder / raster diagnostic release (2026-12-16)
 
 The predecessor `c719c38` (same IPS kit at `093b995`) restored native
