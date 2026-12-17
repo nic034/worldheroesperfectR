@@ -1,0 +1,270 @@
+{
+  "status": "PREPARATION_ONLY",
+  "fighter_id": 20,
+  "selectable": false,
+  "p1_sha256": "868fd0df744bd149f241c48147e7880082bdb9d07f375e578a9ac19d341d9e51",
+  "p2_sha256": "64e99fb14d38e7adcbb80a339094883d5437b4ac0e3ed83e9284becebf01019c",
+  "state_row_bytes": 1920,
+  "state_readers": {
+    "native_states": 7296,
+    "native_fixed_script_pointers": 7141,
+    "native_banked_script_pointers": 155,
+    "class_table_end_exclusive": "0x5b904",
+    "script_table_end_exclusive": "0x6472c",
+    "readers": [
+      {
+        "site": "0x153ba",
+        "table": "class",
+        "index_register": "D0",
+        "index_unit_bytes": 1,
+        "loaded_base_register": "A1",
+        "id20_first_index_in_reader_units": 7296,
+        "id20_end_exclusive_in_reader_units": 7680
+      },
+      {
+        "site": "0x1548e",
+        "table": "class",
+        "index_register": "D0",
+        "index_unit_bytes": 1,
+        "loaded_base_register": "A1",
+        "id20_first_index_in_reader_units": 7296,
+        "id20_end_exclusive_in_reader_units": 7680
+      },
+      {
+        "site": "0x153da",
+        "table": "script",
+        "index_register": "D0",
+        "index_unit_bytes": 4,
+        "loaded_base_register": "A0",
+        "id20_first_index_in_reader_units": 29184,
+        "id20_end_exclusive_in_reader_units": 30720
+      },
+      {
+        "site": "0x154ae",
+        "table": "script",
+        "index_register": "D0",
+        "index_unit_bytes": 4,
+        "loaded_base_register": "A0",
+        "id20_first_index_in_reader_units": 29184,
+        "id20_end_exclusive_in_reader_units": 30720
+      },
+      {
+        "site": "0x160a6",
+        "table": "script",
+        "index_register": "D0",
+        "index_unit_bytes": 1,
+        "loaded_base_register": "A0",
+        "id20_first_index_in_reader_units": 7296,
+        "id20_end_exclusive_in_reader_units": 7680
+      },
+      {
+        "site": "0x1614e",
+        "table": "script",
+        "index_register": "D0",
+        "index_unit_bytes": 1,
+        "loaded_base_register": "A0",
+        "id20_first_index_in_reader_units": 7296,
+        "id20_end_exclusive_in_reader_units": 7680
+      },
+      {
+        "site": "0x16202",
+        "table": "script",
+        "index_register": "D0",
+        "index_unit_bytes": 1,
+        "loaded_base_register": "A0",
+        "id20_first_index_in_reader_units": 7296,
+        "id20_end_exclusive_in_reader_units": 7680
+      },
+      {
+        "site": "0x16310",
+        "table": "script",
+        "index_register": "D0",
+        "index_unit_bytes": 1,
+        "loaded_base_register": "A0",
+        "id20_first_index_in_reader_units": 7296,
+        "id20_end_exclusive_in_reader_units": 7680
+      }
+    ]
+  },
+  "selector": {
+    "origin": "0x2ed40",
+    "reservation_bytes": 196,
+    "native_direction_entries_preserved": 80,
+    "native_position_entries_preserved": 20,
+    "preview_changed_bytes": 157,
+    "id20_reachable_via_cursor": false,
+    "rom_written": false
+  },
+  "system_attack_group": {
+    "reserved_group": 19,
+    "reserved_base": "0x980",
+    "trap_attack_ids": [
+      "0x990",
+      "0x991",
+      "0x992",
+      "0x993"
+    ],
+    "automatic_group_for_id20_allowed": false,
+    "combat_windows": [
+      {
+        "selector": 0,
+        "tables": {
+          "reaction": {
+            "table": "0x2361dc",
+            "group19": "0x240d1c",
+            "trap_records_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+          },
+          "ground": {
+            "table": "0x2362dc",
+            "group19": "0x240f1c",
+            "trap_records_sha256": "7cc87a977f3e39e4bf2ed748bfe0356d6a228cfef6fbad9f427a511895603f95"
+          },
+          "air": {
+            "table": "0x23635c",
+            "group19": "0x24101c",
+            "trap_records_sha256": "c7f9fd266cb10ccfc76dfcfa5d2c9961e2f990abcdd52d7151845fcced2a0007"
+          },
+          "damage": {
+            "table": "0x23645c",
+            "group19": "0x24121c",
+            "trap_records_sha256": "c269806531f35e3dca5b9fb008e6d1d62f49c89d0d0ad69209d4c467cbc22ff5"
+          }
+        }
+      },
+      {
+        "selector": 2,
+        "tables": {
+          "reaction": {
+            "table": "0x2361dc",
+            "group19": "0x240d1c",
+            "trap_records_sha256": "ebb78bd969162e6ad32753290f741d9b2d384cf8b2d41bf8548b4158df3f08cc"
+          },
+          "ground": {
+            "table": "0x2362dc",
+            "group19": "0x240f1c",
+            "trap_records_sha256": "6d238498fecb575987e5b8d8dd31755f668c6cc68e3687d36fa2934d7b208dce"
+          },
+          "air": {
+            "table": "0x23635c",
+            "group19": "0x24101c",
+            "trap_records_sha256": "925e969950028247f70999e17011e2e02520453770c455455d9f9ae46737de1e"
+          },
+          "damage": {
+            "table": "0x23645c",
+            "group19": "0x24121c",
+            "trap_records_sha256": "a0d884da220e9dc231fa01a06b4373925d447be85927c1b41c13d5012199dd40"
+          }
+        }
+      },
+      {
+        "selector": 3,
+        "tables": {
+          "reaction": {
+            "table": "0x2361dc",
+            "group19": "0x240d1c",
+            "trap_records_sha256": "ebb78bd969162e6ad32753290f741d9b2d384cf8b2d41bf8548b4158df3f08cc"
+          },
+          "ground": {
+            "table": "0x2362dc",
+            "group19": "0x240f1c",
+            "trap_records_sha256": "9f336fa8c96024ff4248361b263d0b016fb11bd3434b883b0a196d31ad87c85d"
+          },
+          "air": {
+            "table": "0x23635c",
+            "group19": "0x24101c",
+            "trap_records_sha256": "0db397ba10996d2f5847e72aa1a98eb9d3d20696990f02dc24bdc972ed56bac1"
+          },
+          "damage": {
+            "table": "0x23645c",
+            "group19": "0x24121c",
+            "trap_records_sha256": "a0d884da220e9dc231fa01a06b4373925d447be85927c1b41c13d5012199dd40"
+          }
+        }
+      },
+      {
+        "selector": 4,
+        "tables": {
+          "reaction": {
+            "table": "0x2361dc",
+            "group19": "0x240d1c",
+            "trap_records_sha256": "ebb78bd969162e6ad32753290f741d9b2d384cf8b2d41bf8548b4158df3f08cc"
+          },
+          "ground": {
+            "table": "0x2362dc",
+            "group19": "0x240f1c",
+            "trap_records_sha256": "b2867b6fe4e928f5d6f96b062d7f36fc802f1e56bdac2cd9932d11cb96c285b6"
+          },
+          "air": {
+            "table": "0x23635c",
+            "group19": "0x24101c",
+            "trap_records_sha256": "9ac91bedacbfe88aea06dcd53298bf0cc310a79f70949536de8b91e980f54b1f"
+          },
+          "damage": {
+            "table": "0x23645c",
+            "group19": "0x24121c",
+            "trap_records_sha256": "a0d884da220e9dc231fa01a06b4373925d447be85927c1b41c13d5012199dd40"
+          }
+        }
+      },
+      {
+        "selector": 5,
+        "tables": {
+          "reaction": {
+            "table": "0x2361dc",
+            "group19": "0x240d1c",
+            "trap_records_sha256": "ebb78bd969162e6ad32753290f741d9b2d384cf8b2d41bf8548b4158df3f08cc"
+          },
+          "ground": {
+            "table": "0x2362dc",
+            "group19": "0x240f1c",
+            "trap_records_sha256": "807ed028f8caa27bb588e519cb68fbea093d1d8943f37466b9e07b21166fcacc"
+          },
+          "air": {
+            "table": "0x23635c",
+            "group19": "0x24101c",
+            "trap_records_sha256": "0d76677f1461ec682564114f9389c78170da5d69713feb5c41c732ff0188f701"
+          },
+          "damage": {
+            "table": "0x23645c",
+            "group19": "0x24121c",
+            "trap_records_sha256": "a0d884da220e9dc231fa01a06b4373925d447be85927c1b41c13d5012199dd40"
+          }
+        }
+      },
+      {
+        "selector": 6,
+        "tables": {
+          "reaction": {
+            "table": "0x2361dc",
+            "group19": "0x240d1c",
+            "trap_records_sha256": "ebb78bd969162e6ad32753290f741d9b2d384cf8b2d41bf8548b4158df3f08cc"
+          },
+          "ground": {
+            "table": "0x2362dc",
+            "group19": "0x240f1c",
+            "trap_records_sha256": "5ecba5206b0ec3e6fb2278b57935fe91bec5cce1abfbcf1fe549b8dcc52e8a26"
+          },
+          "air": {
+            "table": "0x23635c",
+            "group19": "0x24101c",
+            "trap_records_sha256": "f8fbfb81afaa117240c79d4342096d6b1ce09f5d9fca5f503bd69216a7c0eabe"
+          },
+          "damage": {
+            "table": "0x23645c",
+            "group19": "0x24121c",
+            "trap_records_sha256": "a0d884da220e9dc231fa01a06b4373925d447be85927c1b41c13d5012199dd40"
+          }
+        }
+      }
+    ]
+  },
+  "remaining_gates": [
+    "prove separate state row and helper allocation",
+    "qualify reader hooks without slowing native combat",
+    "allocate nonconflicting attack/collision data",
+    "validate original or authorized fighter resources",
+    "validate CPU, P1/P2, all combat banks, endings and C32 in MAME"
+  ],
+  "mame": "NOT_RUN",
+  "assets_included": false
+}

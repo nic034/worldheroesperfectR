@@ -9,11 +9,29 @@ FIGHTERS = 19
 STATES_PER_FIGHTER = 0x180
 CLASS_TABLE = 0x59C84
 SCRIPT_TABLE_POINTER = 0x5D500
+SCRIPT_TABLE = 0x5D52C
 CLASS_READERS = (0x153BA, 0x1548E)
 SCRIPT_READERS = (0x153DA, 0x154AE, 0x160A6, 0x1614E, 0x16202, 0x16310)
+FIXED_P1_LIMIT = 0x100000
+NATIVE_STATES = FIGHTERS * STATES_PER_FIGHTER
+SELECTOR_DESCRIPTOR = 0x1E452
+SELECTOR_DIRECTIONS = (0x1E462, 0x1E476, 0x1E48A, 0x1E49E)
+SELECTOR_POSITIONS = 0x1E4B2
+SELECTOR_SLOTS = FIGHTERS + 1  # Includes the reserved ID zero.
+SELECTOR_RESERVATION_SIZE = 16 + 4 * (SELECTOR_SLOTS + 1) + 4 * (SELECTOR_SLOTS + 1) + 12
+
+
+def _read_exact(program, address, length, label):
+    if address < 0 or length < 0 or address + length > len(program):
+        raise ValueError(f'incomplete {label} at {address:#x}')
+    return program[address:address + length]
+
 
 def patch(buf,a,old,new):
-    assert len(old)==len(new) and buf[a:a+len(old)]==old, (hex(a),buf[a:a+len(old)].hex())
+    if type(a) is not int or len(old) != len(new):
+        raise ValueError('invalid roster patch range or length')
+    if _read_exact(buf, a, len(old), 'roster patch') != old:
+        raise ValueError(f'unexpected roster bytes at {a:#x}')
     buf[a:a+len(old)]=new
 
 def apply_roster(lo,hi):
@@ -42,33 +60,40 @@ def relocate_selector_tables(program, address):
     verify that the allocation is unused, independently of its zero padding.
     This preparation is not part of the production roster build.
     """
-    descriptor = 0x1e452
-    directions = (0x1e462, 0x1e476, 0x1e48a, 0x1e49e)
-    positions = 0x1e4b2
-    slots = 20  # Includes the reserved ID zero.
-    size = 16 + 4 * (slots + 1) + 4 * (slots + 1) + 12
-    if address < 0x20000 or address % 2 or address + size > min(len(program), 0x100000):
+    descriptor, directions, positions = SELECTOR_DESCRIPTOR, SELECTOR_DIRECTIONS, SELECTOR_POSITIONS
+    slots, size = SELECTOR_SLOTS, SELECTOR_RESERVATION_SIZE
+    if (type(address) is not int or address < 0x20000 or address % 2
+            or address + size > min(len(program), FIXED_P1_LIMIT)):
         raise ValueError('selector reservation must be word-aligned in fixed P1')
+    # Protect the known contiguous span of native classes, intervening data
+    # (including the damage-resistance table), and script pointers, even if a
+    # malformed input happens to contain zeros there. This is not an allocator:
+    # the caller must still independently establish that other space is unused.
+    if address < SCRIPT_TABLE + NATIVE_STATES * 4 and address + size > CLASS_TABLE:
+        raise ValueError('selector reservation overlaps native fighter data')
+    if _read_exact(program, address, size, 'selector reservation') != bytes(size):
+        raise ValueError('selector reservation is not zero-filled')
     layout = bytearray()
-    if struct.unpack_from('>4I', program, descriptor) != directions:
+    if struct.unpack('>4I', _read_exact(program, descriptor, 16, 'selector direction descriptor')) != directions:
         raise ValueError('unexpected selector direction descriptor')
     for i in range(len(directions)):
         layout.extend(struct.pack('>I', address + 16 + i * (slots + 1)))
     for direction in directions:
-        entries = program[direction:direction + slots]
-        if len(entries) != slots or any(index >= slots for index in entries):
+        entries = _read_exact(program, direction, slots, 'selector direction table')
+        if any(index >= slots for index in entries):
             raise ValueError('selector direction table contains an invalid fighter ID')
         layout.extend(entries)
         layout.append(0)
     relocated_positions = address + len(layout)
-    layout.extend(program[positions:positions + slots * 4])
+    layout.extend(_read_exact(program, positions, slots * 4, 'selector positions'))
     layout.extend(bytes(4))
     helper = address + len(layout)
     # Original D1 scaling stays at $1E314. Load the relocated position and
     # return to the original caller from the out-of-line helper.
     layout.extend(bytes.fromhex('41f9') + struct.pack('>I', relocated_positions))
     layout.extend(bytes.fromhex('2ab010004e75'))
-    assert len(layout) == size
+    if len(layout) != size:
+        raise ValueError('unexpected selector reservation size')
     result = bytearray(program)
     patch(result, address, bytes(len(layout)), layout)
     for pointer in range(0x1e322, 0x1e332, 4):
@@ -86,20 +111,21 @@ def audit_fighter_state_tables(program):
     ):
         instruction = opcode + struct.pack('>I', table)
         for site in sites:
-            if program[site:site + len(instruction)] != instruction:
+            if _read_exact(program, site, len(instruction), 'fighter state table reader') != instruction:
                 raise ValueError(f'unexpected fighter state table reader at {site:#x}')
-    script_table, = struct.unpack_from('>I', program, SCRIPT_TABLE_POINTER)
-    if script_table != 0x5D52C:
+    script_table, = struct.unpack('>I', _read_exact(program, SCRIPT_TABLE_POINTER, 4, 'fighter script-table pointer'))
+    if script_table != SCRIPT_TABLE:
         raise ValueError('unexpected fighter script-table address')
-    slots = FIGHTERS * STATES_PER_FIGHTER
-    classes = program[CLASS_TABLE:CLASS_TABLE + slots]
-    if len(classes) != slots or any(value >= 64 for value in classes):
+    slots = NATIVE_STATES
+    classes = _read_exact(program, CLASS_TABLE, slots, 'native fighter class table')
+    if any(value >= 64 for value in classes):
         raise ValueError('invalid native fighter class table')
     fixed, banked = 0, 0
-    for pointer, in struct.iter_unpack('>I', program[script_table:script_table + slots * 4]):
+    scripts = _read_exact(program, script_table, slots * 4, 'native fighter script table')
+    for pointer, in struct.iter_unpack('>I', scripts):
         if pointer == 0 or pointer & 1:
             raise ValueError(f'invalid native fighter script pointer {pointer:#x}')
-        if pointer < 0x100000:
+        if pointer < FIXED_P1_LIMIT:
             fixed += 1
         elif 0x200000 <= pointer < 0x300000:
             banked += 1

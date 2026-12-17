@@ -94,5 +94,6 @@ python3 tools/build/export_rom.py build-stage/whpdm.zip build-stage/neogeo.xml n
 - [Startup, title and menu tests](docs/STARTUP_LOGO_VALIDATION.md)
 - [Hardware compatibility bench](docs/HARDWARE_BENCH.md) and [field procedure](docs/HARDWARE_FIELD_TEST.md)
 - [Gameplay reports and open work](docs/SUITE.md)
+- [Twentieth-fighter engine preparation (ID 20 remains disabled)](docs/ROSTER_INTEGRATION.md)
 
 Historical MAME measurements recorded raster and sprite-list limitations, including floor-lettering shifts on Exploding Spike and Skinhead. See the [Death Match graphics bench](docs/CROM_DEATHMATCH_BENCH.md#décalage-du-texte-au-sol-des-rings) for the measured results.
