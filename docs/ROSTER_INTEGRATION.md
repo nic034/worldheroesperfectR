@@ -131,6 +131,93 @@ payload hashes and normalized frame references. It never writes sprite ROM,
 and external ownership evidence is not independently verified. No game art
 or audio was imported or created in this phase.
 
+## Phase 3: machine-word probe and collision reader qualification
+
+The fragmented state model now has an executable **synthetic** helper probe.
+Generate and independently assemble the original helper source:
+
+```sh
+python3 tools/build/state_reader_probe.py --llvm-check --report helper-probe.json
+python3 tools/build/collision_dispatch.py OUT --report collision-dispatch.json
+python3 tools/build/fixed_tail_audit.py OUT --report fixed-tail.json
+```
+
+Omit `--llvm-check` on hosts without libLLVM 19 with its M68k backend. The
+optional assembler wrapper isolates LLVM in a subprocess, accepts only
+relocation-free ELF32 big-endian .text, and validates entry symbols. LLVM 19
+does not reliably parse some status-register instructions; sensitive words
+are encoded explicitly. The emitted 186-byte probe matches independent LLVM
+assembly byte for byte. [Machine-word evidence](evidence/roster-id20-helper-probe-2026-12-17.json).
+
+The probe simulates JSR, saves SR, selects the native or a biased extension
+base, and returns with RTR to restore CCR and PC. A restricted instruction
+decoder tests 61,440 valid state-index/site combinations and all CCR patterns
+at page boundaries; it is not a full 68000 emulator or a MAME run. The valid
+path restores all registers other than the original destination An, the
+stack pointer, CCR and return PC; transient stack depth is six bytes.
+
+| Shared-reader family | Native base-load clocks | Probe including call/return | Added clocks |
+|---|---:|---:|---:|
+| Class | 12 | 82 | +70 |
+| Script | 20 | 96 | +76 |
+
+These estimates use nominal MC68000 [instruction timings](https://wiki.neogeodev.org/index.php/68k_instructions_timings),
+not measurements on AES/MVS. They exclude bus waits, prefetch and interrupt
+timing. The shared-reader helper is **rejected for production** pending a
+different native-timing-preserving strategy. The malformed-extension trap is
+a probe diagnostic, not proposed production error handling.
+
+The direct collision-reader inventory identifies 20 fixed P1 base loads and
+one direct literal reader at `0x201E96` in each of the six combat windows.
+Changing the bank header alone would miss this literal. Seven readers mask
+their index with `0x07FF`: a group-20 attack cannot be represented through
+that mask. Their real reachability and packed index semantics are unknown;
+blindly removing the mask is unsafe. The inventory is not proof of all
+indirect readers. [Collision reader evidence](evidence/roster-id20-collision-dispatch-2026-12-17.json).
+
+A separate 128-pointer group-20 page is 512 bytes, rather than a relocated
+10,752-byte whole directory. Together with the ten independent attack rows,
+this reduces the hypothetical reservation budget from 12,992 to 2,752 bytes
+per combat window, before collision records, scripts and code. The split
+route is synthetically verified for native and unmasked extension indices;
+masked extension intent is rejected. Twenty-one common padding runs can
+fit 512 bytes, but **no location is certified unused**. This option still
+needs an actual allocation, reader/producer semantics, and measured timing.
+
+### Five actual indexed-table rows, not free padding
+
+The fixed P1 audit decoded five live auxiliary tables whose tails were
+previously tempting homogeneous zero runs. Each uses
+`(fighter_id - 1) & 31`, so ID 20 already has a natural row:
+
+| Table | ID 20 row (end exclusive) | Bytes |
+|---|---|---:|
+| `0x35B16` | `0x35C46..0x35C56` | 16 |
+| `0x39666` | `0x39B26..0x39B66` | 64 |
+| `0x3A316` | `0x3A576..0x3A596` | 32 |
+| `0x3AD1C` | `0x3AF7C..0x3AF9C` | 32 |
+| `0x3B180` | `0x3B640..0x3B680` | 64 |
+
+All five ID-20 rows are zero in the current release (208 bytes combined).
+The surrounding rows belong to native tables, not new script storage. One
+matrix has 31 observed rows despite the 32-row mask. The sixth plausible
+padding run remains unqualified. Six selector-bank JSR instruction-shaped
+matches target one of the tails; their reachability is unproved. See the
+[pinned fixed-tail audit](evidence/roster-id20-fixed-tail-2026-12-17.json).
+
+A separate one-based 20-entry dispatch directory at `0x49FF4` ends at
+`0x4A044`. ID 20 would read existing subroutine instructions as a pointer.
+The native state-table extensions in place are also unsafe: the extra class
+row would overlap the damage-resistance table, and the extra pointer row
+would overlap a 304-entry directory and 320 bytes of its pointed-to records.
+A group clamp at `0x4C9AC` maps group >=19 to group 18 in one attack-effect
+lookup. This is separate from the seven masked collision readers.
+
+These findings identify exactly which auxiliary rows may receive purpose-built
+data after semantic qualification, not an authorization to populate them
+with placeholders or to repurpose the tails. Keep the 19-fighter production
+ROM unchanged until all dispatch paths and ownership are qualified.
+
 ## Implementation boundary
 
 `tools/build/fighter_contract.py` defines the separate row, native/extension
@@ -163,7 +250,7 @@ Python optimization must not disable validation.
 5. Only then enable the selector and rebuild the usual IPS kit using both WHP
    input variants.
 
-Phase 2 release audit: static checks PASS, 254 unit tests PASS (68 new tests also pass with `python -O`), version A rebuild PASS with the published NEO fingerprints and ROM contents matching. ZIP container hashes can vary with archive metadata.
+Phase 3 release audit: static checks PASS, 291 unit tests PASS (37 new tests also pass with `python -O`); LLVM-19 tests were executed locally, and skip on hosts lacking the optional backend. Version A rebuild PASS with the published NEO fingerprints and ROM contents matching. ZIP container hashes may vary with archive metadata.
 
 No new MAME run is claimed for this source-only preflight. Existing gameplay
 remains the published 19-fighter build.

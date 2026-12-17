@@ -1,0 +1,257 @@
+{
+  "p1_sha256": "868fd0df744bd149f241c48147e7880082bdb9d07f375e578a9ac19d341d9e51",
+  "p2_sha256": "64e99fb14d38e7adcbb80a339094883d5437b4ac0e3ed83e9284becebf01019c",
+  "selector_bank_absolute_jsr_forms": [
+    {
+      "site": "0x267626",
+      "target": "0x35b5c",
+      "reachability_proven": false
+    },
+    {
+      "site": "0x267652",
+      "target": "0x35ba4",
+      "reachability_proven": false
+    },
+    {
+      "site": "0x267672",
+      "target": "0x35ba4",
+      "reachability_proven": false
+    },
+    {
+      "site": "0x267722",
+      "target": "0x35ba4",
+      "reachability_proven": false
+    },
+    {
+      "site": "0x267794",
+      "target": "0x35ba4",
+      "reachability_proven": false
+    },
+    {
+      "site": "0x2677b4",
+      "target": "0x35ba4",
+      "reachability_proven": false
+    }
+  ],
+  "status": "BLOCKED_OWNERSHIP",
+  "allocation_proven": false,
+  "selectable": false,
+  "rom_written": false,
+  "decoded_indexed_tables": [
+    {
+      "reader": "0x35ae8",
+      "table": {
+        "start": "0x35b16",
+        "end_exclusive": "0x35d16",
+        "bytes": 512
+      },
+      "row_index": "(fighter_id - 1) & 31",
+      "row_bytes": 16,
+      "observed_rows": 32,
+      "mask_addressable_rows": 32,
+      "secondary_mask": "0xf",
+      "secondary_entry_bytes": 1,
+      "masked_last_row_inside_observed_table": true,
+      "id20_row": {
+        "start": "0x35c46",
+        "end_exclusive": "0x35c56",
+        "bytes": 16
+      },
+      "id20_row_all_zero": true,
+      "former_candidate": {
+        "start": "0x35b30",
+        "end_exclusive": "0x35d16",
+        "bytes": 486
+      },
+      "ownership": "INDEXED_TABLE_NOT_FREE",
+      "reuse_allowed": false
+    },
+    {
+      "reader": "0x3962c",
+      "table": {
+        "start": "0x39666",
+        "end_exclusive": "0x39e66",
+        "bytes": 2048
+      },
+      "row_index": "(fighter_id - 1) & 31",
+      "row_bytes": 64,
+      "observed_rows": 32,
+      "mask_addressable_rows": 32,
+      "secondary_mask": "0x1f",
+      "secondary_entry_bytes": 2,
+      "masked_last_row_inside_observed_table": true,
+      "id20_row": {
+        "start": "0x39b26",
+        "end_exclusive": "0x39b66",
+        "bytes": 64
+      },
+      "id20_row_all_zero": true,
+      "former_candidate": {
+        "start": "0x39a6a",
+        "end_exclusive": "0x39e66",
+        "bytes": 1020
+      },
+      "ownership": "INDEXED_TABLE_NOT_FREE",
+      "reuse_allowed": false
+    },
+    {
+      "reader": "0x3a212",
+      "table": {
+        "start": "0x3a316",
+        "end_exclusive": "0x3a6f6",
+        "bytes": 992
+      },
+      "row_index": "(fighter_id - 1) & 31",
+      "row_bytes": 32,
+      "observed_rows": 31,
+      "mask_addressable_rows": 32,
+      "secondary_mask": "0x1f",
+      "secondary_entry_bytes": 1,
+      "masked_last_row_inside_observed_table": false,
+      "id20_row": {
+        "start": "0x3a576",
+        "end_exclusive": "0x3a596",
+        "bytes": 32
+      },
+      "id20_row_all_zero": true,
+      "former_candidate": {
+        "start": "0x3a47e",
+        "end_exclusive": "0x3a6f6",
+        "bytes": 632
+      },
+      "ownership": "INDEXED_TABLE_NOT_FREE",
+      "reuse_allowed": false
+    },
+    {
+      "reader": "0x3ac08",
+      "table": {
+        "start": "0x3ad1c",
+        "end_exclusive": "0x3b11c",
+        "bytes": 1024
+      },
+      "row_index": "(fighter_id - 1) & 31",
+      "row_bytes": 32,
+      "observed_rows": 32,
+      "mask_addressable_rows": 32,
+      "secondary_mask": "0x1f",
+      "secondary_entry_bytes": 1,
+      "masked_last_row_inside_observed_table": true,
+      "id20_row": {
+        "start": "0x3af7c",
+        "end_exclusive": "0x3af9c",
+        "bytes": 32
+      },
+      "id20_row_all_zero": true,
+      "former_candidate": {
+        "start": "0x3af7c",
+        "end_exclusive": "0x3b11c",
+        "bytes": 416
+      },
+      "ownership": "INDEXED_TABLE_NOT_FREE",
+      "reuse_allowed": false
+    },
+    {
+      "reader": "0x3b124",
+      "table": {
+        "start": "0x3b180",
+        "end_exclusive": "0x3b980",
+        "bytes": 2048
+      },
+      "row_index": "(fighter_id - 1) & 31",
+      "row_bytes": 64,
+      "observed_rows": 32,
+      "mask_addressable_rows": 32,
+      "secondary_mask": "0x3f",
+      "secondary_entry_bytes": 1,
+      "masked_last_row_inside_observed_table": true,
+      "id20_row": {
+        "start": "0x3b640",
+        "end_exclusive": "0x3b680",
+        "bytes": 64
+      },
+      "id20_row_all_zero": true,
+      "former_candidate": {
+        "start": "0x3b62c",
+        "end_exclusive": "0x3b980",
+        "bytes": 852
+      },
+      "ownership": "INDEXED_TABLE_NOT_FREE",
+      "reuse_allowed": false
+    }
+  ],
+  "unresolved_padding": {
+    "start": "0x32f6a",
+    "end_exclusive": "0x331dc",
+    "bytes": 626,
+    "ownership": "NO_CONFIRMED_READER_NOT_PROVEN_UNUSED",
+    "reuse_allowed": false
+  },
+  "one_based_dispatch": {
+    "reader": "0x49f8c",
+    "table": {
+      "start": "0x49ff4",
+      "end_exclusive": "0x4a044",
+      "bytes": 80
+    },
+    "entries": 20,
+    "id0_present": true,
+    "id20_index_address": "0x4a044",
+    "id20_overlaps_first_routine": true,
+    "bypass_all_state_readers_proven": false
+  },
+  "in_place_class_extension": {
+    "proposed": {
+      "start": "0x5b904",
+      "end_exclusive": "0x5ba84",
+      "bytes": 384
+    },
+    "damage_resistance_reader": "0x4d668",
+    "masked_damage_word_rows": {
+      "start": "0x5b904",
+      "end_exclusive": "0x5ba04",
+      "bytes": 256
+    },
+    "remaining_unqualified_span": {
+      "start": "0x5ba04",
+      "end_exclusive": "0x5ba84",
+      "bytes": 128
+    },
+    "next_known_table": "0x5ba8c",
+    "next_reader": "0x4c97c",
+    "safe": false
+  },
+  "in_place_script_pointer_extension": {
+    "proposed": {
+      "start": "0x6472c",
+      "end_exclusive": "0x64d2c",
+      "bytes": 1536
+    },
+    "adjacent_directory": {
+      "start": "0x6472c",
+      "end_exclusive": "0x64bec",
+      "bytes": 1216
+    },
+    "entries": 304,
+    "header": "0x5d51c",
+    "reader": "0x15c34",
+    "first_record_overlap": {
+      "start": "0x64bec",
+      "end_exclusive": "0x64d2c",
+      "bytes": 320
+    },
+    "safe": false
+  },
+  "attack_effect_group_clamp": {
+    "reader": "0x4c9ac",
+    "clamp": "group >= 19 maps to group 18",
+    "directory_header": "0x2000c4",
+    "effect": "requires qualification for new attack group"
+  },
+  "limitations": [
+    "Five zero runs are portions of live indexed tables, not anonymous padding.",
+    "The 31 physically observed rows of the 0x3a316 table are fewer than the masked 32-row address domain.",
+    "ID20 row ownership in these tables does not grant ownership of any other row.",
+    "No global caller-ID-domain or PC-relative/indirect reachability proof exists.",
+    "No state/collision hook, dispatch modification or new allocation was installed."
+  ]
+}
