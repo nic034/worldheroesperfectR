@@ -1,0 +1,876 @@
+{
+  "status": "CANDIDATES_ONLY_NOT_OWNERSHIP_PROOF",
+  "source_neo_sha256": {
+    "WHPR.neo": "d80d537a9eb3c326414619314cd6dc35d8f1802be7a9fcce3fc5938a6a0cabf5",
+    "WHPR_NeoSD_C32.neo": "28de4c516a4de0260e0b60914fec1f10a07856c1ed7bcc4f3b45610817b88686"
+  },
+  "lower_tile_region_sha256": {
+    "standard": "f8a0f657f21263a13a8cc0a144c618bbef1f412017040b1d02e11e850165c807",
+    "c32": "357ef48ffebb5a8778f7292f45c18bc405ffb4a6d0491f6d6cb38ee3283f511f"
+  },
+  "tile_size_bytes": 128,
+  "tile_limit_exclusive": "0x40000",
+  "common_zero_tiles": 84537,
+  "excluded_c32_intervals": [
+    {
+      "first": "0x28000",
+      "end_exclusive": "0x30000",
+      "tiles": 32768
+    },
+    {
+      "first": "0x38000",
+      "end_exclusive": "0x40000",
+      "tiles": 32768
+    },
+    {
+      "first": "0x18400",
+      "end_exclusive": "0x20000",
+      "tiles": 31744
+    },
+    {
+      "first": "0x18240",
+      "end_exclusive": "0x18248",
+      "tiles": 8
+    }
+  ],
+  "candidate_zero_tiles_outside_reservations": 699,
+  "candidate_ranges": [
+    {
+      "first": "0x18248",
+      "end_exclusive": "0x18400",
+      "tiles": 440
+    },
+    {
+      "first": "0x10",
+      "end_exclusive": "0x28",
+      "tiles": 24
+    },
+    {
+      "first": "0x18234",
+      "end_exclusive": "0x18240",
+      "tiles": 12
+    },
+    {
+      "first": "0x2f8",
+      "end_exclusive": "0x300",
+      "tiles": 8
+    },
+    {
+      "first": "0x1788",
+      "end_exclusive": "0x1790",
+      "tiles": 8
+    },
+    {
+      "first": "0x1128",
+      "end_exclusive": "0x112c",
+      "tiles": 4
+    },
+    {
+      "first": "0x142c",
+      "end_exclusive": "0x1430",
+      "tiles": 4
+    },
+    {
+      "first": "0x155b",
+      "end_exclusive": "0x155f",
+      "tiles": 4
+    },
+    {
+      "first": "0x15b0",
+      "end_exclusive": "0x15b4",
+      "tiles": 4
+    },
+    {
+      "first": "0x15cc",
+      "end_exclusive": "0x15d0",
+      "tiles": 4
+    },
+    {
+      "first": "0x15e0",
+      "end_exclusive": "0x15e4",
+      "tiles": 4
+    },
+    {
+      "first": "0x1778",
+      "end_exclusive": "0x177c",
+      "tiles": 4
+    },
+    {
+      "first": "0x1780",
+      "end_exclusive": "0x1784",
+      "tiles": 4
+    },
+    {
+      "first": "0x1794",
+      "end_exclusive": "0x1798",
+      "tiles": 4
+    },
+    {
+      "first": "0x202",
+      "end_exclusive": "0x205",
+      "tiles": 3
+    },
+    {
+      "first": "0x67d",
+      "end_exclusive": "0x680",
+      "tiles": 3
+    },
+    {
+      "first": "0x308b",
+      "end_exclusive": "0x308e",
+      "tiles": 3
+    },
+    {
+      "first": "0x3093",
+      "end_exclusive": "0x3096",
+      "tiles": 3
+    },
+    {
+      "first": "0x1ce",
+      "end_exclusive": "0x1d0",
+      "tiles": 2
+    },
+    {
+      "first": "0x1da",
+      "end_exclusive": "0x1dc",
+      "tiles": 2
+    },
+    {
+      "first": "0x10e5",
+      "end_exclusive": "0x10e7",
+      "tiles": 2
+    },
+    {
+      "first": "0x10e9",
+      "end_exclusive": "0x10eb",
+      "tiles": 2
+    },
+    {
+      "first": "0x14e2",
+      "end_exclusive": "0x14e4",
+      "tiles": 2
+    },
+    {
+      "first": "0x14e6",
+      "end_exclusive": "0x14e8",
+      "tiles": 2
+    },
+    {
+      "first": "0x1823",
+      "end_exclusive": "0x1825",
+      "tiles": 2
+    },
+    {
+      "first": "0x1989",
+      "end_exclusive": "0x198b",
+      "tiles": 2
+    },
+    {
+      "first": "0x311a",
+      "end_exclusive": "0x311c",
+      "tiles": 2
+    },
+    {
+      "first": "0x3139",
+      "end_exclusive": "0x313b",
+      "tiles": 2
+    },
+    {
+      "first": "0x0",
+      "end_exclusive": "0x1",
+      "tiles": 1
+    },
+    {
+      "first": "0x20b",
+      "end_exclusive": "0x20c",
+      "tiles": 1
+    },
+    {
+      "first": "0x217",
+      "end_exclusive": "0x218",
+      "tiles": 1
+    },
+    {
+      "first": "0x62f",
+      "end_exclusive": "0x630",
+      "tiles": 1
+    },
+    {
+      "first": "0x638",
+      "end_exclusive": "0x639",
+      "tiles": 1
+    },
+    {
+      "first": "0x63a",
+      "end_exclusive": "0x63b",
+      "tiles": 1
+    },
+    {
+      "first": "0x63c",
+      "end_exclusive": "0x63d",
+      "tiles": 1
+    },
+    {
+      "first": "0x679",
+      "end_exclusive": "0x67a",
+      "tiles": 1
+    },
+    {
+      "first": "0x67b",
+      "end_exclusive": "0x67c",
+      "tiles": 1
+    },
+    {
+      "first": "0x10ed",
+      "end_exclusive": "0x10ee",
+      "tiles": 1
+    },
+    {
+      "first": "0x1460",
+      "end_exclusive": "0x1461",
+      "tiles": 1
+    },
+    {
+      "first": "0x1462",
+      "end_exclusive": "0x1463",
+      "tiles": 1
+    },
+    {
+      "first": "0x14aa",
+      "end_exclusive": "0x14ab",
+      "tiles": 1
+    },
+    {
+      "first": "0x1559",
+      "end_exclusive": "0x155a",
+      "tiles": 1
+    },
+    {
+      "first": "0x1579",
+      "end_exclusive": "0x157a",
+      "tiles": 1
+    },
+    {
+      "first": "0x157b",
+      "end_exclusive": "0x157c",
+      "tiles": 1
+    },
+    {
+      "first": "0x1595",
+      "end_exclusive": "0x1596",
+      "tiles": 1
+    },
+    {
+      "first": "0x1597",
+      "end_exclusive": "0x1598",
+      "tiles": 1
+    },
+    {
+      "first": "0x1725",
+      "end_exclusive": "0x1726",
+      "tiles": 1
+    },
+    {
+      "first": "0x1727",
+      "end_exclusive": "0x1728",
+      "tiles": 1
+    },
+    {
+      "first": "0x1729",
+      "end_exclusive": "0x172a",
+      "tiles": 1
+    },
+    {
+      "first": "0x172b",
+      "end_exclusive": "0x172c",
+      "tiles": 1
+    },
+    {
+      "first": "0x17a5",
+      "end_exclusive": "0x17a6",
+      "tiles": 1
+    },
+    {
+      "first": "0x17a7",
+      "end_exclusive": "0x17a8",
+      "tiles": 1
+    },
+    {
+      "first": "0x17a9",
+      "end_exclusive": "0x17aa",
+      "tiles": 1
+    },
+    {
+      "first": "0x17ab",
+      "end_exclusive": "0x17ac",
+      "tiles": 1
+    },
+    {
+      "first": "0x17ad",
+      "end_exclusive": "0x17ae",
+      "tiles": 1
+    },
+    {
+      "first": "0x17af",
+      "end_exclusive": "0x17b0",
+      "tiles": 1
+    },
+    {
+      "first": "0x17b1",
+      "end_exclusive": "0x17b2",
+      "tiles": 1
+    },
+    {
+      "first": "0x17b3",
+      "end_exclusive": "0x17b4",
+      "tiles": 1
+    },
+    {
+      "first": "0x17b5",
+      "end_exclusive": "0x17b6",
+      "tiles": 1
+    },
+    {
+      "first": "0x17b7",
+      "end_exclusive": "0x17b8",
+      "tiles": 1
+    },
+    {
+      "first": "0x17b9",
+      "end_exclusive": "0x17ba",
+      "tiles": 1
+    },
+    {
+      "first": "0x17bb",
+      "end_exclusive": "0x17bc",
+      "tiles": 1
+    },
+    {
+      "first": "0x17bd",
+      "end_exclusive": "0x17be",
+      "tiles": 1
+    },
+    {
+      "first": "0x17bf",
+      "end_exclusive": "0x17c0",
+      "tiles": 1
+    },
+    {
+      "first": "0x17c1",
+      "end_exclusive": "0x17c2",
+      "tiles": 1
+    },
+    {
+      "first": "0x17c3",
+      "end_exclusive": "0x17c4",
+      "tiles": 1
+    },
+    {
+      "first": "0x17c5",
+      "end_exclusive": "0x17c6",
+      "tiles": 1
+    },
+    {
+      "first": "0x17c7",
+      "end_exclusive": "0x17c8",
+      "tiles": 1
+    },
+    {
+      "first": "0x17c9",
+      "end_exclusive": "0x17ca",
+      "tiles": 1
+    },
+    {
+      "first": "0x17cb",
+      "end_exclusive": "0x17cc",
+      "tiles": 1
+    },
+    {
+      "first": "0x17cd",
+      "end_exclusive": "0x17ce",
+      "tiles": 1
+    },
+    {
+      "first": "0x17cf",
+      "end_exclusive": "0x17d0",
+      "tiles": 1
+    },
+    {
+      "first": "0x17d1",
+      "end_exclusive": "0x17d2",
+      "tiles": 1
+    },
+    {
+      "first": "0x17d3",
+      "end_exclusive": "0x17d4",
+      "tiles": 1
+    },
+    {
+      "first": "0x17d5",
+      "end_exclusive": "0x17d6",
+      "tiles": 1
+    },
+    {
+      "first": "0x17d7",
+      "end_exclusive": "0x17d8",
+      "tiles": 1
+    },
+    {
+      "first": "0x17d9",
+      "end_exclusive": "0x17da",
+      "tiles": 1
+    },
+    {
+      "first": "0x17db",
+      "end_exclusive": "0x17dc",
+      "tiles": 1
+    },
+    {
+      "first": "0x17dd",
+      "end_exclusive": "0x17de",
+      "tiles": 1
+    },
+    {
+      "first": "0x17df",
+      "end_exclusive": "0x17e0",
+      "tiles": 1
+    },
+    {
+      "first": "0x17e1",
+      "end_exclusive": "0x17e2",
+      "tiles": 1
+    },
+    {
+      "first": "0x17e3",
+      "end_exclusive": "0x17e4",
+      "tiles": 1
+    },
+    {
+      "first": "0x17e5",
+      "end_exclusive": "0x17e6",
+      "tiles": 1
+    },
+    {
+      "first": "0x17e7",
+      "end_exclusive": "0x17e8",
+      "tiles": 1
+    },
+    {
+      "first": "0x17e9",
+      "end_exclusive": "0x17ea",
+      "tiles": 1
+    },
+    {
+      "first": "0x17eb",
+      "end_exclusive": "0x17ec",
+      "tiles": 1
+    },
+    {
+      "first": "0x17ed",
+      "end_exclusive": "0x17ee",
+      "tiles": 1
+    },
+    {
+      "first": "0x17ef",
+      "end_exclusive": "0x17f0",
+      "tiles": 1
+    },
+    {
+      "first": "0x17f1",
+      "end_exclusive": "0x17f2",
+      "tiles": 1
+    },
+    {
+      "first": "0x17f3",
+      "end_exclusive": "0x17f4",
+      "tiles": 1
+    },
+    {
+      "first": "0x17f5",
+      "end_exclusive": "0x17f6",
+      "tiles": 1
+    },
+    {
+      "first": "0x17f7",
+      "end_exclusive": "0x17f8",
+      "tiles": 1
+    },
+    {
+      "first": "0x17f9",
+      "end_exclusive": "0x17fa",
+      "tiles": 1
+    },
+    {
+      "first": "0x17fb",
+      "end_exclusive": "0x17fc",
+      "tiles": 1
+    },
+    {
+      "first": "0x17fd",
+      "end_exclusive": "0x17fe",
+      "tiles": 1
+    },
+    {
+      "first": "0x17ff",
+      "end_exclusive": "0x1800",
+      "tiles": 1
+    },
+    {
+      "first": "0x1801",
+      "end_exclusive": "0x1802",
+      "tiles": 1
+    },
+    {
+      "first": "0x1803",
+      "end_exclusive": "0x1804",
+      "tiles": 1
+    },
+    {
+      "first": "0x1805",
+      "end_exclusive": "0x1806",
+      "tiles": 1
+    },
+    {
+      "first": "0x1807",
+      "end_exclusive": "0x1808",
+      "tiles": 1
+    },
+    {
+      "first": "0x1809",
+      "end_exclusive": "0x180a",
+      "tiles": 1
+    },
+    {
+      "first": "0x180b",
+      "end_exclusive": "0x180c",
+      "tiles": 1
+    },
+    {
+      "first": "0x180d",
+      "end_exclusive": "0x180e",
+      "tiles": 1
+    },
+    {
+      "first": "0x180f",
+      "end_exclusive": "0x1810",
+      "tiles": 1
+    },
+    {
+      "first": "0x1811",
+      "end_exclusive": "0x1812",
+      "tiles": 1
+    },
+    {
+      "first": "0x1813",
+      "end_exclusive": "0x1814",
+      "tiles": 1
+    },
+    {
+      "first": "0x1815",
+      "end_exclusive": "0x1816",
+      "tiles": 1
+    },
+    {
+      "first": "0x1817",
+      "end_exclusive": "0x1818",
+      "tiles": 1
+    },
+    {
+      "first": "0x1819",
+      "end_exclusive": "0x181a",
+      "tiles": 1
+    },
+    {
+      "first": "0x181b",
+      "end_exclusive": "0x181c",
+      "tiles": 1
+    },
+    {
+      "first": "0x181d",
+      "end_exclusive": "0x181e",
+      "tiles": 1
+    },
+    {
+      "first": "0x181f",
+      "end_exclusive": "0x1820",
+      "tiles": 1
+    },
+    {
+      "first": "0x1821",
+      "end_exclusive": "0x1822",
+      "tiles": 1
+    },
+    {
+      "first": "0x1826",
+      "end_exclusive": "0x1827",
+      "tiles": 1
+    },
+    {
+      "first": "0x1828",
+      "end_exclusive": "0x1829",
+      "tiles": 1
+    },
+    {
+      "first": "0x182a",
+      "end_exclusive": "0x182b",
+      "tiles": 1
+    },
+    {
+      "first": "0x182c",
+      "end_exclusive": "0x182d",
+      "tiles": 1
+    },
+    {
+      "first": "0x182e",
+      "end_exclusive": "0x182f",
+      "tiles": 1
+    },
+    {
+      "first": "0x1830",
+      "end_exclusive": "0x1831",
+      "tiles": 1
+    },
+    {
+      "first": "0x1832",
+      "end_exclusive": "0x1833",
+      "tiles": 1
+    },
+    {
+      "first": "0x1834",
+      "end_exclusive": "0x1835",
+      "tiles": 1
+    },
+    {
+      "first": "0x1836",
+      "end_exclusive": "0x1837",
+      "tiles": 1
+    },
+    {
+      "first": "0x1838",
+      "end_exclusive": "0x1839",
+      "tiles": 1
+    },
+    {
+      "first": "0x183a",
+      "end_exclusive": "0x183b",
+      "tiles": 1
+    },
+    {
+      "first": "0x183c",
+      "end_exclusive": "0x183d",
+      "tiles": 1
+    },
+    {
+      "first": "0x183e",
+      "end_exclusive": "0x183f",
+      "tiles": 1
+    },
+    {
+      "first": "0x1840",
+      "end_exclusive": "0x1841",
+      "tiles": 1
+    },
+    {
+      "first": "0x1842",
+      "end_exclusive": "0x1843",
+      "tiles": 1
+    },
+    {
+      "first": "0x1844",
+      "end_exclusive": "0x1845",
+      "tiles": 1
+    },
+    {
+      "first": "0x1846",
+      "end_exclusive": "0x1847",
+      "tiles": 1
+    },
+    {
+      "first": "0x1848",
+      "end_exclusive": "0x1849",
+      "tiles": 1
+    },
+    {
+      "first": "0x184a",
+      "end_exclusive": "0x184b",
+      "tiles": 1
+    },
+    {
+      "first": "0x184c",
+      "end_exclusive": "0x184d",
+      "tiles": 1
+    },
+    {
+      "first": "0x184e",
+      "end_exclusive": "0x184f",
+      "tiles": 1
+    },
+    {
+      "first": "0x1850",
+      "end_exclusive": "0x1851",
+      "tiles": 1
+    },
+    {
+      "first": "0x1852",
+      "end_exclusive": "0x1853",
+      "tiles": 1
+    },
+    {
+      "first": "0x1854",
+      "end_exclusive": "0x1855",
+      "tiles": 1
+    },
+    {
+      "first": "0x1856",
+      "end_exclusive": "0x1857",
+      "tiles": 1
+    },
+    {
+      "first": "0x1858",
+      "end_exclusive": "0x1859",
+      "tiles": 1
+    },
+    {
+      "first": "0x185a",
+      "end_exclusive": "0x185b",
+      "tiles": 1
+    },
+    {
+      "first": "0x185c",
+      "end_exclusive": "0x185d",
+      "tiles": 1
+    },
+    {
+      "first": "0x185e",
+      "end_exclusive": "0x185f",
+      "tiles": 1
+    },
+    {
+      "first": "0x1860",
+      "end_exclusive": "0x1861",
+      "tiles": 1
+    },
+    {
+      "first": "0x1862",
+      "end_exclusive": "0x1863",
+      "tiles": 1
+    },
+    {
+      "first": "0x1888",
+      "end_exclusive": "0x1889",
+      "tiles": 1
+    },
+    {
+      "first": "0x188e",
+      "end_exclusive": "0x188f",
+      "tiles": 1
+    },
+    {
+      "first": "0x193d",
+      "end_exclusive": "0x193e",
+      "tiles": 1
+    },
+    {
+      "first": "0x198e",
+      "end_exclusive": "0x198f",
+      "tiles": 1
+    },
+    {
+      "first": "0x1bc8",
+      "end_exclusive": "0x1bc9",
+      "tiles": 1
+    },
+    {
+      "first": "0x1bca",
+      "end_exclusive": "0x1bcb",
+      "tiles": 1
+    },
+    {
+      "first": "0x1e17",
+      "end_exclusive": "0x1e18",
+      "tiles": 1
+    },
+    {
+      "first": "0x20b4",
+      "end_exclusive": "0x20b5",
+      "tiles": 1
+    },
+    {
+      "first": "0x27c2",
+      "end_exclusive": "0x27c3",
+      "tiles": 1
+    },
+    {
+      "first": "0x291d",
+      "end_exclusive": "0x291e",
+      "tiles": 1
+    },
+    {
+      "first": "0x2939",
+      "end_exclusive": "0x293a",
+      "tiles": 1
+    },
+    {
+      "first": "0x29ed",
+      "end_exclusive": "0x29ee",
+      "tiles": 1
+    },
+    {
+      "first": "0x2adf",
+      "end_exclusive": "0x2ae0",
+      "tiles": 1
+    },
+    {
+      "first": "0x2af1",
+      "end_exclusive": "0x2af2",
+      "tiles": 1
+    },
+    {
+      "first": "0x3006",
+      "end_exclusive": "0x3007",
+      "tiles": 1
+    },
+    {
+      "first": "0x3167",
+      "end_exclusive": "0x3168",
+      "tiles": 1
+    },
+    {
+      "first": "0x32af",
+      "end_exclusive": "0x32b0",
+      "tiles": 1
+    },
+    {
+      "first": "0x32d0",
+      "end_exclusive": "0x32d1",
+      "tiles": 1
+    },
+    {
+      "first": "0x32f1",
+      "end_exclusive": "0x32f2",
+      "tiles": 1
+    },
+    {
+      "first": "0x35a6",
+      "end_exclusive": "0x35a7",
+      "tiles": 1
+    },
+    {
+      "first": "0x35d2",
+      "end_exclusive": "0x35d3",
+      "tiles": 1
+    },
+    {
+      "first": "0x4007",
+      "end_exclusive": "0x4008",
+      "tiles": 1
+    },
+    {
+      "first": "0x40ff",
+      "end_exclusive": "0x4100",
+      "tiles": 1
+    }
+  ],
+  "activation_allowed": false,
+  "remaining_gate": "Prove all candidate tiles are unreferenced in standard and C32 paths; qualify actual frames and gameplay."
+}

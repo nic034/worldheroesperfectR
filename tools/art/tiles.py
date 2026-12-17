@@ -1,5 +1,4 @@
 import struct
-from PIL import Image
 def load_c(paths):
     # paths: list of (odd,even) pairs in order -> MAME load16_byte interleave: c1 even bytes, c2 odd bytes
     data=bytearray()

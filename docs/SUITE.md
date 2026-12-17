@@ -82,6 +82,7 @@
 
 - [x] Prepare relocation of the four cursor direction tables at `0x1E462`, `0x1E476`, `0x1E48A` and `0x1E49E` and the positions at `0x1E4B2`. Verify the original entries and reserve an unreachable ID `20` in the developer build.
 - [x] Verify the eight native state-reader ABIs and the existing Death Match trap allocation against the current rebuilt program pair. Add a structural contract for a separate, disabled state row, covering all six combat windows. [Integration preflight](ROSTER_INTEGRATION.md).
+- [x] Screen fixed and banked storage, qualify a fragmented state-row model, inspect all attack/collision directories and the common lower-C32 sprite capacity; provide a deduplicating indexed-frame importer. No physical allocation has been proven, no gameplay hook installed. [Phase 2 findings](ROSTER_INTEGRATION.md#phase-2-allocation-reader-routing-and-resource-budget).
 - [ ] Allocate the new fighter's `0x180` class entries and `0x180` script pointers. The class table at `0x59C84` ends immediately before the damage-resistance data at `0x5B904`. The pointer at `0x5D500` leads to the script table at `0x5D52C`, with ID 20 starting at state index `0x1C80`. Qualify the new tables in the normal program window and all five Death Match combat banks. Include knockdowns, fire, electricity, wall and floor traps.
 - [ ] Allocate newly authored portrait, animation, collision, palette and audio resources. Confirm that the standard and C32 exports resolve every sprite reference and remain within the compact bank and sprite-address limits.
 - [ ] Validate both controllers, the CPU opponent and stage dispatch, joins, Continue, attract, endings and save handling for the new ID. Enable the slot only after its combat data and presentation are complete.
@@ -92,7 +93,7 @@ The compact program has two class readers at `$153BA` and `$1548E`. Six instruct
 
 `relocate_selector_tables` in `tools/build/roster.py` prepares four 21-entry direction tables and a 21-entry position table. The preview command `python3 tools/build/turbo_preview.py OUT work/roster-preview --reserve-roster` reserves the range starting at `$2ED40`, separate from the speed menu and recovery code. A byte comparison verified the directions and coordinates of all existing fighters. The ID 20 entries stay unreachable. Four replays with the reservation and the recovery hook passed in Normal Game and Jungle on AES and MVS, including J2's attempted speed selection and J2's shortened Dragon Wave after J1 selected Turbo. Combat scripts, collision data, portrait and ending dispatch for ID 20 are still open.
 
-The selector reservation accepts the current IPS kit. The kit has 19 playable fighters. ID 20 still needs a proven allocation, actual reader hooks, a separate attack group, complete combat data and original or authorized resources. The December 17 preflight is source-only; it does not change the IPS kit or qualify new gameplay.
+The selector reservation accepts the current IPS kit. The kit has 19 playable fighters. ID 20 still needs a proven allocation, actual reader hooks, a separate attack group, complete combat data and original or authorized resources. The December 17 preflight and Phase 2 are source-only; neither changes the IPS kit or qualifies new gameplay.
 
 ## Historical references
 

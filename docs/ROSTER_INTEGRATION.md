@@ -42,6 +42,95 @@ the normal combat window and all five Death Match combat windows (selectors
 0, 2–6). Do not assign group 19 to the new fighter, extend those tables in
 place, or repurpose the existing traps.
 
+## Phase 2: allocation, reader routing and resource budget
+
+Run the following read-only diagnostics on the same rebuilt OUT directory:
+
+```sh
+python3 tools/build/roster_allocation_audit.py OUT --report allocation.json
+python3 tools/build/attack_contract.py OUT --report attack-layout.json
+python3 tools/build/fighter_sprite_contract.py OUT --report sprite-space.json
+```
+
+The reproducible source fingerprints and results are recorded in
+[state allocation](evidence/roster-id20-allocation-2026-12-17.json),
+[attack layout](evidence/roster-id20-attack-layout-2026-12-17.json) and
+[standard/C32 sprite capacity](evidence/roster-id20-sprite-space-2026-12-17.json).
+
+### State row and timing
+
+| Screening result | Fixed P1 | Common combat-window address |
+|---|---:|---:|
+| Longest word-aligned homogeneous 00 or FF run | 1,020 B | 690 B |
+| Class-sized candidates after exclusions | 6 | 23 |
+| Contiguous pointer-row candidates (1,536 B) | 0 | 0 |
+| Full table relocation candidates | 0 | 0 |
+
+Two native script entry pointers even land inside apparent fixed-P1 padding.
+The survey excludes these complete runs and documented reservations. It does
+not prove any remaining interval is unused. A same-address bank reservation
+must hold in every one of the six combat windows.
+
+`state_reader_model.py` implements synthetic address/CCR qualification and
+a fragmented row format: one 384-byte class interval and three separate
+512-byte pointer pages of 128 entries each. The model routes a native index
+to its original table and an extension index to a biased page base, leaving
+D0 and the original continuation intact. The class readers use ADDA.W; the
+script readers use ADDA.L, two with pre-scaled offsets and four with further
+scaling in their continuation. Dirty upper D0 bits cannot be assumed harmless
+in script readers.
+
+Synthetic tests exercise all 7,680 indices at all eight readers under three
+layouts (184,320 index/reader/layout combinations), register and CCR boundaries,
+and encoding/reconstruction of fragmented pages. This tests the model, not an
+assembled helper. A conditional shared reader would add native instructions;
+full-table relocation could retain the instruction form but has no contiguous
+padding candidate in the current layout. Neither strategy has proven timing
+neutrality. Do not install either in the published P1 before ownership,
+assembly and MAME timing qualification.
+
+### Attack and collision allocation
+
+All ten attack directories have 32 pointer slots. Across every combat bank,
+groups 20–31 currently alias the system group 19. They are **not** known free
+or unreachable. The total row size per independent group is 2,240 bytes
+(eight 256-byte rows, one 128-byte row and one 64-byte row; the latter's packed
+semantics are unqualified).
+
+The flat collision directory at `0x22ED8A` contains 2,560 pointers terminating
+at `0x23158A`, which is also the first collision record. Extending directly
+into group 20 would overwrite live collision data.
+
+`attack_contract.py` verifies the geometry and all 2,560 native/system
+collision pointers in each bank. For example, a hypothetical group-20
+full-directory relocation would reserve 10,752 bytes for 2,688 collision
+pointers plus 2,240 bytes of attack rows per bank: 12,992 bytes, excluding
+new collision records and scripts. Its structurally validated plan requires
+66 separate reservations with actual source-window/preimage hashes, and
+independent ownership/dispatch evidence references. The large relocation
+has no contiguous padding candidate. A compact separately dispatched
+collision extension may be considered only after qualifying its native timing.
+No group, location or pointer update is authorized by the validator.
+
+### Original resource preparation and NeoSD C32
+
+The two current NEO exports share 84,537 physically all-zero tiles below
+`0x40000`. Excluding the entire three existing C32 destination ranges and
+the explicit eight-tile blank reservation leaves **699 candidate tiles**,
+including a largest contiguous run of 440 tiles (`0x18248..0x183FF`).
+These represent capacities for screening, not allocations: native frames
+may read zero-filled tiles deliberately.
+
+`tools/art/fighter_tiles.py` prepares an atlas from caller-supplied original
+or authorized 4bpp indexed frames (palette index 0 transparent). It verifies
+tile-aligned dimensions and planar round-trip, skips transparent cells and
+deduplicates byte-identical tiles across frames. Logical atlas ordinals are
+not physical sprite addresses. `fighter_sprite_contract.py` validates
+proposed physical lower-C32 reservations and source hashes in both exports,
+payload hashes and normalized frame references. It never writes sprite ROM,
+and external ownership evidence is not independently verified. No game art
+or audio was imported or created in this phase.
+
 ## Implementation boundary
 
 `tools/build/fighter_contract.py` defines the separate row, native/extension
@@ -74,7 +163,7 @@ Python optimization must not disable validation.
 5. Only then enable the selector and rebuild the usual IPS kit using both WHP
    input variants.
 
-Release audit: static checks PASS, 186 unit tests PASS (43 new tests also pass with `python -O`), version A rebuild PASS with all output fingerprints matching.
+Phase 2 release audit: static checks PASS, 254 unit tests PASS (68 new tests also pass with `python -O`), version A rebuild PASS with the published NEO fingerprints and ROM contents matching. ZIP container hashes can vary with archive metadata.
 
 No new MAME run is claimed for this source-only preflight. Existing gameplay
 remains the published 19-fighter build.
