@@ -201,14 +201,18 @@ def assemble(source, binutils):
         return raw.read_bytes(), labels
 
 
-def write_cartridge(output, program):
+def write_cartridge(output, program, *, sprites=None):
     """Build a deterministic software-list ZIP, with only original/blank data."""
     import zlib
     from zipfile import ZipInfo
+    if sprites is None:
+        sprites = bytes(0x100000)
+    require(isinstance(sprites, bytes) and 0 < len(sprites) <= 0x2000000
+            and len(sprites) % 128 == 0, "invalid synthetic sprite data")
     parts = {'diag-p.bin': _word_swap(program), 'diag-s.bin': bytes(0x20000),
              'diag-m.bin': bytes.fromhex('f3 76 18 fd') + bytes(0x10000 - 4),
              'diag-va.bin': bytes(0x80000), 'diag-vb.bin': bytes(0x80000),
-             'diag-c.bin': bytes(0x100000)}
+             'diag-c.bin': sprites}
     output.mkdir(parents=True, exist_ok=False)
     (output / 'hash').mkdir()
     (output / 'roms').mkdir()

@@ -234,6 +234,7 @@ def main():
         run([sys.executable, ROOT / "tools/build/test_roster_integration_audit.py"])
         run([sys.executable, ROOT / "tools/build/test_roster_allocation_audit.py"])
         run([sys.executable, ROOT / "tools/build/test_roster_capacity_gate.py"])
+        run([sys.executable, ROOT / "tools/build/test_roster_state_compaction.py"])
         run([sys.executable, ROOT / "tools/build/test_state_reader_model.py"])
         run([sys.executable, ROOT / "tools/build/test_state_reader_probe.py"])
         run([sys.executable, ROOT / "tools/build/test_m68k_llvm.py"])
@@ -242,6 +243,7 @@ def main():
         run([sys.executable, ROOT / "tools/build/test_attack_contract.py"])
         run([sys.executable, ROOT / "tools/build/test_fighter_sprite_contract.py"])
         run([sys.executable, ROOT / "tools/art/test_fighter_tiles.py"])
+        run([sys.executable, ROOT / "tools/art/test_fighter_tile_flips.py"])
         run([sys.executable, ROOT / "tools/mame/test_jump_direction_results.py"])
         run([sys.executable, ROOT / "tools/mame/test_mode_results.py"])
         run([sys.executable, ROOT / "tools/mame/test_arena_matrix_results.py"])
@@ -251,6 +253,8 @@ def main():
         run([sys.executable, ROOT / "tools/mame/test_hardware_assets.py"])
         run([sys.executable, ROOT / "tools/mame/test_roster_emulator_bench.py"])
         run([sys.executable, ROOT / "tools/mame/test_roster_capacity_bench.py"])
+        run([sys.executable, ROOT / "tools/mame/test_roster_state_compaction_bench.py"])
+        run([sys.executable, ROOT / "tools/mame/test_roster_flip_bench.py"])
         report["unit"] = "PASS"
         if args.bios_dir and not args.stock:
             raise ValueError("--bios-dir requires --stock")

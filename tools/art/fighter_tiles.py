@@ -79,3 +79,90 @@ def compile_frames(frames: Mapping) -> Atlas:
     if not tiles:
         raise ValueError('Atlas has no visible tiles')
     return Atlas(tuple(tiles), tuple(result))
+
+
+@dataclass(frozen=True)
+class FlipCell:
+    ordinal: int
+    # Neo Geo SCB1 bits: horizontal=1, vertical=2. No auto-animation.
+    flags: int
+
+    def __post_init__(self):
+        if type(self.ordinal) is not int or self.ordinal < 0 or type(self.flags) is not int or not 0 <= self.flags <= 3:
+            raise ValueError('Invalid tile ordinal or flip flags')
+
+
+@dataclass(frozen=True)
+class FlipFrame:
+    columns: int
+    rows: int
+    cells: tuple[Optional[FlipCell], ...]
+
+
+@dataclass(frozen=True)
+class FlipAtlas:
+    """Canonical graphics plus explicit per-cell orientation, not a ROM layout."""
+    tiles: tuple[bytes, ...]
+    frames: tuple[tuple[str, FlipFrame], ...]
+
+    def references(self, physical_indices):
+        indices = tuple(physical_indices)
+        if (len(indices) != len(self.tiles)
+                or any(type(i) is not int or not 0 <= i < 0x40000 for i in indices)
+                or len(set(indices)) != len(indices)):
+            raise ValueError('Provide a distinct lower-C32 index for every tile')
+        return {name: tuple(None if cell is None else (indices[cell.ordinal], cell.flags)
+                            for cell in frame.cells)
+                for name, frame in self.frames}
+
+    def scb1_words(self, physical_indices, palette):
+        """Return (tile low word, attribute word) per visible cell.
+
+        Transparent cells stay None. Auto-animation is intentionally not an
+        option; remapped tiles need a separate contiguous-run policy for it.
+        Physical ownership and C32 reserved mappings are external checks.
+        """
+        if type(palette) is not int or not 0 <= palette <= 255:
+            raise ValueError('Palette outside 8-bit attribute range')
+        return {name: tuple(None if cell is None else
+                            (cell[0] & 0xffff, (palette<<8)|((cell[0]>>16)<<4)|cell[1])
+                            for cell in cells)
+                for name,cells in self.references(physical_indices).items()}
+
+
+def orient_tile(pixels, flags):
+    """Involutive flips only; no rotations, palette changes or approximations."""
+    if type(flags) is not int or not 0 <= flags <= 3:
+        raise ValueError('Invalid flip flags')
+    rows = pixels[::-1] if flags & 2 else pixels
+    return [list(row[::-1] if flags & 1 else row) for row in rows]
+
+
+def compile_frames_with_flips(frames: Mapping) -> FlipAtlas:
+    """Deduplicate original indexed tiles modulo hardware H/V flips.
+
+    The existing exact atlas remains unchanged. Every stored cell can be
+    reconstructed bit-for-bit by applying its explicit flags. The canonical
+    representation is byte-lexical minimum and ties use the smallest flag.
+    """
+    exact = compile_frames(frames)
+    unique, ids, mapping = [], {}, []
+    for src in exact.tiles:
+        pixels = decode_tile(src, 0)
+        candidates = []
+        for flags in range(4):
+            buf = bytearray(TILE_SIZE)
+            encode_tile(buf, 0, orient_tile(pixels, flags))
+            candidates.append((bytes(buf),flags))
+        target, flags = min(candidates)
+        if orient_tile(decode_tile(target,0),flags) != pixels:
+            raise ValueError('Flip canonicalization did not round-trip')
+        if target not in ids:
+            ids[target] = len(unique)
+            unique.append(target)
+        mapping.append(FlipCell(ids[target],flags))
+    result = tuple((name,FlipFrame(frame.columns,frame.rows,
+                                   tuple(None if cell is None else mapping[cell]
+                                         for cell in frame.cells)))
+                   for name,frame in exact.frames)
+    return FlipAtlas(tuple(unique),result)

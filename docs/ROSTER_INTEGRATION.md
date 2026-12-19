@@ -471,3 +471,118 @@ python3 tools/mame/roster_capacity_bench.py --mame /usr/games/mame \
 and quantify all original/authorized payloads before any activation or full
 gameplay regression. The production selector, patcher, IPS and exports are
 untouched.
+
+## Phase 7: lossless state and sprite compaction (2026-12-19)
+
+### Compact original value-reader alternative
+
+The original 1,920-byte class/pointer state row can be represented exactly as
+a dictionary of distinct (class, 24-bit canonical script address) pairs.
+The new tool `roster_state_compaction.py` accepts a validated state row,
+rejects more than 256 different pairs without truncation, uses 4-bit IDs for
+up to 16 pairs and byte IDs otherwise, and preserves every pointer and class
+on decoding. A descriptor contains the address in the upper 24 bits and the
+class in the low byte. Byte index rows are split into two 192-byte fragments;
+dictionary pages are independently located and word-aligned. The decoder
+validates local row index and dictionary ID, preserves SR, D0 and other
+unmodified registers, and returns D1=-1/A0=0 on an invalid index or ID.
+
+This is an alternate **value-read** ABI, not a transparent replacement for
+the existing base-load helpers: a future producer/reader route must explicitly
+choose it for the extension. The native route has not been changed. No
+production reader, script, state or selector is installed.
+
+We swept every dictionary cardinality 1–256 and equal dictionary page length
+16–60. Code sizes were cross-assembled using GNU binutils for each page count;
+the selected decoder for each exercised configuration was assembled again and
+its size checked. Exact indivisible-block packing against the six historical
+candidate lengths (246, 246, 216, 216, 214, 210 bytes) gives:
+
+| Distinct state pairs | Compressed data | Helper | Total | Candidate-only geometry |
+|---:|---:|---:|---:|---|
+| 16 | 256 B | 80 B | 336 B | Fits |
+| 64 | 640 B | 104 B | 744 B | Fits |
+| 96 | 768 B | 104 B | 872 B | Fits |
+| 128 | 896 B | 124 B | 1,020 B | Fits |
+| 160 | 1,024 B | 124 B | 1,148 B | Fits |
+| 187 | 1,132 B | 144 B | 1,276 B | Fits |
+| 188 | 1,136 B | 144 B | 1,280 B | Does not fit |
+| 256 | 1,408 B | 164 B | 1,572 B | Does not fit |
+
+187 is the largest fitting dictionary in this restricted sweep, not an
+absolute capacity bound. Compared with the historical 2,062-byte minimum
+(the uncompressed row and prior different-ABI helper), the 128-pair example
+saves 1,042 bytes (~50.5%). The complete character's distinct pair count and
+payloads are unknown; neither this nor any candidate-only packing is a
+reservation or a demonstration that the complete fighter fits. All ownership
+and additional script/collision/graphics/audio payloads remain unqualified.
+
+The original synthetic MAME 0.276 diagnostic ran 10,560 CPU cases per profile
+(11 variants, 960 each: 832 valid state/CCR cases and 128 invalid-index
+cases). It checks exact values, untouched registers, stack and SR. An
+out-of-dictionary ID is injected in a separate run and must return the exact
+invalid sentinel after the preceding 3,840 successful cases. Both profiles
+passed both runs. The debugger measures the complete alternate value-read
+call, including JSR and return. The class-low-byte representation reduced
+the helper by 10 bytes and the sampled compact calls for the common variants
+by 28 clocks relative to the prior class-high-byte representation.
+
+| Variant | Sampled CPU cycles (AES and MVS identical) |
+|---|---:|
+| Uncompressed synthetic value reader | 184 |
+| Packed 16 distinct pairs | 276–288 |
+| Packed 64/96 distinct pairs | 292 |
+| Packed 128/160 distinct pairs | 292–318 |
+| Packed 187 distinct pairs | 292–344 |
+
+These are measured selected-state samples, not worst-case CPU guarantees,
+physical console timing, actual gameplay latency or a comparison with the
+prior base-load ABI. The packed route costs more CPU than the uncompressed
+value-reader route; isolate it to the extension and qualify the actual game
+producer before considering activation. An earlier intermediate MVS
+negative-control run terminated before the diagnostic was armed with MAME
+exit 3 (missing input port IN5). The complete repeat of that variant and the
+complete final optimized run passed on AES and MVS; the incident is recorded
+rather than treated as a successful diagnostic.
+
+### Exact sprite flip deduplication
+
+The existing exact atlas compiler stays unchanged. The new optional
+`compile_frames_with_flips` deduplicates tiles that are identical after
+horizontal and/or vertical flips, and returns explicit SCB1 orientation bits.
+It preserves each original indexed pixel, palette index, transparent cell
+and column-major tile order; remapped tile indices must still satisfy
+external ownership and C32 checks. Hardware auto-animation is deliberately
+excluded from this remapping.
+
+On an original synthetic set of 128 asymmetric tiles and their three mirror
+variants, the exact compiler stored 512 tiles and the new compiler 128
+(49,152 bytes saved, 75%). This is a mirror-rich diagnostic set, not an
+estimate of savings for actual character assets. A separate generated
+original cartridge displayed four exact tiles, then displayed one canonical
+tile four times with the proper SCB1 attributes. Both MAME AES and MVS
+produced **zero pixel differences across a stable 320×224 screen**; clearing
+the flip bits in a negative control changed 614 pixels in each profile.
+The four displayed synthetic tiles had 1,024 visible pixels and 16 distinct
+screen colors. No existing game sprite data was used.
+
+All 32 source test scripts (338 tests) passed; all 17 new tests passed under
+Python optimization as well. See the [compaction and emulator report](evidence/roster-id20-compaction-2026-12-19.json) for the candidate-size
+sweep, exact measurements, profile outcomes and limitations.
+
+Reproduce using the external BIOS directory:
+
+```sh
+python3 tools/build/test_roster_state_compaction.py
+python3 tools/art/test_fighter_tile_flips.py
+python3 tools/mame/roster_state_compaction_bench.py --mame /usr/games/mame \
+  --binutils-prefix m68k-linux-gnu- --bios-dir /path/to/roms \
+  --out /path/to/new-compaction-bench
+python3 tools/mame/roster_flip_bench.py --mame /usr/games/mame \
+  --bios-dir /path/to/roms --out /path/to/new-flip-bench
+```
+
+Production game code, IPS kit and released exports remain unchanged. The
+extension remains disabled pending independently owned resource reservations,
+complete original/authorized payloads, actual game dispatch and gameplay
+qualification.
