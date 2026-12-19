@@ -5,6 +5,7 @@ Original diagnostic fixtures only; no native game assets or gameplay.
 """
 from __future__ import annotations
 import argparse
+import concurrent.futures
 from functools import lru_cache
 import json
 from pathlib import Path
@@ -14,7 +15,7 @@ import subprocess
 
 from roster_animation_bench import (fixture,TABLE,ORIGINS,HELPER,RECORD,record,runner,cases,capacity_screen)
 from roster_emulator_bench import ENTRY,PASS,FAIL,_program,assemble,write_cartridge,run_mame,require
-from roster_animation_codec import Animation,State,Cue,Command,encode,encode_searchable,tick,assembly,HOT_COMMANDS
+from roster_animation_codec import Animation,State,Cue,Command,encode,encode_searchable,encode_optimized,tick,assembly,HOT_COMMANDS
 from roster_capacity_gate import COMBAT_WINDOWS,MIB
 from roster_extension_package import sha
 
@@ -24,6 +25,10 @@ def workload(name):
     if name in ('empty','single'):
         return Animation((State((Cue(255,255,255),Cue(1,0,0)),0),),
                          () if name=='empty' else (Command(0,255,0),),256,256,0)
+    if name=='wide':
+        cues=tuple(Cue(1,i,0) for i in range(3))
+        return Animation(tuple(State((c,)*n,(i+1)%3) for i,(c,n) in enumerate(zip(cues,(255,1,1)))),
+                         (Command(0,1,1),),3,1,0)
     require(name=='maximum','unknown workload')
     # All fields' upper legal boundaries: 256 states, 255 rules, 255 frames,
     # 255 ticks per cue, highest pose/body IDs, highest local attack ID.
@@ -127,12 +132,20 @@ def chain(a):
     return out
 
 
-def build(out,prefix,name,search,*,banked=False,negative=False):
+def build(out,prefix,name,search,*,banked=False,negative=False,storage=None):
     a=workload(name);a.validate()
     packed=encode(a,indexed=True) if search=='linear' else encode_searchable(a,indexed=True)
     origins=tuple(x+0x200000 for x in ORIGINS) if banked else ORIGINS
     helper=HELPER+0x200000 if banked else HELPER
     src=assembly(packed,*origins,search=search);code,_=assemble(src,prefix)
+    if storage=='auto':
+        require(search=='binary','storage comparison requires hybrid search')
+        candidates=[(packed,src,code)]
+        for indexed in (True,False):
+            q=encode_optimized(a,indexed=indexed)
+            qs=assembly(q,*origins,search=search);qc,_=assemble(qs,prefix)
+            candidates.append((q,qs,qc))
+        packed,src,code=min(candidates,key=lambda x:x[0].size+len(x[2]))
     p=bytearray(_program());p[0x180:0x190]=b'ROSTER-DIAG-2026'
     payloads=(packed.directory,packed.commands,packed.stream,packed.dictionary,code)
     for selector in COMBAT_WINDOWS if banked else (None,):
@@ -160,7 +173,7 @@ def build(out,prefix,name,search,*,banked=False,negative=False):
         for selector in COMBAT_WINDOWS:
             groups.extend([(*b,False,selector),(*c,True,selector)])
     else:
-        if name in ('normal','maximum'):
+        if name in ('normal','maximum') or storage is not None:
             for label,records in timed(a):
                 groups.append((*append(records),False,None));labels.append(label)
         groups.extend([(*append(data),False,None),(*append(sequence),True,None)])
@@ -177,6 +190,7 @@ def build(out,prefix,name,search,*,banked=False,negative=False):
             'program_sha256':sha(p),'vm_sha256':sha(code),'data_bytes':packed.size,'vm_bytes':len(code),
             'total_bytes':packed.size+len(code),'directory_bytes':len(packed.directory),
             'command_bytes':len(packed.commands),'timeline_bytes':len(packed.stream),'dictionary_bytes':len(packed.dictionary),
+            'directory_format':packed.directory_format,'indexed':packed.indexed,'storage':storage,
             'replicas':len(COMBAT_WINDOWS) if banked else 1,'states':len(a.states),'rules':len(a.commands),
             'bulk_cases':len(data),'chain_cases':len(sequence),'case_counts':[n for _,n,_,_ in groups],
             'timing_points':timing}
@@ -212,11 +226,61 @@ def comparison(results):
     return rows
 
 
+def compare_storage(results):
+    comparisons=[]
+    for p in ('aes:unibios40','neogeo:euro'):
+        for name in ('normal','maximum','empty','single','wide'):
+            by={x['manifest']['storage']:x for x in results
+                if x['profile']==p and x['manifest']['workload']==name}
+            require(set(by)=={'legacy','auto'},'storage comparison incomplete')
+            a,b=by['legacy'],by['auto']
+            old,new=a['manifest'],b['manifest']
+            require(old['case_counts']==new['case_counts'],'storage changed cases')
+            require(new['total_bytes']<=old['total_bytes'],'storage increased')
+            def cycles(x):
+                return {t['kind']:t['first_case_cycles'] for t in x['cpu_result']['cycle_samples']}
+            ac,bc=cycles(a),cycles(b)
+            require(ac.keys()==bc.keys() and ac,'missing storage timing samples')
+            require(all(bc[k]<=ac[k] for k in ac),f'{p} {name} storage latency regression: {ac} -> {bc}')
+            comparisons.append({'profile':p,'workload':name,'legacy_bytes':old['total_bytes'],
+                'optimized_bytes':new['total_bytes'],'saved_bytes':old['total_bytes']-new['total_bytes'],
+                'directory_format':new['directory_format'],'indexed':new['indexed'],
+                'cycles':{k:{'legacy':ac[k],'optimized':bc[k],'delta':bc[k]-ac[k]} for k in ac}})
+    return comparisons
+
+
+def storage_bench(args):
+    def job(task):
+        profile,name,storage=task
+        out=args.out/(profile.replace(':','-')+'-'+name+'-'+storage)
+        m=build(out,args.binutils_prefix,name,'binary',storage=storage)
+        r=run_mame(args.mame,profile,out.resolve(),args.bios_dir.resolve(),120,m['timing_points'])
+        qualify(m,r)
+        print(profile,name,storage,m['total_bytes'],r['completed'],'PASS',flush=True)
+        return {'profile':profile,'manifest':m,'cpu_result':r}
+    tasks=[(p,n,s) for p in ('aes:unibios40','neogeo:euro')
+                  for n in ('normal','maximum','empty','single','wide') for s in ('legacy','auto')]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        results=list(pool.map(job,tasks))
+    (args.out/'raw.json').write_text(json.dumps(results,indent=2)+'\n')
+    comparisons=compare_storage(results)
+    report={'status':'PASS_ORIGINAL_STORAGE_COMPARISON_ONLY','actual_game_tested':False,
+        'activation_allowed':False,'production_rom_written':False,
+        'emulator':subprocess.check_output([args.mame,'-version'],text=True).strip(),
+        'comparisons':comparisons,'profiles':results}
+    (args.out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--mame',required=True);parser.add_argument('--binutils-prefix',default='m68k-linux-gnu-')
     parser.add_argument('--bios-dir',type=Path,required=True);parser.add_argument('--out',type=Path,required=True)
+    parser.add_argument('--storage-comparison',action='store_true')
+    parser.add_argument('--jobs',type=int,default=2)
     args=parser.parse_args();args.out.mkdir(parents=True,exist_ok=False)
+    if args.storage_comparison:
+        storage_bench(args)
+        return
     coverage={name:key_coverage(workload(name)) for name in ('normal','maximum','empty','single')}
     results=[]
     for profile in ('aes:unibios40','neogeo:euro'):

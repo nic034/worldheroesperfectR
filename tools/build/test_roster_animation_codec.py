@@ -1,6 +1,6 @@
 import unittest
 from dataclasses import replace
-from roster_animation_codec import Animation,State,Cue,Command,encode,tick,assembly
+from roster_animation_codec import Animation,State,Cue,Command,encode,tick,assembly,encode_optimized,encode_searchable,overlap_stream
 
 def fixture():
     idle=Cue(3,0,0)
@@ -81,5 +81,41 @@ class CodecTest(unittest.TestCase):
                        State((Cue(2,0,0),Cue(3,0,0),Cue(4,0,0)),0)),(),1,1,0)
         self.assertEqual(len(encode(a,indexed=False).stream),16)
         self.assertEqual(len(encode(a,indexed=True).stream),4)
+
+    def test_optimized_directory_and_lossless_layout(self):
+        for indexed in (True,False):
+            a=fixture()
+            new=encode_optimized(a,indexed=indexed)
+            old=encode_searchable(a,indexed=indexed)
+            self.assertEqual(new.directory_format,'short')
+            self.assertEqual(new.roundtrip(),old.roundtrip())
+            self.assertLess(new.size,old.size)
+            self.assertEqual(new,encode_optimized(a,indexed=indexed))
+            idle=replace(a,states=tuple(replace(s,successor=0) for s in a.states))
+            new=encode_optimized(idle,indexed=indexed)
+            self.assertEqual(new.directory_format,'idle')
+            self.assertEqual(new.roundtrip(),encode_searchable(idle,indexed=indexed).roundtrip())
+
+    def test_wide_fallback_and_255_boundary(self):
+        cues=tuple(Cue(1,i,0) for i in range(4))
+        for lengths,expected in (((255,1,1),'wide'),((254,1,1),'short')):
+            a=Animation(tuple(State((c,)*n,(i+1)%3) for i,(c,n) in enumerate(zip(cues,lengths))),
+                        (),4,1,0)
+            for indexed in (True,False):
+                p=encode_optimized(a,indexed=indexed)
+                self.assertEqual(p.directory_format,expected)
+                self.assertEqual(p.roundtrip(),(a.states,a.commands))
+
+    def test_overlap_can_reorder_without_cue_misalignment(self):
+        self.assertEqual(len(overlap_stream([b'abc',b'cde',b'eab'],1)),6)
+        seqs=[b'abcdEFGH',b'EFGHijkl',b'ijklmnop']
+        p=overlap_stream(seqs,4)
+        self.assertEqual(p,b'abcdEFGHijklmnop')
+
+    def test_compact_rejects_bad_directory(self):
+        p=encode_optimized(fixture(),indexed=True)
+        for directory in (p.directory[:-1],bytes((255,255,255))+p.directory[3:]):
+            with self.assertRaises(ValueError):
+                assembly(replace(p,directory=directory),0x90000,0x91000,0x92000,0x93000)
 
 if __name__=='__main__':unittest.main()

@@ -6,6 +6,7 @@ validated off target; the runtime only validates its cursor and event inputs.
 """
 from dataclasses import dataclass, replace
 import struct
+import heapq
 from collections import deque
 
 NO_ATTACK = 255
@@ -97,20 +98,31 @@ class Animation:
 
 @dataclass(frozen=True)
 class Packed:
-    directory: bytes  # offset in cue units (u16), frame count, successor
+    directory: bytes  # cue offset, frame count, optional successor
     commands: bytes  # state, event, target, zero (aligned)
     stream: bytes    # cue IDs or inline cue bytes
     dictionary: bytes
     indexed: bool
     state_count: int
     command_count: int
+    directory_format: str = 'wide'  # wide (4), short (3), idle (2)
 
     @property
     def size(self):
         return sum(len(x) for x in (self.directory,self.commands,self.stream,self.dictionary))
 
+    def entry(self,state):
+        require(type(state) is int and 0<=state<self.state_count,'invalid state cursor')
+        if self.directory_format=='wide':
+            return struct.unpack_from('>HBB',self.directory,4*state)
+        if self.directory_format=='short':
+            return struct.unpack_from('>BBB',self.directory,3*state)
+        require(self.directory_format=='idle','unknown directory format')
+        start,count=struct.unpack_from('>BB',self.directory,2*state)
+        return start,count,0
+
     def cue(self,state,frame):
-        start,count,_=struct.unpack_from('>HBB',self.directory,4*state)
+        start,count,_=self.entry(state)
         require(0 <= frame < count,'invalid frame cursor')
         index=start+frame
         if self.indexed:
@@ -121,7 +133,7 @@ class Packed:
     def roundtrip(self):
         states=[]
         for i in range(self.state_count):
-            _,count,succ=struct.unpack_from('>HBB',self.directory,4*i)
+            _,count,succ=self.entry(i)
             states.append(State(tuple(self.cue(i,j) for j in range(count)),succ))
         commands=tuple(Command(*self.commands[i:i+3]) for i in range(0,len(self.commands),4))
         return tuple(states),commands
@@ -193,6 +205,116 @@ def encode_searchable(animation, *, indexed):
     return encode(replace(animation,commands=ordered),indexed=indexed)
 
 
+def aligned_find(haystack,needle,stride):
+    pos=haystack.find(needle)
+    while pos>=0 and pos%stride:
+        pos=haystack.find(needle,pos+1)
+    return pos
+
+
+def overlap_stream(sequences,stride):
+    """Deterministic maximum-overlap greedy superstring, on complete cues.
+
+    This is an offline heuristic, not a proof of globally minimal size.
+    The caller retains the old stream if this heuristic is worse.
+    """
+    require(stride in (1,4) and sequences and all(s and len(s)%stride==0 for s in sequences),
+            'invalid aligned sequences')
+    unique=sorted(set(sequences),key=lambda s:(-len(s),s))
+    retained=[]
+    for seq in unique:
+        if not any(aligned_find(other,seq,stride)>=0 for other in retained):
+            retained.append(seq)
+    active=dict(enumerate(retained)); next_id=len(active); heap=[]
+    def offer(i,j):
+        a,b=active[i],active[j]
+        for n in range(min(len(a),len(b)),0,-stride):
+            if a.endswith(b[:n]):
+                # Stable integer tie-break; no insertion-order dependency.
+                heapq.heappush(heap,(-n,i,j))
+                return
+    for i in active:
+        for j in active:
+            if i!=j: offer(i,j)
+    while heap:
+        negative,i,j=heapq.heappop(heap)
+        if i not in active or j not in active:
+            continue
+        a,b=active.pop(i),active.pop(j)
+        k=next_id; next_id+=1
+        active[k]=a+b[-negative:]
+        for other in active:
+            if other!=k:
+                offer(k,other);offer(other,k)
+    return b''.join(sorted(active.values(),key=lambda s:(-len(s),s)))
+
+
+def encode_optimized(animation, *, indexed):
+    """Lossless optional compact directory/overlap layout for the hybrid VM."""
+    base=encode_searchable(animation,indexed=indexed)
+    stride=1 if indexed else 4
+    entries=[base.entry(i) for i in range(base.state_count)]
+    seqs=[base.stream[start*stride:(start+count)*stride] for start,count,_ in entries]
+    alternative=overlap_stream(seqs,stride)
+    if len(alternative)%2:alternative+=b'\0'
+    require(all(aligned_find(alternative,seq,stride)>=0 for seq in seqs),'lost timeline in overlap pack')
+    # Tie-break on addressability, otherwise keep the old layout.
+    offsets=[aligned_find(alternative,seq,stride)//stride for seq in seqs]
+    if len(alternative)<len(base.stream) or (len(alternative)==len(base.stream)
+                                              and max(offsets)<max(x[0] for x in entries)):
+        stream=alternative
+        entries=[(offset,count,succ) for offset,(_,count,succ) in zip(offsets,entries)]
+    else:
+        stream=base.stream
+    require(all(0<=start<=65535 for start,_,_ in entries),'optimized timeline offset overflow')
+    fmt='wide'
+    if all(start<=255 for start,_,_ in entries):
+        fmt='idle' if all(succ==0 for _,_,succ in entries) else 'short'
+    if fmt=='idle':
+        directory=b''.join(bytes((start,count)) for start,count,_ in entries)
+    elif fmt=='short':
+        directory=b''.join(bytes(row) for row in entries)
+    else:
+        directory=b''.join(struct.pack('>HBB',*row) for row in entries)
+    if len(directory)%2:directory+=b'\0'
+    packed=replace(base,directory=directory,stream=stream,directory_format=fmt)
+    require(packed.roundtrip()==base.roundtrip(),'optimized codec roundtrip failed')
+    require(packed.size<=base.size,'optimized layout larger than original')
+    return packed
+
+
+def validate_compact_directory(packed):
+    fmt=packed.directory_format
+    require(fmt in ('wide','short','idle'),'unknown directory format')
+    if fmt=='wide':
+        return
+    require(type(packed.state_count) is int and 1<=packed.state_count<=256,'invalid compact state count')
+    width=2 if fmt=='idle' else 3
+    size=width*packed.state_count
+    require(len(packed.directory)==((size+1)&~1) and not any(packed.directory[size:]),
+            'invalid compact directory length or padding')
+    stride=1 if packed.indexed else 4
+    require(packed.stream and len(packed.stream)%2==0 and len(packed.stream)%stride==0,
+            'invalid compact timeline')
+    if packed.indexed:
+        require(0<len(packed.dictionary)<=1024 and len(packed.dictionary)%4==0,
+                'invalid compact cue dictionary')
+    else:
+        require(not packed.dictionary,'unexpected inline dictionary')
+    for i in range(packed.state_count):
+        start,count,succ=packed.entry(i)
+        require(count>0 and succ<packed.state_count and (start+count)*stride<=len(packed.stream),
+                'invalid compact state entry')
+        if packed.indexed:
+            require(all(v<len(packed.dictionary)//4 for v in packed.stream[start:start+count]),
+                    'invalid compact cue ID')
+            require(all(packed.dictionary[4*v] for v in packed.stream[start:start+count]),
+                    'zero duration compact cue')
+        else:
+            require(all(packed.stream[4*v] for v in range(start,start+count)),
+                    'zero duration compact cue')
+
+
 def assembly(packed, directory, commands, stream, dictionary, *, search='linear'):
     """Original MC68000 tick. D0-3.W inputs (zero extended); D0-2 output
     cursor, D4 cue; -1 on invalid cursor (carry clear), carry set on success. Clobbers D5/D6, A0/A1 and CCR.
@@ -205,6 +327,7 @@ def assembly(packed, directory, commands, stream, dictionary, *, search='linear'
                 for low,high in ((0,0x100000),(0x200000,0x300000))),
             'tables must share one fixed or selected bank window')
     require(search in ('linear','binary'),'unknown command search')
+    validate_compact_directory(packed)
     binary=search=='binary'
     if binary:
         require(type(packed.state_count) is int and 1<=packed.state_count<=256
@@ -275,4 +398,17 @@ def assembly(packed, directory, commands, stream, dictionary, *, search='linear'
         lines += ['move.b (%a1,%d5.l),%d5','andi.l #255,%d5',f'lea 0x{dictionary:x},%a1']
     lines += ['lsl.l #2,%d5','move.l (%a1,%d5.l),%d4','ori #1,%ccr','rts',
               'missing_frame:','andi #0xfe,%ccr','rts','invalid:','moveq #-1,%d4','andi #0xfe,%ccr','rts']
+    if packed.directory_format!='wide':
+        # The byte-wide offset is zero-extended before adding the frame.
+        # All directory reads are byte accesses, including odd short rows.
+        lines=[('cmp.b 1(%a0),%d1' if x=='cmp.b 2(%a0),%d1' else
+                'move.b (%a0),%d5' if x=='move.w (%a0),%d5' else x) for x in lines]
+        i=lines.index('load_cue:')+3
+        require(lines[i]=='lsl.w #2,%d5','unexpected directory index sequence')
+        lines[i:i+1]=['add.w %d5,%d5']+(['add.w %d0,%d5'] if packed.directory_format=='short' else [])
+        i=lines.index('move.b 3(%a0),%d0')
+        if packed.directory_format=='idle':
+            del lines[i]
+        else:
+            lines[i]='move.b 2(%a0),%d0'
     return '\n'.join(lines)+'\n'
