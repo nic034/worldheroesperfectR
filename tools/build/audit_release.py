@@ -233,6 +233,7 @@ def main():
         run([sys.executable, ROOT / "tools/build/test_fighter_contract.py"])
         run([sys.executable, ROOT / "tools/build/test_roster_integration_audit.py"])
         run([sys.executable, ROOT / "tools/build/test_roster_allocation_audit.py"])
+        run([sys.executable, ROOT / "tools/build/test_roster_capacity_gate.py"])
         run([sys.executable, ROOT / "tools/build/test_state_reader_model.py"])
         run([sys.executable, ROOT / "tools/build/test_state_reader_probe.py"])
         run([sys.executable, ROOT / "tools/build/test_m68k_llvm.py"])
@@ -249,6 +250,7 @@ def main():
         run([sys.executable, ROOT / "tools/mame/test_hardware_inputs.py"])
         run([sys.executable, ROOT / "tools/mame/test_hardware_assets.py"])
         run([sys.executable, ROOT / "tools/mame/test_roster_emulator_bench.py"])
+        run([sys.executable, ROOT / "tools/mame/test_roster_capacity_bench.py"])
         report["unit"] = "PASS"
         if args.bios_dir and not args.stock:
             raise ValueError("--bios-dir requires --stock")

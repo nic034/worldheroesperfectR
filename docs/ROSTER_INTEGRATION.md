@@ -384,3 +384,90 @@ complete original fighter resources, and replay the actual game regression
 matrix before activation. No full IPS rebuild or real game MAME test was
 performed here. Production selector, IPS and exported ROMs remain unchanged;
 ID 20 remains disabled.
+
+## Phase 6: joint capacity screen and 8 MiB bank-boundary diagnostic (2026-12-19)
+
+The production P1/P2 format remains **2 MiB + 6 MiB**. The separately supplied
+older software-list XML declares 9 MiB program and 44 MiB sprites; its P1
+continuation reverses the two 1 MiB halves. It is not interchangeable with
+the current catalog. The current standard C mapping is 64 MiB, but new
+resources intended for both standard and C32 exports must respect the 32 MiB
+C32 tile-address ceiling (262,144 tiles, 128 bytes each). Neither a large
+mapped region nor an apparently blank tile establishes ownership.
+
+The supplied BIOS ZIP passed CRC checks; all 38 member payloads were identical
+to the earlier bench input. MAME 0.276 `-verifyroms aes` and
+`-verifyroms neogeo` both passed. The original state-reader fixture was rerun:
+94,976 valid reads and 16 exception guards per profile; the wrong-oracle
+negative control was rejected in both profiles. No BIOS or supplied XML is
+redistributed.
+
+### Minimum joint budget (not a complete fighter budget)
+
+| Area | Known minimum | Current result |
+|---|---:|---|
+| Fixed 68000 ROM | 2,062 bytes | 384-byte class row, three 512-byte pointer pages, 142-byte synthetic extension-only helper; no packing in the reported remaining subset |
+| Six combat windows | 2,752 bytes each; 16,512 total | A 512-byte collision pointer page and ten attack rows fit geometrically in the 21 reported common runs; ownership unproved |
+| Shared C32 sprite tiles | Payload size not established | 699 candidate zero tiles (89,472 bytes), largest run 56,320 bytes; no proven owned tile |
+| Other resources | Not established | Script bodies, collision records, portraits, palettes, AI, audio, auxiliary dispatch/rows, actual runtime hooks and broader integration remain unbudgeted |
+
+Five of the six formerly class-sized fixed candidates intersect live indexed
+tables; the sixth is unresolved and excluded. In the remaining reported
+subset the largest run is 246 bytes, insufficient even for a contiguous
+384-byte class row under the current design. The reports are historical
+screening subsets, not an exhaustive fresh ROM audit. Therefore this is a
+blocker for the current placement proposal, **not proof that no alternative
+design can ever fit**. Candidate-only packing of attack rows assumes that
+their eventual directory retargeting is independently validated. The
+2,062/16,512-byte numbers exclude all unmeasured payloads and are lower bounds,
+not a space reservation or a size estimate for a complete character.
+
+`tools/build/roster_capacity_gate.py` checks supported XML loads in both byte
+lanes, including legacy continuation, and rejects region overflow and
+overlapping mapped bytes. The placement checker rejects missing independent
+grants, partial tiles, overlaps, known protected intervals, the selector
+bank, out-of-range addresses, and inconsistent combat replicas. Grants must
+come from a separate ownership audit tied to the same inputs; a successful
+geometry check is **not** evidence that the nominated ranges are unused or that
+the plan covers every resource. The command produces a read-only screening
+report and never writes a program or enables ID 20.
+
+### Actual emulator bank-boundary test
+
+The additional original 8 MiB diagnostic uses synthetic fixed and banked
+payloads at deliberately selected test addresses, not allocations proposed
+for the game. The 68000 reads each word of the minimum-size rows plus leading
+and trailing guard words. It switches all seven bank selectors in ascending
+and descending order (including a distinct sentinel in non-combat bank 1).
+The final fixed guard is at the 1 MiB window limit; the final combat guard is
+just before the conservative protected bank tail. Each payload has a
+bank-specific pattern. All read counts are checked by the host. No game code,
+sprites, or original game content is included.
+
+| Configuration | Positive word reads | Leading-guard corruption | Trailing-guard corruption | Wrong bank |
+|---|---:|---|---|---|
+| AES / UniBIOS 4.0 | 17,823/17,823 | Detected at first read | Detected after 2,438 reads | Detected after 1,041 reads |
+| MVS / Euro | 17,823/17,823 | Detected at first read | Detected after 2,438 reads | Detected after 1,041 reads |
+
+The test intentionally corrupts a guard in the synthetic ROM or selects an
+incorrect bank; it does not simulate writes to real ROM hardware. It does
+not render sprites, run gameplay or qualify a physical cart. All 28 source
+test scripts (321 tests) passed; the 19 new tests also passed with Python
+optimization enabled. The [machine-readable capacity and emulator
+report](evidence/roster-id20-capacity-2026-12-19.json) records the source
+fingerprints, catalog geometry, BIOS checks, emulator counts and source tests.
+
+Reproduction:
+
+```sh
+python3 tools/build/roster_capacity_gate.py
+python3 tools/build/test_roster_capacity_gate.py
+python3 tools/mame/roster_capacity_bench.py --mame /usr/games/mame \
+  --binutils-prefix m68k-linux-gnu- --bios-dir /path/to/roms \
+  --out /path/to/new-capacity-bench
+```
+
+**Release gate remains closed:** prove ownership of every actual reservation
+and quantify all original/authorized payloads before any activation or full
+gameplay regression. The production selector, patcher, IPS and exports are
+untouched.

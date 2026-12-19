@@ -1,0 +1,836 @@
+{
+  "status": "BLOCKED_UNPROVEN_OWNERSHIP_AND_PAYLOADS",
+  "activation_allowed": false,
+  "rom_written": false,
+  "program_sha256": {
+    "p1_sha256": "868fd0df744bd149f241c48147e7880082bdb9d07f375e578a9ac19d341d9e51",
+    "p2_sha256": "64e99fb14d38e7adcbb80a339094883d5437b4ac0e3ed83e9284becebf01019c"
+  },
+  "current_catalog": {
+    "sha256": "53d4f8a2ecd510c886e9ed096c777696ffa30c0c16015990934253b16571a575",
+    "regions": {
+      "maincpu": {
+        "region_bytes": 8388608,
+        "mapped_bytes": 8388608,
+        "unmapped_bytes": 0
+      },
+      "fixed": {
+        "region_bytes": 131072,
+        "mapped_bytes": 131072,
+        "unmapped_bytes": 0
+      },
+      "audiocpu": {
+        "region_bytes": 262144,
+        "mapped_bytes": 262144,
+        "unmapped_bytes": 0
+      },
+      "ymsnd:adpcma": {
+        "region_bytes": 8388608,
+        "mapped_bytes": 8388608,
+        "unmapped_bytes": 0
+      },
+      "sprites": {
+        "region_bytes": 67108864,
+        "mapped_bytes": 67108864,
+        "unmapped_bytes": 0
+      }
+    }
+  },
+  "fixed": {
+    "known_minimum_bytes": 2062,
+    "indivisible_blocks": [
+      384,
+      512,
+      512,
+      512,
+      142
+    ],
+    "largest_reported_candidate_after_new_exclusions": 246,
+    "reported_candidate_runs_after_new_exclusions": 6,
+    "pack_in_reported_subset": false,
+    "all_reported_class_sized_runs_blocked": true,
+    "confirmed_owned_bytes": 0
+  },
+  "combat_banks": {
+    "selectors": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "known_minimum_per_window_bytes": 2752,
+    "minimum_all_windows_bytes": 16512,
+    "indivisible_blocks": [
+      512,
+      256,
+      256,
+      256,
+      256,
+      256,
+      256,
+      256,
+      256,
+      128,
+      64
+    ],
+    "screened_common_runs": 21,
+    "pack_in_reported_subset": true,
+    "confirmed_owned_bytes": 0
+  },
+  "sprites_c32": {
+    "limit_bytes": 33554432,
+    "tile_bytes": 128,
+    "candidate_tiles": 699,
+    "candidate_bytes": 89472,
+    "largest_candidate_bytes": 56320,
+    "confirmed_owned_bytes": 0
+  },
+  "excluded_from_minimum": [
+    "script bodies",
+    "collision records",
+    "animation and sprite payloads",
+    "portraits and palettes",
+    "AI and input",
+    "audio",
+    "additional hooks and dispatch",
+    "auxiliary row ownership and payloads"
+  ],
+  "limitations": [
+    "Historical padding subset is not a full allocation map.",
+    "A feasible packing of uniform bytes is not ownership.",
+    "The helper minimum is from a synthetic bench, not production code.",
+    "Catalog geometry is not ROM content verification or gameplay qualification."
+  ],
+  "alternate_catalog": {
+    "sha256": "240dca90436f9dd21cb7471f23654a7879b47ebe33944a163d0ce8fce3855dca",
+    "regions": {
+      "maincpu": {
+        "region_bytes": 9437184,
+        "mapped_bytes": 9437184,
+        "unmapped_bytes": 0
+      },
+      "fixed": {
+        "region_bytes": 262144,
+        "mapped_bytes": 131072,
+        "unmapped_bytes": 131072
+      },
+      "audiocpu": {
+        "region_bytes": 262144,
+        "mapped_bytes": 262144,
+        "unmapped_bytes": 0
+      },
+      "ymsnd:adpcma": {
+        "region_bytes": 8388608,
+        "mapped_bytes": 8388608,
+        "unmapped_bytes": 0
+      },
+      "sprites": {
+        "region_bytes": 46137344,
+        "mapped_bytes": 28383744,
+        "unmapped_bytes": 17753600
+      }
+    }
+  },
+  "alternate_matches_current_geometry": false,
+  "alternate_identical_to_current": false,
+  "base_commit": "01eee289880b47f917a7fb81fe470f7bb33588a4",
+  "bios_input": {
+    "archive_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+    "archive_member_count": 38,
+    "zip_crc_pass": true,
+    "previous_bios_payloads_byte_identical": true,
+    "mame_verifyroms": {
+      "aes": "PASS",
+      "neogeo": "PASS"
+    }
+  },
+  "reader_retest": {
+    "status": "PASS_ORIGINAL_SYNTHETIC_68000_ONLY",
+    "emulator": "MAME v0.276 (unknown)",
+    "profiles": [
+      {
+        "profile": "aes:unibios40",
+        "negative_control": false,
+        "expected_cases": 94976,
+        "completed": 94976,
+        "magic": 1346458451,
+        "failure": 0,
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "guard_control": false
+      },
+      {
+        "profile": "aes:unibios40",
+        "negative_control": true,
+        "expected_cases": 94976,
+        "completed": 0,
+        "magic": 1178683724,
+        "failure": 21,
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "guard_control": false
+      },
+      {
+        "profile": "aes:unibios40",
+        "negative_control": false,
+        "expected_cases": 16,
+        "completed": 16,
+        "magic": 1346458451,
+        "failure": 0,
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "guard_control": true
+      },
+      {
+        "profile": "neogeo:euro",
+        "negative_control": false,
+        "expected_cases": 94976,
+        "completed": 94976,
+        "magic": 1346458451,
+        "failure": 0,
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "guard_control": false
+      },
+      {
+        "profile": "neogeo:euro",
+        "negative_control": true,
+        "expected_cases": 94976,
+        "completed": 0,
+        "magic": 1178683724,
+        "failure": 21,
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "guard_control": false
+      },
+      {
+        "profile": "neogeo:euro",
+        "negative_control": false,
+        "expected_cases": 16,
+        "completed": 16,
+        "magic": 1346458451,
+        "failure": 0,
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "guard_control": true
+      }
+    ]
+  },
+  "bank_diagnostic": {
+    "status": "PASS_SYNTHETIC_8MIB_PROGRAM_ONLY",
+    "profiles": [
+      {
+        "profile": "aes:unibios40",
+        "mode": "positive",
+        "fixture_sha256": "51acf60534fc8af8d47254c587af4e6ce336a0bd93cfb610c23d3b4bc3f81276",
+        "program_sha256": "f367ef3c204e221f06ece50634e7e5bbf666a08de9dcadf1da9418daf3ee8b2a",
+        "program_bytes": 8388608,
+        "expected_counts": [
+          1041,
+          1398,
+          3,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          3,
+          1398
+        ],
+        "cpu_result": {
+          "profile": "aes:unibios40",
+          "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+          "magic": 1346458451,
+          "completed": 17823,
+          "group": 15,
+          "failure": 0,
+          "d0": 0,
+          "sr": 0,
+          "base": 0,
+          "group_counts": [
+            1041,
+            1398,
+            3,
+            1398,
+            1398,
+            1398,
+            1398,
+            1398,
+            1398,
+            1398,
+            1398,
+            1398,
+            1398,
+            3,
+            1398,
+            0
+          ],
+          "frame": 510
+        }
+      },
+      {
+        "profile": "aes:unibios40",
+        "mode": "bad_guard",
+        "fixture_sha256": "45bdf479ca3893bc4deddc7ead1680236d625221be3c839ce9ff226fb8f1500f",
+        "program_sha256": "ace47cfc4894f14dab44a9a6b222a3241b9a3f6cb7954950387d3cf9e39a1c65",
+        "program_bytes": 8388608,
+        "expected_counts": [
+          1041,
+          1398,
+          3,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          3,
+          1398
+        ],
+        "cpu_result": {
+          "profile": "aes:unibios40",
+          "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+          "magic": 1178683724,
+          "completed": 0,
+          "group": 1,
+          "failure": 1,
+          "d0": 0,
+          "sr": 0,
+          "base": 0,
+          "group_counts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "frame": 501
+        }
+      },
+      {
+        "profile": "aes:unibios40",
+        "mode": "bad_tail",
+        "fixture_sha256": "4d82bb4b0a307f0274e4370e2fa65c9c70b1ba41dafb6d5628185d5a185d5e95",
+        "program_sha256": "b5c1c1117f80aac863137fc38baff8e08432b0fbc550c5f1d9967c70f3be9168",
+        "program_bytes": 8388608,
+        "expected_counts": [
+          1041,
+          1398,
+          3,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          3,
+          1398
+        ],
+        "cpu_result": {
+          "profile": "aes:unibios40",
+          "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+          "magic": 1178683724,
+          "completed": 2438,
+          "group": 2,
+          "failure": 1,
+          "d0": 0,
+          "sr": 0,
+          "base": 0,
+          "group_counts": [
+            1041,
+            1397,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "frame": 502
+        }
+      },
+      {
+        "profile": "aes:unibios40",
+        "mode": "wrong_bank",
+        "fixture_sha256": "77fa9acd954b35c89860c6628fa057379ac0b834b90c3eaf0e0b5f266aaaa10d",
+        "program_sha256": "779ef1afa1011b95b73f9c37de2559eb098b8937f82bdea40f2fca5fb3c04cb3",
+        "program_bytes": 8388608,
+        "expected_counts": [
+          1041,
+          1398,
+          3,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          3,
+          1398
+        ],
+        "cpu_result": {
+          "profile": "aes:unibios40",
+          "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+          "magic": 1178683724,
+          "completed": 1041,
+          "group": 2,
+          "failure": 1,
+          "d0": 0,
+          "sr": 0,
+          "base": 0,
+          "group_counts": [
+            1041,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "frame": 501
+        }
+      },
+      {
+        "profile": "neogeo:euro",
+        "mode": "positive",
+        "fixture_sha256": "51acf60534fc8af8d47254c587af4e6ce336a0bd93cfb610c23d3b4bc3f81276",
+        "program_sha256": "f367ef3c204e221f06ece50634e7e5bbf666a08de9dcadf1da9418daf3ee8b2a",
+        "program_bytes": 8388608,
+        "expected_counts": [
+          1041,
+          1398,
+          3,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          3,
+          1398
+        ],
+        "cpu_result": {
+          "profile": "neogeo:euro",
+          "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+          "magic": 1346458451,
+          "completed": 17823,
+          "group": 15,
+          "failure": 0,
+          "d0": 0,
+          "sr": 0,
+          "base": 0,
+          "group_counts": [
+            1041,
+            1398,
+            3,
+            1398,
+            1398,
+            1398,
+            1398,
+            1398,
+            1398,
+            1398,
+            1398,
+            1398,
+            1398,
+            3,
+            1398,
+            0
+          ],
+          "frame": 510
+        }
+      },
+      {
+        "profile": "neogeo:euro",
+        "mode": "bad_guard",
+        "fixture_sha256": "45bdf479ca3893bc4deddc7ead1680236d625221be3c839ce9ff226fb8f1500f",
+        "program_sha256": "ace47cfc4894f14dab44a9a6b222a3241b9a3f6cb7954950387d3cf9e39a1c65",
+        "program_bytes": 8388608,
+        "expected_counts": [
+          1041,
+          1398,
+          3,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          3,
+          1398
+        ],
+        "cpu_result": {
+          "profile": "neogeo:euro",
+          "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+          "magic": 1178683724,
+          "completed": 0,
+          "group": 1,
+          "failure": 1,
+          "d0": 0,
+          "sr": 0,
+          "base": 0,
+          "group_counts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "frame": 501
+        }
+      },
+      {
+        "profile": "neogeo:euro",
+        "mode": "bad_tail",
+        "fixture_sha256": "4d82bb4b0a307f0274e4370e2fa65c9c70b1ba41dafb6d5628185d5a185d5e95",
+        "program_sha256": "b5c1c1117f80aac863137fc38baff8e08432b0fbc550c5f1d9967c70f3be9168",
+        "program_bytes": 8388608,
+        "expected_counts": [
+          1041,
+          1398,
+          3,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          3,
+          1398
+        ],
+        "cpu_result": {
+          "profile": "neogeo:euro",
+          "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+          "magic": 1178683724,
+          "completed": 2438,
+          "group": 2,
+          "failure": 1,
+          "d0": 0,
+          "sr": 0,
+          "base": 0,
+          "group_counts": [
+            1041,
+            1397,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "frame": 502
+        }
+      },
+      {
+        "profile": "neogeo:euro",
+        "mode": "wrong_bank",
+        "fixture_sha256": "77fa9acd954b35c89860c6628fa057379ac0b834b90c3eaf0e0b5f266aaaa10d",
+        "program_sha256": "779ef1afa1011b95b73f9c37de2559eb098b8937f82bdea40f2fca5fb3c04cb3",
+        "program_bytes": 8388608,
+        "expected_counts": [
+          1041,
+          1398,
+          3,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          1398,
+          3,
+          1398
+        ],
+        "cpu_result": {
+          "profile": "neogeo:euro",
+          "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+          "magic": 1178683724,
+          "completed": 1041,
+          "group": 2,
+          "failure": 1,
+          "d0": 0,
+          "sr": 0,
+          "base": 0,
+          "group_counts": [
+            1041,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "frame": 501
+        }
+      }
+    ],
+    "emulator": "0.276 (unknown)",
+    "actual_game_tested": false,
+    "sprite_rendering_tested": false,
+    "ownership_proven": false,
+    "production_rom_written": false
+  },
+  "source_tests": {
+    "status": "PASS_SOURCE_ONLY",
+    "total_tests": 321,
+    "unit_scripts": [
+      {
+        "path": "tools/build/test_backbit.py",
+        "tests": 5,
+        "status": "PASS",
+        "output": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.287s\n\nOK\n"
+      },
+      {
+        "path": "tools/build/test_stock_versions.py",
+        "tests": 3,
+        "status": "PASS",
+        "output": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.004s\n\nOK\n"
+      },
+      {
+        "path": "tools/build/test_jump_direction_fix.py",
+        "tests": 3,
+        "status": "PASS",
+        "output": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.008s\n\nOK\n"
+      },
+      {
+        "path": "tools/build/test_jungle_hud_raster.py",
+        "tests": 4,
+        "status": "PASS",
+        "output": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.018s\n\nOK\n"
+      },
+      {
+        "path": "tools/build/test_jungle_be1_raster.py",
+        "tests": 5,
+        "status": "PASS",
+        "output": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.008s\n\nOK\n"
+      },
+      {
+        "path": "tools/build/test_residual_arena_raster.py",
+        "tests": 5,
+        "status": "PASS",
+        "output": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.563s\n\nOK\n"
+      },
+      {
+        "path": "tools/build/test_roster.py",
+        "tests": 15,
+        "status": "PASS",
+        "output": "...............\n----------------------------------------------------------------------\nRan 15 tests in 0.086s\n\nOK\n"
+      },
+      {
+        "path": "tools/build/test_fighter_contract.py",
+        "tests": 22,
+        "status": "PASS",
+        "output": "......................\n----------------------------------------------------------------------\nRan 22 tests in 0.017s\n\nOK\n"
+      },
+      {
+        "path": "tools/build/test_roster_integration_audit.py",
+        "tests": 6,
+        "status": "PASS",
+        "output": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.060s\n\nOK\n"
+      },
+      {
+        "path": "tools/build/test_roster_allocation_audit.py",
+        "tests": 21,
+        "status": "PASS",
+        "output": ".....................\n----------------------------------------------------------------------\nRan 21 tests in 0.345s\n\nOK\n"
+      },
+      {
+        "path": "tools/build/test_roster_capacity_gate.py",
+        "tests": 16,
+        "status": "PASS",
+        "output": "................\n----------------------------------------------------------------------\nRan 16 tests in 0.016s\n\nOK\n"
+      },
+      {
+        "path": "tools/build/test_state_reader_model.py",
+        "tests": 14,
+        "status": "PASS",
+        "output": "..............\n----------------------------------------------------------------------\nRan 14 tests in 1.611s\n\nOK\n"
+      },
+      {
+        "path": "tools/build/test_state_reader_probe.py",
+        "tests": 10,
+        "status": "PASS",
+        "output": "..........\n----------------------------------------------------------------------\nRan 10 tests in 2.888s\n\nOK\n"
+      },
+      {
+        "path": "tools/build/test_m68k_llvm.py",
+        "tests": 7,
+        "status": "PASS",
+        "output": ".......\n----------------------------------------------------------------------\nRan 7 tests in 1.609s\n\nOK\n"
+      },
+      {
+        "path": "tools/build/test_collision_dispatch.py",
+        "tests": 17,
+        "status": "PASS",
+        "output": ".................\n----------------------------------------------------------------------\nRan 17 tests in 0.892s\n\nOK\n"
+      },
+      {
+        "path": "tools/build/test_fixed_tail_audit.py",
+        "tests": 6,
+        "status": "PASS",
+        "output": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.004s\n\nOK\n"
+      },
+      {
+        "path": "tools/build/test_attack_contract.py",
+        "tests": 15,
+        "status": "PASS",
+        "output": "...............\n----------------------------------------------------------------------\nRan 15 tests in 0.201s\n\nOK\n"
+      },
+      {
+        "path": "tools/build/test_fighter_sprite_contract.py",
+        "tests": 15,
+        "status": "PASS",
+        "output": "...............\n----------------------------------------------------------------------\nRan 15 tests in 0.005s\n\nOK\n"
+      },
+      {
+        "path": "tools/art/test_fighter_tiles.py",
+        "tests": 5,
+        "status": "PASS",
+        "output": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.004s\n\nOK\n"
+      },
+      {
+        "path": "tools/mame/test_jump_direction_results.py",
+        "tests": 5,
+        "status": "PASS",
+        "output": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.002s\n\nOK\n"
+      },
+      {
+        "path": "tools/mame/test_mode_results.py",
+        "tests": 16,
+        "status": "PASS",
+        "output": "................\n----------------------------------------------------------------------\nRan 16 tests in 0.006s\n\nOK\n"
+      },
+      {
+        "path": "tools/mame/test_arena_matrix_results.py",
+        "tests": 13,
+        "status": "PASS",
+        "output": ".............\n----------------------------------------------------------------------\nRan 13 tests in 0.043s\n\nOK\n"
+      },
+      {
+        "path": "tools/mame/test_combat_results.py",
+        "tests": 2,
+        "status": "PASS",
+        "output": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n"
+      },
+      {
+        "path": "tools/mame/test_hardware_bench.py",
+        "tests": 50,
+        "status": "PASS",
+        "output": "..................................................\n----------------------------------------------------------------------\nRan 50 tests in 1.566s\n\nOK\n"
+      },
+      {
+        "path": "tools/mame/test_hardware_inputs.py",
+        "tests": 18,
+        "status": "PASS",
+        "output": "..................\n----------------------------------------------------------------------\nRan 18 tests in 0.012s\n\nOK\n"
+      },
+      {
+        "path": "tools/mame/test_hardware_assets.py",
+        "tests": 14,
+        "status": "PASS",
+        "output": "..............\n----------------------------------------------------------------------\nRan 14 tests in 0.038s\n\nOK\n"
+      },
+      {
+        "path": "tools/mame/test_roster_emulator_bench.py",
+        "tests": 6,
+        "status": "PASS",
+        "output": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.845s\n\nOK\n"
+      },
+      {
+        "path": "tools/mame/test_roster_capacity_bench.py",
+        "tests": 3,
+        "status": "PASS",
+        "output": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.032s\n\nOK\n"
+      }
+    ]
+  },
+  "optimized_python_new_suites": {
+    "status": "PASS",
+    "tests": 19
+  },
+  "production_changes": false
+}
