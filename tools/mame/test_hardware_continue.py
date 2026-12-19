@@ -15,10 +15,12 @@ from test_raster_probe import LuaRuntime
 SOURCE = Path(__file__).with_name("hardware_continue.lua").read_text(encoding="utf-8")
 HOST = r'''
 local frame, output, taps, callbacks, scheduled, stopped = 0, {}, {}, {}, {}, false
+local p2_rights = 0
 local bytes = {[0x10b408]=0}
 local state = {CURPC={value=0},SR={value=0x2000}}
 local env = {
-  WHPR_HW_CASE=CASE=='complete_versus' and 'continue_versus' or 'continue_solo',
+  WHPR_HW_CASE=(CASE=='complete_versus' or CASE=='delayed_p2' or CASE=='missing_p2')
+    and 'continue_versus' or 'continue_solo',
   WHPR_HW_CONTINUE_LIMIT_F='2500'
 }
 if CASE=='complete_with_capture' or CASE=='selector_closes_before_capture' then
@@ -41,8 +43,21 @@ function h.at(f,fn) scheduled[#scheduled+1]={f=f,fn=fn} end
 function h.start1(f) print('START1',f,'requested_at',frame) end
 function h.start2(f) print('START2',f,'requested_at',frame) end
 function h.coin(f) print('COIN',f) end
-function h.p1(f,name) print('P1',name,f) end
-function h.p2(f,name) print('P2',name,f) end
+function h.p1(f,name)
+  print('P1',name,f)
+  if name=='Right' then
+    h.at(f+1,function() bytes[0x10c555]=(bytes[0x10c555] or 0) | 1 end)
+  end
+end
+function h.p2(f,name)
+  print('P2',name,f)
+  if name=='Right' then
+    p2_rights=p2_rights+1
+    if CASE~='missing_p2' and (CASE~='delayed_p2' or p2_rights>=2) then
+      h.at(f+1,function() bytes[0x10c555]=(bytes[0x10c555] or 0) | 2 end)
+    end
+  end
+end
 local vram_values={[0x8201]=1,[0x8202]=0x40,[0x40]=0x1234,[0x41]=0x2500,[0x80]=0x5678,[0x81]=0x3400}
 local vram={read=function(_,a) return vram_values[a] or 0 end}
 local shadow={read=function() return 1 end}
@@ -69,6 +84,7 @@ local function cursor()
   taps.hardware_continue_cursor(0x10b076,0x027f,0xffff)
 end
 local function mode()
+  bytes[0x10c555]=0;p2_rights=0
   state.CURPC.value=0x24220a
   taps.hardware_continue_mode(0x10e204,0,0xff00)
 end
@@ -83,7 +99,9 @@ end
 local return_path=CASE~='missing_continue' and CASE~='interrupted_first_fight'
 for f=0,2500 do
   frame=f
-  if f==550 then bytes[0x10b408]=CASE=='complete_versus' and 3 or 1 end
+  if f==550 then
+    bytes[0x10b408]=(CASE=='complete_versus' or CASE=='delayed_p2' or CASE=='missing_p2') and 3 or 1
+  end
   for _,e in ipairs(scheduled) do if e.f==f then e.fn() end end
   if f==600 then cursor() end
   if f==699 then bank(1) end
@@ -91,15 +109,19 @@ for f=0,2500 do
     if CASE=='wrong_players' then bytes[0x10b408]=3 end
     mode()
   end
-  if f==840 then bank(0) end
-  if f==850 then fight() end
+  if f==840 and CASE~='delayed_p2' and CASE~='missing_p2' then bank(0) end
+  if f==850 and CASE~='delayed_p2' and CASE~='missing_p2' then fight() end
+  if f==900 and CASE=='delayed_p2' then bank(0) end
+  if f==910 and CASE=='delayed_p2' then fight() end
   if f==1100 and return_path then bytes[0x10b004]=9 end
   if f==1200 and return_path and CASE~='missing_return_cursor' then cursor() end
   if f==1299 and return_path then bank(1) end
   if f==1300 and return_path and CASE~='missing_return_mode' then mode() end
   if f==1375 and CASE=='selector_closes_before_capture' then bank(0) end
-  if f==1440 and CASE~='missing_selector_exit' then bank(0) end
-  if f==1450 and return_path and CASE~='missing_second_fight' then fight() end
+  if f==1440 and CASE~='missing_selector_exit' and CASE~='delayed_p2' then bank(0) end
+  if f==1450 and return_path and CASE~='missing_second_fight' and CASE~='delayed_p2' then fight() end
+  if f==1500 and CASE=='delayed_p2' then bank(0) end
+  if f==1510 and CASE=='delayed_p2' then fight() end
   if CASE=='interrupted_first_fight' and f>=850 then
     bytes[0x10c120]=(f%2==0) and 1 or 0
   end
@@ -155,6 +177,26 @@ class ContinueScenarioTests(unittest.TestCase):
         self.assertIn("WHPR_RESULT continue_versus PASS", output)
         self.assertIn("START2 560 requested_at 500", output)
         self.assertIn("P2 Right 1360", output)
+        self.assertIn("choices=03 requested=03", output)
+
+    def test_late_second_player_cursor_retries_only_that_player(self):
+        output = run_case(self.runtime, "delayed_p2")
+        self.assertIn("WHPR_RESULT continue_versus PASS", output)
+        self.assertIn("index=1 attempt=1 frame=812 choices=01 requested=03", output)
+        self.assertIn("index=1 attempt=2 frame=847 choices=03 requested=03", output)
+        self.assertIn("index=2 attempt=2 frame=1447 choices=03 requested=03", output)
+        self.assertIn("P2 Right 817", output)
+        self.assertNotIn("P1 Right 817", output)
+        self.assertIn("P2 A 860", output)
+
+    def test_missing_second_player_cursor_fails_without_mode_confirmation(self):
+        output = run_case(self.runtime, "missing_p2")
+        self.assertIn("WHPR_RESULT continue_versus FAIL", output)
+        self.assertIn("index=1 attempt=5 frame=952 choices=01 requested=03", output)
+        self.assertIn("Death Match cursor not reached for every active player", output)
+        self.assertNotIn("P1 A 815", output)
+        self.assertNotIn("P2 A 825", output)
+        self.assertNotIn("event=fight_first", output)
 
     def test_capture_records_palette_latches_and_linked_sprite_rows(self):
         output = run_case(self.runtime, "complete_with_capture")

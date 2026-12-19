@@ -318,6 +318,13 @@ The versus variant must actually reach the same route; a different game flow
 does not count as a successful Continue test. The defeat is explicitly marked
 as accelerated, not natural play.
 
+At each mode entry, the driver checks the Deathmatch choice bits in `0x10C555`
+for every active player before sending A. It records the selector visit and
+each check, retries Right only for players whose bit is missing, and fails
+after five checks if the required choice is still absent. The host tests
+cover a delayed J2 choice and a J2 choice that never arrives; an AES/MVS MAME
+replay is still required to qualify the versus Continue route.
+
 ## Tests and remaining physical work
 
 ```sh

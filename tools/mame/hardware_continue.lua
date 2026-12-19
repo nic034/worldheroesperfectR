@@ -97,25 +97,36 @@ return function(h)
     if value(0x10b408) ~= requested_players then finish('wrong player count at mode entry'); return end
     enter(modes == 1 and 'mode_first' or 'mode_return')
     local f, index = h.frame(), modes
+    local max_cursor_checks = 5
+    local function check_cursors(attempt)
+      if finished or not pending_open or modes ~= index then return end
+      local raw_choices, players = value(0x10c555), value(0x10b408)
+      local choices = raw_choices & requested_players
+      print(string.format('CONTINUE_MODE_CURSOR case=%s index=%d attempt=%d frame=%d choices=%02x requested=%02x raw=%02x players=%d',
+        name, index, attempt, h.frame(), choices, requested_players, raw_choices, players))
+      if players ~= requested_players then finish('wrong player count during mode selection'); return end
+      if choices == requested_players then
+        h.p1(h.frame() + 3, 'A', 8)
+        if versus then h.p2(h.frame() + 13, 'A', 8) end
+      elseif attempt == max_cursor_checks then
+        finish('Death Match cursor not reached for every active player')
+      else
+        local retry = h.frame() + 5
+        if choices & 1 == 0 then h.p1(retry, 'Right', 8) end
+        if versus and choices & 2 == 0 then h.p2(retry, 'Right', 8) end
+        h.at(retry + 30, function() check_cursors(attempt + 1) end)
+      end
+    end
     if speed_preview then
       -- Cursor objects can become active on different frames after the speed
-      -- panel closes. Confirm only once every active cursor is on Death Match.
+      -- panel closes. The initial holds end before the first retry.
       h.p1(f + 60, 'Right', 54)
       if versus then h.p2(f + 65, 'Right', 49) end
-      h.at(f + 112, function()
-        if finished or not pending_open or modes ~= index then return end
-        if value(0x10c555) & requested_players ~= requested_players then
-          finish('Death Match cursor not reached for every active player')
-          return
-        end
-        h.p1(f + 115, 'A', 8)
-        if versus then h.p2(f + 125, 'A', 8) end
-      end)
     else
       h.p1(f + 60, 'Right', 8)
-      h.p1(f + 115, 'A', 8)
-      if versus then h.p2(f + 60, 'Right', 8); h.p2(f + 125, 'A', 8) end
+      if versus then h.p2(f + 60, 'Right', 8) end
     end
+    h.at(f + 112, function() check_cursors(1) end)
     h.at(f + 80, function()
       if modes == index and pending_open and (phase == 'mode_first' or phase == 'mode_return') then
         capture(index == 1 and 'mode-before-continue' or 'mode-after-continue')
