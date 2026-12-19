@@ -1,0 +1,1886 @@
+{
+  "mame_version": "0.276 (unknown)",
+  "target_video_hz": 59.185606,
+  "mirror": false,
+  "defense": "guard",
+  "turbo_movement": false,
+  "native_turbo": null,
+  "packed_palettes": false,
+  "rom_sha256": "f388891f7ee52b471797a89215bf743a0cc5f6894171b3a83382938d67374a7f",
+  "results": [
+    {
+      "case": "dragon",
+      "fighter": 1,
+      "move": "Leaping Foot Slice",
+      "profile": "aes:unibios40",
+      "mode": "dm",
+      "stage": "16",
+      "side": 1,
+      "frames": 358,
+      "updates": 358,
+      "zero_update_frames": 0,
+      "double_update_frames": 0,
+      "average_updates_per_second": 59.186,
+      "special_frames": 87,
+      "special_states": [
+        "108"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 0,
+      "hitstop_frames": 80,
+      "zero_update_special_frames": 0,
+      "median_update_offset_cycles": 141641,
+      "p95_update_offset_cycles": 156369,
+      "max_update_offset_cycles": 169857,
+      "late_pc": [],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "aes-dm-16-dragon-p1-0"
+    },
+    {
+      "case": "dragon",
+      "fighter": 1,
+      "move": "Leaping Foot Slice",
+      "profile": "aes:unibios40",
+      "mode": "dm",
+      "stage": "18",
+      "side": 1,
+      "frames": 358,
+      "updates": 358,
+      "zero_update_frames": 0,
+      "double_update_frames": 0,
+      "average_updates_per_second": 59.186,
+      "special_frames": 96,
+      "special_states": [
+        "108"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 0,
+      "hitstop_frames": 1,
+      "zero_update_special_frames": 0,
+      "median_update_offset_cycles": 137849,
+      "p95_update_offset_cycles": 158087,
+      "max_update_offset_cycles": 180363,
+      "late_pc": [],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "aes-dm-18-dragon-p1-0"
+    },
+    {
+      "case": "dragon",
+      "fighter": 1,
+      "move": "Leaping Foot Slice",
+      "profile": "aes:unibios40",
+      "mode": "normal",
+      "stage": "00",
+      "side": 1,
+      "frames": 358,
+      "updates": 358,
+      "zero_update_frames": 0,
+      "double_update_frames": 0,
+      "average_updates_per_second": 59.186,
+      "special_frames": 126,
+      "special_states": [
+        "108"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 0,
+      "hitstop_frames": 0,
+      "zero_update_special_frames": 0,
+      "median_update_offset_cycles": 108427,
+      "p95_update_offset_cycles": 120577,
+      "max_update_offset_cycles": 138445,
+      "late_pc": [],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "aes-normal-00-dragon-p1-0"
+    },
+    {
+      "case": "dragon",
+      "fighter": 1,
+      "move": "Leaping Foot Slice",
+      "profile": "neogeo:euro",
+      "mode": "dm",
+      "stage": "16",
+      "side": 1,
+      "frames": 358,
+      "updates": 358,
+      "zero_update_frames": 0,
+      "double_update_frames": 0,
+      "average_updates_per_second": 59.186,
+      "special_frames": 87,
+      "special_states": [
+        "108"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 0,
+      "hitstop_frames": 80,
+      "zero_update_special_frames": 0,
+      "median_update_offset_cycles": 141441,
+      "p95_update_offset_cycles": 156137,
+      "max_update_offset_cycles": 163567,
+      "late_pc": [],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "neogeo-dm-16-dragon-p1-0"
+    },
+    {
+      "case": "dragon",
+      "fighter": 1,
+      "move": "Leaping Foot Slice",
+      "profile": "neogeo:euro",
+      "mode": "dm",
+      "stage": "18",
+      "side": 1,
+      "frames": 358,
+      "updates": 358,
+      "zero_update_frames": 0,
+      "double_update_frames": 0,
+      "average_updates_per_second": 59.186,
+      "special_frames": 96,
+      "special_states": [
+        "108"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 0,
+      "hitstop_frames": 1,
+      "zero_update_special_frames": 0,
+      "median_update_offset_cycles": 137802,
+      "p95_update_offset_cycles": 158103,
+      "max_update_offset_cycles": 180327,
+      "late_pc": [],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "neogeo-dm-18-dragon-p1-0"
+    },
+    {
+      "case": "dragon",
+      "fighter": 1,
+      "move": "Leaping Foot Slice",
+      "profile": "neogeo:euro",
+      "mode": "normal",
+      "stage": "00",
+      "side": 1,
+      "frames": 358,
+      "updates": 358,
+      "zero_update_frames": 0,
+      "double_update_frames": 0,
+      "average_updates_per_second": 59.186,
+      "special_frames": 126,
+      "special_states": [
+        "108"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 0,
+      "hitstop_frames": 0,
+      "zero_update_special_frames": 0,
+      "median_update_offset_cycles": 112854,
+      "p95_update_offset_cycles": 123033,
+      "max_update_offset_cycles": 139359,
+      "late_pc": [],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "neogeo-normal-00-dragon-p1-0"
+    },
+    {
+      "case": "kidd-ship",
+      "fighter": 11,
+      "move": "Pirate Ship Blast",
+      "profile": "aes:unibios40",
+      "mode": "dm",
+      "stage": "16",
+      "side": 1,
+      "frames": 358,
+      "updates": 358,
+      "zero_update_frames": 0,
+      "double_update_frames": 0,
+      "average_updates_per_second": 59.186,
+      "special_frames": 104,
+      "special_states": [
+        "10c"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 0,
+      "hitstop_frames": 64,
+      "zero_update_special_frames": 0,
+      "median_update_offset_cycles": 142118,
+      "p95_update_offset_cycles": 163691,
+      "max_update_offset_cycles": 191155,
+      "late_pc": [],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "aes-dm-16-kidd-ship-p1-0"
+    },
+    {
+      "case": "kidd-ship",
+      "fighter": 11,
+      "move": "Pirate Ship Blast",
+      "profile": "aes:unibios40",
+      "mode": "dm",
+      "stage": "18",
+      "side": 1,
+      "frames": 358,
+      "updates": 354,
+      "zero_update_frames": 4,
+      "double_update_frames": 0,
+      "average_updates_per_second": 58.524,
+      "special_frames": 117,
+      "special_states": [
+        "10c"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 4,
+      "hitstop_frames": 30,
+      "zero_update_special_frames": 1,
+      "median_update_offset_cycles": 143706,
+      "p95_update_offset_cycles": 168215,
+      "max_update_offset_cycles": 194209,
+      "late_pc": [
+        "eace",
+        "eaca",
+        "eace",
+        "eace"
+      ],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "aes-dm-18-kidd-ship-p1-0"
+    },
+    {
+      "case": "kidd-ship",
+      "fighter": 11,
+      "move": "Pirate Ship Blast",
+      "profile": "aes:unibios40",
+      "mode": "normal",
+      "stage": "00",
+      "side": 1,
+      "frames": 358,
+      "updates": 358,
+      "zero_update_frames": 0,
+      "double_update_frames": 0,
+      "average_updates_per_second": 59.186,
+      "special_frames": 202,
+      "special_states": [
+        "10c"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 0,
+      "hitstop_frames": 40,
+      "zero_update_special_frames": 0,
+      "median_update_offset_cycles": 113601,
+      "p95_update_offset_cycles": 128057,
+      "max_update_offset_cycles": 139891,
+      "late_pc": [],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "aes-normal-00-kidd-ship-p1-0"
+    },
+    {
+      "case": "kidd-ship",
+      "fighter": 11,
+      "move": "Pirate Ship Blast",
+      "profile": "neogeo:euro",
+      "mode": "dm",
+      "stage": "16",
+      "side": 1,
+      "frames": 358,
+      "updates": 357,
+      "zero_update_frames": 1,
+      "double_update_frames": 0,
+      "average_updates_per_second": 59.02,
+      "special_frames": 104,
+      "special_states": [
+        "10c"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 1,
+      "hitstop_frames": 65,
+      "zero_update_special_frames": 0,
+      "median_update_offset_cycles": 142603,
+      "p95_update_offset_cycles": 163633,
+      "max_update_offset_cycles": 194283,
+      "late_pc": [
+        "eace"
+      ],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "neogeo-dm-16-kidd-ship-p1-0"
+    },
+    {
+      "case": "kidd-ship",
+      "fighter": 11,
+      "move": "Pirate Ship Blast",
+      "profile": "neogeo:euro",
+      "mode": "dm",
+      "stage": "18",
+      "side": 1,
+      "frames": 358,
+      "updates": 354,
+      "zero_update_frames": 4,
+      "double_update_frames": 0,
+      "average_updates_per_second": 58.524,
+      "special_frames": 117,
+      "special_states": [
+        "10c"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 4,
+      "hitstop_frames": 30,
+      "zero_update_special_frames": 1,
+      "median_update_offset_cycles": 143414,
+      "p95_update_offset_cycles": 168081,
+      "max_update_offset_cycles": 194219,
+      "late_pc": [
+        "eace",
+        "eace",
+        "eace",
+        "eace"
+      ],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "neogeo-dm-18-kidd-ship-p1-0"
+    },
+    {
+      "case": "kidd-ship",
+      "fighter": 11,
+      "move": "Pirate Ship Blast",
+      "profile": "neogeo:euro",
+      "mode": "normal",
+      "stage": "00",
+      "side": 1,
+      "frames": 358,
+      "updates": 358,
+      "zero_update_frames": 0,
+      "double_update_frames": 0,
+      "average_updates_per_second": 59.186,
+      "special_frames": 202,
+      "special_states": [
+        "10c"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 0,
+      "hitstop_frames": 40,
+      "zero_update_special_frames": 0,
+      "median_update_offset_cycles": 117505,
+      "p95_update_offset_cycles": 131071,
+      "max_update_offset_cycles": 142845,
+      "late_pc": [],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "neogeo-normal-00-kidd-ship-p1-0"
+    },
+    {
+      "case": "kidd-upper",
+      "fighter": 11,
+      "move": "Shark Upper",
+      "profile": "aes:unibios40",
+      "mode": "dm",
+      "stage": "16",
+      "side": 1,
+      "frames": 358,
+      "updates": 349,
+      "zero_update_frames": 9,
+      "double_update_frames": 0,
+      "average_updates_per_second": 57.698,
+      "special_frames": 94,
+      "special_states": [
+        "104"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 8,
+      "hitstop_frames": 93,
+      "zero_update_special_frames": 6,
+      "median_update_offset_cycles": 148853,
+      "p95_update_offset_cycles": 187455,
+      "max_update_offset_cycles": 200629,
+      "late_pc": [
+        "eace",
+        "eace",
+        "eaca",
+        "eaca",
+        "fa14",
+        "eace",
+        "eaca",
+        "eace",
+        "eaca"
+      ],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "aes-dm-16-kidd-upper-p1-0"
+    },
+    {
+      "case": "kidd-upper",
+      "fighter": 11,
+      "move": "Shark Upper",
+      "profile": "aes:unibios40",
+      "mode": "dm",
+      "stage": "18",
+      "side": 1,
+      "frames": 358,
+      "updates": 338,
+      "zero_update_frames": 20,
+      "double_update_frames": 0,
+      "average_updates_per_second": 55.879,
+      "special_frames": 70,
+      "special_states": [
+        "104"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 17,
+      "hitstop_frames": 0,
+      "zero_update_special_frames": 3,
+      "median_update_offset_cycles": 152112,
+      "p95_update_offset_cycles": 194349,
+      "max_update_offset_cycles": 201683,
+      "late_pc": [
+        "eaca",
+        "2f9bb0",
+        "eace",
+        "eace",
+        "eaca",
+        "eaca",
+        "fa14",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eaca",
+        "eace",
+        "eaca",
+        "eace",
+        "eaca",
+        "2f9bb6"
+      ],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "aes-dm-18-kidd-upper-p1-0"
+    },
+    {
+      "case": "kidd-upper",
+      "fighter": 11,
+      "move": "Shark Upper",
+      "profile": "aes:unibios40",
+      "mode": "normal",
+      "stage": "00",
+      "side": 1,
+      "frames": 358,
+      "updates": 358,
+      "zero_update_frames": 0,
+      "double_update_frames": 0,
+      "average_updates_per_second": 59.186,
+      "special_frames": 110,
+      "special_states": [
+        "104"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 0,
+      "hitstop_frames": 0,
+      "zero_update_special_frames": 0,
+      "median_update_offset_cycles": 117752,
+      "p95_update_offset_cycles": 137611,
+      "max_update_offset_cycles": 157117,
+      "late_pc": [],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "aes-normal-00-kidd-upper-p1-0"
+    },
+    {
+      "case": "kidd-upper",
+      "fighter": 11,
+      "move": "Shark Upper",
+      "profile": "neogeo:euro",
+      "mode": "dm",
+      "stage": "16",
+      "side": 1,
+      "frames": 358,
+      "updates": 351,
+      "zero_update_frames": 7,
+      "double_update_frames": 0,
+      "average_updates_per_second": 58.028,
+      "special_frames": 95,
+      "special_states": [
+        "104"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 5,
+      "hitstop_frames": 96,
+      "zero_update_special_frames": 7,
+      "median_update_offset_cycles": 148931,
+      "p95_update_offset_cycles": 186033,
+      "max_update_offset_cycles": 202143,
+      "late_pc": [
+        "eace",
+        "eaca",
+        "eace",
+        "eaca",
+        "fb6c",
+        "fa14",
+        "eace"
+      ],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "neogeo-dm-16-kidd-upper-p1-0"
+    },
+    {
+      "case": "kidd-upper",
+      "fighter": 11,
+      "move": "Shark Upper",
+      "profile": "neogeo:euro",
+      "mode": "dm",
+      "stage": "18",
+      "side": 1,
+      "frames": 358,
+      "updates": 338,
+      "zero_update_frames": 20,
+      "double_update_frames": 0,
+      "average_updates_per_second": 55.879,
+      "special_frames": 70,
+      "special_states": [
+        "104"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 17,
+      "hitstop_frames": 0,
+      "zero_update_special_frames": 3,
+      "median_update_offset_cycles": 152071,
+      "p95_update_offset_cycles": 194349,
+      "max_update_offset_cycles": 201661,
+      "late_pc": [
+        "eace",
+        "2f9bb4",
+        "eaca",
+        "eaca",
+        "eace",
+        "eaca",
+        "fa14",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eaca",
+        "eace",
+        "eaca",
+        "4d582"
+      ],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "neogeo-dm-18-kidd-upper-p1-0"
+    },
+    {
+      "case": "kidd-upper",
+      "fighter": 11,
+      "move": "Shark Upper",
+      "profile": "neogeo:euro",
+      "mode": "normal",
+      "stage": "00",
+      "side": 1,
+      "frames": 358,
+      "updates": 358,
+      "zero_update_frames": 0,
+      "double_update_frames": 0,
+      "average_updates_per_second": 59.186,
+      "special_frames": 110,
+      "special_states": [
+        "104"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 0,
+      "hitstop_frames": 0,
+      "zero_update_special_frames": 0,
+      "median_update_offset_cycles": 121601,
+      "p95_update_offset_cycles": 145695,
+      "max_update_offset_cycles": 154207,
+      "late_pc": [],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "neogeo-normal-00-kidd-upper-p1-0"
+    },
+    {
+      "case": "neo-dio",
+      "fighter": 18,
+      "move": "Ground Saver",
+      "profile": "aes:unibios40",
+      "mode": "dm",
+      "stage": "16",
+      "side": 1,
+      "frames": 358,
+      "updates": 357,
+      "zero_update_frames": 1,
+      "double_update_frames": 0,
+      "average_updates_per_second": 59.02,
+      "special_frames": 84,
+      "special_states": [
+        "104"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 1,
+      "hitstop_frames": 74,
+      "zero_update_special_frames": 1,
+      "median_update_offset_cycles": 142351,
+      "p95_update_offset_cycles": 160125,
+      "max_update_offset_cycles": 186687,
+      "late_pc": [
+        "eaca"
+      ],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "aes-dm-16-neo-dio-p1-0"
+    },
+    {
+      "case": "neo-dio",
+      "fighter": 18,
+      "move": "Ground Saver",
+      "profile": "aes:unibios40",
+      "mode": "dm",
+      "stage": "18",
+      "side": 1,
+      "frames": 358,
+      "updates": 355,
+      "zero_update_frames": 3,
+      "double_update_frames": 0,
+      "average_updates_per_second": 58.69,
+      "special_frames": 83,
+      "special_states": [
+        "104"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 3,
+      "hitstop_frames": 21,
+      "zero_update_special_frames": 3,
+      "median_update_offset_cycles": 141687,
+      "p95_update_offset_cycles": 163655,
+      "max_update_offset_cycles": 194457,
+      "late_pc": [
+        "eace",
+        "eace",
+        "eace"
+      ],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "aes-dm-18-neo-dio-p1-0"
+    },
+    {
+      "case": "neo-dio",
+      "fighter": 18,
+      "move": "Ground Saver",
+      "profile": "aes:unibios40",
+      "mode": "normal",
+      "stage": "00",
+      "side": 1,
+      "frames": 358,
+      "updates": 358,
+      "zero_update_frames": 0,
+      "double_update_frames": 0,
+      "average_updates_per_second": 59.186,
+      "special_frames": 227,
+      "special_states": [
+        "104"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 0,
+      "hitstop_frames": 106,
+      "zero_update_special_frames": 0,
+      "median_update_offset_cycles": 110076,
+      "p95_update_offset_cycles": 129633,
+      "max_update_offset_cycles": 145599,
+      "late_pc": [],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "aes-normal-00-neo-dio-p1-0"
+    },
+    {
+      "case": "neo-dio",
+      "fighter": 18,
+      "move": "Ground Saver",
+      "profile": "neogeo:euro",
+      "mode": "dm",
+      "stage": "16",
+      "side": 1,
+      "frames": 358,
+      "updates": 357,
+      "zero_update_frames": 1,
+      "double_update_frames": 0,
+      "average_updates_per_second": 59.02,
+      "special_frames": 84,
+      "special_states": [
+        "104"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 1,
+      "hitstop_frames": 74,
+      "zero_update_special_frames": 1,
+      "median_update_offset_cycles": 147431,
+      "p95_update_offset_cycles": 161883,
+      "max_update_offset_cycles": 186687,
+      "late_pc": [
+        "eace"
+      ],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "neogeo-dm-16-neo-dio-p1-0"
+    },
+    {
+      "case": "neo-dio",
+      "fighter": 18,
+      "move": "Ground Saver",
+      "profile": "neogeo:euro",
+      "mode": "dm",
+      "stage": "18",
+      "side": 1,
+      "frames": 358,
+      "updates": 355,
+      "zero_update_frames": 3,
+      "double_update_frames": 0,
+      "average_updates_per_second": 58.69,
+      "special_frames": 83,
+      "special_states": [
+        "104"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 3,
+      "hitstop_frames": 21,
+      "zero_update_special_frames": 3,
+      "median_update_offset_cycles": 141557,
+      "p95_update_offset_cycles": 163589,
+      "max_update_offset_cycles": 195507,
+      "late_pc": [
+        "eaca",
+        "eace",
+        "eaca"
+      ],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "neogeo-dm-18-neo-dio-p1-0"
+    },
+    {
+      "case": "neo-dio",
+      "fighter": 18,
+      "move": "Ground Saver",
+      "profile": "neogeo:euro",
+      "mode": "normal",
+      "stage": "00",
+      "side": 1,
+      "frames": 358,
+      "updates": 358,
+      "zero_update_frames": 0,
+      "double_update_frames": 0,
+      "average_updates_per_second": 59.186,
+      "special_frames": 227,
+      "special_states": [
+        "104"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 0,
+      "hitstop_frames": 106,
+      "zero_update_special_frames": 0,
+      "median_update_offset_cycles": 114397,
+      "p95_update_offset_cycles": 134597,
+      "max_update_offset_cycles": 149975,
+      "late_pc": [],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "neogeo-normal-00-neo-dio-p1-0"
+    },
+    {
+      "case": "zeus",
+      "fighter": 17,
+      "move": "Megaton Punch",
+      "profile": "aes:unibios40",
+      "mode": "dm",
+      "stage": "16",
+      "side": 1,
+      "frames": 358,
+      "updates": 357,
+      "zero_update_frames": 1,
+      "double_update_frames": 0,
+      "average_updates_per_second": 59.02,
+      "special_frames": 140,
+      "special_states": [
+        "100"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 1,
+      "hitstop_frames": 98,
+      "zero_update_special_frames": 0,
+      "median_update_offset_cycles": 147809,
+      "p95_update_offset_cycles": 166239,
+      "max_update_offset_cycles": 197621,
+      "late_pc": [
+        "eace"
+      ],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "aes-dm-16-zeus-p1-0"
+    },
+    {
+      "case": "zeus",
+      "fighter": 17,
+      "move": "Megaton Punch",
+      "profile": "aes:unibios40",
+      "mode": "dm",
+      "stage": "18",
+      "side": 1,
+      "frames": 358,
+      "updates": 355,
+      "zero_update_frames": 3,
+      "double_update_frames": 0,
+      "average_updates_per_second": 58.69,
+      "special_frames": 137,
+      "special_states": [
+        "100"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 3,
+      "hitstop_frames": 0,
+      "zero_update_special_frames": 3,
+      "median_update_offset_cycles": 145973,
+      "p95_update_offset_cycles": 163569,
+      "max_update_offset_cycles": 179817,
+      "late_pc": [
+        "eaca",
+        "eaca",
+        "eace"
+      ],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "aes-dm-18-zeus-p1-0"
+    },
+    {
+      "case": "zeus",
+      "fighter": 17,
+      "move": "Megaton Punch",
+      "profile": "aes:unibios40",
+      "mode": "normal",
+      "stage": "00",
+      "side": 1,
+      "frames": 358,
+      "updates": 358,
+      "zero_update_frames": 0,
+      "double_update_frames": 0,
+      "average_updates_per_second": 59.186,
+      "special_frames": 206,
+      "special_states": [
+        "100"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 0,
+      "hitstop_frames": 0,
+      "zero_update_special_frames": 0,
+      "median_update_offset_cycles": 116784,
+      "p95_update_offset_cycles": 129385,
+      "max_update_offset_cycles": 143687,
+      "late_pc": [],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "aes-normal-00-zeus-p1-0"
+    },
+    {
+      "case": "zeus",
+      "fighter": 17,
+      "move": "Megaton Punch",
+      "profile": "neogeo:euro",
+      "mode": "dm",
+      "stage": "16",
+      "side": 1,
+      "frames": 358,
+      "updates": 357,
+      "zero_update_frames": 1,
+      "double_update_frames": 0,
+      "average_updates_per_second": 59.02,
+      "special_frames": 140,
+      "special_states": [
+        "100"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 0,
+      "hitstop_frames": 98,
+      "zero_update_special_frames": 0,
+      "median_update_offset_cycles": 148057,
+      "p95_update_offset_cycles": 166123,
+      "max_update_offset_cycles": 199163,
+      "late_pc": [
+        "ea52"
+      ],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "neogeo-dm-16-zeus-p1-0"
+    },
+    {
+      "case": "zeus",
+      "fighter": 17,
+      "move": "Megaton Punch",
+      "profile": "neogeo:euro",
+      "mode": "dm",
+      "stage": "18",
+      "side": 1,
+      "frames": 358,
+      "updates": 355,
+      "zero_update_frames": 3,
+      "double_update_frames": 0,
+      "average_updates_per_second": 58.69,
+      "special_frames": 137,
+      "special_states": [
+        "100"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 3,
+      "hitstop_frames": 0,
+      "zero_update_special_frames": 3,
+      "median_update_offset_cycles": 145919,
+      "p95_update_offset_cycles": 163409,
+      "max_update_offset_cycles": 179877,
+      "late_pc": [
+        "eace",
+        "eace",
+        "eace"
+      ],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "neogeo-dm-18-zeus-p1-0"
+    },
+    {
+      "case": "zeus",
+      "fighter": 17,
+      "move": "Megaton Punch",
+      "profile": "neogeo:euro",
+      "mode": "normal",
+      "stage": "00",
+      "side": 1,
+      "frames": 358,
+      "updates": 358,
+      "zero_update_frames": 0,
+      "double_update_frames": 0,
+      "average_updates_per_second": 59.186,
+      "special_frames": 206,
+      "special_states": [
+        "100"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 0,
+      "hitstop_frames": 0,
+      "zero_update_special_frames": 0,
+      "median_update_offset_cycles": 121182,
+      "p95_update_offset_cycles": 132685,
+      "max_update_offset_cycles": 146965,
+      "late_pc": [],
+      "status": "PASS",
+      "attempt": 0,
+      "log": "neogeo-normal-00-zeus-p1-0"
+    }
+  ],
+  "status": "PASS_OBSERVED_WITH_RESIDUAL_SLOWDOWN",
+  "base_commit": "62060bb60ccd86a9713e711fef82afbbf1303ac0",
+  "release_fingerprints": {
+    "fingerprints": {
+      "kit_sha256": "8de2a51352e027e3be7d5bf85f246821d0517f77e571340a1a12518dc60f1cb0",
+      "base_ips": 19,
+      "final_ips": 17,
+      "p1": [
+        2097152,
+        "e3674e53",
+        "7254d41c9351beabc21aaf56396b4f44b29f0cd3"
+      ],
+      "p2": [
+        6291456,
+        "2328cbf5",
+        "f53c81e4767a41a41eaeac874718a13ed8f016a1"
+      ],
+      "neo_sha256": "d80d537a9eb3c326414619314cd6dc35d8f1802be7a9fcce3fc5938a6a0cabf5",
+      "neosd_c32_sha256": "28de4c516a4de0260e0b60914fec1f10a07856c1ed7bcc4f3b45610817b88686",
+      "components": 24
+    },
+    "outputs": {
+      "WHPR_BackBit.zip": "05b357ad2afcd43fcbcb8ef342d3537a4352e728fd61ab984205ab1dbaa62491",
+      "WHPR.neo": "d80d537a9eb3c326414619314cd6dc35d8f1802be7a9fcce3fc5938a6a0cabf5",
+      "neogeo.xml": "53d4f8a2ecd510c886e9ed096c777696ffa30c0c16015990934253b16571a575",
+      "WHPR_Darksoft.zip": "c295198e6078575872848a008fbb80531e723ef50534f68ff734a1b6431c58ba",
+      "WHPR_NeoSD_C32.neo": "28de4c516a4de0260e0b60914fec1f10a07856c1ed7bcc4f3b45610817b88686",
+      "whpdm.zip": "f388891f7ee52b471797a89215bf743a0cc5f6894171b3a83382938d67374a7f"
+    }
+  },
+  "stock_version": "A",
+  "release_static_audit": "PASS",
+  "unchanged_release_rebuild": "PASS",
+  "mame_verifysoftware": "PASS",
+  "actual_game_tested": true,
+  "new_vm_enabled": false,
+  "production_release_changed": false,
+  "mode_scenarios": [
+    {
+      "group": "jungle-standard-aes",
+      "system": "aes",
+      "bios": "unibios40",
+      "status": "PASS",
+      "results": [
+        {
+          "case": "decor_18",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "decor_18.log",
+          "background_speed": "standard",
+          "background_start": 2300,
+          "packed_palettes": false,
+          "decor_metrics": {
+            "active": 1021,
+            "speed_frames": 1021,
+            "foreground": 0,
+            "traps": 0,
+            "offscreen": 0,
+            "pool": 82,
+            "raster_lines": 23313,
+            "cage": 246
+          },
+          "floor_metrics": {
+            "samples": 37814,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "outside_table_writes": 0,
+            "measured_frames": 1021,
+            "status": "PASS"
+          }
+        }
+      ],
+      "toss_coverage": null
+    },
+    {
+      "group": "jungle-standard-neogeo",
+      "system": "neogeo",
+      "bios": "euro",
+      "status": "PASS",
+      "results": [
+        {
+          "case": "decor_18",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "decor_18.log",
+          "background_speed": "standard",
+          "background_start": 2300,
+          "packed_palettes": false,
+          "decor_metrics": {
+            "active": 1021,
+            "speed_frames": 1021,
+            "foreground": 0,
+            "traps": 0,
+            "offscreen": 0,
+            "pool": 82,
+            "raster_lines": 22798,
+            "cage": 203
+          },
+          "floor_metrics": {
+            "samples": 37666,
+            "max_px": 7,
+            "bad_frames_gt8": 0,
+            "outside_table_writes": 0,
+            "measured_frames": 1021,
+            "status": "PASS"
+          }
+        }
+      ],
+      "toss_coverage": null
+    },
+    {
+      "group": "jungle-turbo-aes",
+      "system": "aes",
+      "bios": "unibios40",
+      "status": "PASS",
+      "results": [
+        {
+          "case": "decor_18",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "decor_18.log",
+          "background_speed": "turbo",
+          "background_start": 2300,
+          "packed_palettes": false,
+          "decor_metrics": {
+            "active": 1021,
+            "speed_frames": 1021,
+            "foreground": 0,
+            "traps": 0,
+            "offscreen": 0,
+            "pool": 82,
+            "raster_lines": 22999,
+            "cage": 161
+          },
+          "floor_metrics": {
+            "samples": 37260,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "outside_table_writes": 0,
+            "measured_frames": 1021,
+            "status": "PASS"
+          }
+        }
+      ],
+      "toss_coverage": null
+    },
+    {
+      "group": "jungle-turbo-neogeo",
+      "system": "neogeo",
+      "bios": "euro",
+      "status": "PASS",
+      "results": [
+        {
+          "case": "decor_18",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "decor_18.log",
+          "background_speed": "turbo",
+          "background_start": 2300,
+          "packed_palettes": false,
+          "decor_metrics": {
+            "active": 1021,
+            "speed_frames": 1021,
+            "foreground": 0,
+            "traps": 0,
+            "offscreen": 0,
+            "pool": 82,
+            "raster_lines": 23001,
+            "cage": 105
+          },
+          "floor_metrics": {
+            "samples": 37848,
+            "max_px": 8,
+            "bad_frames_gt8": 0,
+            "outside_table_writes": 0,
+            "measured_frames": 1021,
+            "status": "PASS"
+          }
+        }
+      ],
+      "toss_coverage": null
+    },
+    {
+      "group": "modes-aes",
+      "system": "aes",
+      "bios": "unibios40",
+      "status": "PASS",
+      "results": [
+        {
+          "case": "normal",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "normal.log"
+        },
+        {
+          "case": "deathmatch",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "deathmatch.log"
+        },
+        {
+          "case": "two_players",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "two_players.log"
+        },
+        {
+          "case": "timeout",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "timeout.log"
+        },
+        {
+          "case": "join",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "join.log"
+        },
+        {
+          "case": "normal_match",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "normal_match.log"
+        },
+        {
+          "case": "stage_16",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "stage_16.log"
+        },
+        {
+          "case": "stage_1a",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "stage_1a.log"
+        },
+        {
+          "case": "stage_1b",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "stage_1b.log"
+        },
+        {
+          "case": "trap_16",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "trap_16.log"
+        },
+        {
+          "case": "decor_16",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "decor_16.log",
+          "background_speed": "standard",
+          "background_start": 2300,
+          "packed_palettes": false,
+          "decor_metrics": {
+            "active": 1021,
+            "speed_frames": 1021,
+            "foreground": 0,
+            "traps": 0,
+            "offscreen": 0,
+            "pool": 82,
+            "raster_lines": 29798,
+            "cage": 169
+          },
+          "floor_metrics": {
+            "samples": 51664,
+            "max_px": 8,
+            "bad_frames_gt8": 0,
+            "outside_table_writes": 0,
+            "measured_frames": 1021,
+            "status": "PASS"
+          }
+        },
+        {
+          "case": "decor_1a",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "decor_1a.log",
+          "background_speed": "standard",
+          "background_start": 2300,
+          "packed_palettes": false,
+          "decor_metrics": {
+            "active": 1021,
+            "speed_frames": 1021,
+            "foreground": 0,
+            "traps": 0,
+            "offscreen": 0,
+            "pool": 82,
+            "raster_lines": 24150,
+            "cage": 169
+          },
+          "floor_metrics": {
+            "samples": 38788,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "outside_table_writes": 0,
+            "measured_frames": 1021,
+            "status": "PASS"
+          }
+        },
+        {
+          "case": "decor_1b",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "decor_1b.log",
+          "background_speed": "standard",
+          "background_start": 2300,
+          "packed_palettes": false,
+          "decor_metrics": {
+            "active": 1021,
+            "speed_frames": 1021,
+            "foreground": 0,
+            "traps": 0,
+            "offscreen": 0,
+            "pool": 94,
+            "raster_lines": 29930,
+            "cage": 171
+          },
+          "floor_metrics": {
+            "samples": 51188,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "outside_table_writes": 0,
+            "measured_frames": 1021,
+            "status": "PASS"
+          }
+        }
+      ],
+      "toss_coverage": null
+    },
+    {
+      "group": "modes-neogeo",
+      "system": "neogeo",
+      "bios": "euro",
+      "status": "PASS",
+      "results": [
+        {
+          "case": "normal",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "normal.log"
+        },
+        {
+          "case": "deathmatch",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "deathmatch.log"
+        },
+        {
+          "case": "two_players",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "two_players.log"
+        },
+        {
+          "case": "timeout",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "timeout.log"
+        },
+        {
+          "case": "join",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "join.log"
+        },
+        {
+          "case": "normal_match",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "normal_match.log"
+        },
+        {
+          "case": "stage_16",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "stage_16.log"
+        },
+        {
+          "case": "stage_1a",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "stage_1a.log"
+        },
+        {
+          "case": "stage_1b",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "stage_1b.log"
+        },
+        {
+          "case": "trap_16",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "trap_16.log"
+        },
+        {
+          "case": "decor_16",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "decor_16.log",
+          "background_speed": "standard",
+          "background_start": 2300,
+          "packed_palettes": false,
+          "decor_metrics": {
+            "active": 1021,
+            "speed_frames": 1021,
+            "foreground": 0,
+            "traps": 0,
+            "offscreen": 0,
+            "pool": 82,
+            "raster_lines": 22791,
+            "cage": 203
+          },
+          "floor_metrics": {
+            "samples": 36794,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "outside_table_writes": 0,
+            "measured_frames": 1021,
+            "status": "PASS"
+          }
+        },
+        {
+          "case": "decor_1a",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "decor_1a.log",
+          "background_speed": "standard",
+          "background_start": 2300,
+          "packed_palettes": false,
+          "decor_metrics": {
+            "active": 1021,
+            "speed_frames": 1021,
+            "foreground": 0,
+            "traps": 0,
+            "offscreen": 0,
+            "pool": 82,
+            "raster_lines": 23019,
+            "cage": 173
+          },
+          "floor_metrics": {
+            "samples": 36738,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "outside_table_writes": 0,
+            "measured_frames": 1021,
+            "status": "PASS"
+          }
+        },
+        {
+          "case": "decor_1b",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "decor_1b.log",
+          "background_speed": "standard",
+          "background_start": 2300,
+          "packed_palettes": false,
+          "decor_metrics": {
+            "active": 1021,
+            "speed_frames": 1021,
+            "foreground": 0,
+            "traps": 0,
+            "offscreen": 0,
+            "pool": 94,
+            "raster_lines": 22831,
+            "cage": 146
+          },
+          "floor_metrics": {
+            "samples": 36208,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "outside_table_writes": 0,
+            "measured_frames": 1021,
+            "status": "PASS"
+          }
+        }
+      ],
+      "toss_coverage": null
+    },
+    {
+      "group": "turbo-aes",
+      "system": "aes",
+      "bios": "unibios40",
+      "status": "PASS",
+      "results": [
+        {
+          "case": "decor_15",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "decor_15.log",
+          "background_speed": "turbo",
+          "background_start": 2300,
+          "packed_palettes": false,
+          "decor_metrics": {
+            "active": 1021,
+            "speed_frames": 1021,
+            "foreground": 0,
+            "traps": 0,
+            "offscreen": 0,
+            "pool": 82,
+            "raster_lines": 25256,
+            "cage": 185
+          },
+          "floor_metrics": {
+            "samples": 42196,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "outside_table_writes": 0,
+            "measured_frames": 1021,
+            "status": "PASS"
+          }
+        },
+        {
+          "case": "decor_16",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "decor_16.log",
+          "background_speed": "turbo",
+          "background_start": 2300,
+          "packed_palettes": false,
+          "decor_metrics": {
+            "active": 1021,
+            "speed_frames": 1021,
+            "foreground": 0,
+            "traps": 0,
+            "offscreen": 0,
+            "pool": 82,
+            "raster_lines": 26971,
+            "cage": 140
+          },
+          "floor_metrics": {
+            "samples": 45436,
+            "max_px": 6,
+            "bad_frames_gt8": 0,
+            "outside_table_writes": 0,
+            "measured_frames": 1021,
+            "status": "PASS"
+          }
+        },
+        {
+          "case": "decor_1a",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "decor_1a.log",
+          "background_speed": "turbo",
+          "background_start": 2300,
+          "packed_palettes": false,
+          "decor_metrics": {
+            "active": 1021,
+            "speed_frames": 1021,
+            "foreground": 0,
+            "traps": 0,
+            "offscreen": 0,
+            "pool": 82,
+            "raster_lines": 26453,
+            "cage": 165
+          },
+          "floor_metrics": {
+            "samples": 44262,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "outside_table_writes": 0,
+            "measured_frames": 1021,
+            "status": "PASS"
+          }
+        },
+        {
+          "case": "decor_1b",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "decor_1b.log",
+          "background_speed": "turbo",
+          "background_start": 2300,
+          "packed_palettes": false,
+          "decor_metrics": {
+            "active": 1021,
+            "speed_frames": 1021,
+            "foreground": 0,
+            "traps": 0,
+            "offscreen": 0,
+            "pool": 94,
+            "raster_lines": 29907,
+            "cage": 167
+          },
+          "floor_metrics": {
+            "samples": 51134,
+            "max_px": 6,
+            "bad_frames_gt8": 0,
+            "outside_table_writes": 0,
+            "measured_frames": 1021,
+            "status": "PASS"
+          }
+        }
+      ],
+      "toss_coverage": null
+    },
+    {
+      "group": "turbo-neogeo",
+      "system": "neogeo",
+      "bios": "euro",
+      "status": "PASS",
+      "results": [
+        {
+          "case": "decor_15",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "decor_15.log",
+          "background_speed": "turbo",
+          "background_start": 2300,
+          "packed_palettes": false,
+          "decor_metrics": {
+            "active": 1021,
+            "speed_frames": 1021,
+            "foreground": 0,
+            "traps": 0,
+            "offscreen": 0,
+            "pool": 82,
+            "raster_lines": 22394,
+            "cage": 165
+          },
+          "floor_metrics": {
+            "samples": 36026,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "outside_table_writes": 0,
+            "measured_frames": 1021,
+            "status": "PASS"
+          }
+        },
+        {
+          "case": "decor_16",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "decor_16.log",
+          "background_speed": "turbo",
+          "background_start": 2300,
+          "packed_palettes": false,
+          "decor_metrics": {
+            "active": 1021,
+            "speed_frames": 1021,
+            "foreground": 0,
+            "traps": 0,
+            "offscreen": 0,
+            "pool": 82,
+            "raster_lines": 22261,
+            "cage": 189
+          },
+          "floor_metrics": {
+            "samples": 36220,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "outside_table_writes": 0,
+            "measured_frames": 1021,
+            "status": "PASS"
+          }
+        },
+        {
+          "case": "decor_1a",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "decor_1a.log",
+          "background_speed": "turbo",
+          "background_start": 2300,
+          "packed_palettes": false,
+          "decor_metrics": {
+            "active": 1021,
+            "speed_frames": 1021,
+            "foreground": 0,
+            "traps": 0,
+            "offscreen": 0,
+            "pool": 82,
+            "raster_lines": 23171,
+            "cage": 158
+          },
+          "floor_metrics": {
+            "samples": 37000,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "outside_table_writes": 0,
+            "measured_frames": 1021,
+            "status": "PASS"
+          }
+        },
+        {
+          "case": "decor_1b",
+          "status": "PASS",
+          "error": null,
+          "attempts": 1,
+          "log": "decor_1b.log",
+          "background_speed": "turbo",
+          "background_start": 2300,
+          "packed_palettes": false,
+          "decor_metrics": {
+            "active": 1021,
+            "speed_frames": 1021,
+            "foreground": 0,
+            "traps": 0,
+            "offscreen": 0,
+            "pool": 94,
+            "raster_lines": 22653,
+            "cage": 188
+          },
+          "floor_metrics": {
+            "samples": 36308,
+            "max_px": 5,
+            "bad_frames_gt8": 0,
+            "outside_table_writes": 0,
+            "measured_frames": 1021,
+            "status": "PASS"
+          }
+        }
+      ],
+      "toss_coverage": null
+    }
+  ],
+  "mode_scenario_count": 38,
+  "floor_observer": {
+    "replays": 18,
+    "frames": 18378,
+    "max_px": 8,
+    "bad_frames_gt8": 0,
+    "outside_table_writes": 0
+  },
+  "combat_scenario_count": 30,
+  "combat_repeated_subset": {
+    "results": [
+      {
+        "case": "kidd-upper",
+        "fighter": 11,
+        "move": "Shark Upper",
+        "profile": "aes:unibios40",
+        "mode": "dm",
+        "stage": "18",
+        "side": 1,
+        "frames": 358,
+        "updates": 338,
+        "zero_update_frames": 20,
+        "double_update_frames": 0,
+        "average_updates_per_second": 55.879,
+        "special_frames": 70,
+        "special_states": [
+          "104"
+        ],
+        "frames_without_video_irq_ack": 0,
+        "misses_in_vblank_wait": 17,
+        "hitstop_frames": 0,
+        "zero_update_special_frames": 3,
+        "median_update_offset_cycles": 152112,
+        "p95_update_offset_cycles": 194349,
+        "max_update_offset_cycles": 201683,
+        "late_pc": [
+          "eaca",
+          "2f9bb0",
+          "eace",
+          "eace",
+          "eaca",
+          "eaca",
+          "fa14",
+          "eace",
+          "eace",
+          "eace",
+          "eace",
+          "eace",
+          "eace",
+          "eace",
+          "eaca",
+          "eace",
+          "eaca",
+          "eace",
+          "eaca",
+          "2f9bb6"
+        ],
+        "status": "PASS",
+        "attempt": 0,
+        "log": "aes-dm-18-kidd-upper-p1-0"
+      },
+      {
+        "case": "kidd-upper",
+        "fighter": 11,
+        "move": "Shark Upper",
+        "profile": "neogeo:euro",
+        "mode": "dm",
+        "stage": "18",
+        "side": 1,
+        "frames": 358,
+        "updates": 338,
+        "zero_update_frames": 20,
+        "double_update_frames": 0,
+        "average_updates_per_second": 55.879,
+        "special_frames": 70,
+        "special_states": [
+          "104"
+        ],
+        "frames_without_video_irq_ack": 0,
+        "misses_in_vblank_wait": 17,
+        "hitstop_frames": 0,
+        "zero_update_special_frames": 3,
+        "median_update_offset_cycles": 152071,
+        "p95_update_offset_cycles": 194349,
+        "max_update_offset_cycles": 201661,
+        "late_pc": [
+          "eace",
+          "2f9bb4",
+          "eaca",
+          "eaca",
+          "eace",
+          "eaca",
+          "fa14",
+          "eace",
+          "eace",
+          "eace",
+          "eace",
+          "eace",
+          "eace",
+          "eace",
+          "eace",
+          "eace",
+          "eaca",
+          "eace",
+          "eaca",
+          "4d582"
+        ],
+        "status": "PASS",
+        "attempt": 0,
+        "log": "neogeo-dm-18-kidd-upper-p1-0"
+      }
+    ],
+    "comparison": {
+      "status": "PASS",
+      "baseline_rom_sha256": "f388891f7ee52b471797a89215bf743a0cc5f6894171b3a83382938d67374a7f",
+      "candidate_rom_sha256": "f388891f7ee52b471797a89215bf743a0cc5f6894171b3a83382938d67374a7f",
+      "baseline_scenarios": 30,
+      "compared_scenarios": 2,
+      "subset": true,
+      "results": [
+        {
+          "scenario": {
+            "case": "kidd-upper",
+            "profile": "aes:unibios40",
+            "mode": "dm",
+            "stage": "18",
+            "side": 1
+          },
+          "status": "PASS",
+          "mismatched_execution": [],
+          "regressions": []
+        },
+        {
+          "scenario": {
+            "case": "kidd-upper",
+            "profile": "neogeo:euro",
+            "mode": "dm",
+            "stage": "18",
+            "side": 1
+          },
+          "status": "PASS",
+          "mismatched_execution": [],
+          "regressions": []
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "Tests use the byte-identical published game from the user-supplied stock version A; the new VM is not activated.",
+    "A combat PASS means the replay executed and the expected move occurred; it does not imply zero missed updates.",
+    "Only the listed scenarios, profiles and frame windows were sampled; no physical hardware or new fighter qualification.",
+    "The zero-tolerance comparator is deliberately per replay, not an allowance to preserve known slowdowns forever."
+  ]
+}

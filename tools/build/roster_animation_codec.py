@@ -4,12 +4,13 @@
 Not the historical game's script ABI. The immutable tables are compiled and
 validated off target; the runtime only validates its cursor and event inputs.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import struct
 from collections import deque
 
 NO_ATTACK = 255
 NO_EVENT = 0
+HOT_COMMANDS = 8
 
 
 def require(ok, message):
@@ -185,7 +186,14 @@ def tick(animation,state,frame,elapsed,event):
     return state,frame,elapsed,int.from_bytes(cue.bytes(),'big')
 
 
-def assembly(packed, directory, commands, stream, dictionary):
+def encode_searchable(animation, *, indexed):
+    """Keep the first eight input-order keys, sort only the remaining unique keys."""
+    animation.validate()
+    ordered=animation.commands[:HOT_COMMANDS]+tuple(sorted(animation.commands[HOT_COMMANDS:],key=lambda c:(c.state,c.event)))
+    return encode(replace(animation,commands=ordered),indexed=indexed)
+
+
+def assembly(packed, directory, commands, stream, dictionary, *, search='linear'):
     """Original MC68000 tick. D0-3.W inputs (zero extended); D0-2 output
     cursor, D4 cue; -1 on invalid cursor (carry clear), carry set on success. Clobbers D5/D6, A0/A1 and CCR.
     Validates full word inputs before indexing and leaves cursor on rejection.
@@ -196,22 +204,67 @@ def assembly(packed, directory, commands, stream, dictionary):
     require(any(all(low<=origin<high for origin in origins)
                 for low,high in ((0,0x100000),(0x200000,0x300000))),
             'tables must share one fixed or selected bank window')
+    require(search in ('linear','binary'),'unknown command search')
+    binary=search=='binary'
+    if binary:
+        require(type(packed.state_count) is int and 1<=packed.state_count<=256
+                and type(packed.command_count) is int and 0<=packed.command_count<=255,
+                'invalid canonical table counts')
+        # The binary tail must use sorted unsigned keys; every key must
+        # be unique across both the original-order prefix and the tail.
+        # Reject malformed hand-constructed Packed objects, not commands.
+        require(len(packed.commands)==4*packed.command_count,'command table size mismatch')
+        keys=[int.from_bytes(packed.commands[i:i+2],'big')
+              for i in range(0,len(packed.commands),4)]
+        require(len(set(keys))==len(keys),'duplicate command keys')
+        tail=keys[HOT_COMMANDS:]
+        require(all(a<b for a,b in zip(tail,tail[1:])),'command tail keys not strictly sorted')
+        require(all(0<k%256 and k//256<packed.state_count
+                    and packed.commands[4*i+2]<packed.state_count
+                    and packed.commands[4*i+3]==0 for i,k in enumerate(keys)),
+                'invalid canonical command record')
     lines=['.text','.globl _start','_start:',
            f'cmpi.w #{packed.state_count},%d0','bcc.w invalid',
-           'cmpi.w #256,%d1','bcc.w invalid','cmpi.w #256,%d2','bcc.w invalid',
-           'cmpi.w #256,%d3','bcc.w invalid',
-           'bsr.w load_cue','bcc.w invalid',
-           'check_duration:','move.l %d4,%d6','rol.l #8,%d6','andi.w #255,%d6',
-           'cmp.w %d6,%d2','bcc.w invalid']
-    if packed.command_count:
+           'cmpi.w #256,%d1','bcc.w invalid']
+    lines += ['cmpi.w #256,%d2','bcc.w invalid']
+    lines += ['cmpi.w #256,%d3','bcc.w invalid',
+              'bsr.w load_cue','bcc.w invalid',
+              'check_duration:','move.l %d4,%d6','rol.l #8,%d6','andi.w #255,%d6',
+              'cmp.w %d6,%d2','bcc.w invalid']
+    if packed.command_count and binary:
+        # Keep at most eight original-order rules on the exact short linear
+        # path. The remaining sorted interval halves on every iteration.
+        # The no-event path reuses its already validated duration.
+        hot=min(HOT_COMMANDS,packed.command_count)
+        tail=packed.command_count-hot
+        lines += ['tst.w %d3','beq.s advance_duration',f'lea 0x{commands:x},%a1',
+                  f'move.w #{hot-1},%d6','prefix_scan:',
+                  'cmp.b (%a1),%d0','bne.s prefix_next','cmp.b 1(%a1),%d3','bne.s prefix_next',
+                  'found_target:','moveq #0,%d0','move.b 2(%a1),%d0',
+                  'moveq #0,%d1','moveq #0,%d2','bsr.w load_cue','bra.s advance',
+                  'prefix_next:','addq.l #4,%a1','dbra %d6,prefix_scan']
+        if tail:
+            lines += ['move.l %d7,-(%sp)','move.w %d0,%d7','lsl.w #8,%d7','or.w %d3,%d7',
+                      f'move.w #{tail},%d6',
+                      'search_loop:','tst.w %d6','beq.s not_found',
+                      'move.w %d6,%d5','lsr.w #1,%d5','lsl.w #2,%d5',
+                      'cmp.w (%a1,%d5.w),%d7','beq.s found','bcs.s lower',
+                      'lea 4(%a1,%d5.w),%a1','lsr.w #2,%d5','sub.w %d5,%d6',
+                      'subq.w #1,%d6','bra.s search_loop','lower:',
+                      'lsr.w #1,%d6','bra.s search_loop',
+                      'found:','adda.w %d5,%a1','move.l (%sp)+,%d7','bra.s found_target',
+                      'not_found:','move.l (%sp)+,%d7']
+    elif packed.command_count:
         lines += ['tst.w %d3','beq.s advance',f'lea 0x{commands:x},%a1',
                   f'move.w #{packed.command_count-1},%d6','scan:',
                   'cmp.b (%a1),%d0','bne.s next_cmd','cmp.b 1(%a1),%d3','bne.s next_cmd',
                   'moveq #0,%d0','move.b 2(%a1),%d0','moveq #0,%d1','moveq #0,%d2',
                   'bsr.w load_cue','bra.s advance','next_cmd:',
                   'addq.l #4,%a1','dbra %d6,scan']
-    lines += ['advance:','move.l %d4,%d6','rol.l #8,%d6','andi.w #255,%d6',
-              'addq.w #1,%d2','cmp.w %d6,%d2','bcs.s done',
+    lines += ['advance:']
+    if not binary or packed.command_count:
+        lines += ['move.l %d4,%d6','rol.l #8,%d6','andi.w #255,%d6']
+    lines += ['advance_duration:','addq.w #1,%d2','cmp.w %d6,%d2','bcs.s done',
               'moveq #0,%d2','addq.w #1,%d1','cmp.b 2(%a0),%d1','bcs.s done',
               'moveq #0,%d1','moveq #0,%d0','move.b 3(%a0),%d0','done:','ori #1,%ccr','rts',
               'load_cue:',f'lea 0x{directory:x},%a0','move.w %d0,%d5','lsl.w #2,%d5',

@@ -1,0 +1,3314 @@
+{
+  "status": "PASS_ORIGINAL_COMMAND_DISPATCH_ONLY",
+  "actual_game_tested": false,
+  "activation_allowed": false,
+  "production_rom_written": false,
+  "emulator": "0.276 (unknown)",
+  "host_key_coverage": {
+    "normal": {
+      "keys": 65536,
+      "max_key_comparisons": 13
+    },
+    "maximum": {
+      "keys": 65536,
+      "max_key_comparisons": 16
+    },
+    "empty": {
+      "keys": 65536,
+      "max_key_comparisons": 0
+    },
+    "single": {
+      "keys": 65536,
+      "max_key_comparisons": 1
+    }
+  },
+  "capacity_screen": {
+    "fixed_candidate_bytes": 1348,
+    "fixed_previous_plus_vm_bytes": 1844,
+    "fixed_combined_geometric_fit": false,
+    "bank_candidate_bytes_per_window": 14356,
+    "bank_previous_plus_vm_bytes_per_window": 3566,
+    "bank_combined_geometric_fit": true,
+    "confirmed_owned_bytes": 0
+  },
+  "comparisons": [
+    {
+      "profile": "aes:unibios40",
+      "workload": "normal",
+      "extra_bytes": 54,
+      "cycles": {
+        "idle_no_event": {
+          "linear": 476,
+          "binary": 440,
+          "delta": -36
+        },
+        "first_key": {
+          "linear": 772,
+          "binary": 772,
+          "delta": 0
+        },
+        "middle_key": {
+          "linear": 1628,
+          "binary": 1474,
+          "delta": -154
+        },
+        "last_key": {
+          "linear": 916,
+          "binary": 916,
+          "delta": 0
+        },
+        "missing_low": {
+          "linear": 2082,
+          "binary": 1398,
+          "delta": -684
+        },
+        "missing_high": {
+          "linear": 1542,
+          "binary": 1278,
+          "delta": -264
+        },
+        "invalid_state": {
+          "linear": 78,
+          "binary": 78,
+          "delta": 0
+        },
+        "invalid_frame": {
+          "linear": 98,
+          "binary": 98,
+          "delta": 0
+        },
+        "invalid_elapsed": {
+          "linear": 118,
+          "binary": 118,
+          "delta": 0
+        },
+        "invalid_event": {
+          "linear": 138,
+          "binary": 138,
+          "delta": 0
+        },
+        "last_frame_tick": {
+          "linear": 522,
+          "binary": 486,
+          "delta": -36
+        }
+      }
+    },
+    {
+      "profile": "aes:unibios40",
+      "workload": "maximum",
+      "extra_bytes": 54,
+      "cycles": {
+        "idle_no_event": {
+          "linear": 522,
+          "binary": 486,
+          "delta": -36
+        },
+        "first_key": {
+          "linear": 772,
+          "binary": 772,
+          "delta": 0
+        },
+        "middle_key": {
+          "linear": 7930,
+          "binary": 2060,
+          "delta": -5870
+        },
+        "last_key": {
+          "linear": 9962,
+          "binary": 1836,
+          "delta": -8126
+        },
+        "missing_low": {
+          "linear": 14524,
+          "binary": 1880,
+          "delta": -12644
+        },
+        "missing_high": {
+          "linear": 9726,
+          "binary": 1702,
+          "delta": -8024
+        },
+        "invalid_state": {
+          "linear": 78,
+          "binary": 78,
+          "delta": 0
+        },
+        "invalid_frame": {
+          "linear": 98,
+          "binary": 98,
+          "delta": 0
+        },
+        "invalid_elapsed": {
+          "linear": 118,
+          "binary": 118,
+          "delta": 0
+        },
+        "invalid_event": {
+          "linear": 138,
+          "binary": 138,
+          "delta": 0
+        },
+        "last_frame_tick": {
+          "linear": 522,
+          "binary": 486,
+          "delta": -36
+        }
+      }
+    },
+    {
+      "profile": "neogeo:euro",
+      "workload": "normal",
+      "extra_bytes": 54,
+      "cycles": {
+        "idle_no_event": {
+          "linear": 476,
+          "binary": 440,
+          "delta": -36
+        },
+        "first_key": {
+          "linear": 772,
+          "binary": 772,
+          "delta": 0
+        },
+        "middle_key": {
+          "linear": 1628,
+          "binary": 1474,
+          "delta": -154
+        },
+        "last_key": {
+          "linear": 916,
+          "binary": 916,
+          "delta": 0
+        },
+        "missing_low": {
+          "linear": 2082,
+          "binary": 1398,
+          "delta": -684
+        },
+        "missing_high": {
+          "linear": 1542,
+          "binary": 1278,
+          "delta": -264
+        },
+        "invalid_state": {
+          "linear": 78,
+          "binary": 78,
+          "delta": 0
+        },
+        "invalid_frame": {
+          "linear": 98,
+          "binary": 98,
+          "delta": 0
+        },
+        "invalid_elapsed": {
+          "linear": 118,
+          "binary": 118,
+          "delta": 0
+        },
+        "invalid_event": {
+          "linear": 138,
+          "binary": 138,
+          "delta": 0
+        },
+        "last_frame_tick": {
+          "linear": 522,
+          "binary": 486,
+          "delta": -36
+        }
+      }
+    },
+    {
+      "profile": "neogeo:euro",
+      "workload": "maximum",
+      "extra_bytes": 54,
+      "cycles": {
+        "idle_no_event": {
+          "linear": 522,
+          "binary": 486,
+          "delta": -36
+        },
+        "first_key": {
+          "linear": 772,
+          "binary": 772,
+          "delta": 0
+        },
+        "middle_key": {
+          "linear": 7930,
+          "binary": 2060,
+          "delta": -5870
+        },
+        "last_key": {
+          "linear": 9962,
+          "binary": 1836,
+          "delta": -8126
+        },
+        "missing_low": {
+          "linear": 14524,
+          "binary": 1880,
+          "delta": -12644
+        },
+        "missing_high": {
+          "linear": 9726,
+          "binary": 1702,
+          "delta": -8024
+        },
+        "invalid_state": {
+          "linear": 78,
+          "binary": 78,
+          "delta": 0
+        },
+        "invalid_frame": {
+          "linear": 98,
+          "binary": 98,
+          "delta": 0
+        },
+        "invalid_elapsed": {
+          "linear": 118,
+          "binary": 118,
+          "delta": 0
+        },
+        "invalid_event": {
+          "linear": 138,
+          "binary": 138,
+          "delta": 0
+        },
+        "last_frame_tick": {
+          "linear": 522,
+          "binary": 486,
+          "delta": -36
+        }
+      }
+    }
+  ],
+  "profiles": [
+    {
+      "profile": "aes:unibios40",
+      "manifest": {
+        "workload": "normal",
+        "search": "linear",
+        "banked": false,
+        "negative": false,
+        "fixture_sha256": "e6616b222905ef09e084948fc408092a7fa31996b07743cb8feb95c8dc71bc4e",
+        "program_sha256": "0ed2851b9c33404b00f9d61091c2d3b4de9951ea2665c3e07dbcd2ad69d7563b",
+        "vm_sha256": "47b48ab1cdc42eed68f24e89a6ab83a287201a594e1952c2bac7dd24a6cf37a7",
+        "data_bytes": 422,
+        "vm_bytes": 210,
+        "total_bytes": 632,
+        "directory_bytes": 116,
+        "command_bytes": 116,
+        "timeline_bytes": 74,
+        "dictionary_bytes": 116,
+        "replicas": 1,
+        "states": 29,
+        "rules": 29,
+        "bulk_cases": 12131,
+        "chain_cases": 1024,
+        "case_counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          12131,
+          1024
+        ],
+        "timing_points": [
+          {
+            "sample": 1,
+            "group": 1,
+            "kind": "idle_no_event",
+            "enter": 4242,
+            "leave": 4248,
+            "first_record": 65536
+          },
+          {
+            "sample": 2,
+            "group": 2,
+            "kind": "first_key",
+            "enter": 4472,
+            "leave": 4478,
+            "first_record": 65560
+          },
+          {
+            "sample": 3,
+            "group": 3,
+            "kind": "middle_key",
+            "enter": 4702,
+            "leave": 4708,
+            "first_record": 65584
+          },
+          {
+            "sample": 4,
+            "group": 4,
+            "kind": "last_key",
+            "enter": 4932,
+            "leave": 4938,
+            "first_record": 65608
+          },
+          {
+            "sample": 5,
+            "group": 5,
+            "kind": "missing_low",
+            "enter": 5162,
+            "leave": 5168,
+            "first_record": 65632
+          },
+          {
+            "sample": 6,
+            "group": 6,
+            "kind": "missing_high",
+            "enter": 5392,
+            "leave": 5398,
+            "first_record": 65656
+          },
+          {
+            "sample": 7,
+            "group": 7,
+            "kind": "invalid_state",
+            "enter": 5622,
+            "leave": 5628,
+            "first_record": 65680
+          },
+          {
+            "sample": 8,
+            "group": 8,
+            "kind": "invalid_frame",
+            "enter": 5852,
+            "leave": 5858,
+            "first_record": 65704
+          },
+          {
+            "sample": 9,
+            "group": 9,
+            "kind": "invalid_elapsed",
+            "enter": 6082,
+            "leave": 6088,
+            "first_record": 65728
+          },
+          {
+            "sample": 10,
+            "group": 10,
+            "kind": "invalid_event",
+            "enter": 6312,
+            "leave": 6318,
+            "first_record": 65752
+          },
+          {
+            "sample": 11,
+            "group": 11,
+            "kind": "last_frame_tick",
+            "enter": 6542,
+            "leave": 6548,
+            "first_record": 65776
+          }
+        ]
+      },
+      "cpu_result": {
+        "profile": "aes:unibios40",
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "magic": 1346458451,
+        "completed": 13166,
+        "group": 13,
+        "failure": 0,
+        "d0": 0,
+        "sr": 0,
+        "base": 0,
+        "group_counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          12131,
+          1024,
+          0,
+          0,
+          0
+        ],
+        "frame": 631,
+        "cycle_samples": [
+          {
+            "group": 1,
+            "kind": "idle_no_event",
+            "enter_totalcycles": 101174566,
+            "leave_totalcycles": 101175042,
+            "first_case_cycles": 476
+          },
+          {
+            "group": 2,
+            "kind": "first_key",
+            "enter_totalcycles": 101175694,
+            "leave_totalcycles": 101176466,
+            "first_case_cycles": 772
+          },
+          {
+            "group": 3,
+            "kind": "middle_key",
+            "enter_totalcycles": 101177118,
+            "leave_totalcycles": 101178746,
+            "first_case_cycles": 1628
+          },
+          {
+            "group": 4,
+            "kind": "last_key",
+            "enter_totalcycles": 101179398,
+            "leave_totalcycles": 101180314,
+            "first_case_cycles": 916
+          },
+          {
+            "group": 5,
+            "kind": "missing_low",
+            "enter_totalcycles": 101180966,
+            "leave_totalcycles": 101183048,
+            "first_case_cycles": 2082
+          },
+          {
+            "group": 6,
+            "kind": "missing_high",
+            "enter_totalcycles": 101183700,
+            "leave_totalcycles": 101185242,
+            "first_case_cycles": 1542
+          },
+          {
+            "group": 7,
+            "kind": "invalid_state",
+            "enter_totalcycles": 101185894,
+            "leave_totalcycles": 101185972,
+            "first_case_cycles": 78
+          },
+          {
+            "group": 8,
+            "kind": "invalid_frame",
+            "enter_totalcycles": 101186622,
+            "leave_totalcycles": 101186720,
+            "first_case_cycles": 98
+          },
+          {
+            "group": 9,
+            "kind": "invalid_elapsed",
+            "enter_totalcycles": 101187370,
+            "leave_totalcycles": 101187488,
+            "first_case_cycles": 118
+          },
+          {
+            "group": 10,
+            "kind": "invalid_event",
+            "enter_totalcycles": 101188138,
+            "leave_totalcycles": 101188276,
+            "first_case_cycles": 138
+          },
+          {
+            "group": 11,
+            "kind": "last_frame_tick",
+            "enter_totalcycles": 101188926,
+            "leave_totalcycles": 101189448,
+            "first_case_cycles": 522
+          }
+        ]
+      }
+    },
+    {
+      "profile": "aes:unibios40",
+      "manifest": {
+        "workload": "normal",
+        "search": "binary",
+        "banked": false,
+        "negative": false,
+        "fixture_sha256": "fd393b17ce61c957bfbc6f8ce6ee2f47e7b11bfb71d494f5a00d7b5b6a22dcf5",
+        "program_sha256": "a207497092035702ff00b832c6b397638aa498848711d098ef2479886aa0b1cb",
+        "vm_sha256": "82d32c4a284e1089f1db8f9ef58a8077366aa1c668480da4d950ccd86121abee",
+        "data_bytes": 422,
+        "vm_bytes": 264,
+        "total_bytes": 686,
+        "directory_bytes": 116,
+        "command_bytes": 116,
+        "timeline_bytes": 74,
+        "dictionary_bytes": 116,
+        "replicas": 1,
+        "states": 29,
+        "rules": 29,
+        "bulk_cases": 12131,
+        "chain_cases": 1024,
+        "case_counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          12131,
+          1024
+        ],
+        "timing_points": [
+          {
+            "sample": 1,
+            "group": 1,
+            "kind": "idle_no_event",
+            "enter": 4242,
+            "leave": 4248,
+            "first_record": 65536
+          },
+          {
+            "sample": 2,
+            "group": 2,
+            "kind": "first_key",
+            "enter": 4472,
+            "leave": 4478,
+            "first_record": 65560
+          },
+          {
+            "sample": 3,
+            "group": 3,
+            "kind": "middle_key",
+            "enter": 4702,
+            "leave": 4708,
+            "first_record": 65584
+          },
+          {
+            "sample": 4,
+            "group": 4,
+            "kind": "last_key",
+            "enter": 4932,
+            "leave": 4938,
+            "first_record": 65608
+          },
+          {
+            "sample": 5,
+            "group": 5,
+            "kind": "missing_low",
+            "enter": 5162,
+            "leave": 5168,
+            "first_record": 65632
+          },
+          {
+            "sample": 6,
+            "group": 6,
+            "kind": "missing_high",
+            "enter": 5392,
+            "leave": 5398,
+            "first_record": 65656
+          },
+          {
+            "sample": 7,
+            "group": 7,
+            "kind": "invalid_state",
+            "enter": 5622,
+            "leave": 5628,
+            "first_record": 65680
+          },
+          {
+            "sample": 8,
+            "group": 8,
+            "kind": "invalid_frame",
+            "enter": 5852,
+            "leave": 5858,
+            "first_record": 65704
+          },
+          {
+            "sample": 9,
+            "group": 9,
+            "kind": "invalid_elapsed",
+            "enter": 6082,
+            "leave": 6088,
+            "first_record": 65728
+          },
+          {
+            "sample": 10,
+            "group": 10,
+            "kind": "invalid_event",
+            "enter": 6312,
+            "leave": 6318,
+            "first_record": 65752
+          },
+          {
+            "sample": 11,
+            "group": 11,
+            "kind": "last_frame_tick",
+            "enter": 6542,
+            "leave": 6548,
+            "first_record": 65776
+          }
+        ]
+      },
+      "cpu_result": {
+        "profile": "aes:unibios40",
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "magic": 1346458451,
+        "completed": 13166,
+        "group": 13,
+        "failure": 0,
+        "d0": 0,
+        "sr": 0,
+        "base": 0,
+        "group_counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          12131,
+          1024,
+          0,
+          0,
+          0
+        ],
+        "frame": 616,
+        "cycle_samples": [
+          {
+            "group": 1,
+            "kind": "idle_no_event",
+            "enter_totalcycles": 101174566,
+            "leave_totalcycles": 101175006,
+            "first_case_cycles": 440
+          },
+          {
+            "group": 2,
+            "kind": "first_key",
+            "enter_totalcycles": 101175658,
+            "leave_totalcycles": 101176430,
+            "first_case_cycles": 772
+          },
+          {
+            "group": 3,
+            "kind": "middle_key",
+            "enter_totalcycles": 101177082,
+            "leave_totalcycles": 101178556,
+            "first_case_cycles": 1474
+          },
+          {
+            "group": 4,
+            "kind": "last_key",
+            "enter_totalcycles": 101179208,
+            "leave_totalcycles": 101180124,
+            "first_case_cycles": 916
+          },
+          {
+            "group": 5,
+            "kind": "missing_low",
+            "enter_totalcycles": 101180776,
+            "leave_totalcycles": 101182174,
+            "first_case_cycles": 1398
+          },
+          {
+            "group": 6,
+            "kind": "missing_high",
+            "enter_totalcycles": 101182826,
+            "leave_totalcycles": 101184104,
+            "first_case_cycles": 1278
+          },
+          {
+            "group": 7,
+            "kind": "invalid_state",
+            "enter_totalcycles": 101184756,
+            "leave_totalcycles": 101184834,
+            "first_case_cycles": 78
+          },
+          {
+            "group": 8,
+            "kind": "invalid_frame",
+            "enter_totalcycles": 101185484,
+            "leave_totalcycles": 101185582,
+            "first_case_cycles": 98
+          },
+          {
+            "group": 9,
+            "kind": "invalid_elapsed",
+            "enter_totalcycles": 101186232,
+            "leave_totalcycles": 101186350,
+            "first_case_cycles": 118
+          },
+          {
+            "group": 10,
+            "kind": "invalid_event",
+            "enter_totalcycles": 101187000,
+            "leave_totalcycles": 101187138,
+            "first_case_cycles": 138
+          },
+          {
+            "group": 11,
+            "kind": "last_frame_tick",
+            "enter_totalcycles": 101187788,
+            "leave_totalcycles": 101188274,
+            "first_case_cycles": 486
+          }
+        ]
+      }
+    },
+    {
+      "profile": "aes:unibios40",
+      "manifest": {
+        "workload": "maximum",
+        "search": "linear",
+        "banked": false,
+        "negative": false,
+        "fixture_sha256": "c4130a6f87687e4c40184c994ab9a0b1ac7ca762b0545ba8430d0c10191ccc78",
+        "program_sha256": "5b4d560d9297f8a2cdfe6ae459310e5dc7f4704c3421600885980baa7b21172d",
+        "vm_sha256": "eff36c7e0d55bbc22d7ccfe19f3222e708ae7fa4ac5f12cd3cc61976e7fc77ca",
+        "data_bytes": 2316,
+        "vm_bytes": 210,
+        "total_bytes": 2526,
+        "directory_bytes": 1024,
+        "command_bytes": 1020,
+        "timeline_bytes": 256,
+        "dictionary_bytes": 16,
+        "replicas": 1,
+        "states": 256,
+        "rules": 255,
+        "bulk_cases": 6981,
+        "chain_cases": 1024,
+        "case_counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          6981,
+          1024
+        ],
+        "timing_points": [
+          {
+            "sample": 1,
+            "group": 1,
+            "kind": "idle_no_event",
+            "enter": 4242,
+            "leave": 4248,
+            "first_record": 65536
+          },
+          {
+            "sample": 2,
+            "group": 2,
+            "kind": "first_key",
+            "enter": 4472,
+            "leave": 4478,
+            "first_record": 65560
+          },
+          {
+            "sample": 3,
+            "group": 3,
+            "kind": "middle_key",
+            "enter": 4702,
+            "leave": 4708,
+            "first_record": 65584
+          },
+          {
+            "sample": 4,
+            "group": 4,
+            "kind": "last_key",
+            "enter": 4932,
+            "leave": 4938,
+            "first_record": 65608
+          },
+          {
+            "sample": 5,
+            "group": 5,
+            "kind": "missing_low",
+            "enter": 5162,
+            "leave": 5168,
+            "first_record": 65632
+          },
+          {
+            "sample": 6,
+            "group": 6,
+            "kind": "missing_high",
+            "enter": 5392,
+            "leave": 5398,
+            "first_record": 65656
+          },
+          {
+            "sample": 7,
+            "group": 7,
+            "kind": "invalid_state",
+            "enter": 5622,
+            "leave": 5628,
+            "first_record": 65680
+          },
+          {
+            "sample": 8,
+            "group": 8,
+            "kind": "invalid_frame",
+            "enter": 5852,
+            "leave": 5858,
+            "first_record": 65704
+          },
+          {
+            "sample": 9,
+            "group": 9,
+            "kind": "invalid_elapsed",
+            "enter": 6082,
+            "leave": 6088,
+            "first_record": 65728
+          },
+          {
+            "sample": 10,
+            "group": 10,
+            "kind": "invalid_event",
+            "enter": 6312,
+            "leave": 6318,
+            "first_record": 65752
+          },
+          {
+            "sample": 11,
+            "group": 11,
+            "kind": "last_frame_tick",
+            "enter": 6542,
+            "leave": 6548,
+            "first_record": 65776
+          }
+        ]
+      },
+      "cpu_result": {
+        "profile": "aes:unibios40",
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "magic": 1346458451,
+        "completed": 8016,
+        "group": 13,
+        "failure": 0,
+        "d0": 0,
+        "sr": 0,
+        "base": 0,
+        "group_counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          6981,
+          1024,
+          0,
+          0,
+          0
+        ],
+        "frame": 833,
+        "cycle_samples": [
+          {
+            "group": 1,
+            "kind": "idle_no_event",
+            "enter_totalcycles": 101174566,
+            "leave_totalcycles": 101175088,
+            "first_case_cycles": 522
+          },
+          {
+            "group": 2,
+            "kind": "first_key",
+            "enter_totalcycles": 101175740,
+            "leave_totalcycles": 101176512,
+            "first_case_cycles": 772
+          },
+          {
+            "group": 3,
+            "kind": "middle_key",
+            "enter_totalcycles": 101177164,
+            "leave_totalcycles": 101185094,
+            "first_case_cycles": 7930
+          },
+          {
+            "group": 4,
+            "kind": "last_key",
+            "enter_totalcycles": 101185746,
+            "leave_totalcycles": 101195708,
+            "first_case_cycles": 9962
+          },
+          {
+            "group": 5,
+            "kind": "missing_low",
+            "enter_totalcycles": 101196360,
+            "leave_totalcycles": 101210884,
+            "first_case_cycles": 14524
+          },
+          {
+            "group": 6,
+            "kind": "missing_high",
+            "enter_totalcycles": 101211536,
+            "leave_totalcycles": 101221262,
+            "first_case_cycles": 9726
+          },
+          {
+            "group": 7,
+            "kind": "invalid_state",
+            "enter_totalcycles": 101221914,
+            "leave_totalcycles": 101221992,
+            "first_case_cycles": 78
+          },
+          {
+            "group": 8,
+            "kind": "invalid_frame",
+            "enter_totalcycles": 101222642,
+            "leave_totalcycles": 101222740,
+            "first_case_cycles": 98
+          },
+          {
+            "group": 9,
+            "kind": "invalid_elapsed",
+            "enter_totalcycles": 101223390,
+            "leave_totalcycles": 101223508,
+            "first_case_cycles": 118
+          },
+          {
+            "group": 10,
+            "kind": "invalid_event",
+            "enter_totalcycles": 101224158,
+            "leave_totalcycles": 101224296,
+            "first_case_cycles": 138
+          },
+          {
+            "group": 11,
+            "kind": "last_frame_tick",
+            "enter_totalcycles": 101224946,
+            "leave_totalcycles": 101225468,
+            "first_case_cycles": 522
+          }
+        ]
+      }
+    },
+    {
+      "profile": "aes:unibios40",
+      "manifest": {
+        "workload": "maximum",
+        "search": "binary",
+        "banked": false,
+        "negative": false,
+        "fixture_sha256": "83f98854a176e8fcc0e297b9a892415695d21fc07b641b014f8a916fe60e7982",
+        "program_sha256": "41f3133fe38da68a2ef01e2ec788ff53eac6dc5b3f36e87079612017faa0d0ee",
+        "vm_sha256": "e039797638e39f779f507f53707ebc257db6f5b74596405cc59a40c8939d990c",
+        "data_bytes": 2316,
+        "vm_bytes": 264,
+        "total_bytes": 2580,
+        "directory_bytes": 1024,
+        "command_bytes": 1020,
+        "timeline_bytes": 256,
+        "dictionary_bytes": 16,
+        "replicas": 1,
+        "states": 256,
+        "rules": 255,
+        "bulk_cases": 6981,
+        "chain_cases": 1024,
+        "case_counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          6981,
+          1024
+        ],
+        "timing_points": [
+          {
+            "sample": 1,
+            "group": 1,
+            "kind": "idle_no_event",
+            "enter": 4242,
+            "leave": 4248,
+            "first_record": 65536
+          },
+          {
+            "sample": 2,
+            "group": 2,
+            "kind": "first_key",
+            "enter": 4472,
+            "leave": 4478,
+            "first_record": 65560
+          },
+          {
+            "sample": 3,
+            "group": 3,
+            "kind": "middle_key",
+            "enter": 4702,
+            "leave": 4708,
+            "first_record": 65584
+          },
+          {
+            "sample": 4,
+            "group": 4,
+            "kind": "last_key",
+            "enter": 4932,
+            "leave": 4938,
+            "first_record": 65608
+          },
+          {
+            "sample": 5,
+            "group": 5,
+            "kind": "missing_low",
+            "enter": 5162,
+            "leave": 5168,
+            "first_record": 65632
+          },
+          {
+            "sample": 6,
+            "group": 6,
+            "kind": "missing_high",
+            "enter": 5392,
+            "leave": 5398,
+            "first_record": 65656
+          },
+          {
+            "sample": 7,
+            "group": 7,
+            "kind": "invalid_state",
+            "enter": 5622,
+            "leave": 5628,
+            "first_record": 65680
+          },
+          {
+            "sample": 8,
+            "group": 8,
+            "kind": "invalid_frame",
+            "enter": 5852,
+            "leave": 5858,
+            "first_record": 65704
+          },
+          {
+            "sample": 9,
+            "group": 9,
+            "kind": "invalid_elapsed",
+            "enter": 6082,
+            "leave": 6088,
+            "first_record": 65728
+          },
+          {
+            "sample": 10,
+            "group": 10,
+            "kind": "invalid_event",
+            "enter": 6312,
+            "leave": 6318,
+            "first_record": 65752
+          },
+          {
+            "sample": 11,
+            "group": 11,
+            "kind": "last_frame_tick",
+            "enter": 6542,
+            "leave": 6548,
+            "first_record": 65776
+          }
+        ]
+      },
+      "cpu_result": {
+        "profile": "aes:unibios40",
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "magic": 1346458451,
+        "completed": 8016,
+        "group": 13,
+        "failure": 0,
+        "d0": 0,
+        "sr": 0,
+        "base": 0,
+        "group_counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          6981,
+          1024,
+          0,
+          0,
+          0
+        ],
+        "frame": 582,
+        "cycle_samples": [
+          {
+            "group": 1,
+            "kind": "idle_no_event",
+            "enter_totalcycles": 101174566,
+            "leave_totalcycles": 101175052,
+            "first_case_cycles": 486
+          },
+          {
+            "group": 2,
+            "kind": "first_key",
+            "enter_totalcycles": 101175704,
+            "leave_totalcycles": 101176476,
+            "first_case_cycles": 772
+          },
+          {
+            "group": 3,
+            "kind": "middle_key",
+            "enter_totalcycles": 101177128,
+            "leave_totalcycles": 101179188,
+            "first_case_cycles": 2060
+          },
+          {
+            "group": 4,
+            "kind": "last_key",
+            "enter_totalcycles": 101179840,
+            "leave_totalcycles": 101181676,
+            "first_case_cycles": 1836
+          },
+          {
+            "group": 5,
+            "kind": "missing_low",
+            "enter_totalcycles": 101182328,
+            "leave_totalcycles": 101184208,
+            "first_case_cycles": 1880
+          },
+          {
+            "group": 6,
+            "kind": "missing_high",
+            "enter_totalcycles": 101184860,
+            "leave_totalcycles": 101186562,
+            "first_case_cycles": 1702
+          },
+          {
+            "group": 7,
+            "kind": "invalid_state",
+            "enter_totalcycles": 101187214,
+            "leave_totalcycles": 101187292,
+            "first_case_cycles": 78
+          },
+          {
+            "group": 8,
+            "kind": "invalid_frame",
+            "enter_totalcycles": 101187942,
+            "leave_totalcycles": 101188040,
+            "first_case_cycles": 98
+          },
+          {
+            "group": 9,
+            "kind": "invalid_elapsed",
+            "enter_totalcycles": 101188690,
+            "leave_totalcycles": 101188808,
+            "first_case_cycles": 118
+          },
+          {
+            "group": 10,
+            "kind": "invalid_event",
+            "enter_totalcycles": 101189458,
+            "leave_totalcycles": 101189596,
+            "first_case_cycles": 138
+          },
+          {
+            "group": 11,
+            "kind": "last_frame_tick",
+            "enter_totalcycles": 101190246,
+            "leave_totalcycles": 101190732,
+            "first_case_cycles": 486
+          }
+        ]
+      }
+    },
+    {
+      "profile": "aes:unibios40",
+      "manifest": {
+        "workload": "empty",
+        "search": "binary",
+        "banked": false,
+        "negative": false,
+        "fixture_sha256": "8285898287484e0994cf4f2ef9c50c26668bf763d149c49d51932e935b6e1532",
+        "program_sha256": "37c35fbb0d2cf59f517682cb1035e7a758c38d724dd115e4a5ad46be9b81789b",
+        "vm_sha256": "7052fbc31853ff869e38c937e6e03930c41a79ae0b62d6614051f24711d2a630",
+        "data_bytes": 14,
+        "vm_bytes": 156,
+        "total_bytes": 170,
+        "directory_bytes": 4,
+        "command_bytes": 0,
+        "timeline_bytes": 2,
+        "dictionary_bytes": 8,
+        "replicas": 1,
+        "states": 1,
+        "rules": 0,
+        "bulk_cases": 684,
+        "chain_cases": 1024,
+        "case_counts": [
+          684,
+          1024
+        ],
+        "timing_points": []
+      },
+      "cpu_result": {
+        "profile": "aes:unibios40",
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "magic": 1346458451,
+        "completed": 1708,
+        "group": 2,
+        "failure": 0,
+        "d0": 0,
+        "sr": 0,
+        "base": 0,
+        "group_counts": [
+          684,
+          1024,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "frame": 509
+      }
+    },
+    {
+      "profile": "aes:unibios40",
+      "manifest": {
+        "workload": "single",
+        "search": "binary",
+        "banked": false,
+        "negative": false,
+        "fixture_sha256": "aa31e300ebcbfea23bd935331ca16f290278b84f4f9daef63c881bb57fe47b77",
+        "program_sha256": "55c517225261b8cb935c2e037d14e8843cbbd4a0b1af0d60dcf43fcac5354323",
+        "vm_sha256": "86407af327aeeab763ec92c8a7103c2cb32065079321e70e14ad3319862e3f37",
+        "data_bytes": 18,
+        "vm_bytes": 210,
+        "total_bytes": 228,
+        "directory_bytes": 4,
+        "command_bytes": 4,
+        "timeline_bytes": 2,
+        "dictionary_bytes": 8,
+        "replicas": 1,
+        "states": 1,
+        "rules": 1,
+        "bulk_cases": 684,
+        "chain_cases": 1024,
+        "case_counts": [
+          684,
+          1024
+        ],
+        "timing_points": []
+      },
+      "cpu_result": {
+        "profile": "aes:unibios40",
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "magic": 1346458451,
+        "completed": 1708,
+        "group": 2,
+        "failure": 0,
+        "d0": 0,
+        "sr": 0,
+        "base": 0,
+        "group_counts": [
+          684,
+          1024,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "frame": 510
+      }
+    },
+    {
+      "profile": "aes:unibios40",
+      "manifest": {
+        "workload": "normal",
+        "search": "binary",
+        "banked": true,
+        "negative": false,
+        "fixture_sha256": "c747ea048c34883dfee556843e37ca2dda0ad9005ea95bab71e27075ea91e0da",
+        "program_sha256": "41f4c4c316f931be9e66f61e2e6a5e9b41211f822a14c4aeabf6d1064f599de6",
+        "vm_sha256": "c9a217d28035de6359ef44ed603ae4e21779ca9d3da79bdaba82bb5a5bd76d8b",
+        "data_bytes": 422,
+        "vm_bytes": 264,
+        "total_bytes": 686,
+        "directory_bytes": 116,
+        "command_bytes": 116,
+        "timeline_bytes": 74,
+        "dictionary_bytes": 116,
+        "replicas": 6,
+        "states": 29,
+        "rules": 29,
+        "bulk_cases": 12131,
+        "chain_cases": 1024,
+        "case_counts": [
+          12131,
+          1024,
+          12131,
+          1024,
+          12131,
+          1024,
+          12131,
+          1024,
+          12131,
+          1024,
+          12131,
+          1024
+        ],
+        "timing_points": []
+      },
+      "cpu_result": {
+        "profile": "aes:unibios40",
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "magic": 1346458451,
+        "completed": 78930,
+        "group": 12,
+        "failure": 0,
+        "d0": 0,
+        "sr": 0,
+        "base": 0,
+        "group_counts": [
+          12131,
+          1024,
+          12131,
+          1024,
+          12131,
+          1024,
+          12131,
+          1024,
+          12131,
+          1024,
+          12131,
+          1024,
+          0,
+          0,
+          0,
+          0
+        ],
+        "frame": 1191
+      }
+    },
+    {
+      "profile": "aes:unibios40",
+      "manifest": {
+        "workload": "normal",
+        "search": "binary",
+        "banked": false,
+        "negative": true,
+        "fixture_sha256": "260346dee1a8791a109915d0ee029e891a9f12e875ae83a84f9f4d3c8fd6f9ac",
+        "program_sha256": "5457f09e1f56afc80597995cfc59e50617558959c095e9311cdfe30a8c460005",
+        "vm_sha256": "82d32c4a284e1089f1db8f9ef58a8077366aa1c668480da4d950ccd86121abee",
+        "data_bytes": 422,
+        "vm_bytes": 264,
+        "total_bytes": 686,
+        "directory_bytes": 116,
+        "command_bytes": 116,
+        "timeline_bytes": 74,
+        "dictionary_bytes": 116,
+        "replicas": 1,
+        "states": 29,
+        "rules": 29,
+        "bulk_cases": 12131,
+        "chain_cases": 1024,
+        "case_counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          12131,
+          1024
+        ],
+        "timing_points": [
+          {
+            "sample": 1,
+            "group": 1,
+            "kind": "idle_no_event",
+            "enter": 4242,
+            "leave": 4248,
+            "first_record": 65536
+          },
+          {
+            "sample": 2,
+            "group": 2,
+            "kind": "first_key",
+            "enter": 4472,
+            "leave": 4478,
+            "first_record": 65560
+          },
+          {
+            "sample": 3,
+            "group": 3,
+            "kind": "middle_key",
+            "enter": 4702,
+            "leave": 4708,
+            "first_record": 65584
+          },
+          {
+            "sample": 4,
+            "group": 4,
+            "kind": "last_key",
+            "enter": 4932,
+            "leave": 4938,
+            "first_record": 65608
+          },
+          {
+            "sample": 5,
+            "group": 5,
+            "kind": "missing_low",
+            "enter": 5162,
+            "leave": 5168,
+            "first_record": 65632
+          },
+          {
+            "sample": 6,
+            "group": 6,
+            "kind": "missing_high",
+            "enter": 5392,
+            "leave": 5398,
+            "first_record": 65656
+          },
+          {
+            "sample": 7,
+            "group": 7,
+            "kind": "invalid_state",
+            "enter": 5622,
+            "leave": 5628,
+            "first_record": 65680
+          },
+          {
+            "sample": 8,
+            "group": 8,
+            "kind": "invalid_frame",
+            "enter": 5852,
+            "leave": 5858,
+            "first_record": 65704
+          },
+          {
+            "sample": 9,
+            "group": 9,
+            "kind": "invalid_elapsed",
+            "enter": 6082,
+            "leave": 6088,
+            "first_record": 65728
+          },
+          {
+            "sample": 10,
+            "group": 10,
+            "kind": "invalid_event",
+            "enter": 6312,
+            "leave": 6318,
+            "first_record": 65752
+          },
+          {
+            "sample": 11,
+            "group": 11,
+            "kind": "last_frame_tick",
+            "enter": 6542,
+            "leave": 6548,
+            "first_record": 65776
+          }
+        ]
+      },
+      "cpu_result": {
+        "profile": "aes:unibios40",
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "magic": 1178683724,
+        "completed": 1,
+        "group": 2,
+        "failure": 2,
+        "d0": 0,
+        "sr": 0,
+        "base": 0,
+        "group_counts": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "frame": 501
+      }
+    },
+    {
+      "profile": "neogeo:euro",
+      "manifest": {
+        "workload": "normal",
+        "search": "linear",
+        "banked": false,
+        "negative": false,
+        "fixture_sha256": "e6616b222905ef09e084948fc408092a7fa31996b07743cb8feb95c8dc71bc4e",
+        "program_sha256": "0ed2851b9c33404b00f9d61091c2d3b4de9951ea2665c3e07dbcd2ad69d7563b",
+        "vm_sha256": "47b48ab1cdc42eed68f24e89a6ab83a287201a594e1952c2bac7dd24a6cf37a7",
+        "data_bytes": 422,
+        "vm_bytes": 210,
+        "total_bytes": 632,
+        "directory_bytes": 116,
+        "command_bytes": 116,
+        "timeline_bytes": 74,
+        "dictionary_bytes": 116,
+        "replicas": 1,
+        "states": 29,
+        "rules": 29,
+        "bulk_cases": 12131,
+        "chain_cases": 1024,
+        "case_counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          12131,
+          1024
+        ],
+        "timing_points": [
+          {
+            "sample": 1,
+            "group": 1,
+            "kind": "idle_no_event",
+            "enter": 4242,
+            "leave": 4248,
+            "first_record": 65536
+          },
+          {
+            "sample": 2,
+            "group": 2,
+            "kind": "first_key",
+            "enter": 4472,
+            "leave": 4478,
+            "first_record": 65560
+          },
+          {
+            "sample": 3,
+            "group": 3,
+            "kind": "middle_key",
+            "enter": 4702,
+            "leave": 4708,
+            "first_record": 65584
+          },
+          {
+            "sample": 4,
+            "group": 4,
+            "kind": "last_key",
+            "enter": 4932,
+            "leave": 4938,
+            "first_record": 65608
+          },
+          {
+            "sample": 5,
+            "group": 5,
+            "kind": "missing_low",
+            "enter": 5162,
+            "leave": 5168,
+            "first_record": 65632
+          },
+          {
+            "sample": 6,
+            "group": 6,
+            "kind": "missing_high",
+            "enter": 5392,
+            "leave": 5398,
+            "first_record": 65656
+          },
+          {
+            "sample": 7,
+            "group": 7,
+            "kind": "invalid_state",
+            "enter": 5622,
+            "leave": 5628,
+            "first_record": 65680
+          },
+          {
+            "sample": 8,
+            "group": 8,
+            "kind": "invalid_frame",
+            "enter": 5852,
+            "leave": 5858,
+            "first_record": 65704
+          },
+          {
+            "sample": 9,
+            "group": 9,
+            "kind": "invalid_elapsed",
+            "enter": 6082,
+            "leave": 6088,
+            "first_record": 65728
+          },
+          {
+            "sample": 10,
+            "group": 10,
+            "kind": "invalid_event",
+            "enter": 6312,
+            "leave": 6318,
+            "first_record": 65752
+          },
+          {
+            "sample": 11,
+            "group": 11,
+            "kind": "last_frame_tick",
+            "enter": 6542,
+            "leave": 6548,
+            "first_record": 65776
+          }
+        ]
+      },
+      "cpu_result": {
+        "profile": "neogeo:euro",
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "magic": 1346458451,
+        "completed": 13166,
+        "group": 13,
+        "failure": 0,
+        "d0": 0,
+        "sr": 0,
+        "base": 0,
+        "group_counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          12131,
+          1024,
+          0,
+          0,
+          0
+        ],
+        "frame": 631,
+        "cycle_samples": [
+          {
+            "group": 1,
+            "kind": "idle_no_event",
+            "enter_totalcycles": 101174565,
+            "leave_totalcycles": 101175041,
+            "first_case_cycles": 476
+          },
+          {
+            "group": 2,
+            "kind": "first_key",
+            "enter_totalcycles": 101175693,
+            "leave_totalcycles": 101176465,
+            "first_case_cycles": 772
+          },
+          {
+            "group": 3,
+            "kind": "middle_key",
+            "enter_totalcycles": 101177117,
+            "leave_totalcycles": 101178745,
+            "first_case_cycles": 1628
+          },
+          {
+            "group": 4,
+            "kind": "last_key",
+            "enter_totalcycles": 101179397,
+            "leave_totalcycles": 101180313,
+            "first_case_cycles": 916
+          },
+          {
+            "group": 5,
+            "kind": "missing_low",
+            "enter_totalcycles": 101180965,
+            "leave_totalcycles": 101183047,
+            "first_case_cycles": 2082
+          },
+          {
+            "group": 6,
+            "kind": "missing_high",
+            "enter_totalcycles": 101183699,
+            "leave_totalcycles": 101185241,
+            "first_case_cycles": 1542
+          },
+          {
+            "group": 7,
+            "kind": "invalid_state",
+            "enter_totalcycles": 101185893,
+            "leave_totalcycles": 101185971,
+            "first_case_cycles": 78
+          },
+          {
+            "group": 8,
+            "kind": "invalid_frame",
+            "enter_totalcycles": 101186621,
+            "leave_totalcycles": 101186719,
+            "first_case_cycles": 98
+          },
+          {
+            "group": 9,
+            "kind": "invalid_elapsed",
+            "enter_totalcycles": 101187369,
+            "leave_totalcycles": 101187487,
+            "first_case_cycles": 118
+          },
+          {
+            "group": 10,
+            "kind": "invalid_event",
+            "enter_totalcycles": 101188137,
+            "leave_totalcycles": 101188275,
+            "first_case_cycles": 138
+          },
+          {
+            "group": 11,
+            "kind": "last_frame_tick",
+            "enter_totalcycles": 101188925,
+            "leave_totalcycles": 101189447,
+            "first_case_cycles": 522
+          }
+        ]
+      }
+    },
+    {
+      "profile": "neogeo:euro",
+      "manifest": {
+        "workload": "normal",
+        "search": "binary",
+        "banked": false,
+        "negative": false,
+        "fixture_sha256": "fd393b17ce61c957bfbc6f8ce6ee2f47e7b11bfb71d494f5a00d7b5b6a22dcf5",
+        "program_sha256": "a207497092035702ff00b832c6b397638aa498848711d098ef2479886aa0b1cb",
+        "vm_sha256": "82d32c4a284e1089f1db8f9ef58a8077366aa1c668480da4d950ccd86121abee",
+        "data_bytes": 422,
+        "vm_bytes": 264,
+        "total_bytes": 686,
+        "directory_bytes": 116,
+        "command_bytes": 116,
+        "timeline_bytes": 74,
+        "dictionary_bytes": 116,
+        "replicas": 1,
+        "states": 29,
+        "rules": 29,
+        "bulk_cases": 12131,
+        "chain_cases": 1024,
+        "case_counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          12131,
+          1024
+        ],
+        "timing_points": [
+          {
+            "sample": 1,
+            "group": 1,
+            "kind": "idle_no_event",
+            "enter": 4242,
+            "leave": 4248,
+            "first_record": 65536
+          },
+          {
+            "sample": 2,
+            "group": 2,
+            "kind": "first_key",
+            "enter": 4472,
+            "leave": 4478,
+            "first_record": 65560
+          },
+          {
+            "sample": 3,
+            "group": 3,
+            "kind": "middle_key",
+            "enter": 4702,
+            "leave": 4708,
+            "first_record": 65584
+          },
+          {
+            "sample": 4,
+            "group": 4,
+            "kind": "last_key",
+            "enter": 4932,
+            "leave": 4938,
+            "first_record": 65608
+          },
+          {
+            "sample": 5,
+            "group": 5,
+            "kind": "missing_low",
+            "enter": 5162,
+            "leave": 5168,
+            "first_record": 65632
+          },
+          {
+            "sample": 6,
+            "group": 6,
+            "kind": "missing_high",
+            "enter": 5392,
+            "leave": 5398,
+            "first_record": 65656
+          },
+          {
+            "sample": 7,
+            "group": 7,
+            "kind": "invalid_state",
+            "enter": 5622,
+            "leave": 5628,
+            "first_record": 65680
+          },
+          {
+            "sample": 8,
+            "group": 8,
+            "kind": "invalid_frame",
+            "enter": 5852,
+            "leave": 5858,
+            "first_record": 65704
+          },
+          {
+            "sample": 9,
+            "group": 9,
+            "kind": "invalid_elapsed",
+            "enter": 6082,
+            "leave": 6088,
+            "first_record": 65728
+          },
+          {
+            "sample": 10,
+            "group": 10,
+            "kind": "invalid_event",
+            "enter": 6312,
+            "leave": 6318,
+            "first_record": 65752
+          },
+          {
+            "sample": 11,
+            "group": 11,
+            "kind": "last_frame_tick",
+            "enter": 6542,
+            "leave": 6548,
+            "first_record": 65776
+          }
+        ]
+      },
+      "cpu_result": {
+        "profile": "neogeo:euro",
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "magic": 1346458451,
+        "completed": 13166,
+        "group": 13,
+        "failure": 0,
+        "d0": 0,
+        "sr": 0,
+        "base": 0,
+        "group_counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          12131,
+          1024,
+          0,
+          0,
+          0
+        ],
+        "frame": 616,
+        "cycle_samples": [
+          {
+            "group": 1,
+            "kind": "idle_no_event",
+            "enter_totalcycles": 101174565,
+            "leave_totalcycles": 101175005,
+            "first_case_cycles": 440
+          },
+          {
+            "group": 2,
+            "kind": "first_key",
+            "enter_totalcycles": 101175657,
+            "leave_totalcycles": 101176429,
+            "first_case_cycles": 772
+          },
+          {
+            "group": 3,
+            "kind": "middle_key",
+            "enter_totalcycles": 101177081,
+            "leave_totalcycles": 101178555,
+            "first_case_cycles": 1474
+          },
+          {
+            "group": 4,
+            "kind": "last_key",
+            "enter_totalcycles": 101179207,
+            "leave_totalcycles": 101180123,
+            "first_case_cycles": 916
+          },
+          {
+            "group": 5,
+            "kind": "missing_low",
+            "enter_totalcycles": 101180775,
+            "leave_totalcycles": 101182173,
+            "first_case_cycles": 1398
+          },
+          {
+            "group": 6,
+            "kind": "missing_high",
+            "enter_totalcycles": 101182825,
+            "leave_totalcycles": 101184103,
+            "first_case_cycles": 1278
+          },
+          {
+            "group": 7,
+            "kind": "invalid_state",
+            "enter_totalcycles": 101184755,
+            "leave_totalcycles": 101184833,
+            "first_case_cycles": 78
+          },
+          {
+            "group": 8,
+            "kind": "invalid_frame",
+            "enter_totalcycles": 101185483,
+            "leave_totalcycles": 101185581,
+            "first_case_cycles": 98
+          },
+          {
+            "group": 9,
+            "kind": "invalid_elapsed",
+            "enter_totalcycles": 101186231,
+            "leave_totalcycles": 101186349,
+            "first_case_cycles": 118
+          },
+          {
+            "group": 10,
+            "kind": "invalid_event",
+            "enter_totalcycles": 101186999,
+            "leave_totalcycles": 101187137,
+            "first_case_cycles": 138
+          },
+          {
+            "group": 11,
+            "kind": "last_frame_tick",
+            "enter_totalcycles": 101187787,
+            "leave_totalcycles": 101188273,
+            "first_case_cycles": 486
+          }
+        ]
+      }
+    },
+    {
+      "profile": "neogeo:euro",
+      "manifest": {
+        "workload": "maximum",
+        "search": "linear",
+        "banked": false,
+        "negative": false,
+        "fixture_sha256": "c4130a6f87687e4c40184c994ab9a0b1ac7ca762b0545ba8430d0c10191ccc78",
+        "program_sha256": "5b4d560d9297f8a2cdfe6ae459310e5dc7f4704c3421600885980baa7b21172d",
+        "vm_sha256": "eff36c7e0d55bbc22d7ccfe19f3222e708ae7fa4ac5f12cd3cc61976e7fc77ca",
+        "data_bytes": 2316,
+        "vm_bytes": 210,
+        "total_bytes": 2526,
+        "directory_bytes": 1024,
+        "command_bytes": 1020,
+        "timeline_bytes": 256,
+        "dictionary_bytes": 16,
+        "replicas": 1,
+        "states": 256,
+        "rules": 255,
+        "bulk_cases": 6981,
+        "chain_cases": 1024,
+        "case_counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          6981,
+          1024
+        ],
+        "timing_points": [
+          {
+            "sample": 1,
+            "group": 1,
+            "kind": "idle_no_event",
+            "enter": 4242,
+            "leave": 4248,
+            "first_record": 65536
+          },
+          {
+            "sample": 2,
+            "group": 2,
+            "kind": "first_key",
+            "enter": 4472,
+            "leave": 4478,
+            "first_record": 65560
+          },
+          {
+            "sample": 3,
+            "group": 3,
+            "kind": "middle_key",
+            "enter": 4702,
+            "leave": 4708,
+            "first_record": 65584
+          },
+          {
+            "sample": 4,
+            "group": 4,
+            "kind": "last_key",
+            "enter": 4932,
+            "leave": 4938,
+            "first_record": 65608
+          },
+          {
+            "sample": 5,
+            "group": 5,
+            "kind": "missing_low",
+            "enter": 5162,
+            "leave": 5168,
+            "first_record": 65632
+          },
+          {
+            "sample": 6,
+            "group": 6,
+            "kind": "missing_high",
+            "enter": 5392,
+            "leave": 5398,
+            "first_record": 65656
+          },
+          {
+            "sample": 7,
+            "group": 7,
+            "kind": "invalid_state",
+            "enter": 5622,
+            "leave": 5628,
+            "first_record": 65680
+          },
+          {
+            "sample": 8,
+            "group": 8,
+            "kind": "invalid_frame",
+            "enter": 5852,
+            "leave": 5858,
+            "first_record": 65704
+          },
+          {
+            "sample": 9,
+            "group": 9,
+            "kind": "invalid_elapsed",
+            "enter": 6082,
+            "leave": 6088,
+            "first_record": 65728
+          },
+          {
+            "sample": 10,
+            "group": 10,
+            "kind": "invalid_event",
+            "enter": 6312,
+            "leave": 6318,
+            "first_record": 65752
+          },
+          {
+            "sample": 11,
+            "group": 11,
+            "kind": "last_frame_tick",
+            "enter": 6542,
+            "leave": 6548,
+            "first_record": 65776
+          }
+        ]
+      },
+      "cpu_result": {
+        "profile": "neogeo:euro",
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "magic": 1346458451,
+        "completed": 8016,
+        "group": 13,
+        "failure": 0,
+        "d0": 0,
+        "sr": 0,
+        "base": 0,
+        "group_counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          6981,
+          1024,
+          0,
+          0,
+          0
+        ],
+        "frame": 833,
+        "cycle_samples": [
+          {
+            "group": 1,
+            "kind": "idle_no_event",
+            "enter_totalcycles": 101174565,
+            "leave_totalcycles": 101175087,
+            "first_case_cycles": 522
+          },
+          {
+            "group": 2,
+            "kind": "first_key",
+            "enter_totalcycles": 101175739,
+            "leave_totalcycles": 101176511,
+            "first_case_cycles": 772
+          },
+          {
+            "group": 3,
+            "kind": "middle_key",
+            "enter_totalcycles": 101177163,
+            "leave_totalcycles": 101185093,
+            "first_case_cycles": 7930
+          },
+          {
+            "group": 4,
+            "kind": "last_key",
+            "enter_totalcycles": 101185745,
+            "leave_totalcycles": 101195707,
+            "first_case_cycles": 9962
+          },
+          {
+            "group": 5,
+            "kind": "missing_low",
+            "enter_totalcycles": 101196359,
+            "leave_totalcycles": 101210883,
+            "first_case_cycles": 14524
+          },
+          {
+            "group": 6,
+            "kind": "missing_high",
+            "enter_totalcycles": 101211535,
+            "leave_totalcycles": 101221261,
+            "first_case_cycles": 9726
+          },
+          {
+            "group": 7,
+            "kind": "invalid_state",
+            "enter_totalcycles": 101221913,
+            "leave_totalcycles": 101221991,
+            "first_case_cycles": 78
+          },
+          {
+            "group": 8,
+            "kind": "invalid_frame",
+            "enter_totalcycles": 101222641,
+            "leave_totalcycles": 101222739,
+            "first_case_cycles": 98
+          },
+          {
+            "group": 9,
+            "kind": "invalid_elapsed",
+            "enter_totalcycles": 101223389,
+            "leave_totalcycles": 101223507,
+            "first_case_cycles": 118
+          },
+          {
+            "group": 10,
+            "kind": "invalid_event",
+            "enter_totalcycles": 101224157,
+            "leave_totalcycles": 101224295,
+            "first_case_cycles": 138
+          },
+          {
+            "group": 11,
+            "kind": "last_frame_tick",
+            "enter_totalcycles": 101224945,
+            "leave_totalcycles": 101225467,
+            "first_case_cycles": 522
+          }
+        ]
+      }
+    },
+    {
+      "profile": "neogeo:euro",
+      "manifest": {
+        "workload": "maximum",
+        "search": "binary",
+        "banked": false,
+        "negative": false,
+        "fixture_sha256": "83f98854a176e8fcc0e297b9a892415695d21fc07b641b014f8a916fe60e7982",
+        "program_sha256": "41f3133fe38da68a2ef01e2ec788ff53eac6dc5b3f36e87079612017faa0d0ee",
+        "vm_sha256": "e039797638e39f779f507f53707ebc257db6f5b74596405cc59a40c8939d990c",
+        "data_bytes": 2316,
+        "vm_bytes": 264,
+        "total_bytes": 2580,
+        "directory_bytes": 1024,
+        "command_bytes": 1020,
+        "timeline_bytes": 256,
+        "dictionary_bytes": 16,
+        "replicas": 1,
+        "states": 256,
+        "rules": 255,
+        "bulk_cases": 6981,
+        "chain_cases": 1024,
+        "case_counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          6981,
+          1024
+        ],
+        "timing_points": [
+          {
+            "sample": 1,
+            "group": 1,
+            "kind": "idle_no_event",
+            "enter": 4242,
+            "leave": 4248,
+            "first_record": 65536
+          },
+          {
+            "sample": 2,
+            "group": 2,
+            "kind": "first_key",
+            "enter": 4472,
+            "leave": 4478,
+            "first_record": 65560
+          },
+          {
+            "sample": 3,
+            "group": 3,
+            "kind": "middle_key",
+            "enter": 4702,
+            "leave": 4708,
+            "first_record": 65584
+          },
+          {
+            "sample": 4,
+            "group": 4,
+            "kind": "last_key",
+            "enter": 4932,
+            "leave": 4938,
+            "first_record": 65608
+          },
+          {
+            "sample": 5,
+            "group": 5,
+            "kind": "missing_low",
+            "enter": 5162,
+            "leave": 5168,
+            "first_record": 65632
+          },
+          {
+            "sample": 6,
+            "group": 6,
+            "kind": "missing_high",
+            "enter": 5392,
+            "leave": 5398,
+            "first_record": 65656
+          },
+          {
+            "sample": 7,
+            "group": 7,
+            "kind": "invalid_state",
+            "enter": 5622,
+            "leave": 5628,
+            "first_record": 65680
+          },
+          {
+            "sample": 8,
+            "group": 8,
+            "kind": "invalid_frame",
+            "enter": 5852,
+            "leave": 5858,
+            "first_record": 65704
+          },
+          {
+            "sample": 9,
+            "group": 9,
+            "kind": "invalid_elapsed",
+            "enter": 6082,
+            "leave": 6088,
+            "first_record": 65728
+          },
+          {
+            "sample": 10,
+            "group": 10,
+            "kind": "invalid_event",
+            "enter": 6312,
+            "leave": 6318,
+            "first_record": 65752
+          },
+          {
+            "sample": 11,
+            "group": 11,
+            "kind": "last_frame_tick",
+            "enter": 6542,
+            "leave": 6548,
+            "first_record": 65776
+          }
+        ]
+      },
+      "cpu_result": {
+        "profile": "neogeo:euro",
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "magic": 1346458451,
+        "completed": 8016,
+        "group": 13,
+        "failure": 0,
+        "d0": 0,
+        "sr": 0,
+        "base": 0,
+        "group_counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          6981,
+          1024,
+          0,
+          0,
+          0
+        ],
+        "frame": 582,
+        "cycle_samples": [
+          {
+            "group": 1,
+            "kind": "idle_no_event",
+            "enter_totalcycles": 101174565,
+            "leave_totalcycles": 101175051,
+            "first_case_cycles": 486
+          },
+          {
+            "group": 2,
+            "kind": "first_key",
+            "enter_totalcycles": 101175703,
+            "leave_totalcycles": 101176475,
+            "first_case_cycles": 772
+          },
+          {
+            "group": 3,
+            "kind": "middle_key",
+            "enter_totalcycles": 101177127,
+            "leave_totalcycles": 101179187,
+            "first_case_cycles": 2060
+          },
+          {
+            "group": 4,
+            "kind": "last_key",
+            "enter_totalcycles": 101179839,
+            "leave_totalcycles": 101181675,
+            "first_case_cycles": 1836
+          },
+          {
+            "group": 5,
+            "kind": "missing_low",
+            "enter_totalcycles": 101182327,
+            "leave_totalcycles": 101184207,
+            "first_case_cycles": 1880
+          },
+          {
+            "group": 6,
+            "kind": "missing_high",
+            "enter_totalcycles": 101184859,
+            "leave_totalcycles": 101186561,
+            "first_case_cycles": 1702
+          },
+          {
+            "group": 7,
+            "kind": "invalid_state",
+            "enter_totalcycles": 101187213,
+            "leave_totalcycles": 101187291,
+            "first_case_cycles": 78
+          },
+          {
+            "group": 8,
+            "kind": "invalid_frame",
+            "enter_totalcycles": 101187941,
+            "leave_totalcycles": 101188039,
+            "first_case_cycles": 98
+          },
+          {
+            "group": 9,
+            "kind": "invalid_elapsed",
+            "enter_totalcycles": 101188689,
+            "leave_totalcycles": 101188807,
+            "first_case_cycles": 118
+          },
+          {
+            "group": 10,
+            "kind": "invalid_event",
+            "enter_totalcycles": 101189457,
+            "leave_totalcycles": 101189595,
+            "first_case_cycles": 138
+          },
+          {
+            "group": 11,
+            "kind": "last_frame_tick",
+            "enter_totalcycles": 101190245,
+            "leave_totalcycles": 101190731,
+            "first_case_cycles": 486
+          }
+        ]
+      }
+    },
+    {
+      "profile": "neogeo:euro",
+      "manifest": {
+        "workload": "empty",
+        "search": "binary",
+        "banked": false,
+        "negative": false,
+        "fixture_sha256": "8285898287484e0994cf4f2ef9c50c26668bf763d149c49d51932e935b6e1532",
+        "program_sha256": "37c35fbb0d2cf59f517682cb1035e7a758c38d724dd115e4a5ad46be9b81789b",
+        "vm_sha256": "7052fbc31853ff869e38c937e6e03930c41a79ae0b62d6614051f24711d2a630",
+        "data_bytes": 14,
+        "vm_bytes": 156,
+        "total_bytes": 170,
+        "directory_bytes": 4,
+        "command_bytes": 0,
+        "timeline_bytes": 2,
+        "dictionary_bytes": 8,
+        "replicas": 1,
+        "states": 1,
+        "rules": 0,
+        "bulk_cases": 684,
+        "chain_cases": 1024,
+        "case_counts": [
+          684,
+          1024
+        ],
+        "timing_points": []
+      },
+      "cpu_result": {
+        "profile": "neogeo:euro",
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "magic": 1346458451,
+        "completed": 1708,
+        "group": 2,
+        "failure": 0,
+        "d0": 0,
+        "sr": 0,
+        "base": 0,
+        "group_counts": [
+          684,
+          1024,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "frame": 509
+      }
+    },
+    {
+      "profile": "neogeo:euro",
+      "manifest": {
+        "workload": "single",
+        "search": "binary",
+        "banked": false,
+        "negative": false,
+        "fixture_sha256": "aa31e300ebcbfea23bd935331ca16f290278b84f4f9daef63c881bb57fe47b77",
+        "program_sha256": "55c517225261b8cb935c2e037d14e8843cbbd4a0b1af0d60dcf43fcac5354323",
+        "vm_sha256": "86407af327aeeab763ec92c8a7103c2cb32065079321e70e14ad3319862e3f37",
+        "data_bytes": 18,
+        "vm_bytes": 210,
+        "total_bytes": 228,
+        "directory_bytes": 4,
+        "command_bytes": 4,
+        "timeline_bytes": 2,
+        "dictionary_bytes": 8,
+        "replicas": 1,
+        "states": 1,
+        "rules": 1,
+        "bulk_cases": 684,
+        "chain_cases": 1024,
+        "case_counts": [
+          684,
+          1024
+        ],
+        "timing_points": []
+      },
+      "cpu_result": {
+        "profile": "neogeo:euro",
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "magic": 1346458451,
+        "completed": 1708,
+        "group": 2,
+        "failure": 0,
+        "d0": 0,
+        "sr": 0,
+        "base": 0,
+        "group_counts": [
+          684,
+          1024,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "frame": 510
+      }
+    },
+    {
+      "profile": "neogeo:euro",
+      "manifest": {
+        "workload": "normal",
+        "search": "binary",
+        "banked": true,
+        "negative": false,
+        "fixture_sha256": "c747ea048c34883dfee556843e37ca2dda0ad9005ea95bab71e27075ea91e0da",
+        "program_sha256": "41f4c4c316f931be9e66f61e2e6a5e9b41211f822a14c4aeabf6d1064f599de6",
+        "vm_sha256": "c9a217d28035de6359ef44ed603ae4e21779ca9d3da79bdaba82bb5a5bd76d8b",
+        "data_bytes": 422,
+        "vm_bytes": 264,
+        "total_bytes": 686,
+        "directory_bytes": 116,
+        "command_bytes": 116,
+        "timeline_bytes": 74,
+        "dictionary_bytes": 116,
+        "replicas": 6,
+        "states": 29,
+        "rules": 29,
+        "bulk_cases": 12131,
+        "chain_cases": 1024,
+        "case_counts": [
+          12131,
+          1024,
+          12131,
+          1024,
+          12131,
+          1024,
+          12131,
+          1024,
+          12131,
+          1024,
+          12131,
+          1024
+        ],
+        "timing_points": []
+      },
+      "cpu_result": {
+        "profile": "neogeo:euro",
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "magic": 1346458451,
+        "completed": 78930,
+        "group": 12,
+        "failure": 0,
+        "d0": 0,
+        "sr": 0,
+        "base": 0,
+        "group_counts": [
+          12131,
+          1024,
+          12131,
+          1024,
+          12131,
+          1024,
+          12131,
+          1024,
+          12131,
+          1024,
+          12131,
+          1024,
+          0,
+          0,
+          0,
+          0
+        ],
+        "frame": 1191
+      }
+    },
+    {
+      "profile": "neogeo:euro",
+      "manifest": {
+        "workload": "normal",
+        "search": "binary",
+        "banked": false,
+        "negative": true,
+        "fixture_sha256": "260346dee1a8791a109915d0ee029e891a9f12e875ae83a84f9f4d3c8fd6f9ac",
+        "program_sha256": "5457f09e1f56afc80597995cfc59e50617558959c095e9311cdfe30a8c460005",
+        "vm_sha256": "82d32c4a284e1089f1db8f9ef58a8077366aa1c668480da4d950ccd86121abee",
+        "data_bytes": 422,
+        "vm_bytes": 264,
+        "total_bytes": 686,
+        "directory_bytes": 116,
+        "command_bytes": 116,
+        "timeline_bytes": 74,
+        "dictionary_bytes": 116,
+        "replicas": 1,
+        "states": 29,
+        "rules": 29,
+        "bulk_cases": 12131,
+        "chain_cases": 1024,
+        "case_counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          12131,
+          1024
+        ],
+        "timing_points": [
+          {
+            "sample": 1,
+            "group": 1,
+            "kind": "idle_no_event",
+            "enter": 4242,
+            "leave": 4248,
+            "first_record": 65536
+          },
+          {
+            "sample": 2,
+            "group": 2,
+            "kind": "first_key",
+            "enter": 4472,
+            "leave": 4478,
+            "first_record": 65560
+          },
+          {
+            "sample": 3,
+            "group": 3,
+            "kind": "middle_key",
+            "enter": 4702,
+            "leave": 4708,
+            "first_record": 65584
+          },
+          {
+            "sample": 4,
+            "group": 4,
+            "kind": "last_key",
+            "enter": 4932,
+            "leave": 4938,
+            "first_record": 65608
+          },
+          {
+            "sample": 5,
+            "group": 5,
+            "kind": "missing_low",
+            "enter": 5162,
+            "leave": 5168,
+            "first_record": 65632
+          },
+          {
+            "sample": 6,
+            "group": 6,
+            "kind": "missing_high",
+            "enter": 5392,
+            "leave": 5398,
+            "first_record": 65656
+          },
+          {
+            "sample": 7,
+            "group": 7,
+            "kind": "invalid_state",
+            "enter": 5622,
+            "leave": 5628,
+            "first_record": 65680
+          },
+          {
+            "sample": 8,
+            "group": 8,
+            "kind": "invalid_frame",
+            "enter": 5852,
+            "leave": 5858,
+            "first_record": 65704
+          },
+          {
+            "sample": 9,
+            "group": 9,
+            "kind": "invalid_elapsed",
+            "enter": 6082,
+            "leave": 6088,
+            "first_record": 65728
+          },
+          {
+            "sample": 10,
+            "group": 10,
+            "kind": "invalid_event",
+            "enter": 6312,
+            "leave": 6318,
+            "first_record": 65752
+          },
+          {
+            "sample": 11,
+            "group": 11,
+            "kind": "last_frame_tick",
+            "enter": 6542,
+            "leave": 6548,
+            "first_record": 65776
+          }
+        ]
+      },
+      "cpu_result": {
+        "profile": "neogeo:euro",
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "magic": 1178683724,
+        "completed": 1,
+        "group": 2,
+        "failure": 2,
+        "d0": 0,
+        "sr": 0,
+        "base": 0,
+        "group_counts": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "frame": 501
+      }
+    }
+  ],
+  "base_commit": "62060bb60ccd86a9713e711fef82afbbf1303ac0",
+  "assembler": "GNU binutils 2.44",
+  "positive_cases": 249420,
+  "rejected_experiment": {
+    "first_key_normal_cycles": [
+      772,
+      790
+    ],
+    "invalid_elapsed_cycles": [
+      118,
+      390
+    ],
+    "early_original_order_command_cycles": [
+      916,
+      1182
+    ],
+    "status": "REJECTED_PERFORMANCE_GATE"
+  },
+  "command_strategy": {
+    "hot_prefix_max": 8,
+    "sorted_binary_tail": true,
+    "unchanged_linear_default": true
+  },
+  "source_tests": {
+    "scripts": 38,
+    "tests": 383,
+    "passed": true,
+    "details": [
+      {
+        "script": "tools/build/test_backbit.py",
+        "tests": 5,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_stock_versions.py",
+        "tests": 3,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_jump_direction_fix.py",
+        "tests": 3,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_jungle_hud_raster.py",
+        "tests": 4,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_jungle_be1_raster.py",
+        "tests": 5,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_residual_arena_raster.py",
+        "tests": 5,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_roster.py",
+        "tests": 15,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_fighter_contract.py",
+        "tests": 22,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_roster_integration_audit.py",
+        "tests": 6,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_roster_allocation_audit.py",
+        "tests": 21,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_roster_capacity_gate.py",
+        "tests": 16,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_roster_state_compaction.py",
+        "tests": 8,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_roster_extension_package.py",
+        "tests": 12,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_roster_animation_codec.py",
+        "tests": 11,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_state_reader_model.py",
+        "tests": 14,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_state_reader_probe.py",
+        "tests": 10,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_m68k_llvm.py",
+        "tests": 7,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_collision_dispatch.py",
+        "tests": 17,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_fixed_tail_audit.py",
+        "tests": 6,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_attack_contract.py",
+        "tests": 15,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_fighter_sprite_contract.py",
+        "tests": 15,
+        "passed": true
+      },
+      {
+        "script": "tools/art/test_fighter_tiles.py",
+        "tests": 5,
+        "passed": true
+      },
+      {
+        "script": "tools/art/test_fighter_tile_flips.py",
+        "tests": 5,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_jump_direction_results.py",
+        "tests": 5,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_mode_results.py",
+        "tests": 16,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_arena_matrix_results.py",
+        "tests": 13,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_combat_results.py",
+        "tests": 2,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_hardware_bench.py",
+        "tests": 50,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_hardware_inputs.py",
+        "tests": 18,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_hardware_assets.py",
+        "tests": 14,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_roster_emulator_bench.py",
+        "tests": 6,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_roster_capacity_bench.py",
+        "tests": 3,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_roster_state_compaction_bench.py",
+        "tests": 3,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_roster_flip_bench.py",
+        "tests": 1,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_roster_extension_package_bench.py",
+        "tests": 3,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_roster_animation_bench.py",
+        "tests": 6,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_roster_animation_performance.py",
+        "tests": 8,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_compare_combat_baseline.py",
+        "tests": 5,
+        "passed": true
+      }
+    ],
+    "new_python_optimized": 13
+  },
+  "reader_regression": [
+    {
+      "profile": "aes:unibios40",
+      "completed": 94976,
+      "failure": 0,
+      "fixture_sha256": "2476bdbcace17a2c50d8b87094de5b212d4b3b23263b5d2bfaa6cb279d9962b4",
+      "program_sha256": "332b164a0f24606222be116887e57ae82366ef4b38948ee5be6a6d48955d53b7",
+      "identical_fixture": true,
+      "identical_program": true,
+      "cycle_samples": [
+        82,
+        100,
+        96,
+        150,
+        96,
+        114,
+        96,
+        114,
+        82,
+        100,
+        96,
+        150,
+        96,
+        114,
+        96,
+        114,
+        12,
+        20,
+        20,
+        20,
+        98,
+        148,
+        112,
+        112
+      ],
+      "identical_cycles": true
+    },
+    {
+      "profile": "aes:unibios40",
+      "completed": 0,
+      "failure": 21,
+      "fixture_sha256": "794d6ab558401f0e7ad09e468f12724111e77873c54cd6cff32c2d2a2a7b29a8",
+      "program_sha256": "a2e839c33bdd7966c8247c63eed83e116c775444a7dd6443767b4abb00ab1bed",
+      "identical_fixture": true,
+      "identical_program": true,
+      "cycle_samples": [],
+      "identical_cycles": true
+    },
+    {
+      "profile": "aes:unibios40",
+      "completed": 16,
+      "failure": 0,
+      "fixture_sha256": "edfa18dbf625caca05d153b02c3f91b2308b230d98da1165e2b6f2e1af05af56",
+      "program_sha256": "bf3fd8949a14f7cf32fa7fcbd5275f1e9dfcba668a66648d209a8690b7b1c44d",
+      "identical_fixture": true,
+      "identical_program": true,
+      "cycle_samples": [],
+      "identical_cycles": true
+    },
+    {
+      "profile": "neogeo:euro",
+      "completed": 94976,
+      "failure": 0,
+      "fixture_sha256": "2476bdbcace17a2c50d8b87094de5b212d4b3b23263b5d2bfaa6cb279d9962b4",
+      "program_sha256": "332b164a0f24606222be116887e57ae82366ef4b38948ee5be6a6d48955d53b7",
+      "identical_fixture": true,
+      "identical_program": true,
+      "cycle_samples": [
+        82,
+        100,
+        96,
+        150,
+        96,
+        114,
+        96,
+        114,
+        82,
+        100,
+        96,
+        150,
+        96,
+        114,
+        96,
+        114,
+        12,
+        20,
+        20,
+        20,
+        98,
+        148,
+        112,
+        112
+      ],
+      "identical_cycles": true
+    },
+    {
+      "profile": "neogeo:euro",
+      "completed": 0,
+      "failure": 21,
+      "fixture_sha256": "794d6ab558401f0e7ad09e468f12724111e77873c54cd6cff32c2d2a2a7b29a8",
+      "program_sha256": "a2e839c33bdd7966c8247c63eed83e116c775444a7dd6443767b4abb00ab1bed",
+      "identical_fixture": true,
+      "identical_program": true,
+      "cycle_samples": [],
+      "identical_cycles": true
+    },
+    {
+      "profile": "neogeo:euro",
+      "completed": 16,
+      "failure": 0,
+      "fixture_sha256": "edfa18dbf625caca05d153b02c3f91b2308b230d98da1165e2b6f2e1af05af56",
+      "program_sha256": "bf3fd8949a14f7cf32fa7fcbd5275f1e9dfcba668a66648d209a8690b7b1c44d",
+      "identical_fixture": true,
+      "identical_program": true,
+      "cycle_samples": [],
+      "identical_cycles": true
+    }
+  ],
+  "package_regression": [
+    {
+      "profile": "aes:unibios40",
+      "mode": "positive",
+      "completed": 9900,
+      "failure": 0,
+      "fixture_sha256": "f9f9d83a7a5990994de085157fa87d22fec20d493b2da4deacbadc414b4f38f7",
+      "program_sha256": "484e72b26cfd7f660d7fdf42163275c684c80262bbda5fb7a8bda9f2a3564746",
+      "identical_fixture": true,
+      "identical_program": true
+    },
+    {
+      "profile": "aes:unibios40",
+      "mode": "wrong_bank",
+      "completed": 0,
+      "failure": 1,
+      "fixture_sha256": "a5c444a7e6a7e6fddb11fedac64b68b2b8dd10ae6f063a33240cc37072a1a1a0",
+      "program_sha256": "14cf6ea9769a2a20c6a83eeeaeb32264cb7f8c5e82f32ab0bde519da0bfc3d8d",
+      "identical_fixture": true,
+      "identical_program": true
+    },
+    {
+      "profile": "aes:unibios40",
+      "mode": "bad_script",
+      "completed": 2,
+      "failure": 3,
+      "fixture_sha256": "130be2d1fe371474d13d13d959862b1ca53e4a95d9a51ad0ee78454b5368b0aa",
+      "program_sha256": "9e248a12f893cd46211a0f1543bdcdea0495a609afee2e4f0667c444336a664e",
+      "identical_fixture": true,
+      "identical_program": true
+    },
+    {
+      "profile": "aes:unibios40",
+      "mode": "bad_collision",
+      "completed": 392,
+      "failure": 4,
+      "fixture_sha256": "47bb98d4e18ac749e223849db03b62dd76e8f01185da29926efcf23947f68c62",
+      "program_sha256": "8d7546e4606a8e290a4722f5e7304eab82a19239dbd3a5d6ac8707917815cd77",
+      "identical_fixture": true,
+      "identical_program": true
+    },
+    {
+      "profile": "neogeo:euro",
+      "mode": "positive",
+      "completed": 9900,
+      "failure": 0,
+      "fixture_sha256": "f9f9d83a7a5990994de085157fa87d22fec20d493b2da4deacbadc414b4f38f7",
+      "program_sha256": "484e72b26cfd7f660d7fdf42163275c684c80262bbda5fb7a8bda9f2a3564746",
+      "identical_fixture": true,
+      "identical_program": true
+    },
+    {
+      "profile": "neogeo:euro",
+      "mode": "wrong_bank",
+      "completed": 0,
+      "failure": 1,
+      "fixture_sha256": "a5c444a7e6a7e6fddb11fedac64b68b2b8dd10ae6f063a33240cc37072a1a1a0",
+      "program_sha256": "14cf6ea9769a2a20c6a83eeeaeb32264cb7f8c5e82f32ab0bde519da0bfc3d8d",
+      "identical_fixture": true,
+      "identical_program": true
+    },
+    {
+      "profile": "neogeo:euro",
+      "mode": "bad_script",
+      "completed": 2,
+      "failure": 3,
+      "fixture_sha256": "130be2d1fe371474d13d13d959862b1ca53e4a95d9a51ad0ee78454b5368b0aa",
+      "program_sha256": "9e248a12f893cd46211a0f1543bdcdea0495a609afee2e4f0667c444336a664e",
+      "identical_fixture": true,
+      "identical_program": true
+    },
+    {
+      "profile": "neogeo:euro",
+      "mode": "bad_collision",
+      "completed": 392,
+      "failure": 4,
+      "fixture_sha256": "47bb98d4e18ac749e223849db03b62dd76e8f01185da29926efcf23947f68c62",
+      "program_sha256": "8d7546e4606a8e290a4722f5e7304eab82a19239dbd3a5d6ac8707917815cd77",
+      "identical_fixture": true,
+      "identical_program": true
+    }
+  ],
+  "linear_vm_fingerprints_unchanged": {
+    "indexed": "47b48ab1cdc42eed68f24e89a6ab83a287201a594e1952c2bac7dd24a6cf37a7",
+    "inline": "d23eec17a7b51b1443317c383470616fddcc2a59664ae1e679ef81a0e42ef1ba"
+  },
+  "original_diagnostic_positive_cases_total": 459204,
+  "limits": [
+    "No production route activates the original VM. No original character resource bundle supplied.",
+    "No claim of whole-game cycle WCET or physical hardware validation. Candidate packing is not ownership.",
+    "The game release tests, if recorded separately, exercise the unchanged published release with the new VM disabled."
+  ],
+  "published_game_baseline_report": "roster-id20-published-game-baseline-2026-12-19.json"
+}

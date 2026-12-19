@@ -825,3 +825,185 @@ fighter. Actual graphical poses, collision geometry, commands, AI, palette,
 audio and name/selection/ending resources, verified ownership, producer
 routing, and game-level regression tests are still required. No game ROM,
 IPS kit, original game assets or production release exports were modified.
+
+## Phase 10: bounded command lookup and performance regression gates (2026-12-19)
+
+The phase-9 linear command scan can examine all 255 rules on a single tick.
+A first experiment using a pure binary search was rejected: the AES normal
+fixture's first command cost 790 rather than 772 cycles, and a late
+elapsed-input rejection cost 390 rather than 118 cycles. It also slowed
+an early original-order command from 916 to 1,182 cycles. These positive
+functional tests alone were insufficient to qualify that experiment.
+
+The revised opt-in command path preserves the first **eight** rules in
+original order and sorts only the remaining unique unsigned 16-bit
+(state,event) keys. The first eight use the original short linear path;
+the remainder uses a halving search interval. Zero-event ticks reuse the
+already checked cue duration instead of extracting it twice. The original
+linear default and its indexed/inline machine-code fingerprints are
+unchanged. No native game call site points to either VM.
+
+Use `encode_searchable(animation, indexed=True)` with
+`assembly(packed, ..., search='binary')` for the hybrid format. The
+compiler rejects a duplicate key across either portion, an out-of-order
+tail, a missing/invalid event or target, malformed table sizes and
+nonzero padding. The normal and maximum original fixtures retain their
+exact previous data footprint. The optional helper is 264 bytes rather
+than 210, and the normal total is **686 bytes rather than 632**:
+54 extra bytes per window, or 324 total across six replicas. The
+conservative combined phase-8 package plus VM is 3,566 bytes per bank;
+the prior 14,356-byte/window historical candidate subset still admits an
+exact block-size packing. The fixed candidate subset still fails. No
+candidate has been established as freely owned in the real ROM.
+
+### Measured extension-path performance
+
+Both MAME 0.276 BIOS profiles yield the same first-case JSR-through-return
+measurements. The normal fixture has 29 rules; the stress fixture has
+the maximum 255 rules and 256 states. Every sampled case is no slower in
+the final hybrid variant; the automated gate rejects any sampled increase.
+These are measurements of original **diagnostic** VM calls, not the
+game's original animation ABI or a whole-frame CPU guarantee.
+
+| Case | Normal linear | Normal hybrid | Max. linear | Max. hybrid |
+|---|---:|---:|---:|---:|
+| No event | 476 | 440 | 522 | 486 |
+| First command | 772 | 772 | 772 | 772 |
+| Middle sorted key | 1,628 | 1,474 | 7,930 | 2,060 |
+| Last sorted key | 916 | 916 | 9,962 | 1,836 |
+| Low absent key | 2,082 | 1,398 | 14,524 | 1,880 |
+| High absent key | 1,542 | 1,278 | 9,726 | 1,702 |
+| Invalid state | 78 | 78 | 78 | 78 |
+| Invalid frame | 98 | 98 | 98 | 98 |
+| Invalid elapsed | 118 | 118 | 118 | 118 |
+| Invalid event | 138 | 138 | 138 | 138 |
+| Last frame tick | 522 | 486 | 522 | 486 |
+
+The largest **sampled** stress-case reduction is 87.1%, from 14,524 to
+1,880 cycles, not a frame-rate improvement. The largest observed hybrid
+sample is 2,060 cycles. The independently checked host key model enumerates
+all 65,536 keys for each of the 29-rule, 255-rule, zero-rule and one-rule
+tables (262,144 keys in total). The maximum key comparisons observed are
+13, 16, 0 and 1 respectively; the lookup has an eight-rule prefix and at
+most eight binary-tail comparisons, not 255 linear comparisons. Those
+bounds are on comparisons, not exact CPU-cycle WCET.
+
+### Strict MC68000 and prior-reader regression results
+
+The strict diagnostic checks full D0–D3 results, D7, A2–A6 and stack
+preservation. It exercises maximum valid state/pose/body/attack and
+frame/duration fields, word-sized invalid inputs, deterministic random
+events, representative exhaustive event sweeps, a 1,024-tick carried
+cursor trace and bank sentinels before and after each bank group.
+A separate negative control corrupts the installed command's target;
+the oracle rejects the second call after the unchanged no-event call.
+
+| Original diagnostic | AES | MVS |
+|---|---:|---:|
+| Normal, linear | 13,166 | 13,166 |
+| Normal, hybrid | 13,166 | 13,166 |
+| Maximal fields, linear | 8,016 | 8,016 |
+| Maximal fields, hybrid | 8,016 | 8,016 |
+| No-command hybrid | 1,708 | 1,708 |
+| Single-command hybrid | 1,708 | 1,708 |
+| Normal hybrid (six combat banks) | 78,930 | 78,930 |
+| Wrong command target | Rejected | Rejected |
+
+All 249,420 positive cases pass across AES and MVS. In addition the
+old state-reader and extension guard diagnostic reruns pass 189,984
+cases, and the original phase-8 joint package diagnostic passes 19,800
+positive cases; all original negative controls still reject. Every
+prior reader fixture and program hash and every sampled reader cycle
+count were identical to the already committed evidence. The phase-8
+package's eight original fixture/program hashes also match exactly.
+The default phase-9 indexed and inline assembled code hashes remain
+identical. All 383 source tests in 38 scripts pass; 13 new tests
+also pass under Python optimization.
+
+The [machine-readable performance and non-regression report](evidence/roster-id20-dispatch-performance-2026-12-19.json)
+records the results and exact fingerprints. Reproduce the new original
+diagnostic with:
+
+```sh
+python3 tools/mame/test_roster_animation_performance.py
+python3 tools/mame/roster_animation_performance.py --mame /usr/games/mame \
+  --binutils-prefix m68k-linux-gnu- --bios-dir /path/to/roms \
+  --out /path/to/new-performance-bench
+```
+
+This does not activate the new fighter or qualify an actual production
+asset, ownership grant, high-level producer or physical hardware.
+
+
+### Actual published-game baseline and future regression comparison
+
+In addition to the original diagnostics above, the user's supplied WHP
+version A was available for a private rebuild of the **unchanged** published
+release. The existing kit SHA-256, 24 component fingerprints, standard NEO
+and C32 NEO fingerprints matched the published manifest. All existing
+exports compared against the MAME output, and MAME
+`-verifysoftware neogeo` accepted the result. No ROM or exported game
+archive is included in this commit.
+
+On the published game (ID 20 disabled), the selected Normal/Death Match
+menu, two-player, timeout, join, natural Normal match, selected stage/trap
+and standard/Turbo decor scenarios passed **38/38** on the two profiles.
+Eighteen of those are floor-observer replays (18,378 observed frames);
+the largest sampled absolute floor offset is 8 px, with zero frames over
+8 px and zero observed out-of-table writes. Jungle 0x18 passed all four
+of its standard/Turbo floor replays (AES 5/5 px, MVS 7/8 px maximum).
+This does not replace the complete arena matrix or physical hardware tests.
+
+Thirty actual combat replays of five existing special moves (both
+profiles, Normal and Death Match 0x16/0x18) reached their expected attack
+state and passed their functional gates. Each captured 358 active
+video frames. Importantly, **a functional PASS is not a cadence PASS**:
+
+| Real release replays | Count | Missed game updates / observed video frames |
+|---|---:|---:|
+| Normal | 10 | 0 / 3,580 |
+| Death Match 0x16 | 10 | 21 / 3,580 |
+| Death Match Jungle 0x18 | 10 | 60 / 3,580 |
+
+Kidd Shark Upper is the worst sampled case: 9/358 missed updates on AES
+and 7/358 on MVS in 0x16, and **20/358 on each profile on Jungle** (55.879
+game updates/s in this replay, versus the 59.185606 Hz video timing).
+Seventeen of the 20 Jungle misses were classified as VBlank-wait misses
+by the existing observer; this is a measured correlation, not a proven
+root cause. Both Jungle Shark Upper replays were repeated separately;
+both again observed 20 missed updates, and every comparison metric
+passed the strict matched baseline gate. This is a reproducible residual
+problem in the released game, not a regression introduced by phase 10.
+
+The [published game baseline](evidence/roster-id20-published-game-baseline-2026-12-19.json)
+contains the release/export hashes, scenario results, 30 combat metrics
+and two repeated replays. The new
+`tools/mame/compare_combat_baseline.py` rejects missing or duplicate
+scenarios, changed emulator/replay configurations, incomplete/failed
+replays, changed expected execution and any increase in missed/double
+updates, missing video IRQ acknowledgements, missed special updates, or
+p95/max update-offset cycles. The baseline is a **regression ceiling**,
+not permission to leave existing slowdowns unresolved. The default
+requires every baseline scenario; an explicitly requested subset is
+labelled as such.
+
+To qualify a later candidate, run the existing
+`test_combat_performance.py` with `--frames 360`, five cases
+(`kidd-ship`, `kidd-upper`, `zeus`, `neo-dio`, `dragon`), both
+profiles `aes:unibios40` and `neogeo:euro`, player 1 attacking a guarding player 2,
+Normal and Death Match 0x16 in one report and Death Match 0x18 in another.
+Use the same MAME version and no Turbo movement overrides. Compare them:
+
+```sh
+python3 tools/mame/compare_combat_baseline.py \
+  --baseline docs/evidence/roster-id20-published-game-baseline-2026-12-19.json \
+  --candidate /path/to/normal-and-dm16/results.json \
+  --candidate /path/to/dm18/results.json \
+  --out /path/to/combat-comparison.json
+```
+
+All game tests above exercise the already released program, not a new
+fighter build. The unchanged IPS, production source, exports and software
+catalog are retained. The next actual integration must supply original
+authorized resources, prove memory ownership and producer-side dispatch,
+then pass these same matched combat and graphics regressions.

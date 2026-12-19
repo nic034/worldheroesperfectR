@@ -72,13 +72,15 @@ def cases(a):
     return (checked,guards,chain)
 
 
-def runner(groups,helper):
+def runner(groups,helper, *, strict=False):
     lines=['.text','.globl _start','_start:', 'move.w #0x2700,%sr',
            f'movea.l #0x{STACK:x},%sp','move.b #0,0x3a0013','move.w #0,0x3c0006',
            'move.w #7,0x3c000c','move.b #0,0x300001',f'lea 0x{MAIL:x},%a0',
            'moveq #31,%d0','clear:','clr.l (%a0)+','dbra %d0,clear',f'move.l #0x52554e31,0x{MAIL:x}']
+    if strict:
+        lines += [f'movea.l #0x{0x00e10000+r*0x100:x},%a{r}' for r in range(2,6)]
     for i,(address,count,chain,selector) in enumerate(groups,1):
-        lines += [f'move.l #{i},0x{MAIL+8:x}',f'lea 0x{address:x},%a6',f'move.w #{count-1},%d7']
+        lines += [f'move.l #{i},0x{MAIL+8:x}',f'lea 0x{address:x},%a6',(f'move.l #0xcafe{count-1:04x},%d7' if strict else f'move.w #{count-1},%d7')]
         if selector is not None:
             lines += [f'move.w #{selector},0x2ffff0',f'cmpi.w #0x{0xb000+selector+1:x},0x201000','bne.w fail_bank']
         if chain:lines += ['moveq #0,%d0','moveq #0,%d1','moveq #0,%d2']
@@ -87,15 +89,32 @@ def runner(groups,helper):
                             'moveq #0,%d2','move.w 4(%a6),%d2']
         else:lines += ['cmp.w (%a6),%d0','bne.w fail_cursor','cmp.w 2(%a6),%d1','bne.w fail_cursor',
                        'cmp.w 4(%a6),%d2','bne.w fail_cursor']
-        lines += ['moveq #0,%d3','move.w 6(%a6),%d3',f'group_{i}_enter:',f'jsr 0x{helper:x}',
-                  f'group_{i}_leave:','scs %d5','andi.b #1,%d5','cmp.b 20(%a6),%d5','bne.w fail_carry',
-                  'cmp.w 8(%a6),%d0','bne.w fail_cursor','cmp.w 10(%a6),%d1','bne.w fail_cursor',
-                  'cmp.w 12(%a6),%d2','bne.w fail_cursor','cmp.l 16(%a6),%d4','bne.w fail_cue',
-                  f'cmpa.l #0x{STACK:x},%sp','bne.w fail_stack','cmp.w 6(%a6),%d3','bne.w fail_cursor',
-                  f'addq.l #1,0x{MAIL+4:x}',f'addq.l #1,0x{MAIL+0x30+(i-1)*4:x}',
+        lines += ['moveq #0,%d3','move.w 6(%a6),%d3']
+        if strict:
+            lines += [f'move.l %d7,0x{MAIL+0x20:x}',f'move.l %a6,0x{MAIL+0x24:x}']
+        lines += [f'group_{i}_enter:',f'jsr 0x{helper:x}',f'group_{i}_leave:',
+                  'scs %d5','andi.b #1,%d5']
+        if strict:
+            lines += [f'cmp.l 0x{MAIL+0x20:x},%d7','bne.w fail_preserved',
+                      f'cmpa.l 0x{MAIL+0x24:x},%a6','bne.w fail_preserved']
+            for r in range(2,6):
+                lines += [f'cmpa.l #0x{0x00e10000+r*0x100:x},%a{r}','bne.w fail_preserved']
+        lines += ['cmp.b 20(%a6),%d5','bne.w fail_carry']
+        if strict:
+            for register,offset in ((0,8),(1,10),(2,12),(3,6)):
+                lines += ['moveq #0,%d5',f'move.w {offset}(%a6),%d5',
+                          f'cmp.l %d5,%d{register}','bne.w fail_cursor']
+        else:
+            lines += ['cmp.w 8(%a6),%d0','bne.w fail_cursor','cmp.w 10(%a6),%d1','bne.w fail_cursor',
+                      'cmp.w 12(%a6),%d2','bne.w fail_cursor']
+        lines += ['cmp.l 16(%a6),%d4','bne.w fail_cue',f'cmpa.l #0x{STACK:x},%sp','bne.w fail_stack']
+        if not strict:lines += ['cmp.w 6(%a6),%d3','bne.w fail_cursor']
+        lines += [f'addq.l #1,0x{MAIL+4:x}',f'addq.l #1,0x{MAIL+0x30+(i-1)*4:x}',
                   'move.b #0,0x300001',f'lea {RECORD.size}(%a6),%a6',f'dbra %d7,group_{i}']
+        if strict and selector is not None:
+            lines += [f'cmpi.w #0x{0xb000+selector+1:x},0x201000','bne.w fail_bank']
     lines += [f'move.l #0x{PASS:x},0x{MAIL:x}','bra.w idle']
-    for n,name in enumerate(('carry','cursor','cue','stack','bank'),1):
+    for n,name in enumerate(('carry','cursor','cue','stack','bank')+ (('preserved',) if strict else ()),1):
         lines += [f'fail_{name}:',f'move.l #{n},0x{MAIL+12:x}','bra.w failure']
     lines += [f'failure:',f'move.l #0x{FAIL:x},0x{MAIL:x}','idle:','move.b #0,0x300001','bra.s idle']
     return '\n'.join(lines)+'\n'
