@@ -236,6 +236,7 @@ def main():
         run([sys.executable, ROOT / "tools/build/test_roster_capacity_gate.py"])
         run([sys.executable, ROOT / "tools/build/test_roster_state_compaction.py"])
         run([sys.executable, ROOT / "tools/build/test_roster_extension_package.py"])
+        run([sys.executable, ROOT / "tools/build/test_roster_animation_package.py"])
         run([sys.executable, ROOT / "tools/build/test_roster_animation_codec.py"])
         run([sys.executable, ROOT / "tools/build/test_state_reader_model.py"])
         run([sys.executable, ROOT / "tools/build/test_state_reader_probe.py"])

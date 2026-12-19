@@ -72,7 +72,11 @@ def cases(a):
     return (checked,guards,chain)
 
 
-def runner(groups,helper, *, strict=False):
+def runner(groups,helper, *, strict=False, fighter_ids=None):
+    if fighter_ids is not None:
+        require(strict and len(fighter_ids)==len(groups)
+                and all(type(i) is int and 0<=i<=0xffffffff for i in fighter_ids),
+                'invalid guarded runner fighter IDs')
     lines=['.text','.globl _start','_start:', 'move.w #0x2700,%sr',
            f'movea.l #0x{STACK:x},%sp','move.b #0,0x3a0013','move.w #0,0x3c0006',
            'move.w #7,0x3c000c','move.b #0,0x300001',f'lea 0x{MAIL:x},%a0',
@@ -92,8 +96,12 @@ def runner(groups,helper, *, strict=False):
         lines += ['moveq #0,%d3','move.w 6(%a6),%d3']
         if strict:
             lines += [f'move.l %d7,0x{MAIL+0x20:x}',f'move.l %a6,0x{MAIL+0x24:x}']
+        if fighter_ids is not None:
+            lines += ['move.l %d7,-(%sp)',f'move.l #{fighter_ids[i-1]},%d7']
         lines += [f'group_{i}_enter:',f'jsr 0x{helper:x}',f'group_{i}_leave:',
                   'scs %d5','andi.b #1,%d5']
+        if fighter_ids is not None:
+            lines += [f'cmpi.l #{fighter_ids[i-1]},%d7','bne.w fail_preserved','move.l (%sp)+,%d7']
         if strict:
             lines += [f'cmp.l 0x{MAIL+0x20:x},%d7','bne.w fail_preserved',
                       f'cmpa.l 0x{MAIL+0x24:x},%a6','bne.w fail_preserved']

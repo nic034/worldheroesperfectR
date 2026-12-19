@@ -24,6 +24,7 @@ from fighter_contract import (StateRow, ScriptReservation, ScriptPayload,
 from fighter_sprite_contract import TileReservation, TilePayload, validate_sprite_contract
 from roster_capacity_gate import Span, REGIONS, validate_placement, valid_span, overlaps, known_protected_spans
 from roster_state_compaction import encode, decoder_assembly
+from roster_animation_codec import Animation, encode_searchable, assembly as animation_assembly
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"art"))
 from fighter_tiles import FlipAtlas
@@ -31,7 +32,7 @@ from fighter_tiles import FlipAtlas
 # The remaining categories cannot be inferred merely from a validated state row.
 AUXILIARY = ('portrait_and_selection_assets','palette_assets','body_collision_data',
              'input_commands','cpu_ai','audio_assets_and_dispatch','name_victory_and_ending_assets')
-PURPOSES = ('state','script','combat',*AUXILIARY)
+PURPOSES = ('state','script','combat','animation',*AUXILIARY)
 
 
 def need(ok,message):
@@ -77,6 +78,8 @@ class Grant:
     def __post_init__(self):
         valid_span(self.span)
         need(self.purpose in PURPOSES and self.span.region!='sprites','invalid grant purpose')
+        if self.purpose=='animation':
+            need(self.span.region.startswith('bank'),'animation grant must be in a combat bank')
         if self.purpose=='script':
             need(self.span.region=='fixed' or self.span.region.startswith('bank'),'script grant must be in program ROM')
         need(digest(self.source_sha256) and digest(self.evidence_sha256),'invalid grant fingerprint')
@@ -201,6 +204,144 @@ def compact_blocks(row, placement, *, binutils='m68k-linux-gnu-'):
 
 
 @dataclass(frozen=True)
+class AnimationPlacement:
+    directory: int
+    commands: int
+    stream: int
+    dictionary: int
+    helper: int
+
+    def addresses(self):
+        return (self.directory,self.commands,self.stream,self.dictionary,self.helper)
+
+
+@dataclass(frozen=True)
+class AnimationBundle:
+    """Explicit logical resource bindings, not a native gameplay ABI."""
+    animation: Animation
+    pose_frames: tuple[str,...]
+    body_names: tuple[str,...]
+    placement: AnimationPlacement | None = None
+
+
+ANIMATION_NAMES=('animation-directory','animation-commands','animation-stream',
+                 'animation-dictionary','animation-helper')
+
+
+def common_animation_grants(grants):
+    """Intersect separate, purpose-matched grants without joining adjacent spans."""
+    windows=[sorted((g.span.start,g.span.end) for g in grants
+                    if g.purpose=='animation' and g.span.region==f'bank{n}')
+             for n in COMBAT_WINDOWS]
+    common=windows[0]
+    for window in windows[1:]:
+        common=sorted((max(a,c),min(b,d)) for a,b in common for c,d in window
+                      if max(a,c)<min(b,d))
+    return common
+
+
+def pack_animation_addresses(lengths, intervals):
+    """Exact left-aligned packing of five indivisible even-sized blocks."""
+    need(len(lengths)==len(ANIMATION_NAMES) and all(type(n) is int and n>=0 and n%2==0 for n in lengths)
+         and all(lengths[i]>0 for i in (0,2,3,4)), 'invalid animation lengths')
+    bins=tuple(sorted(intervals))
+    need(all(type(a) is int and type(b) is int and 0x200000<=a<b<=0x300000 and a%2==b%2==0
+             for a,b in bins) and all(b<=c for (_,b),(c,_) in zip(bins,bins[1:])),
+         'invalid common animation intervals')
+    order=sorted((i for i,n in enumerate(lengths) if n), key=lambda i:(-lengths[i],i))
+    addresses={}
+    def search(index, free):
+        if index==len(order):
+            return True
+        i=order[index]; n=lengths[i]
+        tried=set()
+        for j,(a,b) in enumerate(free):
+            if b-a<n or b-a in tried:
+                continue
+            tried.add(b-a)
+            addresses[i]=a
+            remain=free[:j]+((a+n,b),)*(a+n<b)+free[j+1:]
+            if search(index+1,remain):
+                return True
+            del addresses[i]
+        return False
+    need(search(0,bins),'animation blocks do not fit common owned combat-bank grants')
+    # No-rule tables have no bytes and are never read by the emitted VM.
+    addresses.setdefault(1,addresses[0])
+    return AnimationPlacement(*(addresses[i] for i in range(len(lengths))))
+
+
+def guarded_animation_assembly(packed,*origins):
+    """Separate original D7.L fighter guard; the VM's D0-D3 ABI is unchanged.
+
+    On rejection return D4=-1 and carry clear, without touching the cursor,
+    any address register or D7. This is not a native-game hook.
+    """
+    src=animation_assembly(packed,*origins,search='binary')
+    entry='_start:\n'
+    need(src.count(entry)==1,'missing unique VM entry')
+    return src.replace(entry,entry+f"""cmpi.l #{RESERVED_FIGHTER},%d7
+beq.s qualified_animation_tick
+moveq #-1,%d4
+rts
+qualified_animation_tick:
+""",1)
+
+
+def animation_blocks(bundle,grants,*,binutils='m68k-linux-gnu-'):
+    need(isinstance(bundle,AnimationBundle) and isinstance(bundle.animation,Animation),
+         'invalid animation bundle')
+    packed=encode_searchable(bundle.animation,indexed=True)
+    data=(packed.directory,packed.commands,packed.stream,packed.dictionary)
+    placement=bundle.placement
+    if placement is None:
+        probe=assemble_decoder(guarded_animation_assembly(packed,*((0x200000,)*4)),binutils)
+        sizes=tuple(map(len,(*data,probe)))
+        placement=pack_animation_addresses(sizes,common_animation_grants(grants))
+    else:
+        need(isinstance(placement,AnimationPlacement),'invalid animation placement')
+        sizes=None
+    origins=placement.addresses()
+    need(all(type(a) is int and 0x200000<=a<0x300000 and a%2==0 for a in origins),
+         'animation blocks must reside in the selected combat bank')
+    source=guarded_animation_assembly(packed,*origins[:4])
+    helper=assemble_decoder(source,binutils)
+    blobs=(*data,helper)
+    need(sizes is None or tuple(map(len,blobs))==sizes,'animation size changed after relocation')
+    blocks=tuple(block(name,'animation',f'bank{n}',a,data)
+                 for n in COMBAT_WINDOWS for name,a,data in zip(ANIMATION_NAMES,origins,blobs) if data)
+    return blocks,{'placement':dict(zip(ANIMATION_NAMES,origins)),
+                   'packed_data_bytes':packed.size,'helper_bytes':len(helper),
+                   'bytes_per_bank':packed.size+len(helper),'replicated_bytes':sum(len(b.data) for b in blocks),
+                   'state_count':packed.state_count,'command_count':packed.command_count,
+                   'helper_sha256':sha(helper),'source_sha256':sha(source.encode()),
+                   'search':'hybrid','indexed':True,'guard_fighter_id':RESERVED_FIGHTER,
+                   'guard_register':'D7.L','native_dispatch_verified':False}
+
+
+def bind_animation_resources(bundle,wordmap,auxiliary):
+    a=bundle.animation
+    need(isinstance(a,Animation),'invalid animation resource binding')
+    a.validate()
+    need(isinstance(bundle.pose_frames,tuple) and len(bundle.pose_frames)==a.pose_count
+         and all(isinstance(name,str) and name in wordmap for name in bundle.pose_frames),
+         'animation pose IDs do not resolve to supplied atlas frames')
+    need(isinstance(bundle.body_names,tuple) and len(bundle.body_names)==a.body_count
+         and all(isinstance(name,str) and name for name in bundle.body_names),
+         'animation body IDs do not resolve to supplied body records')
+    for name in set(bundle.body_names):
+        locations={p.span.region for p in auxiliary
+                   if p.purpose=='body_collision_data' and p.span.name==name}
+        need(locations=={'fixed'} or locations=={f'bank{n}' for n in COMBAT_WINDOWS},
+             'animation body record needs fixed or all six bank bindings')
+    need(a.attack_count<=ATTACKS_PER_GROUP,'animation attack IDs exceed extension collision page')
+    return {'pose_frames':list(bundle.pose_frames),'body_names':list(bundle.body_names),
+            'pose_binding_sha256':sha(repr(tuple(wordmap[n] for n in bundle.pose_frames)).encode()),
+            'global_attack_ids':[NATIVE_AND_SYSTEM_ATTACK_COUNT+i for i in range(a.attack_count)],
+            'body_semantics_verified':False,'native_input_verified':False}
+
+
+@dataclass(frozen=True)
 class CombatBundle:
     selector: int
     collision_address: int
@@ -241,7 +382,7 @@ class Package:
 
 
 def prepare_package(*,row,placement,scripts,combat,atlas,physical_tiles,palette,
-                    tile_reservations,sources,c32_sprites,grants,auxiliary=(),
+                    tile_reservations,sources,c32_sprites,grants,auxiliary=(),animation=None,
                     resource_evidence=None,dispatch_evidence=None,binutils='m68k-linux-gnu-'):
     """Link the independently qualified components into one strict preflight.
 
@@ -299,6 +440,13 @@ def prepare_package(*,row,placement,scripts,combat,atlas,physical_tiles,palette,
     physical_tiles=tuple(physical_tiles)
     normalized=atlas.references(physical_tiles)
     wordmap=atlas.scb1_words(physical_tiles,palette)
+    animation_report=None
+    if animation is not None:
+        need(isinstance(animation,AnimationBundle),'invalid animation bundle')
+        bindings=bind_animation_resources(animation,wordmap,auxiliary)
+        animation_payloads,animation_report=animation_blocks(animation,grants,binutils=binutils)
+        animation_report.update(bindings)
+        payloads.extend(animation_payloads)
     tile_payloads=tuple(TilePayload(i,data,sha(data)) for i,data in zip(physical_tiles,atlas.tiles))
     tile_reservations=tuple(tile_reservations)
     sprite_report=validate_sprite_contract(sources['sprites'],c32_sprites,tile_reservations,tile_payloads,
@@ -352,4 +500,6 @@ def prepare_package(*,row,placement,scripts,combat,atlas,physical_tiles,palette,
             'missing_dispatch_evidence':state_report.missing_dispatch_evidence,
             'source_sha256':hashes,'c32_source_sha256':sha(c32_sprites),
             'payload_manifest':manifest}
+    if animation_report is not None:
+        report['animation_vm']=animation_report
     return Package(tuple(payloads),report)
