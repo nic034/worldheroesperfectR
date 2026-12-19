@@ -586,3 +586,124 @@ Production game code, IPS kit and released exports remain unchanged. The
 extension remains disabled pending independently owned resource reservations,
 complete original/authorized payloads, actual game dispatch and gameplay
 qualification.
+
+## Phase 8: joint extension package and separate state/collision entry gates (2026-12-19)
+
+The previously isolated compaction, script, attack/collision and flip-atlas
+contracts now meet in `tools/build/roster_extension_package.py`. It accepts
+CPU-order program windows and explicit original/authorized resource payloads,
+assembles the alternate state decoder and two separate extension entry gates,
+and builds a single **in-memory preflight**, not a modified game ROM.
+
+The preflight:
+
+- hashes each supplied source region at the exact declared capacity and
+  requires purpose-matched, nonoverlapping grants bound to those fingerprints;
+  neither an unused-looking byte nor an evidence digest is ownership proof;
+- checks the complete compact state row, every distinct script entry, and
+  all banked script replicas using the existing script contract;
+- requires six combat bundles, each with a 128-pointer page targeting exactly
+  the supplied collision record starts, and all ten correctly sized attack
+  rows; the collision page base and payload geometry must agree across the
+  six windows;
+- links the flip-aware atlas to explicit physical C32 tile reservations and
+  verifies both source sprite-region fingerprints, normalized frame tile
+  references and the orientation/palette SCB1 metadata fingerprint;
+- checks cross-component overlap, known protected intervals, exact alignment,
+  actual payload lengths, and reserved versus used bytes across the complete
+  proposed layout; it lists missing auxiliary resource categories and
+  machine-readable per-payload fingerprints.
+
+The new original state gate takes D3.W as the one-based fighter identifier
+and D0.W as the local state. Only the extension ID is allowed into the
+previously qualified packed reader; accidental native or invalid IDs yield
+D1=-1/A0=0. The independent collision gate accepts only that same fighter
+ID and the 128 extension attack IDs (0xA00–0xA7F). It returns the banked
+collision-record pointer or A0=0 and preserves the full D0, other registers
+and SR. The existing native/system routes are deliberately outside these
+entries. This does **not** retarget the game's existing masked readers,
+prove any upstream producer can choose the extension, or establish native
+gameplay timing.
+
+### Original end-to-end MC68000 diagnostic
+
+`tools/mame/roster_extension_package_bench.py` constructs an original
+diagnostic image, builds its exact joint preflight, then installs only the
+original marker data and blank/original synthetic graphics in that disposable
+image. No commercial assets, executable gameplay scripts or game ROM
+modifications are generated. The same assembled state/collision gates
+specified by the package are called by the diagnostic CPU.
+
+For each of the six combat selectors, the MC68000 verifies:
+
+- bank-specific unchanged reference words before and after the extension
+  accesses; no claim that these are native gameplay;
+- all 384 local state entries through the state gate, returned class/pointer,
+  and the first marker word at the exact selected script address;
+- invalid local state indices and accidental native/out-of-range fighter
+  identifiers at the extension state entry;
+- all 128 extension attack IDs through the collision gate, including exact
+  pointer and bank-specific original record marker; native/system attack
+  IDs, out-of-range attacks and wrong fighter IDs must return zero;
+- all 1,120 words in the ten bank-specific synthetic attack rows;
+- stack pointer and sampled SR preservation at both entry gates, as well as
+  the full D0 and valid fighter ID at the value return.
+
+| Configuration | Positive cases | Wrong bank | Corrupted script | Wrong collision pointer |
+|---|---:|---|---|---|
+| AES / UniBIOS 4.0 | 9,900/9,900 | Rejected before first success | Rejected after 2 successful cases | Rejected after 392 successful cases |
+| MVS / Euro | 9,900/9,900 | Rejected before first success | Rejected after 2 successful cases | Rejected after 392 successful cases |
+
+MAME 0.276 and GNU binutils 2.44 were used; both BIOS ROM sets passed
+`-verifyroms`. The diagnostic checks the **original synthetic** data format
+and complete lookup chain, not animation execution, actual collision effects,
+sprite rendering in this integrated fixture, game performance or physical
+hardware. The separate pixel-equivalence test from phase 7 is still the
+evidence for the flip atlas.
+
+### Joint test footprint (not a complete character estimate)
+
+| Region | Synthetic payload bytes |
+|---|---:|
+| Fixed 68000 | 1,158 |
+| Combat bank 0, 2, 3, 4, 5 or 6 | 2,880 each |
+| Six combat windows total | 17,280 |
+| Two synthetic C32 tiles | 256 |
+| Total | 18,694 |
+
+The fixed subtotal includes 896 bytes of packed indexes/dictionary, 124
+bytes of assembled value decoder, 24 bytes of state entry gate, 50 bytes
+of collision gate, and 64 bytes of original fixed script-marker payloads.
+The 112 original script payloads (16 fixed and 16 per combat window)
+are **markers**, not executable animation sequences. Each combat window
+also holds 512 collision-pointer bytes, 2,240 attack-row bytes and 64
+collision-record bytes. The exact fixed block set packs geometrically
+within the historical six candidate capacities, but the diagnostic uses
+artificial addresses and **does not establish real ROM ownership**. The
+real character may need substantially larger script/graphics/record payloads.
+
+A further seven auxiliary-resource categories are still absent from the
+original test package: portrait/selection, palette, body collision, input
+commands, CPU AI, audio/dispatch, name/victory/ending data. Actual game
+producer routing, masked native collision consumers and runtime qualification
+remain unproven, as do all real resource reservations.
+
+The 34 source-test scripts (353 tests) pass, including the 15 new
+cross-component and original diagnostic tests. The new tests also pass with
+Python optimization enabled. The [joint preflight and emulator report](evidence/roster-id20-extension-package-2026-12-19.json)
+records exact region accounting, synthetic payload fingerprints, negative
+controls and test counts.
+
+Reproduction:
+
+```sh
+python3 tools/build/test_roster_extension_package.py
+python3 tools/mame/test_roster_extension_package_bench.py
+python3 tools/mame/roster_extension_package_bench.py --mame /usr/games/mame \
+  --binutils-prefix m68k-linux-gnu- --bios-dir /path/to/roms \
+  --out /path/to/new-extension-package-bench
+```
+
+Production game code, IPS kit and released exports remain unchanged. The
+extension remains disabled until all real resources and their ownership,
+producer-side dispatch and actual gameplay regressions are qualified.
