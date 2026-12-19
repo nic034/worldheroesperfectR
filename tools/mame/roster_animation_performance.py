@@ -15,7 +15,7 @@ import subprocess
 
 from roster_animation_bench import (fixture,TABLE,ORIGINS,HELPER,RECORD,record,runner,cases,capacity_screen)
 from roster_emulator_bench import ENTRY,PASS,FAIL,_program,assemble,write_cartridge,run_mame,require
-from roster_animation_codec import Animation,State,Cue,Command,encode,encode_searchable,encode_optimized,tick,assembly,HOT_COMMANDS
+from roster_animation_codec import Animation,State,Cue,Command,encode,encode_searchable,encode_optimized,encode_tuned,tick,assembly,HOT_COMMANDS
 from roster_capacity_gate import COMBAT_WINDOWS,MIB
 from roster_extension_package import sha
 
@@ -25,6 +25,10 @@ def workload(name):
     if name in ('empty','single'):
         return Animation((State((Cue(255,255,255),Cue(1,0,0)),0),),
                          () if name=='empty' else (Command(0,255,0),),256,256,0)
+    if name in ('hot7','hot8','hot9'):
+        n=int(name[3:])
+        return Animation((State((Cue(3,0,0),),0),),
+                         tuple(Command(0,i,0) for i in range(n,0,-1)),1,1,0)
     if name=='wide':
         cues=tuple(Cue(1,i,0) for i in range(3))
         return Animation(tuple(State((c,)*n,(i+1)%3) for i,(c,n) in enumerate(zip(cues,(255,1,1)))),
@@ -42,8 +46,7 @@ def workload(name):
 
 @lru_cache(maxsize=8)
 def command_entries(packed):
-    return tuple((int.from_bytes(packed.commands[i:i+2],'big'),packed.commands[i+2])
-                 for i in range(0,len(packed.commands),4))
+    return tuple(((c.state<<8)|c.event,c.target) for c in packed.command_records())
 
 def command_model(packed,key):
     """Independent host model of the unsigned binary interval; count comparisons."""
@@ -64,8 +67,8 @@ def command_model(packed,key):
     return None,comparisons
 
 
-def key_coverage(a):
-    p=encode_searchable(a,indexed=True)
+def key_coverage(a, *, tuned=False):
+    p=(encode_tuned if tuned else encode_searchable)(a,indexed=True)
     expected={(c.state<<8)|c.event:c.target for c in a.commands}
     worst=0
     for key in range(65536):
@@ -138,13 +141,18 @@ def build(out,prefix,name,search,*,banked=False,negative=False,storage=None):
     origins=tuple(x+0x200000 for x in ORIGINS) if banked else ORIGINS
     helper=HELPER+0x200000 if banked else HELPER
     src=assembly(packed,*origins,search=search);code,_=assemble(src,prefix)
-    if storage=='auto':
+    if storage in ('auto','tuned'):
         require(search=='binary','storage comparison requires hybrid search')
         candidates=[(packed,src,code)]
         for indexed in (True,False):
             q=encode_optimized(a,indexed=indexed)
             qs=assembly(q,*origins,search=search);qc,_=assemble(qs,prefix)
             candidates.append((q,qs,qc))
+        if storage=='tuned':
+            for indexed in (True,False):
+                q=encode_tuned(a,indexed=indexed)
+                qs=assembly(q,*origins,search=search);qc,_=assemble(qs,prefix)
+                candidates.append((q,qs,qc))
         packed,src,code=min(candidates,key=lambda x:x[0].size+len(x[2]))
     p=bytearray(_program());p[0x180:0x190]=b'ROSTER-DIAG-2026'
     payloads=(packed.directory,packed.commands,packed.stream,packed.dictionary,code)
@@ -190,7 +198,8 @@ def build(out,prefix,name,search,*,banked=False,negative=False,storage=None):
             'program_sha256':sha(p),'vm_sha256':sha(code),'data_bytes':packed.size,'vm_bytes':len(code),
             'total_bytes':packed.size+len(code),'directory_bytes':len(packed.directory),
             'command_bytes':len(packed.commands),'timeline_bytes':len(packed.stream),'dictionary_bytes':len(packed.dictionary),
-            'directory_format':packed.directory_format,'indexed':packed.indexed,'storage':storage,
+            'directory_format':packed.directory_format,'command_format':packed.command_format,'tuned':packed.tuned,
+            'indexed':packed.indexed,'storage':storage,
             'replicas':len(COMBAT_WINDOWS) if banked else 1,'states':len(a.states),'rules':len(a.commands),
             'bulk_cases':len(data),'chain_cases':len(sequence),'case_counts':[n for _,n,_,_ in groups],
             'timing_points':timing}
@@ -226,14 +235,14 @@ def comparison(results):
     return rows
 
 
-def compare_storage(results):
+def compare_storage(results, *, before="legacy", after="auto", names=("normal","maximum","empty","single","wide")):
     comparisons=[]
     for p in ('aes:unibios40','neogeo:euro'):
-        for name in ('normal','maximum','empty','single','wide'):
+        for name in names:
             by={x['manifest']['storage']:x for x in results
                 if x['profile']==p and x['manifest']['workload']==name}
-            require(set(by)=={'legacy','auto'},'storage comparison incomplete')
-            a,b=by['legacy'],by['auto']
+            require(set(by)=={before,after},'storage comparison incomplete')
+            a,b=by[before],by[after]
             old,new=a['manifest'],b['manifest']
             require(old['case_counts']==new['case_counts'],'storage changed cases')
             require(new['total_bytes']<=old['total_bytes'],'storage increased')
@@ -244,29 +253,45 @@ def compare_storage(results):
             require(all(bc[k]<=ac[k] for k in ac),f'{p} {name} storage latency regression: {ac} -> {bc}')
             comparisons.append({'profile':p,'workload':name,'legacy_bytes':old['total_bytes'],
                 'optimized_bytes':new['total_bytes'],'saved_bytes':old['total_bytes']-new['total_bytes'],
-                'directory_format':new['directory_format'],'indexed':new['indexed'],
+                'directory_format':new['directory_format'],'command_format':new.get('command_format','wide'),
+                'indexed':new['indexed'],
                 'cycles':{k:{'legacy':ac[k],'optimized':bc[k],'delta':bc[k]-ac[k]} for k in ac}})
     return comparisons
 
 
 def storage_bench(args):
+    tuned=getattr(args,'tuned_comparison',False)
+    names=('normal','maximum','empty','single','wide','hot7','hot8','hot9') if tuned else ('normal','maximum','empty','single','wide')
+    before,after=('auto','tuned') if tuned else ('legacy','auto')
     def job(task):
         profile,name,storage=task
         out=args.out/(profile.replace(':','-')+'-'+name+'-'+storage)
         m=build(out,args.binutils_prefix,name,'binary',storage=storage)
-        r=run_mame(args.mame,profile,out.resolve(),args.bios_dir.resolve(),120,m['timing_points'])
+        retries=0
+        try:
+            r=run_mame(args.mame,profile,out.resolve(),args.bios_dir.resolve(),120,m['timing_points'])
+        except ValueError as exc:
+            # One retry is permitted only for this known initialization error,
+            # before any emulator verdict. Preserve the failed boot log.
+            if "Attempted to map non-existent port 'IN5'" not in str(exc):
+                raise
+            (out/'mame.log').rename(out/'mame-boot-failure.log')
+            retries=1
+            r=run_mame(args.mame,profile,out.resolve(),args.bios_dir.resolve(),120,m['timing_points'])
         qualify(m,r)
         print(profile,name,storage,m['total_bytes'],r['completed'],'PASS',flush=True)
-        return {'profile':profile,'manifest':m,'cpu_result':r}
+        return {'profile':profile,'manifest':m,'cpu_result':r,'boot_retries':retries}
     tasks=[(p,n,s) for p in ('aes:unibios40','neogeo:euro')
-                  for n in ('normal','maximum','empty','single','wide') for s in ('legacy','auto')]
+                  for n in names for s in (before,after)]
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
         results=list(pool.map(job,tasks))
     (args.out/'raw.json').write_text(json.dumps(results,indent=2)+'\n')
-    comparisons=compare_storage(results)
-    report={'status':'PASS_ORIGINAL_STORAGE_COMPARISON_ONLY','actual_game_tested':False,
-        'activation_allowed':False,'production_rom_written':False,
+    comparisons=compare_storage(results,before=before,after=after,names=names)
+    report={'status':'PASS_ORIGINAL_TUNED_COMPARISON_ONLY' if tuned else 'PASS_ORIGINAL_STORAGE_COMPARISON_ONLY',
+        'actual_game_tested':False,'activation_allowed':False,'production_rom_written':False,
         'emulator':subprocess.check_output([args.mame,'-version'],text=True).strip(),
+        'baseline_storage':before,'candidate_storage':after,
+        'host_key_coverage':{name:key_coverage(workload(name),tuned=tuned) for name in names},
         'comparisons':comparisons,'profiles':results}
     (args.out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
 
@@ -276,9 +301,10 @@ def main():
     parser.add_argument('--mame',required=True);parser.add_argument('--binutils-prefix',default='m68k-linux-gnu-')
     parser.add_argument('--bios-dir',type=Path,required=True);parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--storage-comparison',action='store_true')
+    parser.add_argument('--tuned-comparison',action='store_true')
     parser.add_argument('--jobs',type=int,default=2)
     args=parser.parse_args();args.out.mkdir(parents=True,exist_ok=False)
-    if args.storage_comparison:
+    if args.storage_comparison or args.tuned_comparison:
         storage_bench(args)
         return
     coverage={name:key_coverage(workload(name)) for name in ('normal','maximum','empty','single')}

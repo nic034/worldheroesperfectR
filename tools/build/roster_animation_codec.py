@@ -106,6 +106,8 @@ class Packed:
     state_count: int
     command_count: int
     directory_format: str = 'wide'  # wide (4), short (3), idle (2)
+    command_format: str = 'wide'  # wide (4), hot3 (3-byte hot prefix, aligned tail)
+    tuned: bool = False
 
     @property
     def size(self):
@@ -130,12 +132,23 @@ class Packed:
             return Cue(*self.dictionary[4*index:4*index+4])
         return Cue(*self.stream[4*index:4*index+4])
 
+    def command_offsets(self):
+        require(self.command_format in ('wide','hot3'),'unknown command format')
+        if self.command_format=='wide':
+            return tuple(range(0,4*self.command_count,4))
+        hot=min(HOT_COMMANDS,self.command_count)
+        end=(3*hot+1)&~1
+        return tuple(3*i for i in range(hot))+tuple(end+4*i for i in range(self.command_count-hot))
+
+    def command_records(self):
+        return tuple(Command(*self.commands[i:i+3]) for i in self.command_offsets())
+
     def roundtrip(self):
         states=[]
         for i in range(self.state_count):
             _,count,succ=self.entry(i)
             states.append(State(tuple(self.cue(i,j) for j in range(count)),succ))
-        commands=tuple(Command(*self.commands[i:i+3]) for i in range(0,len(self.commands),4))
+        commands=self.command_records()
         return tuple(states),commands
 
 
@@ -283,6 +296,47 @@ def encode_optimized(animation, *, indexed):
     return packed
 
 
+def encode_tuned(animation, *, indexed):
+    """Compress the hot command prefix and tune scratch-register cue reads.
+
+    Three byte records are safe because the hot scan performs only byte
+    accesses. A binary tail retains its unsigned aligned word keys. Padding
+    is counted even when an odd hot-only table has no binary tail.
+    """
+    base=encode_optimized(animation,indexed=indexed)
+    hot=min(HOT_COMMANDS,base.command_count)
+    commands=b''.join(base.commands[4*i:4*i+3] for i in range(hot))
+    if len(commands)%2:commands+=b'\0'
+    commands+=base.commands[4*hot:]
+    p=replace(base,commands=commands,command_format='hot3',tuned=True)
+    require(p.roundtrip()==base.roundtrip() and p.size<=base.size,'tuned codec roundtrip or size failed')
+    return p
+
+
+def validate_command_table(packed):
+    require(type(packed.state_count) is int and 1<=packed.state_count<=256
+            and type(packed.command_count) is int and 0<=packed.command_count<=255,
+            'invalid canonical table counts')
+    hot=min(HOT_COMMANDS,packed.command_count)
+    if packed.command_format=='wide':
+        end=4*packed.command_count
+        padding=tuple(4*i+3 for i in range(packed.command_count))
+    else:
+        require(packed.command_format=='hot3','unknown command format')
+        tail=(3*hot+1)&~1
+        end=tail+4*(packed.command_count-hot)
+        padding=tuple(range(3*hot,tail))+tuple(tail+4*i+3 for i in range(packed.command_count-hot))
+    require(len(packed.commands)==end,'command table size mismatch')
+    require(not any(packed.commands[i] for i in padding),'invalid canonical command record')
+    records=packed.command_records()
+    keys=[(r.state<<8)|r.event for r in records]
+    require(len(set(keys))==len(keys),'duplicate command keys')
+    tail=keys[HOT_COMMANDS:]
+    require(all(a<b for a,b in zip(tail,tail[1:])),'command tail keys not strictly sorted')
+    require(all(0<r.event and r.state<packed.state_count and r.target<packed.state_count for r in records),
+            'invalid canonical command record')
+
+
 def validate_compact_directory(packed):
     fmt=packed.directory_format
     require(fmt in ('wide','short','idle'),'unknown directory format')
@@ -329,23 +383,10 @@ def assembly(packed, directory, commands, stream, dictionary, *, search='linear'
     require(search in ('linear','binary'),'unknown command search')
     validate_compact_directory(packed)
     binary=search=='binary'
+    require(type(packed.tuned) is bool,'invalid tuning flag')
+    require(packed.command_format=='wide' or binary,'hot3 requires hybrid search')
     if binary:
-        require(type(packed.state_count) is int and 1<=packed.state_count<=256
-                and type(packed.command_count) is int and 0<=packed.command_count<=255,
-                'invalid canonical table counts')
-        # The binary tail must use sorted unsigned keys; every key must
-        # be unique across both the original-order prefix and the tail.
-        # Reject malformed hand-constructed Packed objects, not commands.
-        require(len(packed.commands)==4*packed.command_count,'command table size mismatch')
-        keys=[int.from_bytes(packed.commands[i:i+2],'big')
-              for i in range(0,len(packed.commands),4)]
-        require(len(set(keys))==len(keys),'duplicate command keys')
-        tail=keys[HOT_COMMANDS:]
-        require(all(a<b for a,b in zip(tail,tail[1:])),'command tail keys not strictly sorted')
-        require(all(0<k%256 and k//256<packed.state_count
-                    and packed.commands[4*i+2]<packed.state_count
-                    and packed.commands[4*i+3]==0 for i,k in enumerate(keys)),
-                'invalid canonical command record')
+        validate_command_table(packed)
     lines=['.text','.globl _start','_start:',
            f'cmpi.w #{packed.state_count},%d0','bcc.w invalid',
            'cmpi.w #256,%d1','bcc.w invalid']
@@ -365,7 +406,7 @@ def assembly(packed, directory, commands, stream, dictionary, *, search='linear'
                   'cmp.b (%a1),%d0','bne.s prefix_next','cmp.b 1(%a1),%d3','bne.s prefix_next',
                   'found_target:','moveq #0,%d0','move.b 2(%a1),%d0',
                   'moveq #0,%d1','moveq #0,%d2','bsr.w load_cue','bra.s advance',
-                  'prefix_next:','addq.l #4,%a1','dbra %d6,prefix_scan']
+                  'prefix_next:',f"addq.l #{3 if packed.command_format=='hot3' else 4},%a1",'dbra %d6,prefix_scan']
         if tail:
             lines += ['move.l %d7,-(%sp)','move.w %d0,%d7','lsl.w #8,%d7','or.w %d3,%d7',
                       f'move.w #{tail},%d6',
@@ -394,10 +435,23 @@ def assembly(packed, directory, commands, stream, dictionary, *, search='linear'
               'adda.w %d5,%a0','cmp.b 2(%a0),%d1','bcc.s missing_frame',
               'moveq #0,%d5','move.w (%a0),%d5','add.w %d1,%d5',
               f'lea 0x{stream:x},%a1']
-    if packed.indexed:
-        lines += ['move.b (%a1,%d5.l),%d5','andi.l #255,%d5',f'lea 0x{dictionary:x},%a1']
-    lines += ['lsl.l #2,%d5','move.l (%a1,%d5.l),%d4','ori #1,%ccr','rts',
+    if packed.indexed and packed.tuned:
+        lines += ['moveq #0,%d6','move.b (%a1,%d5.l),%d6',f'lea 0x{dictionary:x},%a1',
+                  'lsl.w #2,%d6','move.l (%a1,%d6.w),%d4']
+    else:
+        if packed.indexed:
+            lines += ['move.b (%a1,%d5.l),%d5','andi.l #255,%d5',f'lea 0x{dictionary:x},%a1']
+        lines += ['lsl.l #2,%d5','move.l (%a1,%d5.l),%d4']
+    lines += ['ori #1,%ccr','rts',
               'missing_frame:','andi #0xfe,%ccr','rts','invalid:','moveq #-1,%d4','andi #0xfe,%ccr','rts']
+    if packed.tuned:
+        # D6 is scratch. The low word after SWAP + LSR holds the duration;
+        # the upper word is never consumed by the VM's word comparisons.
+        i=0
+        while i<len(lines)-1:
+            if lines[i:i+2]==['rol.l #8,%d6','andi.w #255,%d6']:
+                lines[i:i+2]=['swap %d6','lsr.w #8,%d6']
+            i+=1
     if packed.directory_format!='wide':
         # The byte-wide offset is zero-extended before adding the frame.
         # All directory reads are byte accesses, including odd short rows.

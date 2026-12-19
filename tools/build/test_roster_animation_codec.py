@@ -1,6 +1,6 @@
 import unittest
 from dataclasses import replace
-from roster_animation_codec import Animation,State,Cue,Command,encode,tick,assembly,encode_optimized,encode_searchable,overlap_stream
+from roster_animation_codec import Animation,State,Cue,Command,encode,tick,assembly,encode_optimized,encode_searchable,overlap_stream,encode_tuned,validate_command_table
 
 def fixture():
     idle=Cue(3,0,0)
@@ -117,5 +117,30 @@ class CodecTest(unittest.TestCase):
         for directory in (p.directory[:-1],bytes((255,255,255))+p.directory[3:]):
             with self.assertRaises(ValueError):
                 assembly(replace(p,directory=directory),0x90000,0x91000,0x92000,0x93000)
+
+    def test_tuned_hot_prefix_and_aligned_tail(self):
+        for count in (0,1,7,8,9,255):
+            a=Animation((State((Cue(1,0,0),),0),),
+                        tuple(Command(0,i,0) for i in range(count,0,-1)),1,1,0)
+            for indexed in (False,True):
+                old=encode_optimized(a,indexed=indexed)
+                p=encode_tuned(a,indexed=indexed)
+                self.assertEqual(p.roundtrip(),old.roundtrip())
+                self.assertEqual(len(old.commands)-len(p.commands),min(8,count)//2*2)
+                self.assertEqual(len(p.commands)%2,0)
+                self.assertEqual(p.command_format,'hot3')
+                validate_command_table(p)
+                if count>8:self.assertEqual(p.command_offsets()[8]%2,0)
+                src=assembly(p,0x90000,0x91000,0x92000,0x93000,search='binary')
+                self.assertIn('swap %d6',src)
+                if indexed:self.assertIn('moveq #0,%d6',src)
+                if count:self.assertIn('addq.l #3,%a1',src)
+
+    def test_tuned_padding_and_invalid_layout(self):
+        a=Animation((State((Cue(1,0,0),),0),),(Command(0,1,0),),1,1,0)
+        p=encode_tuned(a,indexed=True)
+        for data in (p.commands[:-1],p.commands[:-1]+b'\x01',b'\x01'+p.commands[1:]):
+            with self.assertRaises(ValueError):validate_command_table(replace(p,commands=data))
+        with self.assertRaisesRegex(ValueError,'hybrid'):assembly(p,0x90000,0x91000,0x92000,0x93000)
 
 if __name__=='__main__':unittest.main()
