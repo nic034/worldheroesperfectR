@@ -1,0 +1,951 @@
+{
+  "capacity_screen": {
+    "fixed_candidate_bytes": 1348,
+    "fixed_previous_plus_vm_bytes": 1790,
+    "fixed_combined_geometric_fit": false,
+    "bank_candidate_bytes_per_window": 14356,
+    "bank_previous_plus_vm_bytes_per_window": 3512,
+    "bank_combined_geometric_fit": true,
+    "confirmed_owned_bytes": 0
+  },
+  "status": "PASS_ORIGINAL_ANIMATION_VM_ONLY",
+  "emulator": "0.276 (unknown)",
+  "actual_game_tested": false,
+  "activation_allowed": false,
+  "production_rom_written": false,
+  "profiles": [
+    {
+      "profile": "aes:unibios40",
+      "manifest": {
+        "mode": "indexed",
+        "negative": false,
+        "fixture_sha256": "9ebf101a38f188d73a00874858299a3b9df51380543fcc161b530f77a8356a36",
+        "program_sha256": "57664f04905f672eb5985fc57a054a82ddb4ec5a1788e4647c8e7f690de2e4a9",
+        "vm_sha256": "47b48ab1cdc42eed68f24e89a6ab83a287201a594e1952c2bac7dd24a6cf37a7",
+        "data_bytes": 422,
+        "timeline_bytes": 74,
+        "dictionary_bytes": 116,
+        "directory_bytes": 116,
+        "command_bytes": 116,
+        "vm_bytes": 210,
+        "total_bytes": 632,
+        "unshared_inline_data_bytes": 1808,
+        "states": 29,
+        "cues_in_unshared_timelines": 394,
+        "command_rules": 29,
+        "case_counts": [
+          2433,
+          9,
+          95
+        ],
+        "replicas": 1,
+        "total_replicated_bytes": 632,
+        "timing_points": [
+          {
+            "sample": 1,
+            "group": 1,
+            "kind": "first_valid",
+            "enter": 4204,
+            "leave": 4210,
+            "first_record": 65536
+          },
+          {
+            "sample": 2,
+            "group": 2,
+            "kind": "first_invalid",
+            "enter": 4344,
+            "leave": 4350,
+            "first_record": 123928
+          },
+          {
+            "sample": 3,
+            "group": 3,
+            "kind": "command_transition",
+            "enter": 4496,
+            "leave": 4502,
+            "first_record": 124144
+          }
+        ]
+      },
+      "cpu_result": {
+        "profile": "aes:unibios40",
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "magic": 1346458451,
+        "completed": 2537,
+        "group": 3,
+        "failure": 0,
+        "d0": 0,
+        "sr": 0,
+        "base": 0,
+        "group_counts": [
+          2433,
+          9,
+          95,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "frame": 517,
+        "cycle_samples": [
+          {
+            "group": 1,
+            "kind": "first_valid",
+            "enter_totalcycles": 101174474,
+            "leave_totalcycles": 101174950,
+            "first_case_cycles": 476
+          },
+          {
+            "group": 2,
+            "kind": "first_invalid",
+            "enter_totalcycles": 104517548,
+            "leave_totalcycles": 104517626,
+            "first_case_cycles": 78
+          },
+          {
+            "group": 3,
+            "kind": "command_transition",
+            "enter_totalcycles": 104522150,
+            "leave_totalcycles": 104522922,
+            "first_case_cycles": 772
+          }
+        ]
+      }
+    },
+    {
+      "profile": "aes:unibios40",
+      "manifest": {
+        "mode": "inline",
+        "negative": false,
+        "fixture_sha256": "3e29ff7bcf84c2f17d86494dc9eb1845a71e6b0e4f03cf0d93afc3179c521421",
+        "program_sha256": "bada6c50768350eeeaeaa83dc25aee3d279b8bfb739095b75732ef50fb7c93c8",
+        "vm_sha256": "d23eec17a7b51b1443317c383470616fddcc2a59664ae1e679ef81a0e42ef1ba",
+        "data_bytes": 528,
+        "timeline_bytes": 296,
+        "dictionary_bytes": 0,
+        "directory_bytes": 116,
+        "command_bytes": 116,
+        "vm_bytes": 194,
+        "total_bytes": 722,
+        "unshared_inline_data_bytes": 1808,
+        "states": 29,
+        "cues_in_unshared_timelines": 394,
+        "command_rules": 29,
+        "case_counts": [
+          2433,
+          9,
+          95
+        ],
+        "replicas": 1,
+        "total_replicated_bytes": 722,
+        "timing_points": [
+          {
+            "sample": 1,
+            "group": 1,
+            "kind": "first_valid",
+            "enter": 4204,
+            "leave": 4210,
+            "first_record": 65536
+          },
+          {
+            "sample": 2,
+            "group": 2,
+            "kind": "first_invalid",
+            "enter": 4344,
+            "leave": 4350,
+            "first_record": 123928
+          },
+          {
+            "sample": 3,
+            "group": 3,
+            "kind": "command_transition",
+            "enter": 4496,
+            "leave": 4502,
+            "first_record": 124144
+          }
+        ]
+      },
+      "cpu_result": {
+        "profile": "aes:unibios40",
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "magic": 1346458451,
+        "completed": 2537,
+        "group": 3,
+        "failure": 0,
+        "d0": 0,
+        "sr": 0,
+        "base": 0,
+        "group_counts": [
+          2433,
+          9,
+          95,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "frame": 517,
+        "cycle_samples": [
+          {
+            "group": 1,
+            "kind": "first_valid",
+            "enter_totalcycles": 101174474,
+            "leave_totalcycles": 101174908,
+            "first_case_cycles": 434
+          },
+          {
+            "group": 2,
+            "kind": "first_invalid",
+            "enter_totalcycles": 104400956,
+            "leave_totalcycles": 104401034,
+            "first_case_cycles": 78
+          },
+          {
+            "group": 3,
+            "kind": "command_transition",
+            "enter_totalcycles": 104405516,
+            "leave_totalcycles": 104406204,
+            "first_case_cycles": 688
+          }
+        ]
+      }
+    },
+    {
+      "profile": "aes:unibios40",
+      "manifest": {
+        "mode": "indexed",
+        "negative": true,
+        "fixture_sha256": "78d6ade241d63d1e1ff41572ac1e8095e1c34d489b1eccc8dad3bd9440dc2631",
+        "program_sha256": "2b5c9e6ef10ea242f1376a724b746291c90b12bfd908697bf246dfad93df85a7",
+        "vm_sha256": "47b48ab1cdc42eed68f24e89a6ab83a287201a594e1952c2bac7dd24a6cf37a7",
+        "data_bytes": 422,
+        "timeline_bytes": 74,
+        "dictionary_bytes": 116,
+        "directory_bytes": 116,
+        "command_bytes": 116,
+        "vm_bytes": 210,
+        "total_bytes": 632,
+        "unshared_inline_data_bytes": 1808,
+        "states": 29,
+        "cues_in_unshared_timelines": 394,
+        "command_rules": 29,
+        "case_counts": [
+          2433,
+          9,
+          95
+        ],
+        "replicas": 1,
+        "total_replicated_bytes": 632,
+        "timing_points": [
+          {
+            "sample": 1,
+            "group": 1,
+            "kind": "first_valid",
+            "enter": 4204,
+            "leave": 4210,
+            "first_record": 65536
+          },
+          {
+            "sample": 2,
+            "group": 2,
+            "kind": "first_invalid",
+            "enter": 4344,
+            "leave": 4350,
+            "first_record": 123928
+          },
+          {
+            "sample": 3,
+            "group": 3,
+            "kind": "command_transition",
+            "enter": 4496,
+            "leave": 4502,
+            "first_record": 124144
+          }
+        ]
+      },
+      "cpu_result": {
+        "profile": "aes:unibios40",
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "magic": 1178683724,
+        "completed": 0,
+        "group": 1,
+        "failure": 3,
+        "d0": 0,
+        "sr": 0,
+        "base": 0,
+        "group_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "frame": 501
+      }
+    },
+    {
+      "profile": "aes:unibios40",
+      "manifest": {
+        "mode": "banked",
+        "negative": false,
+        "fixture_sha256": "a14cdd1d79f2d8d2432c041a39458f048a5fdc4dff648ef90b86fc382121dc58",
+        "program_sha256": "743e5ba7febebed03eb8639b700b13b39bb8eb9ae146b5bf5642a74453782d7b",
+        "vm_sha256": "e16a45b90c26ea2df46610170d4ac0306705ad66b9f073bc5a37615258f460f2",
+        "data_bytes": 422,
+        "timeline_bytes": 74,
+        "dictionary_bytes": 116,
+        "directory_bytes": 116,
+        "command_bytes": 116,
+        "vm_bytes": 210,
+        "total_bytes": 632,
+        "unshared_inline_data_bytes": 1808,
+        "states": 29,
+        "cues_in_unshared_timelines": 394,
+        "command_rules": 29,
+        "case_counts": [
+          2442,
+          95,
+          2442,
+          95,
+          2442,
+          95,
+          2442,
+          95,
+          2442,
+          95,
+          2442,
+          95
+        ],
+        "replicas": 6,
+        "total_replicated_bytes": 3792,
+        "timing_points": []
+      },
+      "cpu_result": {
+        "profile": "aes:unibios40",
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "magic": 1346458451,
+        "completed": 15222,
+        "group": 12,
+        "failure": 0,
+        "d0": 0,
+        "sr": 0,
+        "base": 0,
+        "group_counts": [
+          2442,
+          95,
+          2442,
+          95,
+          2442,
+          95,
+          2442,
+          95,
+          2442,
+          95,
+          2442,
+          95,
+          0,
+          0,
+          0,
+          0
+        ],
+        "frame": 602
+      }
+    },
+    {
+      "profile": "neogeo:euro",
+      "manifest": {
+        "mode": "indexed",
+        "negative": false,
+        "fixture_sha256": "9ebf101a38f188d73a00874858299a3b9df51380543fcc161b530f77a8356a36",
+        "program_sha256": "57664f04905f672eb5985fc57a054a82ddb4ec5a1788e4647c8e7f690de2e4a9",
+        "vm_sha256": "47b48ab1cdc42eed68f24e89a6ab83a287201a594e1952c2bac7dd24a6cf37a7",
+        "data_bytes": 422,
+        "timeline_bytes": 74,
+        "dictionary_bytes": 116,
+        "directory_bytes": 116,
+        "command_bytes": 116,
+        "vm_bytes": 210,
+        "total_bytes": 632,
+        "unshared_inline_data_bytes": 1808,
+        "states": 29,
+        "cues_in_unshared_timelines": 394,
+        "command_rules": 29,
+        "case_counts": [
+          2433,
+          9,
+          95
+        ],
+        "replicas": 1,
+        "total_replicated_bytes": 632,
+        "timing_points": [
+          {
+            "sample": 1,
+            "group": 1,
+            "kind": "first_valid",
+            "enter": 4204,
+            "leave": 4210,
+            "first_record": 65536
+          },
+          {
+            "sample": 2,
+            "group": 2,
+            "kind": "first_invalid",
+            "enter": 4344,
+            "leave": 4350,
+            "first_record": 123928
+          },
+          {
+            "sample": 3,
+            "group": 3,
+            "kind": "command_transition",
+            "enter": 4496,
+            "leave": 4502,
+            "first_record": 124144
+          }
+        ]
+      },
+      "cpu_result": {
+        "profile": "neogeo:euro",
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "magic": 1346458451,
+        "completed": 2537,
+        "group": 3,
+        "failure": 0,
+        "d0": 0,
+        "sr": 0,
+        "base": 0,
+        "group_counts": [
+          2433,
+          9,
+          95,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "frame": 517,
+        "cycle_samples": [
+          {
+            "group": 1,
+            "kind": "first_valid",
+            "enter_totalcycles": 101174473,
+            "leave_totalcycles": 101174949,
+            "first_case_cycles": 476
+          },
+          {
+            "group": 2,
+            "kind": "first_invalid",
+            "enter_totalcycles": 104517547,
+            "leave_totalcycles": 104517625,
+            "first_case_cycles": 78
+          },
+          {
+            "group": 3,
+            "kind": "command_transition",
+            "enter_totalcycles": 104522149,
+            "leave_totalcycles": 104522921,
+            "first_case_cycles": 772
+          }
+        ]
+      }
+    },
+    {
+      "profile": "neogeo:euro",
+      "manifest": {
+        "mode": "inline",
+        "negative": false,
+        "fixture_sha256": "3e29ff7bcf84c2f17d86494dc9eb1845a71e6b0e4f03cf0d93afc3179c521421",
+        "program_sha256": "bada6c50768350eeeaeaa83dc25aee3d279b8bfb739095b75732ef50fb7c93c8",
+        "vm_sha256": "d23eec17a7b51b1443317c383470616fddcc2a59664ae1e679ef81a0e42ef1ba",
+        "data_bytes": 528,
+        "timeline_bytes": 296,
+        "dictionary_bytes": 0,
+        "directory_bytes": 116,
+        "command_bytes": 116,
+        "vm_bytes": 194,
+        "total_bytes": 722,
+        "unshared_inline_data_bytes": 1808,
+        "states": 29,
+        "cues_in_unshared_timelines": 394,
+        "command_rules": 29,
+        "case_counts": [
+          2433,
+          9,
+          95
+        ],
+        "replicas": 1,
+        "total_replicated_bytes": 722,
+        "timing_points": [
+          {
+            "sample": 1,
+            "group": 1,
+            "kind": "first_valid",
+            "enter": 4204,
+            "leave": 4210,
+            "first_record": 65536
+          },
+          {
+            "sample": 2,
+            "group": 2,
+            "kind": "first_invalid",
+            "enter": 4344,
+            "leave": 4350,
+            "first_record": 123928
+          },
+          {
+            "sample": 3,
+            "group": 3,
+            "kind": "command_transition",
+            "enter": 4496,
+            "leave": 4502,
+            "first_record": 124144
+          }
+        ]
+      },
+      "cpu_result": {
+        "profile": "neogeo:euro",
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "magic": 1346458451,
+        "completed": 2537,
+        "group": 3,
+        "failure": 0,
+        "d0": 0,
+        "sr": 0,
+        "base": 0,
+        "group_counts": [
+          2433,
+          9,
+          95,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "frame": 517,
+        "cycle_samples": [
+          {
+            "group": 1,
+            "kind": "first_valid",
+            "enter_totalcycles": 101174473,
+            "leave_totalcycles": 101174907,
+            "first_case_cycles": 434
+          },
+          {
+            "group": 2,
+            "kind": "first_invalid",
+            "enter_totalcycles": 104400955,
+            "leave_totalcycles": 104401033,
+            "first_case_cycles": 78
+          },
+          {
+            "group": 3,
+            "kind": "command_transition",
+            "enter_totalcycles": 104405515,
+            "leave_totalcycles": 104406203,
+            "first_case_cycles": 688
+          }
+        ]
+      }
+    },
+    {
+      "profile": "neogeo:euro",
+      "manifest": {
+        "mode": "indexed",
+        "negative": true,
+        "fixture_sha256": "78d6ade241d63d1e1ff41572ac1e8095e1c34d489b1eccc8dad3bd9440dc2631",
+        "program_sha256": "2b5c9e6ef10ea242f1376a724b746291c90b12bfd908697bf246dfad93df85a7",
+        "vm_sha256": "47b48ab1cdc42eed68f24e89a6ab83a287201a594e1952c2bac7dd24a6cf37a7",
+        "data_bytes": 422,
+        "timeline_bytes": 74,
+        "dictionary_bytes": 116,
+        "directory_bytes": 116,
+        "command_bytes": 116,
+        "vm_bytes": 210,
+        "total_bytes": 632,
+        "unshared_inline_data_bytes": 1808,
+        "states": 29,
+        "cues_in_unshared_timelines": 394,
+        "command_rules": 29,
+        "case_counts": [
+          2433,
+          9,
+          95
+        ],
+        "replicas": 1,
+        "total_replicated_bytes": 632,
+        "timing_points": [
+          {
+            "sample": 1,
+            "group": 1,
+            "kind": "first_valid",
+            "enter": 4204,
+            "leave": 4210,
+            "first_record": 65536
+          },
+          {
+            "sample": 2,
+            "group": 2,
+            "kind": "first_invalid",
+            "enter": 4344,
+            "leave": 4350,
+            "first_record": 123928
+          },
+          {
+            "sample": 3,
+            "group": 3,
+            "kind": "command_transition",
+            "enter": 4496,
+            "leave": 4502,
+            "first_record": 124144
+          }
+        ]
+      },
+      "cpu_result": {
+        "profile": "neogeo:euro",
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "magic": 1178683724,
+        "completed": 0,
+        "group": 1,
+        "failure": 3,
+        "d0": 0,
+        "sr": 0,
+        "base": 0,
+        "group_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "frame": 501
+      }
+    },
+    {
+      "profile": "neogeo:euro",
+      "manifest": {
+        "mode": "banked",
+        "negative": false,
+        "fixture_sha256": "a14cdd1d79f2d8d2432c041a39458f048a5fdc4dff648ef90b86fc382121dc58",
+        "program_sha256": "743e5ba7febebed03eb8639b700b13b39bb8eb9ae146b5bf5642a74453782d7b",
+        "vm_sha256": "e16a45b90c26ea2df46610170d4ac0306705ad66b9f073bc5a37615258f460f2",
+        "data_bytes": 422,
+        "timeline_bytes": 74,
+        "dictionary_bytes": 116,
+        "directory_bytes": 116,
+        "command_bytes": 116,
+        "vm_bytes": 210,
+        "total_bytes": 632,
+        "unshared_inline_data_bytes": 1808,
+        "states": 29,
+        "cues_in_unshared_timelines": 394,
+        "command_rules": 29,
+        "case_counts": [
+          2442,
+          95,
+          2442,
+          95,
+          2442,
+          95,
+          2442,
+          95,
+          2442,
+          95,
+          2442,
+          95
+        ],
+        "replicas": 6,
+        "total_replicated_bytes": 3792,
+        "timing_points": []
+      },
+      "cpu_result": {
+        "profile": "neogeo:euro",
+        "bios_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+        "magic": 1346458451,
+        "completed": 15222,
+        "group": 12,
+        "failure": 0,
+        "d0": 0,
+        "sr": 0,
+        "base": 0,
+        "group_counts": [
+          2442,
+          95,
+          2442,
+          95,
+          2442,
+          95,
+          2442,
+          95,
+          2442,
+          95,
+          2442,
+          95,
+          0,
+          0,
+          0,
+          0
+        ],
+        "frame": 602
+      }
+    }
+  ],
+  "base_commit": "fb4f5a0ea6c08486d2c9d37fba36968eb1b9cb83",
+  "assembler": "GNU binutils 2.44",
+  "bios_verifyroms": {
+    "aes": "PASS",
+    "neogeo": "PASS"
+  },
+  "source_tests": {
+    "scripts": 36,
+    "tests": 370,
+    "passed": true,
+    "details": [
+      {
+        "script": "tools/build/test_backbit.py",
+        "tests": 5,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_stock_versions.py",
+        "tests": 3,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_jump_direction_fix.py",
+        "tests": 3,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_jungle_hud_raster.py",
+        "tests": 4,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_jungle_be1_raster.py",
+        "tests": 5,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_residual_arena_raster.py",
+        "tests": 5,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_roster.py",
+        "tests": 15,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_fighter_contract.py",
+        "tests": 22,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_roster_integration_audit.py",
+        "tests": 6,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_roster_allocation_audit.py",
+        "tests": 21,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_roster_capacity_gate.py",
+        "tests": 16,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_roster_state_compaction.py",
+        "tests": 8,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_roster_extension_package.py",
+        "tests": 12,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_roster_animation_codec.py",
+        "tests": 11,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_state_reader_model.py",
+        "tests": 14,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_state_reader_probe.py",
+        "tests": 10,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_m68k_llvm.py",
+        "tests": 7,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_collision_dispatch.py",
+        "tests": 17,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_fixed_tail_audit.py",
+        "tests": 6,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_attack_contract.py",
+        "tests": 15,
+        "passed": true
+      },
+      {
+        "script": "tools/build/test_fighter_sprite_contract.py",
+        "tests": 15,
+        "passed": true
+      },
+      {
+        "script": "tools/art/test_fighter_tiles.py",
+        "tests": 5,
+        "passed": true
+      },
+      {
+        "script": "tools/art/test_fighter_tile_flips.py",
+        "tests": 5,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_jump_direction_results.py",
+        "tests": 5,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_mode_results.py",
+        "tests": 16,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_arena_matrix_results.py",
+        "tests": 13,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_combat_results.py",
+        "tests": 2,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_hardware_bench.py",
+        "tests": 50,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_hardware_inputs.py",
+        "tests": 18,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_hardware_assets.py",
+        "tests": 14,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_roster_emulator_bench.py",
+        "tests": 6,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_roster_capacity_bench.py",
+        "tests": 3,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_roster_state_compaction_bench.py",
+        "tests": 3,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_roster_flip_bench.py",
+        "tests": 1,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_roster_extension_package_bench.py",
+        "tests": 3,
+        "passed": true
+      },
+      {
+        "script": "tools/mame/test_roster_animation_bench.py",
+        "tests": 6,
+        "passed": true
+      }
+    ]
+  },
+  "new_tests_python_optimized": 17,
+  "limitations": [
+    "Original synthetic logical animation cues, abstract events and indices, not native scripts or real character resources.",
+    "No rendering, collision resolution, AI, audio, actual game dispatch or physical hardware qualification.",
+    "Historical candidate geometry is not proof of ROM ownership; banked CPU test uses synthetic addresses.",
+    "Cycle samples cover the first case of each fixed group, not worst-case timing or gameplay.",
+    "The earlier original marker package was included conservatively in the capacity screen; no claim that these are final payload requirements."
+  ]
+}

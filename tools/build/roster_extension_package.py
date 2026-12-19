@@ -345,6 +345,9 @@ def prepare_package(*,row,placement,scripts,combat,atlas,physical_tiles,palette,
             'combat_selectors':list(COMBAT_WINDOWS),'collision_gate_bytes':len(collision_gate.data),'sprite_report':sprite_report,
             'sprite_reference_sha256':sha(repr(tuple(sorted(wordmap.items()))).encode()),
             'missing_auxiliary_payload_categories':missing_aux,
+            # Presence is not semantic validation: opaque bytes never qualify
+            # the category for activation.
+            'unqualified_auxiliary_categories':AUXILIARY,
             'missing_resource_evidence':state_report.missing_resource_evidence,
             'missing_dispatch_evidence':state_report.missing_dispatch_evidence,
             'source_sha256':hashes,'c32_source_sha256':sha(c32_sprites),

@@ -707,3 +707,121 @@ python3 tools/mame/roster_extension_package_bench.py --mame /usr/games/mame \
 Production game code, IPS kit and released exports remain unchanged. The
 extension remains disabled until all real resources and their ownership,
 producer-side dispatch and actual gameplay regressions are qualified.
+
+## Phase 9: compact original animation and event VM, banked capacity screen (2026-12-19)
+
+The earlier package verified pointers and marker reads, not animation
+execution. `tools/build/roster_animation_codec.py` now compiles **original
+or authorized logical animation data** into two lossless formats. Neither
+format is the historical game's animation/script ABI. The extension is
+still disabled and there is no production dispatch to this VM.
+
+A state has one or more cues, an explicit successor and optional sparse
+event rules. Each cue contains four bytes: duration (1–255 ticks), pose ID,
+body-collision ID and attack ID (0–127, or 255 for no attack). The compiler
+rejects missing resource indices, zero durations, ambiguous event rules,
+unreachable states, and states with no graph path back to idle. The event
+input is an abstract 8-bit event, **not** a directional-input recognizer.
+The four-byte state directory holds a 16-bit stream offset, cue count and
+successor. Both formats reuse identical timelines, contained subsequences
+and matching aligned suffix/prefix runs; the indexed format also uses a
+byte-indexed cue dictionary. The inline variant supports more than 256
+distinct cues. The compiler checks complete lossless reconstruction and
+counts alignment padding. The CPU routine validates cursor and event
+bounds, applies a matching command first, returns the cue for the current
+tick, then advances the cursor, including automatic successor transitions.
+
+The original 68000 ABI is D0.W state, D1.W frame, D2.W elapsed ticks and
+D3.W logical event (zero-extended inputs); D0–D2 contain the next cursor,
+D4 contains the cue and carry denotes validity. Invalid input leaves the
+cursor unchanged and clears carry; a legitimate all-ones cue is therefore
+not confused with rejection. D5/D6, A0/A1 and CCR are scratch, D3 is
+preserved. The tables must be in the same fixed window or selected bank;
+the caller is responsible for a valid immutable ROM placement and bank.
+The helper itself does not switch banks, mask interrupts or hook native
+routes. No actual pose/body/attack semantics are inferred from the IDs.
+
+### Footprint and timing in the original diagnostic
+
+The artificial dataset has 29 logical states, 29 event rules and 394 cue
+occurrences before sharing. The unshared inline data-only footprint is
+1,808 bytes. Actual assembled footprints are:
+
+| Layout | Data | VM code | Total |
+|---|---:|---:|---:|
+| Shared inline cues | 528 B | 194 B | 722 B |
+| Indexed cue dictionary | 422 B | 210 B | 632 B |
+
+The indexed version saves 90 bytes including its executable code, or 12.5%
+against the already shared inline version; its data is 76.7% smaller than
+the unshared inline data. Those ratios are specific to this original
+diagnostic and must be remeasured on real authorized data. MAME sampled
+cycles across the JSR-to-return interval (first case of each fixed group)
+were identical in both BIOS profiles:
+
+| First sampled case | Inline | Indexed |
+|---|---:|---:|
+| Valid tick, no event | 434 | 476 |
+| Invalid state | 78 | 78 |
+| Command transition | 688 | 772 |
+
+The extra lookup increases extension-path latency. These are sample
+measurements, not worst-case timings or frame-rate results for the game.
+
+### Why use the six combat banks
+
+The phase-8 synthetic package contains 1,158 fixed bytes and 2,880 bytes
+per combat bank. Conservatively adding all five indexed VM blocks yields
+1,790 fixed bytes, larger than the six historical candidate runs totaling
+1,348 bytes. Exact indivisible-block packing rejects that layout. Replicating
+the VM and all its data at the same CPU-relative locations in each of the
+six combat banks adds 632 bytes/window (3,792 bytes total). The combined
+3,512 bytes/window fits geometrically within the 21 previously screened
+common candidate runs totaling 14,356 bytes/window. **Zero bytes are
+confirmed owned.** The original diagnostic locations are deliberately
+artificial; the test does not discover valid production locations or
+qualify the bank selection of a real caller. The phase-8 marker allocation
+was retained in this conservative comparison, not replaced with speculative
+native script data.
+
+### MAME runtime qualification
+
+The diagnostic executes both variants in fixed ROM, and the indexed VM
+with its data replicated in all six combat banks. It checks every valid
+cursor for no event, each matching event and a nonmatching event; rejects
+nine invalid cursors or events; compares a 95-tick carried-register trace
+against the uncompressed reference; checks D3 and stack preservation.
+For banked runs a bank-specific sentinel is read before each group.
+A negative control changes the actual idle cue's pose in installed ROM
+and must fail the first case. Both BIOS sets passed MAME `-verifyroms`.
+
+| Configuration | Fixed indexed | Fixed inline | Six-bank indexed | Corrupted cue |
+|---|---:|---:|---:|---|
+| AES / UniBIOS 4.0 | 2,537/2,537 | 2,537/2,537 | 15,222/15,222 | Rejected at first case |
+| MVS / Euro | 2,537/2,537 | 2,537/2,537 | 15,222/15,222 | Rejected at first case |
+
+All 370 tests from 36 source-test scripts pass, including the above 17
+new codec/bench source tests, which also pass under Python `-O`.
+The joint package now explicitly reports every opaque auxiliary category
+as **unqualified**, even when bytes were provided and correctly reserved.
+This prevents presence from being mistaken for semantic validation.
+
+See the [animation VM evidence](evidence/roster-id20-animation-vm-2026-12-19.json)
+for the exact source-test counts, ROM/VM fingerprints, bank and guard case
+counts, timing samples and capacity comparison.
+
+Reproduction:
+
+```sh
+python3 tools/build/test_roster_animation_codec.py
+python3 tools/mame/test_roster_animation_bench.py
+python3 tools/mame/roster_animation_bench.py --mame /usr/games/mame \
+  --binutils-prefix m68k-linux-gnu- --bios-dir /path/to/roms \
+  --out /path/to/new-animation-bench
+```
+
+This is a functioning **original diagnostic VM**, not a playable new
+fighter. Actual graphical poses, collision geometry, commands, AI, palette,
+audio and name/selection/ending resources, verified ownership, producer
+routing, and game-level regression tests are still required. No game ROM,
+IPS kit, original game assets or production release exports were modified.

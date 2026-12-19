@@ -125,6 +125,7 @@ class PackageTests(unittest.TestCase):
                     sha(src['fixed']),EVIDENCE_SHA)
         plan=self.plan(auxiliary=(payload,),grants=(*grants,extra))
         self.assertNotIn('palette_assets',plan.report['missing_auxiliary_payload_categories'])
+        self.assertIn('palette_assets',plan.report['unqualified_auxiliary_categories'])
         self.assertEqual(plan.report['unused_reserved_bytes'],12)
         self.assertFalse(plan.report['activation_allowed'])
 
