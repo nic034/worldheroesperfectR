@@ -1,0 +1,162 @@
+{
+  "status": "ROM_FREE_MACHINE_WORD_PROBE_ONLY",
+  "helper_bytes": 166,
+  "helper_sha256": "8a65c7d7f0daabaf8540dddf20d6ea3d9ad4b37afcee8a71013c3a96f9328785",
+  "reference_helper_bytes": 186,
+  "reference_helper_sha256": "2efe228caa4013f2c50c7a992c75af8baaad5b09e132f841325a41c1ba254637",
+  "helper_bytes_saved": 20,
+  "identical_reference_traces": 61440,
+  "nominal_cycle_delta_vs_reference": 0,
+  "valid_index_reader_combinations": 61440,
+  "reader_costs": [
+    {
+      "site": "0x153ba",
+      "mode": "word_index",
+      "baseline_clocks": 12,
+      "native_probe_clocks": [
+        82
+      ],
+      "native_added_clocks": [
+        70
+      ],
+      "extension_probe_clocks": [
+        100
+      ],
+      "max_extra_stack_bytes": 6
+    },
+    {
+      "site": "0x1548e",
+      "mode": "word_index",
+      "baseline_clocks": 12,
+      "native_probe_clocks": [
+        82
+      ],
+      "native_added_clocks": [
+        70
+      ],
+      "extension_probe_clocks": [
+        100
+      ],
+      "max_extra_stack_bytes": 6
+    },
+    {
+      "site": "0x153da",
+      "mode": "prescaled_long",
+      "baseline_clocks": 20,
+      "native_probe_clocks": [
+        96
+      ],
+      "native_added_clocks": [
+        76
+      ],
+      "extension_probe_clocks": [
+        150,
+        172,
+        192
+      ],
+      "max_extra_stack_bytes": 6
+    },
+    {
+      "site": "0x154ae",
+      "mode": "prescaled_long",
+      "baseline_clocks": 20,
+      "native_probe_clocks": [
+        96
+      ],
+      "native_added_clocks": [
+        76
+      ],
+      "extension_probe_clocks": [
+        150,
+        172,
+        192
+      ],
+      "max_extra_stack_bytes": 6
+    },
+    {
+      "site": "0x160a6",
+      "mode": "lsl_word",
+      "baseline_clocks": 20,
+      "native_probe_clocks": [
+        96
+      ],
+      "native_added_clocks": [
+        76
+      ],
+      "extension_probe_clocks": [
+        114,
+        136,
+        156
+      ],
+      "max_extra_stack_bytes": 6
+    },
+    {
+      "site": "0x1614e",
+      "mode": "lsl_word",
+      "baseline_clocks": 20,
+      "native_probe_clocks": [
+        96
+      ],
+      "native_added_clocks": [
+        76
+      ],
+      "extension_probe_clocks": [
+        114,
+        136,
+        156
+      ],
+      "max_extra_stack_bytes": 6
+    },
+    {
+      "site": "0x16202",
+      "mode": "add_long",
+      "baseline_clocks": 20,
+      "native_probe_clocks": [
+        96
+      ],
+      "native_added_clocks": [
+        76
+      ],
+      "extension_probe_clocks": [
+        114,
+        136,
+        156
+      ],
+      "max_extra_stack_bytes": 6
+    },
+    {
+      "site": "0x16310",
+      "mode": "add_long",
+      "baseline_clocks": 20,
+      "native_probe_clocks": [
+        96
+      ],
+      "native_added_clocks": [
+        76
+      ],
+      "extension_probe_clocks": [
+        114,
+        136,
+        156
+      ],
+      "max_extra_stack_bytes": 6
+    }
+  ],
+  "native_timing_neutral": false,
+  "rom_written": false,
+  "mame_run": false,
+  "activation_allowed": false,
+  "limitations": [
+    "Restricted instruction decoder, not a full CPU or hardware emulator.",
+    "Clocks are nominal 68000 instruction timing; no bus waits, interrupt or raster timing modeled.",
+    "Synthetic addresses, no proven allocation or actual hooks.",
+    "Malformed extension indices trap only in diagnostic code."
+  ],
+  "independent_llvm19_assembly": "PASS",
+  "reference_llvm19_assembly": "PASS",
+  "entry_offsets": {
+    "probe_class": 0,
+    "probe_script": 34,
+    "probe_scaled": 84
+  }
+}

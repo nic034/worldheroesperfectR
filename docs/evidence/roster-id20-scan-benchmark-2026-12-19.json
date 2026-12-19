@@ -1,0 +1,45 @@
+{
+  "status": "ROM_FREE_HOST_BENCHMARK",
+  "python": "3.12.16",
+  "machine": "x86_64",
+  "windows_per_case": 6,
+  "bytes_per_window": 1048576,
+  "repetitions": 9,
+  "cases": [
+    {
+      "case": "sparse",
+      "candidate_intervals": 144,
+      "reference_median_ms": 122.791,
+      "optimized_median_ms": 20.537,
+      "speedup": 5.979,
+      "identical_intervals": true
+    },
+    {
+      "case": "dense",
+      "candidate_intervals": 2,
+      "reference_median_ms": 1.832,
+      "optimized_median_ms": 1.966,
+      "speedup": 0.932,
+      "identical_intervals": true
+    },
+    {
+      "case": "fragmented",
+      "candidate_intervals": 16384,
+      "reference_median_ms": 186.383,
+      "optimized_median_ms": 194.809,
+      "speedup": 0.957,
+      "identical_intervals": true
+    },
+    {
+      "case": "no_shared_padding",
+      "candidate_intervals": 0,
+      "reference_median_ms": 22.773,
+      "optimized_median_ms": 21.17,
+      "speedup": 1.076,
+      "identical_intervals": true
+    }
+  ],
+  "game_performance_measured": false,
+  "rom_written": false,
+  "allocation_proven": false
+}

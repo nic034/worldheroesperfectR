@@ -111,8 +111,14 @@ class Probe:
     pointer: int
 
 
-def build_probe(layout=LAYOUT, pointer=POINTER):
-    """Emit three original helper entries; never reads an actual game ROM."""
+def build_probe(layout=LAYOUT, pointer=POINTER, *, compact=True):
+    """Emit three original helper entries; never reads an actual game ROM.
+
+    Share identical page-0/page-1 and failure tails across the two script
+    ABIs. Keep each page-2 fall-through local to avoid a taken branch or
+    extra instruction. compact=False retains the independently qualified
+    reference encoding for regression comparisons.
+    """
     require(isinstance(layout, FragmentedLayout) and layout.page_entries == 128,
             'Probe supports three 128-pointer pages')
     require(type(pointer) is int and 2 <= pointer <= 0xFFFFC and not pointer & 1,
@@ -133,6 +139,7 @@ def build_probe(layout=LAYOUT, pointer=POINTER):
     e.invalid()
     for name, scale in (('script', 1), ('scaled', 4)):
         prefix = '.L' + name
+        tail = '.Lscript_shared' if compact else prefix
         e.label('probe_' + name)
         e.save_ccr()
         e.cmp(NATIVE_STATE_COUNT * scale, 4)
@@ -145,18 +152,29 @@ def build_probe(layout=LAYOUT, pointer=POINTER):
             # extension offsets, without adding checks to the native path.
             for bit in (0, 1):
                 e.inst(0x0800, word(bit), f'btst #{bit},%d0')
-                e.branch('ne', prefix + '_invalid')
+                e.branch('ne', tail + '_invalid')
         for page in (0, 1):
             e.cmp((NATIVE_STATE_COUNT + (page + 1) * 128) * scale, 4)
-            e.branch('cs', prefix + f'_page{page}')
+            e.branch('cs', tail + f'_page{page}')
         e.cmp(EXTENDED_STATE_COUNT * scale, 4)
-        e.branch('cc', prefix + '_invalid')
-        # Last page falls through; each page restores CCR and PC via RTR.
-        for page in (2, 0, 1):
-            e.label(prefix + f'_page{page}')
+        e.branch('cc', tail + '_invalid')
+        # Last page falls through in both variants, with no extra jump.
+        e.label(prefix + '_page2')
+        e.lea(layout.script_pages[2] - (NATIVE_STATE_COUNT + 2 * 128) * 4, 0)
+        e.finish()
+        if not compact:
+            for page in (0, 1):
+                e.label(prefix + f'_page{page}')
+                e.lea(layout.script_pages[page] - (NATIVE_STATE_COUNT + page * 128) * 4, 0)
+                e.finish()
+            e.label(prefix + '_invalid')
+            e.invalid()
+    if compact:
+        for page in (0, 1):
+            e.label(f'.Lscript_shared_page{page}')
             e.lea(layout.script_pages[page] - (NATIVE_STATE_COUNT + page * 128) * 4, 0)
             e.finish()
-        e.label(prefix + '_invalid')
+        e.label('.Lscript_shared_invalid')
         e.invalid()
     code, labels, assembly = e.result()
     return Probe(code, labels, assembly, layout, pointer)
@@ -289,12 +307,17 @@ def fixture(abi, index, ccr):
 
 def qualify():
     probe = build_probe()
+    reference = build_probe(compact=False)
+    require(len(probe.code) < len(reference.code), 'Compact helper must reduce size')
     stats = []
     for abi in ABIS:
         native, extension, max_stack = set(), set(), 0
         for index in range(EXTENDED_STATE_COUNT):
             regs = fixture(abi, index, index & 31)
             actual = execute(probe, regs)
+            reference_actual = execute(reference, regs)
+            require(actual == reference_actual,
+                    f'Compact/reference trace mismatch {abi.site:#x}/{index:#x}')
             expected = evaluate_reader(LAYOUT, regs).base_boundary
             require(not actual.trapped and actual.boundary == expected and
                     actual.sr == (0x2300 | regs.ccr),
@@ -310,6 +333,11 @@ def qualify():
                       'max_extra_stack_bytes': max_stack})
     return {'status': 'ROM_FREE_MACHINE_WORD_PROBE_ONLY',
             'helper_bytes': len(probe.code), 'helper_sha256': hashlib.sha256(probe.code).hexdigest(),
+            'reference_helper_bytes': len(reference.code),
+            'reference_helper_sha256': hashlib.sha256(reference.code).hexdigest(),
+            'helper_bytes_saved': len(reference.code) - len(probe.code),
+            'identical_reference_traces': EXTENDED_STATE_COUNT * len(ABIS),
+            'nominal_cycle_delta_vs_reference': 0,
             'valid_index_reader_combinations': EXTENDED_STATE_COUNT * len(ABIS),
             'reader_costs': stats, 'native_timing_neutral': False,
             'rom_written': False, 'mame_run': False, 'activation_allowed': False,
@@ -337,7 +365,13 @@ def main():
         require(independent.code == probe.code and all(
             independent.symbols[name] == probe.labels[name] for name in entries),
             'Independent LLVM assembly mismatch')
+        reference = build_probe(compact=False)
+        independent_reference = assemble(reference.assembly, required_symbols=entries)
+        require(independent_reference.code == reference.code and all(
+            independent_reference.symbols[name] == reference.labels[name] for name in entries),
+            'Independent reference LLVM assembly mismatch')
         result['independent_llvm19_assembly'] = 'PASS'
+        result['reference_llvm19_assembly'] = 'PASS'
         result['entry_offsets'] = {name: probe.labels[name] for name in entries}
     report = json.dumps(result, indent=2) + '\n'
     if args.report:

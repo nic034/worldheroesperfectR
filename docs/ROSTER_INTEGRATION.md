@@ -254,3 +254,49 @@ Phase 3 release audit: static checks PASS, 291 unit tests PASS (37 new tests als
 
 No new MAME run is claimed for this source-only preflight. Existing gameplay
 remains the published 19-fighter build.
+
+## Phase 4: compact synthetic helper and faster allocation screening (2026-12-19)
+
+The original shared-reader experiment is now **166 bytes instead of 186
+(20 bytes / 10.75% saved)**. The unscaled and pre-scaled script ABIs share
+identical page-0, page-1 and failure tails. Page 2 deliberately retains two
+local fall-through tails so no valid path gains a branch or an instruction.
+`build_probe(compact=False)` reproduces the previous machine-word SHA-256.
+The independently assembled LLVM-19 text and entry symbols match both forms.
+
+The [new machine-word report](evidence/roster-id20-helper-compact-2026-12-19.json)
+compares all 61,440 valid reader/index executions against the previous
+encoding and the abstract ABI model: identical registers, CCR/SR,
+continuation PC, nominal cycles, instruction count and stack depth. Additional
+unit cases compare all CCR patterns at page boundaries, relocation in a
+second synthetic layout and malformed extension offsets, ignoring only the
+expected changed trap PC. This is still a restricted CPU decoder, not MAME.
+Native overhead versus the *production base-load instruction* remains +70
+clocks for class and +76 clocks for script. The compact helper is therefore
+still rejected for production; it does not make ID 20 playable.
+
+The host allocation scanner now clips subsequent bank scans to surviving
+sparse intervals, retaining the original full pass for dense or highly
+fragmented input. It never merges fill transitions across previous interval
+boundaries. It matches the original algorithm on 600 deterministic random
+cases (including odd base addresses), explicit dense/sparse/fragmented
+cases, and six-window synthetic benchmark fixtures. Run:
+
+```sh
+python3 tools/build/state_reader_probe.py --llvm-check --report helper-compact.json
+python3 tools/build/benchmark_roster_allocation.py --report bank-scan-benchmark.json
+```
+
+[Host scan measurements](evidence/roster-id20-scan-benchmark-2026-12-19.json)
+(9 alternating repetitions, 6 x 1 MiB per case) show 122.791 ms to 20.537 ms
+for the sparse fixture (5.979x); dense and fragmented fixtures measured
+1.832 to 1.966 ms and 186.383 to 194.809 ms respectively. All returned the
+same candidate intervals. These are host-only wall-clock results and vary
+by machine and load; no game framerate or hardware latency gain is claimed.
+
+Source qualification: [all 25 unit-test scripts](evidence/roster-id20-source-tests-2026-12-19.json) listed in `audit_release.py`
+passed (295 tests total, no skips); the 30 tests in the two modified suites
+also passed under `python -O`. No new full IPS audit/rebuild, MAME gameplay
+run or physical hardware run is claimed for this source-only revision.
+The shipped ROM and IPS assets remain untouched. The production selector
+continues to expose 19 fighters; no commercial character assets were added.

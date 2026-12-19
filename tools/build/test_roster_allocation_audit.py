@@ -1,4 +1,5 @@
 """Synthetic ROM-free tests for the conservative allocation screen."""
+import random
 import unittest
 
 import fighter_contract as fc
@@ -43,6 +44,39 @@ class IntervalTests(unittest.TestCase):
                                           b'\xff' * 6 + b'\x00' * 6,
                                           b'\xff' * 12], 0x100),
                          [(0x100, 0x106), (0x106, 0x10c)])
+
+    @staticmethod
+    def reference_common_runs(windows, base):
+        # Original algorithm: full-window scans, then alignment only at end.
+        common = audit.uniform_runs(windows[0], base)
+        for window in windows[1:]:
+            common = audit.intersect_runs(common, audit.uniform_runs(window, base))
+        return audit.word_aligned(common)
+
+    def test_sparse_clipping_matches_original_for_seeded_inputs(self):
+        rng = random.Random(20261219)
+        for case in range(600):
+            length = rng.randrange(0, 257)
+            base = rng.randrange(0, 4)
+            windows = [bytes(rng.choice((0, 0, 0, 255, 255, 1, 2))
+                             for _ in range(length)) for _ in range(rng.randrange(1, 7))]
+            with self.subTest(case=case):
+                self.assertEqual(audit.common_runs(windows, base),
+                                 self.reference_common_runs(windows, base))
+
+    def test_dense_and_fragmented_paths_match_original(self):
+        fixtures = [
+            [b'\x00' * 8192, b'\xff' * 4096 + b'\x00' * 4096],
+            [b'\x00\x00\x01\x01' * 4096, b'\xff\xff\x02\x02' * 4096],
+            [b'\x01' * 1024, b'\xff' * 1024],
+            [b'\x01' * 1024 + b'\x00' * 8 + b'\x01' * 1024,
+             b'\x02' * 1024 + b'\xff' * 4 + b'\x00' * 4 + b'\x02' * 1024,
+             b'\x03' * 1024 + b'\x00' * 8 + b'\x03' * 1024],
+        ]
+        for windows in fixtures:
+            for base in (0x100, 0x101):
+                self.assertEqual(audit.common_runs(windows, base),
+                                 self.reference_common_runs(windows, base))
 
     def test_reject_empty_or_unequal_windows(self):
         for windows in [[], [b'\x00' * 4, b'\x00' * 6]]:

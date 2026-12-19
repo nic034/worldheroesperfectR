@@ -108,7 +108,22 @@ def common_runs(windows, base=BANK_BASE):
     require(len({len(window) for window in windows}) == 1, "Window sizes differ")
     common = uniform_runs(windows[0], base)
     for window in windows[1:]:
-        common = intersect_runs(common, uniform_runs(window, base))
+        if not common:
+            break
+        # Once the intersection is sparse, scan only the surviving intervals.
+        # Clip each regex independently: adjacent intervals may represent a
+        # fill transition in an earlier bank and must never be merged.
+        # For fragmented/dense input, a single regex pass remains cheaper.
+        if len(common) <= 1024 and sum(b - a for a, b in common) < len(window) // 2:
+            # Intersections shorter than two bytes are safely omitted here:
+            # subsequent intersections cannot turn them into aligned words.
+            common = [
+                (base + match.start(), base + match.end())
+                for a, b in common
+                for match in UNIFORM.finditer(window, a - base, b - base)
+            ]
+        else:
+            common = intersect_runs(common, uniform_runs(window, base))
     return word_aligned(common)
 
 
