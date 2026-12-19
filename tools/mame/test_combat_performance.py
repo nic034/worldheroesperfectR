@@ -15,6 +15,7 @@ from pathlib import Path
 from statistics import median
 from typing import NamedTuple
 
+from cadence_phases import analyze as analyze_phases
 from hardware_bench import SCRIPTS, environment, execute
 from test_modes import COMPACT_STAGE_BANKS
 
@@ -190,7 +191,7 @@ def replay(args, job):
         WHPR_CHAR=move.fighter, WHPR_TARGET=move.fighter if args.mirror else 16, WHPR_SIDE=side,
         WHPR_PERF_MIRROR=int(args.mirror), WHPR_PERF_DEFENSE=args.defense,
         WHPR_SATELLITE_AUDIO=int(args.satellite_audio),
-        WHPR_PERF_RASTER=int(args.raster), WHPR_PACKED_PALETTES=int(args.packed_palettes),
+        WHPR_PERF_PHASES=int(args.phase_trace), WHPR_PERF_RASTER=int(args.raster), WHPR_PACKED_PALETTES=int(args.packed_palettes),
         WHPR_TURBO_MOVEMENT=int(args.turbo_movement),
         WHPR_NATIVE_TURBO=args.native_turbo or '',
         WHPR_FRAMES=args.frames, WHPR_PERF_SEQUENCE=inputs,
@@ -222,6 +223,8 @@ def replay(args, job):
             if not re.search(r'^LOOP_RESULT\s+', log, re.M):
                 raise ValueError('fight did not reach the sampling deadline')
             result.update(read_run(path / 'cadence.csv', move, mode, stage, args.frames))
+            if args.phase_trace:
+                result['phases'] = analyze_phases(path / 'cadence.csv', path / 'cadence-phases.csv')
             if args.native_turbo:
                 marker = re.search(
                     r'^TURBO_NATIVE flag=([0-9a-f]{2}) standard=(\d+),(\d+) scaled=(\d+),(\d+) errors=(\d+)$',
@@ -332,6 +335,8 @@ def main():
                         help='Also record the emulator audio for comparison with a physical MiSTer capture')
     parser.add_argument('--satellite-all-beam-starts', action='store_true',
                         help='Require a key-on for every A3 laser effect dispatched during the replay')
+    parser.add_argument('--phase-trace', action='store_true',
+                        help='Record and reconcile read-only update, IRQ ACK and floor-write phases')
     parser.add_argument('--raster', action='store_true',
                         help='Measure floor offsets and verify VRAM resumes during the combat replay')
     parser.add_argument('--packed-palettes', action='store_true',
@@ -388,7 +393,7 @@ def main():
             for stage in (['00'] if mode == 'normal' else args.stage or ['17'])]
     report = dict(mame_version=mame_version, rom_sha256=hashlib.sha256((args.rom / 'whpdm.zip').read_bytes()).hexdigest(),
                   target_video_hz=round(VIDEO_RATE, 6), mirror=args.mirror, defense=args.defense,
-                  turbo_movement=args.turbo_movement, native_turbo=args.native_turbo, packed_palettes=args.packed_palettes, results=[])
+                  turbo_movement=args.turbo_movement, native_turbo=args.native_turbo, packed_palettes=args.packed_palettes, phase_trace=args.phase_trace, results=[])
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         for result in pool.map(lambda job: replay(args, job), jobs):
             report['results'].append(result)

@@ -48,6 +48,9 @@ return function(h)
     dofile(directory .. 'turbo_native_probe.lua')(h, active)
   end
 
+  local phases = os.getenv('WHPR_PERF_PHASES') == '1'
+    and dofile(directory .. 'cadence_phases.lua')(h, output) or nil
+
   csv:write('segment,frame,updates,interrupted_pc,period_cycles,update_offset_cycles,raster_irqs,video_irqs,stage,bank,')
   csv:write('state,opponent_state,hitstop,opponent_hitstop,life,opponent_life,move,opponent_move\n')
   local step = mem:install_write_tap(0x300000, 0x300001, 'whpr-combat-update', function(_, _, mask)
@@ -55,18 +58,25 @@ return function(h)
       -- The native frame service kicks the watchdog on entry at $E7B2.
       ticks = ticks + 1
       last_step = machine.time:as_double()
+      if phases then phases.update() end
     end
   end)
   local video = mem:install_write_tap(0x3c000c, 0x3c000d, 'whpr-video-cadence', function(_, data, mask)
     if mask ~= 0xffff or not started then return end
     if data == 2 then
       raster_irqs = raster_irqs + 1
+      if phases and prev then
+        local pc = cpu.state.CURPC.value
+        local sp = (cpu.state.A7 or cpu.state.SP).value
+        phases.ack(data, pc, pc == 0x10ea80 and mem:read_u32(sp + 2) or 0)
+      end
       return
     end
     if data == 4 and cpu.state.CURPC.value == 0x9250 then
       local sp = (cpu.state.A7 or cpu.state.SP).value
       interrupted = mem:read_u32(sp + 2)
       video_irqs = video_irqs + 1
+      if phases and prev then phases.ack(data, 0x9250, interrupted) end
     end
   end)
   -- The video callback marks the interval even if the CPU acknowledges VBlank late.
@@ -76,6 +86,7 @@ return function(h)
     if active() then
       if prev then
         local offset = last_step and math.floor((last_step - prev_time) * clock + 0.5) or -1
+        if phases then phases.flush(segment, frame, prev_time) end
         csv:write(string.format('%d,%d,%d,%x,%d,%d,%d,%d,%02x,%d,%x,%x,%d,%d,%d,%d,%x,%x\n',
           segment, frame, ticks, interrupted, math.floor((now - prev_time) * clock + 0.5),
           offset, raster_irqs, video_irqs, mem:read_u8(0x10b005), mem:read_u8(0x105f02), state(first), state(second),
@@ -83,10 +94,12 @@ return function(h)
           mem:read_u8(first + 0x600c), mem:read_u8(second + 0x600c),
           mem:read_u16(first + 0x60f8), mem:read_u16(second + 0x60f8)))
       else
+        if phases then phases.flush() end
         segment = segment + 1
       end
       prev, prev_time = frame, now
     else
+      if phases then phases.flush() end
       prev, prev_time = nil, nil
     end
     ticks, raster_irqs, video_irqs, last_step, interrupted = 0, 0, 0, nil, 0
@@ -94,7 +107,7 @@ return function(h)
   local stop = emu.add_machine_stop_notifier(function()
     assert(csv:close())
   end)
-  _G.whpr_combat_performance = {step, video, stop}
+  _G.whpr_combat_performance = {step, video, stop, phases}
 
   local function input(set, fields, side, facing_right, command)
     local horizontal = (command.direction - 1) % 3

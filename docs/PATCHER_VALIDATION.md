@@ -256,6 +256,75 @@ Four solo and versus Continue replays moved from Jungle to Exploding Spike on AE
 
 Compare cadence with `tools/mame/test_combat_performance.py --mode dm --stage 18 --raster --case kidd-upper --case kidd-knuckle --frames 720 --profile aes:unibios40 --profile neogeo:euro`. Run the eight-arena comparison with `tools/mame/test_modes.py --compact-banks --background` on each BIOS and both kit revisions. The raster observer measures both rows of each Jungle pair. It reports the existing displacement threshold independently of VRAM integrity. Timing on physical MiSTer, AES and MVS remains to be measured.
 
+### Jungle cadence phase trace (19 December 2026)
+
+The optional `--phase-trace` switch records the native update marker, video
+and raster IRQ acknowledgements and the first recognized floor VRAM data
+write after each qualified raster acknowledgement. It observes but never
+replaces a bus value or writes game memory. The Python validator reconciles
+every event against the original per-frame counters and checks event ordering,
+the update offset, IRQ identity and the interrupted VBlank PC. Unmatched IRQs
+remain visible; the trace does not assume every IRQ writes the floor.
+
+MAME 0.276, on the unchanged published ROM reconstructed from stock A
+(`whpdm.zip` SHA-256 `f388891f7ee52b471797a89215bf743a0cc5f6894171b3a83382938d67374a7f`),
+recorded six 358-frame Shark Upper replays. All six cadence CSVs are byte
+identical to their primary references from the previous 30-scenario bench;
+the strict comparator passed all six. An independent older MVS Jungle repeat
+differs in one update offset (60 cycles), with identical frame/IRQ counts.
+This is not evidence that all emulator replays are bit-deterministic.
+
+| Shark Upper (358 frames) | AES missed | MVS missed | Median partial IRQ cycles in updated frames | Median partial IRQ cycles in missed frames (AES / MVS) |
+| --- | ---: | ---: | ---: | ---: |
+| Normal | 0 | 0 | 0 | n/a |
+| Death Match 0x16 | 9 | 7 | 8,750 | 14,850 / 14,238 |
+| Jungle 0x18 | 20 | 20 | 8,750 | 12,775 / 12,738 |
+
+Eight additional 718-frame replays enabled both `--phase-trace` and
+`--raster`, testing Shark Upper and Shark Knuckle on Exploding Spike and
+Jungle with AES UniBIOS 4.0 and MVS Europe. All 5,744 measured frames had
+zero double updates and zero missing video IRQ acknowledgements. All
+eight runs passed the floor/VRAM checks (maximum 4 px, zero frames above
+8 px, zero writes outside the floor table, zero invalid VRAM resumes).
+The long Shark Upper Jungle test again recorded 20 misses per profile,
+17 with both fighters at state `0xc8` and three with Kidd at `0x104`.
+Shark Knuckle differed: the missed frames mainly had Kidd at `0x0a`.
+The two observers together captured 439,570 events; the six short tests
+captured 75,646.
+
+On Jungle's missed Shark Upper frames, the interrupted PC `0xc3f4`
+had 19 (AES) / 23 (MVS) matched floor writes, with a median interval
+of 728 cycles from ACK to write versus 350 cycles for `0xeace`.
+`0xbc78` and `0xbba2` also recur. This narrows the next investigation
+to the sprite-upload/IRQ interaction rather than the special-move
+routine alone. It does **not** establish CPU occupancy or causal
+responsibility: ACK-to-write timing excludes the IRQ entry and tail,
+may include nested activity, and omits skipped writes. A cross-frame
+interval is charged to the frame containing its write, while the
+per-PC missed-frame table groups by the acknowledgement frame.
+
+To reproduce:
+
+```sh
+python3 tools/mame/test_combat_performance.py --mame mame \
+  --rom OUT --bios-dir bios --output work/phase-trace \
+  --profile aes:unibios40 --profile neogeo:euro \
+  --mode normal --mode dm --stage 16 --stage 18 \
+  --case kidd-upper --frames 360 --phase-trace
+python3 tools/mame/test_combat_performance.py --mame mame \
+  --rom OUT --bios-dir bios --output work/phase-raster \
+  --profile aes:unibios40 --profile neogeo:euro \
+  --mode dm --stage 17 --stage 18 --case kidd-upper \
+  --case kidd-knuckle --frames 720 --phase-trace --raster
+```
+
+[Short replay evidence](evidence/jungle-cadence-phases-2026-12-19.json) ·
+[Long replay evidence](evidence/jungle-cadence-raster-phases-2026-12-19.json).
+This change is restricted to testing and documentation: no production
+game code, IPS kit, memory allocations, graphics or roster entries
+changed. The extension character is still disabled. Physical AES/MVS,
+MiSTer, broader input coverage and an actual cadence fix remain open.
+
 ### Jungle interrupt timing
 
 One unsigned bound check sends PCs outside `$BC12–$C0AB` straight to the original slow writer. The remaining comparisons use 16-bit offsets and select the same address restore for each supported sprite upload instruction. The handler retains the paired floor rows and the `$0301` timer reload. [68000 source](../src/asm/jungle_raster.s)

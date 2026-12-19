@@ -261,6 +261,7 @@ def main():
         run([sys.executable, ROOT / "tools/mame/test_roster_animation_bench.py"])
         run([sys.executable, ROOT / "tools/mame/test_roster_animation_performance.py"])
         run([sys.executable, ROOT / "tools/mame/test_compare_combat_baseline.py"])
+        run([sys.executable, ROOT / "tools/mame/test_cadence_phases.py"])
         report["unit"] = "PASS"
         if args.bios_dir and not args.stock:
             raise ValueError("--bios-dir requires --stock")

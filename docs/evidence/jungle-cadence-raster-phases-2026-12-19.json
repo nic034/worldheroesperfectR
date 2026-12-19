@@ -1,0 +1,2031 @@
+{
+  "mame_version": "0.276 (unknown)",
+  "rom_sha256": "f388891f7ee52b471797a89215bf743a0cc5f6894171b3a83382938d67374a7f",
+  "target_video_hz": 59.185606,
+  "mirror": false,
+  "defense": "guard",
+  "turbo_movement": false,
+  "native_turbo": null,
+  "packed_palettes": false,
+  "phase_trace": true,
+  "results": [
+    {
+      "case": "kidd-upper",
+      "fighter": 11,
+      "move": "Shark Upper",
+      "profile": "aes:unibios40",
+      "mode": "dm",
+      "stage": "17",
+      "side": 1,
+      "frames": 718,
+      "updates": 711,
+      "zero_update_frames": 7,
+      "double_update_frames": 0,
+      "average_updates_per_second": 58.609,
+      "special_frames": 246,
+      "special_states": [
+        "104"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 7,
+      "hitstop_frames": 0,
+      "zero_update_special_frames": 7,
+      "median_update_offset_cycles": 148759,
+      "p95_update_offset_cycles": 162753,
+      "max_update_offset_cycles": 178755,
+      "late_pc": [
+        "eace",
+        "eace",
+        "eace",
+        "eaca",
+        "eace",
+        "eace",
+        "eace"
+      ],
+      "phases": {
+        "event_count": 72737,
+        "frames": 718,
+        "updated": {
+          "frames": 711,
+          "raster_acks": 36231,
+          "qualified_acks": 35520,
+          "floor_writes": 34448,
+          "median_partial_irq_cycles_per_frame": 12242,
+          "max_partial_irq_cycles_per_frame": 16066,
+          "max_single_ack_to_write_cycles": 646
+        },
+        "missed": {
+          "frames": 7,
+          "raster_acks": 330,
+          "qualified_acks": 323,
+          "floor_writes": 299,
+          "median_partial_irq_cycles_per_frame": 27668,
+          "max_partial_irq_cycles_per_frame": 27950,
+          "max_single_ack_to_write_cycles": 646
+        },
+        "missed_state_pairs": {
+          "104/30": 7
+        },
+        "qualified_ack_interrupted_pc_top10": {
+          "eace": 17179,
+          "eaca": 17021,
+          "4d564": 474,
+          "9248": 230,
+          "4d59c": 140,
+          "c412": 93,
+          "2f92a4": 90,
+          "c448": 52,
+          "c422": 51,
+          "fa14": 48
+        },
+        "missed_qualified_ack_interrupted_pc_top10": {
+          "c412": 67,
+          "c40e": 38,
+          "c448": 33,
+          "c410": 22,
+          "c3c6": 19,
+          "c3ca": 19,
+          "c42e": 19,
+          "c432": 19,
+          "c40a": 19,
+          "c444": 11
+        },
+        "qualified_ack_to_floor_write_top10_by_cycles": [
+          {
+            "pc": "eace",
+            "writes": 17179,
+            "cycles_sum": 4292774,
+            "median_cycles": 250,
+            "max_cycles": 250
+          },
+          {
+            "pc": "eaca",
+            "writes": 17021,
+            "cycles_sum": 4253434,
+            "median_cycles": 250,
+            "max_cycles": 250
+          },
+          {
+            "pc": "c412",
+            "writes": 78,
+            "cycles_sum": 50388,
+            "median_cycles": 646.0,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c40e",
+            "writes": 38,
+            "cycles_sum": 24548,
+            "median_cycles": 646.0,
+            "max_cycles": 646
+          },
+          {
+            "pc": "fa14",
+            "writes": 48,
+            "cycles_sum": 23424,
+            "median_cycles": 488.0,
+            "max_cycles": 488
+          },
+          {
+            "pc": "c448",
+            "writes": 37,
+            "cycles_sum": 23384,
+            "median_cycles": 632,
+            "max_cycles": 632
+          },
+          {
+            "pc": "c422",
+            "writes": 24,
+            "cycles_sum": 15504,
+            "median_cycles": 646.0,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c410",
+            "writes": 22,
+            "cycles_sum": 13904,
+            "median_cycles": 632.0,
+            "max_cycles": 632
+          },
+          {
+            "pc": "c3c6",
+            "writes": 19,
+            "cycles_sum": 12274,
+            "median_cycles": 646,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c3ca",
+            "writes": 19,
+            "cycles_sum": 12274,
+            "median_cycles": 646,
+            "max_cycles": 646
+          }
+        ],
+        "missed_ack_frame_to_floor_write_top10_by_cycles": [
+          {
+            "pc": "c412",
+            "writes": 66,
+            "cycles_sum": 42636,
+            "median_cycles": 646.0,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c40e",
+            "writes": 38,
+            "cycles_sum": 24548,
+            "median_cycles": 646.0,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c448",
+            "writes": 33,
+            "cycles_sum": 20856,
+            "median_cycles": 632,
+            "max_cycles": 632
+          },
+          {
+            "pc": "c410",
+            "writes": 22,
+            "cycles_sum": 13904,
+            "median_cycles": 632.0,
+            "max_cycles": 632
+          },
+          {
+            "pc": "c3c6",
+            "writes": 19,
+            "cycles_sum": 12274,
+            "median_cycles": 646,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c3ca",
+            "writes": 19,
+            "cycles_sum": 12274,
+            "median_cycles": 646,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c40a",
+            "writes": 19,
+            "cycles_sum": 12274,
+            "median_cycles": 646,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c42e",
+            "writes": 19,
+            "cycles_sum": 12274,
+            "median_cycles": 646,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c432",
+            "writes": 19,
+            "cycles_sum": 12274,
+            "median_cycles": 646,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c444",
+            "writes": 11,
+            "cycles_sum": 6952,
+            "median_cycles": 632,
+            "max_cycles": 632
+          }
+        ],
+        "max_update_interval_cycles": 425134,
+        "note": "ACK-to-floor-write cycles are partial intervals, not full IRQ CPU occupancy; a cross-frame interval is charged to its write frame."
+      },
+      "raster": {
+        "samples": 27699,
+        "skipped": 41,
+        "max_px": 4,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 719
+      },
+      "status": "PASS",
+      "attempt": 0,
+      "log": "aes-dm-17-kidd-upper-p1-0"
+    },
+    {
+      "case": "kidd-upper",
+      "fighter": 11,
+      "move": "Shark Upper",
+      "profile": "aes:unibios40",
+      "mode": "dm",
+      "stage": "18",
+      "side": 1,
+      "frames": 718,
+      "updates": 698,
+      "zero_update_frames": 20,
+      "double_update_frames": 0,
+      "average_updates_per_second": 57.537,
+      "special_frames": 171,
+      "special_states": [
+        "104"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 17,
+      "hitstop_frames": 0,
+      "zero_update_special_frames": 3,
+      "median_update_offset_cycles": 146292,
+      "p95_update_offset_cycles": 188147,
+      "max_update_offset_cycles": 201683,
+      "late_pc": [
+        "eaca",
+        "2f9bb0",
+        "eace",
+        "eace",
+        "eaca",
+        "eaca",
+        "fa14",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eaca",
+        "eace",
+        "eaca",
+        "eace",
+        "eaca",
+        "2f9bb6"
+      ],
+      "phases": {
+        "event_count": 37190,
+        "frames": 718,
+        "updated": {
+          "frames": 698,
+          "raster_acks": 17872,
+          "qualified_acks": 17174,
+          "floor_writes": 16973,
+          "median_partial_irq_cycles_per_frame": 8750.0,
+          "max_partial_irq_cycles_per_frame": 14182,
+          "max_single_ack_to_write_cycles": 754
+        },
+        "missed": {
+          "frames": 20,
+          "raster_acks": 483,
+          "qualified_acks": 463,
+          "floor_writes": 446,
+          "median_partial_irq_cycles_per_frame": 12775.0,
+          "max_partial_irq_cycles_per_frame": 16614,
+          "max_single_ack_to_write_cycles": 754
+        },
+        "missed_state_pairs": {
+          "104/30": 2,
+          "104/c8": 1,
+          "c8/c8": 17
+        },
+        "qualified_ack_interrupted_pc_top10": {
+          "eace": 10097,
+          "eaca": 5220,
+          "fa14": 224,
+          "bba2": 145,
+          "bba8": 134,
+          "bc0a": 122,
+          "bc04": 102,
+          "bba4": 97,
+          "bc78": 90,
+          "bc28": 89
+        },
+        "missed_qualified_ack_interrupted_pc_top10": {
+          "eace": 44,
+          "eaca": 25,
+          "bc78": 20,
+          "c3f4": 19,
+          "bba2": 19,
+          "bc28": 17,
+          "c42e": 10,
+          "bba4": 10,
+          "c3c2": 9,
+          "c448": 9
+        },
+        "qualified_ack_to_floor_write_top10_by_cycles": [
+          {
+            "pc": "eace",
+            "writes": 10097,
+            "cycles_sum": 3533066,
+            "median_cycles": 350,
+            "max_cycles": 350
+          },
+          {
+            "pc": "eaca",
+            "writes": 5220,
+            "cycles_sum": 1826660,
+            "median_cycles": 350.0,
+            "max_cycles": 350
+          },
+          {
+            "pc": "fa14",
+            "writes": 223,
+            "cycles_sum": 132908,
+            "median_cycles": 596,
+            "max_cycles": 596
+          },
+          {
+            "pc": "bba2",
+            "writes": 145,
+            "cycles_sum": 70180,
+            "median_cycles": 484,
+            "max_cycles": 484
+          },
+          {
+            "pc": "bba8",
+            "writes": 134,
+            "cycles_sum": 64856,
+            "median_cycles": 484.0,
+            "max_cycles": 484
+          },
+          {
+            "pc": "c3f4",
+            "writes": 86,
+            "cycles_sum": 62608,
+            "median_cycles": 728.0,
+            "max_cycles": 728
+          },
+          {
+            "pc": "bc0a",
+            "writes": 122,
+            "cycles_sum": 59048,
+            "median_cycles": 484.0,
+            "max_cycles": 484
+          },
+          {
+            "pc": "bc04",
+            "writes": 102,
+            "cycles_sum": 49368,
+            "median_cycles": 484.0,
+            "max_cycles": 484
+          },
+          {
+            "pc": "bba4",
+            "writes": 97,
+            "cycles_sum": 46948,
+            "median_cycles": 484,
+            "max_cycles": 484
+          },
+          {
+            "pc": "bc78",
+            "writes": 90,
+            "cycles_sum": 44460,
+            "median_cycles": 494.0,
+            "max_cycles": 494
+          }
+        ],
+        "missed_ack_frame_to_floor_write_top10_by_cycles": [
+          {
+            "pc": "eace",
+            "writes": 44,
+            "cycles_sum": 15332,
+            "median_cycles": 350.0,
+            "max_cycles": 350
+          },
+          {
+            "pc": "c3f4",
+            "writes": 19,
+            "cycles_sum": 13832,
+            "median_cycles": 728,
+            "max_cycles": 728
+          },
+          {
+            "pc": "bc78",
+            "writes": 20,
+            "cycles_sum": 9880,
+            "median_cycles": 494.0,
+            "max_cycles": 494
+          },
+          {
+            "pc": "bba2",
+            "writes": 19,
+            "cycles_sum": 9196,
+            "median_cycles": 484,
+            "max_cycles": 484
+          },
+          {
+            "pc": "eaca",
+            "writes": 25,
+            "cycles_sum": 8750,
+            "median_cycles": 350,
+            "max_cycles": 350
+          },
+          {
+            "pc": "bc28",
+            "writes": 17,
+            "cycles_sum": 7650,
+            "median_cycles": 450,
+            "max_cycles": 450
+          },
+          {
+            "pc": "c42e",
+            "writes": 10,
+            "cycles_sum": 7540,
+            "median_cycles": 754.0,
+            "max_cycles": 754
+          },
+          {
+            "pc": "c3c2",
+            "writes": 9,
+            "cycles_sum": 6786,
+            "median_cycles": 754,
+            "max_cycles": 754
+          },
+          {
+            "pc": "c448",
+            "writes": 9,
+            "cycles_sum": 6660,
+            "median_cycles": 740,
+            "max_cycles": 740
+          },
+          {
+            "pc": "c432",
+            "writes": 8,
+            "cycles_sum": 6032,
+            "median_cycles": 754.0,
+            "max_cycles": 754
+          }
+        ],
+        "max_update_interval_cycles": 408578,
+        "note": "ACK-to-floor-write cycles are partial intervals, not full IRQ CPU occupancy; a cross-frame interval is charged to its write frame."
+      },
+      "raster": {
+        "samples": 27880,
+        "skipped": 133,
+        "max_px": 3,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 719
+      },
+      "status": "PASS",
+      "attempt": 0,
+      "log": "aes-dm-18-kidd-upper-p1-0"
+    },
+    {
+      "case": "kidd-upper",
+      "fighter": 11,
+      "move": "Shark Upper",
+      "profile": "neogeo:euro",
+      "mode": "dm",
+      "stage": "17",
+      "side": 1,
+      "frames": 718,
+      "updates": 711,
+      "zero_update_frames": 7,
+      "double_update_frames": 0,
+      "average_updates_per_second": 58.609,
+      "special_frames": 246,
+      "special_states": [
+        "104"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 7,
+      "hitstop_frames": 0,
+      "zero_update_special_frames": 7,
+      "median_update_offset_cycles": 148569,
+      "p95_update_offset_cycles": 162597,
+      "max_update_offset_cycles": 178867,
+      "late_pc": [
+        "eace",
+        "eace",
+        "eaca",
+        "eace",
+        "eace",
+        "eace",
+        "eaca"
+      ],
+      "phases": {
+        "event_count": 72791,
+        "frames": 718,
+        "updated": {
+          "frames": 711,
+          "raster_acks": 36256,
+          "qualified_acks": 35545,
+          "floor_writes": 34475,
+          "median_partial_irq_cycles_per_frame": 12242,
+          "max_partial_irq_cycles_per_frame": 15294,
+          "max_single_ack_to_write_cycles": 632
+        },
+        "missed": {
+          "frames": 7,
+          "raster_acks": 330,
+          "qualified_acks": 323,
+          "floor_writes": 301,
+          "median_partial_irq_cycles_per_frame": 27418,
+          "max_partial_irq_cycles_per_frame": 28022,
+          "max_single_ack_to_write_cycles": 646
+        },
+        "missed_state_pairs": {
+          "104/30": 7
+        },
+        "qualified_ack_interrupted_pc_top10": {
+          "eace": 17165,
+          "eaca": 16959,
+          "4d564": 484,
+          "9248": 229,
+          "4d59c": 136,
+          "fa14": 123,
+          "2f92a4": 96,
+          "c412": 58,
+          "c3a0": 52,
+          "c420": 42
+        },
+        "missed_qualified_ack_interrupted_pc_top10": {
+          "c412": 56,
+          "c432": 38,
+          "c3a0": 33,
+          "c3f4": 24,
+          "c410": 22,
+          "c420": 21,
+          "c40a": 19,
+          "c44a": 19,
+          "c3f0": 18,
+          "c438": 17
+        },
+        "qualified_ack_to_floor_write_top10_by_cycles": [
+          {
+            "pc": "eace",
+            "writes": 17165,
+            "cycles_sum": 4289194,
+            "median_cycles": 250,
+            "max_cycles": 250
+          },
+          {
+            "pc": "eaca",
+            "writes": 16959,
+            "cycles_sum": 4237998,
+            "median_cycles": 250,
+            "max_cycles": 250
+          },
+          {
+            "pc": "fa14",
+            "writes": 123,
+            "cycles_sum": 60024,
+            "median_cycles": 488,
+            "max_cycles": 488
+          },
+          {
+            "pc": "c412",
+            "writes": 55,
+            "cycles_sum": 35530,
+            "median_cycles": 646,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c432",
+            "writes": 38,
+            "cycles_sum": 24548,
+            "median_cycles": 646.0,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c3a0",
+            "writes": 37,
+            "cycles_sum": 23384,
+            "median_cycles": 632,
+            "max_cycles": 632
+          },
+          {
+            "pc": "c3f4",
+            "writes": 24,
+            "cycles_sum": 14880,
+            "median_cycles": 620.0,
+            "max_cycles": 620
+          },
+          {
+            "pc": "c420",
+            "writes": 23,
+            "cycles_sum": 14536,
+            "median_cycles": 632,
+            "max_cycles": 632
+          },
+          {
+            "pc": "c410",
+            "writes": 22,
+            "cycles_sum": 13904,
+            "median_cycles": 632.0,
+            "max_cycles": 632
+          },
+          {
+            "pc": "c40a",
+            "writes": 19,
+            "cycles_sum": 12274,
+            "median_cycles": 646,
+            "max_cycles": 646
+          }
+        ],
+        "missed_ack_frame_to_floor_write_top10_by_cycles": [
+          {
+            "pc": "c412",
+            "writes": 55,
+            "cycles_sum": 35530,
+            "median_cycles": 646,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c432",
+            "writes": 38,
+            "cycles_sum": 24548,
+            "median_cycles": 646.0,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c3a0",
+            "writes": 33,
+            "cycles_sum": 20856,
+            "median_cycles": 632,
+            "max_cycles": 632
+          },
+          {
+            "pc": "c3f4",
+            "writes": 24,
+            "cycles_sum": 14880,
+            "median_cycles": 620.0,
+            "max_cycles": 620
+          },
+          {
+            "pc": "c410",
+            "writes": 22,
+            "cycles_sum": 13904,
+            "median_cycles": 632.0,
+            "max_cycles": 632
+          },
+          {
+            "pc": "c420",
+            "writes": 20,
+            "cycles_sum": 12640,
+            "median_cycles": 632.0,
+            "max_cycles": 632
+          },
+          {
+            "pc": "c40a",
+            "writes": 19,
+            "cycles_sum": 12274,
+            "median_cycles": 646,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c44a",
+            "writes": 19,
+            "cycles_sum": 12274,
+            "median_cycles": 646,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c3f0",
+            "writes": 18,
+            "cycles_sum": 11124,
+            "median_cycles": 618.0,
+            "max_cycles": 618
+          },
+          {
+            "pc": "c438",
+            "writes": 16,
+            "cycles_sum": 10112,
+            "median_cycles": 632.0,
+            "max_cycles": 632
+          }
+        ],
+        "max_update_interval_cycles": 411690,
+        "note": "ACK-to-floor-write cycles are partial intervals, not full IRQ CPU occupancy; a cross-frame interval is charged to its write frame."
+      },
+      "raster": {
+        "samples": 27756,
+        "skipped": 56,
+        "max_px": 3,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 719
+      },
+      "status": "PASS",
+      "attempt": 0,
+      "log": "neogeo-dm-17-kidd-upper-p1-0"
+    },
+    {
+      "case": "kidd-upper",
+      "fighter": 11,
+      "move": "Shark Upper",
+      "profile": "neogeo:euro",
+      "mode": "dm",
+      "stage": "18",
+      "side": 1,
+      "frames": 718,
+      "updates": 698,
+      "zero_update_frames": 20,
+      "double_update_frames": 0,
+      "average_updates_per_second": 57.537,
+      "special_frames": 171,
+      "special_states": [
+        "104"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 17,
+      "hitstop_frames": 0,
+      "zero_update_special_frames": 3,
+      "median_update_offset_cycles": 146153,
+      "p95_update_offset_cycles": 187609,
+      "max_update_offset_cycles": 201661,
+      "late_pc": [
+        "eace",
+        "2f9bb4",
+        "eaca",
+        "eaca",
+        "eace",
+        "eaca",
+        "fa14",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eaca",
+        "eace",
+        "eaca",
+        "4d582"
+      ],
+      "phases": {
+        "event_count": 37168,
+        "frames": 718,
+        "updated": {
+          "frames": 698,
+          "raster_acks": 17873,
+          "qualified_acks": 17175,
+          "floor_writes": 16955,
+          "median_partial_irq_cycles_per_frame": 8750.0,
+          "max_partial_irq_cycles_per_frame": 13990,
+          "max_single_ack_to_write_cycles": 754
+        },
+        "missed": {
+          "frames": 20,
+          "raster_acks": 482,
+          "qualified_acks": 462,
+          "floor_writes": 442,
+          "median_partial_irq_cycles_per_frame": 12738.0,
+          "max_partial_irq_cycles_per_frame": 17072,
+          "max_single_ack_to_write_cycles": 754
+        },
+        "missed_state_pairs": {
+          "104/30": 2,
+          "104/c8": 1,
+          "c8/c8": 17
+        },
+        "qualified_ack_interrupted_pc_top10": {
+          "eace": 10131,
+          "eaca": 5214,
+          "bba8": 133,
+          "bba2": 132,
+          "fa14": 123,
+          "bc0a": 116,
+          "bba4": 99,
+          "bc04": 94,
+          "fb6c": 83,
+          "bc78": 80
+        },
+        "missed_qualified_ack_interrupted_pc_top10": {
+          "eace": 45,
+          "eaca": 24,
+          "c3f4": 23,
+          "bc78": 23,
+          "bc28": 18,
+          "bba2": 18,
+          "bba4": 15,
+          "c448": 13,
+          "c40a": 10,
+          "c42e": 10
+        },
+        "qualified_ack_to_floor_write_top10_by_cycles": [
+          {
+            "pc": "eace",
+            "writes": 10131,
+            "cycles_sum": 3545034,
+            "median_cycles": 350,
+            "max_cycles": 350
+          },
+          {
+            "pc": "eaca",
+            "writes": 5214,
+            "cycles_sum": 1824492,
+            "median_cycles": 350.0,
+            "max_cycles": 350
+          },
+          {
+            "pc": "fa14",
+            "writes": 122,
+            "cycles_sum": 72712,
+            "median_cycles": 596.0,
+            "max_cycles": 596
+          },
+          {
+            "pc": "bba8",
+            "writes": 133,
+            "cycles_sum": 64372,
+            "median_cycles": 484,
+            "max_cycles": 484
+          },
+          {
+            "pc": "bba2",
+            "writes": 132,
+            "cycles_sum": 63888,
+            "median_cycles": 484.0,
+            "max_cycles": 484
+          },
+          {
+            "pc": "bc0a",
+            "writes": 116,
+            "cycles_sum": 56144,
+            "median_cycles": 484.0,
+            "max_cycles": 484
+          },
+          {
+            "pc": "c3f4",
+            "writes": 73,
+            "cycles_sum": 53144,
+            "median_cycles": 728,
+            "max_cycles": 728
+          },
+          {
+            "pc": "bba4",
+            "writes": 99,
+            "cycles_sum": 47916,
+            "median_cycles": 484,
+            "max_cycles": 484
+          },
+          {
+            "pc": "bc04",
+            "writes": 94,
+            "cycles_sum": 45496,
+            "median_cycles": 484.0,
+            "max_cycles": 484
+          },
+          {
+            "pc": "bc78",
+            "writes": 79,
+            "cycles_sum": 39026,
+            "median_cycles": 494,
+            "max_cycles": 494
+          }
+        ],
+        "missed_ack_frame_to_floor_write_top10_by_cycles": [
+          {
+            "pc": "c3f4",
+            "writes": 23,
+            "cycles_sum": 16744,
+            "median_cycles": 728,
+            "max_cycles": 728
+          },
+          {
+            "pc": "eace",
+            "writes": 45,
+            "cycles_sum": 15750,
+            "median_cycles": 350,
+            "max_cycles": 350
+          },
+          {
+            "pc": "bc78",
+            "writes": 22,
+            "cycles_sum": 10868,
+            "median_cycles": 494.0,
+            "max_cycles": 494
+          },
+          {
+            "pc": "c448",
+            "writes": 13,
+            "cycles_sum": 9620,
+            "median_cycles": 740,
+            "max_cycles": 740
+          },
+          {
+            "pc": "bba2",
+            "writes": 18,
+            "cycles_sum": 8712,
+            "median_cycles": 484.0,
+            "max_cycles": 484
+          },
+          {
+            "pc": "eaca",
+            "writes": 24,
+            "cycles_sum": 8332,
+            "median_cycles": 350.0,
+            "max_cycles": 350
+          },
+          {
+            "pc": "bc28",
+            "writes": 18,
+            "cycles_sum": 8100,
+            "median_cycles": 450.0,
+            "max_cycles": 450
+          },
+          {
+            "pc": "c40a",
+            "writes": 10,
+            "cycles_sum": 7540,
+            "median_cycles": 754.0,
+            "max_cycles": 754
+          },
+          {
+            "pc": "c42e",
+            "writes": 10,
+            "cycles_sum": 7540,
+            "median_cycles": 754.0,
+            "max_cycles": 754
+          },
+          {
+            "pc": "bba4",
+            "writes": 15,
+            "cycles_sum": 7260,
+            "median_cycles": 484,
+            "max_cycles": 484
+          }
+        ],
+        "max_update_interval_cycles": 408784,
+        "note": "ACK-to-floor-write cycles are partial intervals, not full IRQ CPU occupancy; a cross-frame interval is charged to its write frame."
+      },
+      "raster": {
+        "samples": 28112,
+        "skipped": 156,
+        "max_px": 3,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 719
+      },
+      "status": "PASS",
+      "attempt": 0,
+      "log": "neogeo-dm-18-kidd-upper-p1-0"
+    },
+    {
+      "case": "kidd-knuckle",
+      "fighter": 11,
+      "move": "Shark Knuckle",
+      "profile": "aes:unibios40",
+      "mode": "dm",
+      "stage": "17",
+      "side": 1,
+      "frames": 718,
+      "updates": 691,
+      "zero_update_frames": 27,
+      "double_update_frames": 0,
+      "average_updates_per_second": 56.96,
+      "special_frames": 184,
+      "special_states": [
+        "100"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 27,
+      "hitstop_frames": 50,
+      "zero_update_special_frames": 0,
+      "median_update_offset_cycles": 139459,
+      "p95_update_offset_cycles": 165287,
+      "max_update_offset_cycles": 181899,
+      "late_pc": [
+        "eace",
+        "eace",
+        "eaca",
+        "eace",
+        "eaca",
+        "eace",
+        "eace",
+        "eace",
+        "eaca",
+        "eace",
+        "eaca",
+        "eace",
+        "eace",
+        "eaca",
+        "eace",
+        "eace",
+        "eace",
+        "eaca",
+        "eace",
+        "eaca",
+        "eace",
+        "eace",
+        "eace",
+        "eaca",
+        "eaca",
+        "eaca",
+        "eaca"
+      ],
+      "phases": {
+        "event_count": 72217,
+        "frames": 718,
+        "updated": {
+          "frames": 691,
+          "raster_acks": 35187,
+          "qualified_acks": 34496,
+          "floor_writes": 33201,
+          "median_partial_irq_cycles_per_frame": 12242,
+          "max_partial_irq_cycles_per_frame": 15816,
+          "max_single_ack_to_write_cycles": 646
+        },
+        "missed": {
+          "frames": 27,
+          "raster_acks": 1268,
+          "qualified_acks": 1241,
+          "floor_writes": 1152,
+          "median_partial_irq_cycles_per_frame": 26868,
+          "max_partial_irq_cycles_per_frame": 28316,
+          "max_single_ack_to_write_cycles": 646
+        },
+        "missed_state_pairs": {
+          "a/30": 27
+        },
+        "qualified_ack_interrupted_pc_top10": {
+          "eace": 16336,
+          "eaca": 16133,
+          "4d564": 463,
+          "c412": 270,
+          "c40e": 226,
+          "c40a": 214,
+          "9248": 208,
+          "c402": 187,
+          "c420": 153,
+          "4d59c": 127
+        },
+        "missed_qualified_ack_interrupted_pc_top10": {
+          "c40e": 191,
+          "c412": 183,
+          "c40a": 175,
+          "c402": 160,
+          "c420": 85,
+          "c410": 55,
+          "c406": 52,
+          "c3f4": 48,
+          "c39e": 40,
+          "c414": 32
+        },
+        "qualified_ack_to_floor_write_top10_by_cycles": [
+          {
+            "pc": "eace",
+            "writes": 16336,
+            "cycles_sum": 4081952,
+            "median_cycles": 250.0,
+            "max_cycles": 250
+          },
+          {
+            "pc": "eaca",
+            "writes": 16133,
+            "cycles_sum": 4031626,
+            "median_cycles": 250,
+            "max_cycles": 250
+          },
+          {
+            "pc": "c40e",
+            "writes": 211,
+            "cycles_sum": 136306,
+            "median_cycles": 646,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c40a",
+            "writes": 184,
+            "cycles_sum": 118864,
+            "median_cycles": 646.0,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c412",
+            "writes": 178,
+            "cycles_sum": 114988,
+            "median_cycles": 646.0,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c402",
+            "writes": 161,
+            "cycles_sum": 102074,
+            "median_cycles": 634,
+            "max_cycles": 634
+          },
+          {
+            "pc": "c420",
+            "writes": 93,
+            "cycles_sum": 58776,
+            "median_cycles": 632,
+            "max_cycles": 632
+          },
+          {
+            "pc": "bc0a",
+            "writes": 120,
+            "cycles_sum": 45120,
+            "median_cycles": 376.0,
+            "max_cycles": 376
+          },
+          {
+            "pc": "bc04",
+            "writes": 116,
+            "cycles_sum": 43616,
+            "median_cycles": 376.0,
+            "max_cycles": 376
+          },
+          {
+            "pc": "fa14",
+            "writes": 84,
+            "cycles_sum": 40992,
+            "median_cycles": 488.0,
+            "max_cycles": 488
+          }
+        ],
+        "missed_ack_frame_to_floor_write_top10_by_cycles": [
+          {
+            "pc": "c40e",
+            "writes": 191,
+            "cycles_sum": 123386,
+            "median_cycles": 646,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c412",
+            "writes": 176,
+            "cycles_sum": 113696,
+            "median_cycles": 646.0,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c40a",
+            "writes": 173,
+            "cycles_sum": 111758,
+            "median_cycles": 646,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c402",
+            "writes": 157,
+            "cycles_sum": 99538,
+            "median_cycles": 634,
+            "max_cycles": 634
+          },
+          {
+            "pc": "c420",
+            "writes": 83,
+            "cycles_sum": 52456,
+            "median_cycles": 632,
+            "max_cycles": 632
+          },
+          {
+            "pc": "c410",
+            "writes": 55,
+            "cycles_sum": 34760,
+            "median_cycles": 632,
+            "max_cycles": 632
+          },
+          {
+            "pc": "c406",
+            "writes": 51,
+            "cycles_sum": 32946,
+            "median_cycles": 646,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c3f4",
+            "writes": 48,
+            "cycles_sum": 29760,
+            "median_cycles": 620.0,
+            "max_cycles": 620
+          },
+          {
+            "pc": "c39e",
+            "writes": 39,
+            "cycles_sum": 24726,
+            "median_cycles": 634,
+            "max_cycles": 634
+          },
+          {
+            "pc": "c414",
+            "writes": 31,
+            "cycles_sum": 19592,
+            "median_cycles": 632,
+            "max_cycles": 632
+          }
+        ],
+        "max_update_interval_cycles": 429022,
+        "note": "ACK-to-floor-write cycles are partial intervals, not full IRQ CPU occupancy; a cross-frame interval is charged to its write frame."
+      },
+      "raster": {
+        "samples": 27337,
+        "skipped": 114,
+        "max_px": 2,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 719
+      },
+      "status": "PASS",
+      "attempt": 0,
+      "log": "aes-dm-17-kidd-knuckle-p1-0"
+    },
+    {
+      "case": "kidd-knuckle",
+      "fighter": 11,
+      "move": "Shark Knuckle",
+      "profile": "aes:unibios40",
+      "mode": "dm",
+      "stage": "18",
+      "side": 1,
+      "frames": 718,
+      "updates": 697,
+      "zero_update_frames": 21,
+      "double_update_frames": 0,
+      "average_updates_per_second": 57.455,
+      "special_frames": 151,
+      "special_states": [
+        "100"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 19,
+      "hitstop_frames": 40,
+      "zero_update_special_frames": 0,
+      "median_update_offset_cycles": 148863,
+      "p95_update_offset_cycles": 188071,
+      "max_update_offset_cycles": 201791,
+      "late_pc": [
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eaca",
+        "eaca",
+        "fa14",
+        "4d582",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eaca"
+      ],
+      "phases": {
+        "event_count": 37601,
+        "frames": 718,
+        "updated": {
+          "frames": 697,
+          "raster_acks": 17999,
+          "qualified_acks": 17302,
+          "floor_writes": 17138,
+          "median_partial_irq_cycles_per_frame": 8750,
+          "max_partial_irq_cycles_per_frame": 15060,
+          "max_single_ack_to_write_cycles": 754
+        },
+        "missed": {
+          "frames": 21,
+          "raster_acks": 552,
+          "qualified_acks": 531,
+          "floor_writes": 497,
+          "median_partial_irq_cycles_per_frame": 13844,
+          "max_partial_irq_cycles_per_frame": 14686,
+          "max_single_ack_to_write_cycles": 754
+        },
+        "missed_state_pairs": {
+          "a/30": 20,
+          "4/30": 1
+        },
+        "qualified_ack_interrupted_pc_top10": {
+          "eace": 9928,
+          "eaca": 5148,
+          "bba8": 207,
+          "fa14": 201,
+          "bba4": 156,
+          "bc0a": 121,
+          "bc78": 114,
+          "bc28": 100,
+          "bc06": 95,
+          "bba2": 92
+        },
+        "missed_qualified_ack_interrupted_pc_top10": {
+          "eace": 38,
+          "bc28": 25,
+          "bc78": 24,
+          "bba8": 21,
+          "bba4": 20,
+          "c3f4": 19,
+          "bc38": 18,
+          "bc80": 16,
+          "c3f0": 16,
+          "eaca": 16
+        },
+        "qualified_ack_to_floor_write_top10_by_cycles": [
+          {
+            "pc": "eace",
+            "writes": 9928,
+            "cycles_sum": 3473440,
+            "median_cycles": 350.0,
+            "max_cycles": 350
+          },
+          {
+            "pc": "eaca",
+            "writes": 5148,
+            "cycles_sum": 1801664,
+            "median_cycles": 350.0,
+            "max_cycles": 350
+          },
+          {
+            "pc": "fa14",
+            "writes": 200,
+            "cycles_sum": 119200,
+            "median_cycles": 596.0,
+            "max_cycles": 596
+          },
+          {
+            "pc": "bba8",
+            "writes": 207,
+            "cycles_sum": 100188,
+            "median_cycles": 484,
+            "max_cycles": 484
+          },
+          {
+            "pc": "bba4",
+            "writes": 156,
+            "cycles_sum": 75504,
+            "median_cycles": 484.0,
+            "max_cycles": 484
+          },
+          {
+            "pc": "bc0a",
+            "writes": 121,
+            "cycles_sum": 58564,
+            "median_cycles": 484,
+            "max_cycles": 484
+          },
+          {
+            "pc": "c3f4",
+            "writes": 80,
+            "cycles_sum": 58240,
+            "median_cycles": 728.0,
+            "max_cycles": 728
+          },
+          {
+            "pc": "bc78",
+            "writes": 114,
+            "cycles_sum": 56316,
+            "median_cycles": 494.0,
+            "max_cycles": 494
+          },
+          {
+            "pc": "bc06",
+            "writes": 95,
+            "cycles_sum": 45980,
+            "median_cycles": 484,
+            "max_cycles": 484
+          },
+          {
+            "pc": "bc28",
+            "writes": 100,
+            "cycles_sum": 45000,
+            "median_cycles": 450.0,
+            "max_cycles": 450
+          }
+        ],
+        "missed_ack_frame_to_floor_write_top10_by_cycles": [
+          {
+            "pc": "eace",
+            "writes": 38,
+            "cycles_sum": 12960,
+            "median_cycles": 350.0,
+            "max_cycles": 350
+          },
+          {
+            "pc": "c3f4",
+            "writes": 17,
+            "cycles_sum": 12376,
+            "median_cycles": 728,
+            "max_cycles": 728
+          },
+          {
+            "pc": "bc78",
+            "writes": 24,
+            "cycles_sum": 11856,
+            "median_cycles": 494.0,
+            "max_cycles": 494
+          },
+          {
+            "pc": "c3f0",
+            "writes": 16,
+            "cycles_sum": 11616,
+            "median_cycles": 726.0,
+            "max_cycles": 726
+          },
+          {
+            "pc": "bc28",
+            "writes": 25,
+            "cycles_sum": 11250,
+            "median_cycles": 450,
+            "max_cycles": 450
+          },
+          {
+            "pc": "bba8",
+            "writes": 21,
+            "cycles_sum": 10164,
+            "median_cycles": 484,
+            "max_cycles": 484
+          },
+          {
+            "pc": "bba4",
+            "writes": 20,
+            "cycles_sum": 9680,
+            "median_cycles": 484.0,
+            "max_cycles": 484
+          },
+          {
+            "pc": "c3c2",
+            "writes": 12,
+            "cycles_sum": 9048,
+            "median_cycles": 754.0,
+            "max_cycles": 754
+          },
+          {
+            "pc": "c40a",
+            "writes": 11,
+            "cycles_sum": 8294,
+            "median_cycles": 754,
+            "max_cycles": 754
+          },
+          {
+            "pc": "c40e",
+            "writes": 11,
+            "cycles_sum": 8294,
+            "median_cycles": 754,
+            "max_cycles": 754
+          }
+        ],
+        "max_update_interval_cycles": 409404,
+        "note": "ACK-to-floor-write cycles are partial intervals, not full IRQ CPU occupancy; a cross-frame interval is charged to its write frame."
+      },
+      "raster": {
+        "samples": 28316,
+        "skipped": 146,
+        "max_px": 1,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 719
+      },
+      "status": "PASS",
+      "attempt": 0,
+      "log": "aes-dm-18-kidd-knuckle-p1-0"
+    },
+    {
+      "case": "kidd-knuckle",
+      "fighter": 11,
+      "move": "Shark Knuckle",
+      "profile": "neogeo:euro",
+      "mode": "dm",
+      "stage": "17",
+      "side": 1,
+      "frames": 718,
+      "updates": 691,
+      "zero_update_frames": 27,
+      "double_update_frames": 0,
+      "average_updates_per_second": 56.96,
+      "special_frames": 184,
+      "special_states": [
+        "100"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 27,
+      "hitstop_frames": 50,
+      "zero_update_special_frames": 0,
+      "median_update_offset_cycles": 139357,
+      "p95_update_offset_cycles": 165045,
+      "max_update_offset_cycles": 181229,
+      "late_pc": [
+        "eace",
+        "eaca",
+        "eace",
+        "eaca",
+        "eace",
+        "eace",
+        "eace",
+        "eaca",
+        "eace",
+        "eaca",
+        "eace",
+        "eace",
+        "eace",
+        "eaca",
+        "eaca",
+        "eaca",
+        "eace",
+        "eace",
+        "eace",
+        "eaca",
+        "eace",
+        "eace",
+        "eace",
+        "eaca",
+        "eaca",
+        "eaca",
+        "eaca"
+      ],
+      "phases": {
+        "event_count": 72271,
+        "frames": 718,
+        "updated": {
+          "frames": 691,
+          "raster_acks": 35222,
+          "qualified_acks": 34531,
+          "floor_writes": 33220,
+          "median_partial_irq_cycles_per_frame": 12242,
+          "max_partial_irq_cycles_per_frame": 17616,
+          "max_single_ack_to_write_cycles": 646
+        },
+        "missed": {
+          "frames": 27,
+          "raster_acks": 1266,
+          "qualified_acks": 1239,
+          "floor_writes": 1154,
+          "median_partial_irq_cycles_per_frame": 26902,
+          "max_partial_irq_cycles_per_frame": 28174,
+          "max_single_ack_to_write_cycles": 646
+        },
+        "missed_state_pairs": {
+          "a/30": 27
+        },
+        "qualified_ack_interrupted_pc_top10": {
+          "eace": 16219,
+          "eaca": 16045,
+          "4d564": 479,
+          "c420": 272,
+          "c40a": 227,
+          "fa14": 205,
+          "9248": 204,
+          "c412": 203,
+          "c40e": 201,
+          "c40c": 132
+        },
+        "missed_qualified_ack_interrupted_pc_top10": {
+          "c40e": 178,
+          "c412": 175,
+          "c40a": 161,
+          "c420": 156,
+          "c40c": 129,
+          "c406": 114,
+          "c404": 55,
+          "c402": 41,
+          "c3f0": 36,
+          "c422": 29
+        },
+        "qualified_ack_to_floor_write_top10_by_cycles": [
+          {
+            "pc": "eace",
+            "writes": 16219,
+            "cycles_sum": 4052798,
+            "median_cycles": 250,
+            "max_cycles": 250
+          },
+          {
+            "pc": "eaca",
+            "writes": 16045,
+            "cycles_sum": 4009514,
+            "median_cycles": 250,
+            "max_cycles": 250
+          },
+          {
+            "pc": "c40e",
+            "writes": 176,
+            "cycles_sum": 113696,
+            "median_cycles": 646.0,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c412",
+            "writes": 176,
+            "cycles_sum": 113696,
+            "median_cycles": 646.0,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c420",
+            "writes": 174,
+            "cycles_sum": 109968,
+            "median_cycles": 632.0,
+            "max_cycles": 632
+          },
+          {
+            "pc": "c40a",
+            "writes": 170,
+            "cycles_sum": 109820,
+            "median_cycles": 646.0,
+            "max_cycles": 646
+          },
+          {
+            "pc": "fa14",
+            "writes": 205,
+            "cycles_sum": 100040,
+            "median_cycles": 488,
+            "max_cycles": 488
+          },
+          {
+            "pc": "c40c",
+            "writes": 127,
+            "cycles_sum": 80264,
+            "median_cycles": 632,
+            "max_cycles": 632
+          },
+          {
+            "pc": "c406",
+            "writes": 114,
+            "cycles_sum": 73644,
+            "median_cycles": 646.0,
+            "max_cycles": 646
+          },
+          {
+            "pc": "bc0a",
+            "writes": 119,
+            "cycles_sum": 44744,
+            "median_cycles": 376,
+            "max_cycles": 376
+          }
+        ],
+        "missed_ack_frame_to_floor_write_top10_by_cycles": [
+          {
+            "pc": "c40e",
+            "writes": 176,
+            "cycles_sum": 113696,
+            "median_cycles": 646.0,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c412",
+            "writes": 174,
+            "cycles_sum": 112404,
+            "median_cycles": 646.0,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c40a",
+            "writes": 158,
+            "cycles_sum": 102068,
+            "median_cycles": 646.0,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c420",
+            "writes": 152,
+            "cycles_sum": 96064,
+            "median_cycles": 632.0,
+            "max_cycles": 632
+          },
+          {
+            "pc": "c40c",
+            "writes": 127,
+            "cycles_sum": 80264,
+            "median_cycles": 632,
+            "max_cycles": 632
+          },
+          {
+            "pc": "c406",
+            "writes": 114,
+            "cycles_sum": 73644,
+            "median_cycles": 646.0,
+            "max_cycles": 646
+          },
+          {
+            "pc": "c404",
+            "writes": 55,
+            "cycles_sum": 34760,
+            "median_cycles": 632,
+            "max_cycles": 632
+          },
+          {
+            "pc": "c402",
+            "writes": 40,
+            "cycles_sum": 25360,
+            "median_cycles": 634.0,
+            "max_cycles": 634
+          },
+          {
+            "pc": "c3f0",
+            "writes": 36,
+            "cycles_sum": 22248,
+            "median_cycles": 618.0,
+            "max_cycles": 618
+          },
+          {
+            "pc": "c422",
+            "writes": 27,
+            "cycles_sum": 17442,
+            "median_cycles": 646,
+            "max_cycles": 646
+          }
+        ],
+        "max_update_interval_cycles": 436332,
+        "note": "ACK-to-floor-write cycles are partial intervals, not full IRQ CPU occupancy; a cross-frame interval is charged to its write frame."
+      },
+      "raster": {
+        "samples": 27338,
+        "skipped": 125,
+        "max_px": 3,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 719
+      },
+      "status": "PASS",
+      "attempt": 0,
+      "log": "neogeo-dm-17-kidd-knuckle-p1-0"
+    },
+    {
+      "case": "kidd-knuckle",
+      "fighter": 11,
+      "move": "Shark Knuckle",
+      "profile": "neogeo:euro",
+      "mode": "dm",
+      "stage": "18",
+      "side": 1,
+      "frames": 718,
+      "updates": 698,
+      "zero_update_frames": 20,
+      "double_update_frames": 0,
+      "average_updates_per_second": 57.537,
+      "special_frames": 151,
+      "special_states": [
+        "100"
+      ],
+      "frames_without_video_irq_ack": 0,
+      "misses_in_vblank_wait": 18,
+      "hitstop_frames": 40,
+      "zero_update_special_frames": 0,
+      "median_update_offset_cycles": 148861,
+      "p95_update_offset_cycles": 188007,
+      "max_update_offset_cycles": 201945,
+      "late_pc": [
+        "eaca",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eaca",
+        "eaca",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eace",
+        "eaca",
+        "fa14",
+        "eace",
+        "eaca",
+        "eace",
+        "eace",
+        "f9e0"
+      ],
+      "phases": {
+        "event_count": 37595,
+        "frames": 718,
+        "updated": {
+          "frames": 698,
+          "raster_acks": 18028,
+          "qualified_acks": 17330,
+          "floor_writes": 17155,
+          "median_partial_irq_cycles_per_frame": 8750.0,
+          "max_partial_irq_cycles_per_frame": 15252,
+          "max_single_ack_to_write_cycles": 754
+        },
+        "missed": {
+          "frames": 20,
+          "raster_acks": 523,
+          "qualified_acks": 503,
+          "floor_writes": 473,
+          "median_partial_irq_cycles_per_frame": 13897.0,
+          "max_partial_irq_cycles_per_frame": 15316,
+          "max_single_ack_to_write_cycles": 754
+        },
+        "missed_state_pairs": {
+          "a/30": 20
+        },
+        "qualified_ack_interrupted_pc_top10": {
+          "eace": 9947,
+          "eaca": 5164,
+          "bba8": 205,
+          "bba4": 149,
+          "bc0a": 125,
+          "bc78": 119,
+          "bc28": 110,
+          "fa14": 96,
+          "c3f4": 94,
+          "bba2": 93
+        },
+        "missed_qualified_ack_interrupted_pc_top10": {
+          "eace": 35,
+          "bc28": 18,
+          "c3f0": 16,
+          "bc80": 16,
+          "eaca": 16,
+          "bc88": 15,
+          "bba8": 15,
+          "bc78": 15,
+          "c40a": 14,
+          "c3f4": 12
+        },
+        "qualified_ack_to_floor_write_top10_by_cycles": [
+          {
+            "pc": "eace",
+            "writes": 9947,
+            "cycles_sum": 3480566,
+            "median_cycles": 350,
+            "max_cycles": 350
+          },
+          {
+            "pc": "eaca",
+            "writes": 5164,
+            "cycles_sum": 1807196,
+            "median_cycles": 350.0,
+            "max_cycles": 350
+          },
+          {
+            "pc": "bba8",
+            "writes": 205,
+            "cycles_sum": 99220,
+            "median_cycles": 484,
+            "max_cycles": 484
+          },
+          {
+            "pc": "bba4",
+            "writes": 149,
+            "cycles_sum": 72116,
+            "median_cycles": 484,
+            "max_cycles": 484
+          },
+          {
+            "pc": "c3f4",
+            "writes": 92,
+            "cycles_sum": 66976,
+            "median_cycles": 728.0,
+            "max_cycles": 728
+          },
+          {
+            "pc": "bc0a",
+            "writes": 125,
+            "cycles_sum": 60500,
+            "median_cycles": 484,
+            "max_cycles": 484
+          },
+          {
+            "pc": "bc78",
+            "writes": 119,
+            "cycles_sum": 58786,
+            "median_cycles": 494,
+            "max_cycles": 494
+          },
+          {
+            "pc": "fa14",
+            "writes": 95,
+            "cycles_sum": 56620,
+            "median_cycles": 596,
+            "max_cycles": 596
+          },
+          {
+            "pc": "bc28",
+            "writes": 110,
+            "cycles_sum": 49500,
+            "median_cycles": 450.0,
+            "max_cycles": 450
+          },
+          {
+            "pc": "bba2",
+            "writes": 93,
+            "cycles_sum": 45012,
+            "median_cycles": 484,
+            "max_cycles": 484
+          }
+        ],
+        "missed_ack_frame_to_floor_write_top10_by_cycles": [
+          {
+            "pc": "eace",
+            "writes": 35,
+            "cycles_sum": 12114,
+            "median_cycles": 350,
+            "max_cycles": 350
+          },
+          {
+            "pc": "c3f0",
+            "writes": 16,
+            "cycles_sum": 11616,
+            "median_cycles": 726.0,
+            "max_cycles": 726
+          },
+          {
+            "pc": "c40a",
+            "writes": 13,
+            "cycles_sum": 9802,
+            "median_cycles": 754,
+            "max_cycles": 754
+          },
+          {
+            "pc": "c3ca",
+            "writes": 11,
+            "cycles_sum": 8294,
+            "median_cycles": 754,
+            "max_cycles": 754
+          },
+          {
+            "pc": "c40e",
+            "writes": 11,
+            "cycles_sum": 8294,
+            "median_cycles": 754,
+            "max_cycles": 754
+          },
+          {
+            "pc": "bc28",
+            "writes": 18,
+            "cycles_sum": 8100,
+            "median_cycles": 450.0,
+            "max_cycles": 450
+          },
+          {
+            "pc": "bc80",
+            "writes": 16,
+            "cycles_sum": 7904,
+            "median_cycles": 494.0,
+            "max_cycles": 494
+          },
+          {
+            "pc": "bc78",
+            "writes": 15,
+            "cycles_sum": 7410,
+            "median_cycles": 494,
+            "max_cycles": 494
+          },
+          {
+            "pc": "bc88",
+            "writes": 15,
+            "cycles_sum": 7410,
+            "median_cycles": 494,
+            "max_cycles": 494
+          },
+          {
+            "pc": "c410",
+            "writes": 10,
+            "cycles_sum": 7400,
+            "median_cycles": 740.0,
+            "max_cycles": 740
+          }
+        ],
+        "max_update_interval_cycles": 409314,
+        "note": "ACK-to-floor-write cycles are partial intervals, not full IRQ CPU occupancy; a cross-frame interval is charged to its write frame."
+      },
+      "raster": {
+        "samples": 28502,
+        "skipped": 159,
+        "max_px": 1,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 719
+      },
+      "status": "PASS",
+      "attempt": 0,
+      "log": "neogeo-dm-18-kidd-knuckle-p1-0"
+    }
+  ]
+}
