@@ -300,3 +300,87 @@ also passed under `python -O`. No new full IPS audit/rebuild, MAME gameplay
 run or physical hardware run is claimed for this source-only revision.
 The shipped ROM and IPS assets remain untouched. The production selector
 continues to expose 19 fighters; no commercial character assets were added.
+
+## Phase 5: MAME CPU qualification and extension-only route (2026-12-19)
+
+The original shared-reader experiment is now qualified on **MAME 0.276's
+emulated Neo Geo MC68000**, not just the restricted Python decoder. The new
+`tools/mame/roster_emulator_bench.py` builds a disposable original diagnostic
+cartridge containing synthetic tables, a self-checking CPU program, blank
+sprite/audio data and the three original probe encodings. It uses an external
+user-supplied BIOS; no BIOS, commercial character or game data is shipped.
+Lua verifies the fixture signature and redirects the emulated CPU once after
+BIOS startup. All comparisons are performed by the MC68000 program itself.
+This deliberately does not exercise a normal game boot or gameplay.
+
+### Preclassified extension-only entry
+
+`build_probe(extension_only=True)` emits a 142-byte helper instead of 166
+bytes. It is an alternative **synthetic** architecture for a caller that has
+already selected the extension route; the helper will trap on a native or
+invalid index. It keeps both original script ABI scales, the separate class
+row and three pointer pages, the pre-existing stack/CCR contract and the
+same fall-through strategy. It removes the unused native base-load tails.
+A separate synthetic direct-native route uses only the original LEA/MOVEA.L
+base-load instruction, not a call to a shared helper.
+
+| Reader ABI | Direct native | Shared helper, native | Shared helper, extension | Extension-only, extension |
+|---|---:|---:|---:|---:|
+| Class word index | 12 | 82 | 100 | 98 |
+| Pre-scaled script | 20 | 96 | 150 | 148 |
+| Script, LSL.W | 20 | 96 | 114 | 112 |
+| Script, two ADD.L | 20 | 96 | 114 | 112 |
+
+These are **MAME debugger `totalcycles` differences at the exact base-load
+entry and return boundary** for the first native index and first extension
+index, not model estimates or physical measurements. AES/UniBIOS 4.0 and
+MVS/Euro returned identical deltas; compact and reference variants matched.
+The shared helper still adds 70/76 clocks on native calls. The extension-only
+entry is two clocks faster on the sampled extension calls; it can leave the
+native reader untouched only if a real, existing upstream dispatch can select
+that route without extra native work. No such game producer has been qualified,
+and these timings do not prove raster latency or frame-rate improvement.
+
+### Emulator results
+
+Each profile executed **94,976 valid cases** in 16 groups: all 7,680 indices
+and all 32 CCR values at the eight boundary indices for each of the four
+base-load/continuation families in both shared variants; 7,296 native indices
+per direct-native family; all 384 extension indices and all CCR patterns at
+six extension boundaries per extension-only family. The harness checks all
+D/A registers (apart from the intended base target), SR, stack pointer,
+effective address, post-continuation SR and actual synthetic table payload.
+It also rejects an intentionally incorrect expected A1 without recording a
+single passed case. A separate 16-case guard test per profile routes malformed
+or native inputs into the extension-only entry and requires actual exception
+vector 4, the expected saved PC/SR, correct six-byte exception frame above
+the pending JSR return address, and restoration of the stack and flags.
+
+| Configuration | Valid cases | Invalid/native misroute exception cases | Wrong expected address control |
+|---|---:|---:|---|
+| AES / UniBIOS 4.0 | 94,976 / 94,976 | 16 / 16 | Correctly rejected |
+| MVS / Euro | 94,976 / 94,976 | 16 / 16 | Correctly rejected |
+
+[Machine-readable MAME report](evidence/roster-id20-mame-2026-12-19.json),
+[raw emulator output](evidence/roster-id20-mame-2026-12-19.log) and
+[source test results](evidence/roster-id20-mame-source-tests-2026-12-19.json).
+All 26 source-test scripts listed in `audit_release.py` passed (302 tests);
+the 16 tests in the modified/new reader and MAME-harness suites also passed
+with `python -O`. The extension-only variant was cross-assembled using LLVM 19.
+The original CPU runner was assembled with GNU binutils 2.44 (`-m68000`).
+
+Reproduce with a locally installed MAME, m68k GNU binutils and user-provided
+`aes.zip`/`neogeo.zip` BIOS archives:
+
+```sh
+python3 tools/mame/roster_emulator_bench.py --mame /usr/games/mame \
+  --binutils-prefix m68k-linux-gnu- --bios-dir /path/to/roms \
+  --out /path/to/new-roster-bench --timing
+```
+
+Still blocked: prove actual producer-side routing and ownership, resolve all
+attack/collision (including masked) and auxiliary dispatch paths, provide
+complete original fighter resources, and replay the actual game regression
+matrix before activation. No full IPS rebuild or real game MAME test was
+performed here. Production selector, IPS and exported ROMs remain unchanged;
+ID 20 remains disabled.

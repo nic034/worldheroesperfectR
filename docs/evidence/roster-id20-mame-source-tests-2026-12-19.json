@@ -1,0 +1,149 @@
+{
+  "status": "PASS_SOURCE_ONLY",
+  "base_commit": "61d5e78dcd20ca5dff9599b6a157a4eb066da793",
+  "total_tests": 302,
+  "skipped": 0,
+  "unit_scripts": [
+    {
+      "path": "tools/build/test_backbit.py",
+      "tests": 5,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/build/test_stock_versions.py",
+      "tests": 3,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/build/test_jump_direction_fix.py",
+      "tests": 3,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/build/test_jungle_hud_raster.py",
+      "tests": 4,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/build/test_jungle_be1_raster.py",
+      "tests": 5,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/build/test_residual_arena_raster.py",
+      "tests": 5,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/build/test_roster.py",
+      "tests": 15,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/build/test_fighter_contract.py",
+      "tests": 22,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/build/test_roster_integration_audit.py",
+      "tests": 6,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/build/test_roster_allocation_audit.py",
+      "tests": 21,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/build/test_state_reader_model.py",
+      "tests": 14,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/build/test_state_reader_probe.py",
+      "tests": 10,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/build/test_m68k_llvm.py",
+      "tests": 7,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/build/test_collision_dispatch.py",
+      "tests": 17,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/build/test_fixed_tail_audit.py",
+      "tests": 6,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/build/test_attack_contract.py",
+      "tests": 15,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/build/test_fighter_sprite_contract.py",
+      "tests": 15,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/art/test_fighter_tiles.py",
+      "tests": 5,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/mame/test_jump_direction_results.py",
+      "tests": 5,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/mame/test_mode_results.py",
+      "tests": 16,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/mame/test_arena_matrix_results.py",
+      "tests": 13,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/mame/test_combat_results.py",
+      "tests": 2,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/mame/test_hardware_bench.py",
+      "tests": 50,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/mame/test_hardware_inputs.py",
+      "tests": 18,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/mame/test_hardware_assets.py",
+      "tests": 14,
+      "status": "PASS"
+    },
+    {
+      "path": "tools/mame/test_roster_emulator_bench.py",
+      "tests": 6,
+      "status": "PASS"
+    }
+  ],
+  "optimized_python_tests": {
+    "test_state_reader_probe.py": 10,
+    "test_roster_emulator_bench.py": 6,
+    "status": "PASS"
+  },
+  "full_release_audit": "NOT_RUN",
+  "stock_rebuild": "NOT_RUN",
+  "mame_synthetic_report": "roster-id20-mame-2026-12-19.json",
+  "gameplay": "NOT_RUN",
+  "hardware": "NOT_RUN",
+  "activation_allowed": false
+}

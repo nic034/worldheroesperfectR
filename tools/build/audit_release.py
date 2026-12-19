@@ -248,6 +248,7 @@ def main():
         run([sys.executable, ROOT / "tools/mame/test_hardware_bench.py"])
         run([sys.executable, ROOT / "tools/mame/test_hardware_inputs.py"])
         run([sys.executable, ROOT / "tools/mame/test_hardware_assets.py"])
+        run([sys.executable, ROOT / "tools/mame/test_roster_emulator_bench.py"])
         report["unit"] = "PASS"
         if args.bios_dir and not args.stock:
             raise ValueError("--bios-dir requires --stock")

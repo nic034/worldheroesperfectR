@@ -77,6 +77,30 @@ class HelperProbeTests(unittest.TestCase):
                          replace(reference, boundary=replace(reference.boundary, pc=0)))
         return compact
 
+    def test_extension_only_helper_valid_range_and_no_extra_native_path(self):
+        probe = build_probe(extension_only=True)
+        self.assertLess(len(probe.code), len(self.probe.code))
+        for abi in ABIS:
+            for index in range(NATIVE_STATE_COUNT, EXTENDED_STATE_COUNT):
+                regs = fixture(abi, index, 31 & index)
+                original = execute(self.probe, regs)
+                new = execute(probe, regs)
+                self.assertEqual(new, replace(original, clocks=original.clocks - 2))
+            for index in (0, 1, NATIVE_STATE_COUNT - 1, EXTENDED_STATE_COUNT):
+                self.assertTrue(execute(probe, fixture(abi, index, 31)).trapped)
+        with self.assertRaises(ValueError):
+            build_probe(compact=False, extension_only=True)
+        from m68k_llvm import AssemblerError, assemble
+        required = ('probe_class', 'probe_script', 'probe_scaled')
+        try:
+            independent = assemble(probe.assembly, required_symbols=required)
+        except AssemblerError as exc:
+            if 'optional libLLVM 19 with M68k backend unavailable' in str(exc):
+                self.skipTest(str(exc))
+            raise
+        self.assertEqual(independent.code, probe.code)
+        self.assertEqual(independent.symbols, {name: probe.labels[name] for name in required})
+
     def test_native_cycle_cost_refuses_neutrality(self):
         for abi in ABIS:
             result = execute(self.probe, fixture(abi, 1, 0))

@@ -111,26 +111,34 @@ class Probe:
     pointer: int
 
 
-def build_probe(layout=LAYOUT, pointer=POINTER, *, compact=True):
+def build_probe(layout=LAYOUT, pointer=POINTER, *, compact=True, extension_only=False):
     """Emit three original helper entries; never reads an actual game ROM.
 
     Share identical page-0/page-1 and failure tails across the two script
     ABIs. Keep each page-2 fall-through local to avoid a taken branch or
     extra instruction. compact=False retains the independently qualified
-    reference encoding for regression comparisons.
+    reference encoding for regression comparisons. extension_only=True
+    emits a separate, fail-closed entry for a caller that has already routed
+    the additional slot. Native readers stay outside this helper; no actual
+    producer routing or production allocation is established by this probe.
     """
     require(isinstance(layout, FragmentedLayout) and layout.page_entries == 128,
             'Probe supports three 128-pointer pages')
     require(type(pointer) is int and 2 <= pointer <= 0xFFFFC and not pointer & 1,
             'Synthetic pointer address must be aligned')
+    require(type(extension_only) is bool and type(compact) is bool, 'Invalid probe variant')
+    require(not extension_only or compact, 'Extension-only helper must use shared tails')
     e = Emitter()
     e.label('probe_class')
     e.save_ccr()
     e.cmp(NATIVE_STATE_COUNT, 2)
-    e.branch('cc', '.Lclass_ext')
-    e.lea(layout.native_class, 1)
-    e.finish()
-    e.label('.Lclass_ext')
+    if extension_only:
+        e.branch('cs', '.Lclass_invalid')
+    else:
+        e.branch('cc', '.Lclass_ext')
+        e.lea(layout.native_class, 1)
+        e.finish()
+        e.label('.Lclass_ext')
     e.cmp(EXTENDED_STATE_COUNT, 2)
     e.branch('cc', '.Lclass_invalid')
     e.lea(layout.extension_class - NATIVE_STATE_COUNT, 1)
@@ -143,10 +151,13 @@ def build_probe(layout=LAYOUT, pointer=POINTER, *, compact=True):
         e.label('probe_' + name)
         e.save_ccr()
         e.cmp(NATIVE_STATE_COUNT * scale, 4)
-        e.branch('cc', prefix + '_ext')
-        e.move_script(pointer)
-        e.finish()
-        e.label(prefix + '_ext')
+        if extension_only:
+            e.branch('cs', tail + '_invalid')
+        else:
+            e.branch('cc', prefix + '_ext')
+            e.move_script(pointer)
+            e.finish()
+            e.label(prefix + '_ext')
         if scale == 4:
             # Native ABI scales by four before entering; reject malformed
             # extension offsets, without adding checks to the native path.

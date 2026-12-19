@@ -1,0 +1,2037 @@
+{
+  "status": "PASS_ORIGINAL_SYNTHETIC_68000_ONLY",
+  "emulator": "MAME v0.276 (unknown)",
+  "assembler": "GNU assembler (GNU Binutils for Debian) 2.44",
+  "profiles": [
+    {
+      "fixture_sha256": "2476bdbcace17a2c50d8b87094de5b212d4b3b23263b5d2bfaa6cb279d9962b4",
+      "program_sha256": "332b164a0f24606222be116887e57ae82366ef4b38948ee5be6a6d48955d53b7",
+      "compact_helper_sha256": "e0822af181f0a03b29b1fb56402e79509bdb38d9ecf7db6369bcd72053160f8f",
+      "reference_helper_sha256": "0b93dd91c5f4bfd06be8db40473dc28432ce6a2d61fe4f79b80039ba6a05a0b3",
+      "extension_helper_sha256": "2074d2527eefe20e624a5ce410b4d5e8710b2b1529610222d72e421e30e6ca93",
+      "extension_helper_bytes": 142,
+      "runner_sha256": "595d93c3662ba34b256e591f54fcc1218505bd9d8ff3e7123f6dfc9b1eff3931",
+      "negative_control": false,
+      "timing_points": [
+        {
+          "sample": 1,
+          "group": 1,
+          "kind": "native",
+          "enter": 4280,
+          "leave": 4286,
+          "first_record": 65536
+        },
+        {
+          "sample": 101,
+          "group": 1,
+          "kind": "extension",
+          "enter": 4280,
+          "leave": 4286,
+          "first_record": 211456
+        },
+        {
+          "sample": 2,
+          "group": 2,
+          "kind": "native",
+          "enter": 4658,
+          "leave": 4664,
+          "first_record": 224256
+        },
+        {
+          "sample": 102,
+          "group": 2,
+          "kind": "extension",
+          "enter": 4658,
+          "leave": 4664,
+          "first_record": 370176
+        },
+        {
+          "sample": 3,
+          "group": 3,
+          "kind": "native",
+          "enter": 5036,
+          "leave": 5042,
+          "first_record": 382976
+        },
+        {
+          "sample": 103,
+          "group": 3,
+          "kind": "extension",
+          "enter": 5036,
+          "leave": 5042,
+          "first_record": 528896
+        },
+        {
+          "sample": 4,
+          "group": 4,
+          "kind": "native",
+          "enter": 5416,
+          "leave": 5422,
+          "first_record": 382976
+        },
+        {
+          "sample": 104,
+          "group": 4,
+          "kind": "extension",
+          "enter": 5416,
+          "leave": 5422,
+          "first_record": 528896
+        },
+        {
+          "sample": 5,
+          "group": 5,
+          "kind": "native",
+          "enter": 5798,
+          "leave": 5804,
+          "first_record": 65536
+        },
+        {
+          "sample": 105,
+          "group": 5,
+          "kind": "extension",
+          "enter": 5798,
+          "leave": 5804,
+          "first_record": 211456
+        },
+        {
+          "sample": 6,
+          "group": 6,
+          "kind": "native",
+          "enter": 6176,
+          "leave": 6182,
+          "first_record": 224256
+        },
+        {
+          "sample": 106,
+          "group": 6,
+          "kind": "extension",
+          "enter": 6176,
+          "leave": 6182,
+          "first_record": 370176
+        },
+        {
+          "sample": 7,
+          "group": 7,
+          "kind": "native",
+          "enter": 6554,
+          "leave": 6560,
+          "first_record": 382976
+        },
+        {
+          "sample": 107,
+          "group": 7,
+          "kind": "extension",
+          "enter": 6554,
+          "leave": 6560,
+          "first_record": 528896
+        },
+        {
+          "sample": 8,
+          "group": 8,
+          "kind": "native",
+          "enter": 6934,
+          "leave": 6940,
+          "first_record": 382976
+        },
+        {
+          "sample": 108,
+          "group": 8,
+          "kind": "extension",
+          "enter": 6934,
+          "leave": 6940,
+          "first_record": 528896
+        },
+        {
+          "sample": 9,
+          "group": 9,
+          "kind": "native",
+          "enter": 7316,
+          "leave": 7322,
+          "first_record": 65536
+        },
+        {
+          "sample": 10,
+          "group": 10,
+          "kind": "native",
+          "enter": 7694,
+          "leave": 7700,
+          "first_record": 224256
+        },
+        {
+          "sample": 11,
+          "group": 11,
+          "kind": "native",
+          "enter": 8072,
+          "leave": 8078,
+          "first_record": 382976
+        },
+        {
+          "sample": 12,
+          "group": 12,
+          "kind": "native",
+          "enter": 8452,
+          "leave": 8458,
+          "first_record": 382976
+        },
+        {
+          "sample": 113,
+          "group": 13,
+          "kind": "extension",
+          "enter": 8834,
+          "leave": 8840,
+          "first_record": 541696
+        },
+        {
+          "sample": 114,
+          "group": 14,
+          "kind": "extension",
+          "enter": 9212,
+          "leave": 9218,
+          "first_record": 553216
+        },
+        {
+          "sample": 115,
+          "group": 15,
+          "kind": "extension",
+          "enter": 9590,
+          "leave": 9596,
+          "first_record": 564736
+        },
+        {
+          "sample": 116,
+          "group": 16,
+          "kind": "extension",
+          "enter": 9970,
+          "leave": 9976,
+          "first_record": 564736
+        }
+      ],
+      "groups": [
+        {
+          "group": 1,
+          "variant": "compact",
+          "abi": "word_index",
+          "cases": 7936
+        },
+        {
+          "group": 2,
+          "variant": "compact",
+          "abi": "prescaled_long",
+          "cases": 7936
+        },
+        {
+          "group": 3,
+          "variant": "compact",
+          "abi": "lsl_word",
+          "cases": 7936
+        },
+        {
+          "group": 4,
+          "variant": "compact",
+          "abi": "add_long",
+          "cases": 7936
+        },
+        {
+          "group": 5,
+          "variant": "reference",
+          "abi": "word_index",
+          "cases": 7936
+        },
+        {
+          "group": 6,
+          "variant": "reference",
+          "abi": "prescaled_long",
+          "cases": 7936
+        },
+        {
+          "group": 7,
+          "variant": "reference",
+          "abi": "lsl_word",
+          "cases": 7936
+        },
+        {
+          "group": 8,
+          "variant": "reference",
+          "abi": "add_long",
+          "cases": 7936
+        },
+        {
+          "group": 9,
+          "variant": "direct_native",
+          "abi": "word_index",
+          "cases": 7296
+        },
+        {
+          "group": 10,
+          "variant": "direct_native",
+          "abi": "prescaled_long",
+          "cases": 7296
+        },
+        {
+          "group": 11,
+          "variant": "direct_native",
+          "abi": "lsl_word",
+          "cases": 7296
+        },
+        {
+          "group": 12,
+          "variant": "direct_native",
+          "abi": "add_long",
+          "cases": 7296
+        },
+        {
+          "group": 13,
+          "variant": "extension_only",
+          "abi": "word_index",
+          "cases": 576
+        },
+        {
+          "group": 14,
+          "variant": "extension_only",
+          "abi": "prescaled_long",
+          "cases": 576
+        },
+        {
+          "group": 15,
+          "variant": "extension_only",
+          "abi": "lsl_word",
+          "cases": 576
+        },
+        {
+          "group": 16,
+          "variant": "extension_only",
+          "abi": "add_long",
+          "cases": 576
+        }
+      ],
+      "expected_cases": 94976,
+      "profile": "aes:unibios40",
+      "bios_sha256": "36a47cf50a585cafc812e19ef7646ad1556a5de90440d9dcb06f373926cd68ea",
+      "magic": 1346458451,
+      "completed": 94976,
+      "group": 16,
+      "failure": 0,
+      "d0": 7679,
+      "sr": 10015,
+      "base": 602112,
+      "group_counts": [
+        7936,
+        7936,
+        7936,
+        7936,
+        7936,
+        7936,
+        7936,
+        7936,
+        7296,
+        7296,
+        7296,
+        7296,
+        576,
+        576,
+        576,
+        576
+      ],
+      "frame": 1010,
+      "cycle_samples": [
+        {
+          "group": 1,
+          "kind": "native",
+          "enter_totalcycles": 101174654,
+          "leave_totalcycles": 101174736,
+          "first_case_cycles": 82
+        },
+        {
+          "group": 1,
+          "kind": "extension",
+          "enter_totalcycles": 109112702,
+          "leave_totalcycles": 109112802,
+          "first_case_cycles": 100
+        },
+        {
+          "group": 2,
+          "kind": "native",
+          "enter_totalcycles": 109819446,
+          "leave_totalcycles": 109819542,
+          "first_case_cycles": 96
+        },
+        {
+          "group": 2,
+          "kind": "extension",
+          "enter_totalcycles": 117888822,
+          "leave_totalcycles": 117888972,
+          "first_case_cycles": 150
+        },
+        {
+          "group": 3,
+          "kind": "native",
+          "enter_totalcycles": 118640110,
+          "leave_totalcycles": 118640206,
+          "first_case_cycles": 96
+        },
+        {
+          "group": 3,
+          "kind": "extension",
+          "enter_totalcycles": 126782446,
+          "leave_totalcycles": 126782560,
+          "first_case_cycles": 114
+        },
+        {
+          "group": 4,
+          "kind": "native",
+          "enter_totalcycles": 127519398,
+          "leave_totalcycles": 127519494,
+          "first_case_cycles": 96
+        },
+        {
+          "group": 4,
+          "kind": "extension",
+          "enter_totalcycles": 135705510,
+          "leave_totalcycles": 135705624,
+          "first_case_cycles": 114
+        },
+        {
+          "group": 5,
+          "kind": "native",
+          "enter_totalcycles": 136446302,
+          "leave_totalcycles": 136446384,
+          "first_case_cycles": 82
+        },
+        {
+          "group": 5,
+          "kind": "extension",
+          "enter_totalcycles": 144384350,
+          "leave_totalcycles": 144384450,
+          "first_case_cycles": 100
+        },
+        {
+          "group": 6,
+          "kind": "native",
+          "enter_totalcycles": 145091094,
+          "leave_totalcycles": 145091190,
+          "first_case_cycles": 96
+        },
+        {
+          "group": 6,
+          "kind": "extension",
+          "enter_totalcycles": 153160470,
+          "leave_totalcycles": 153160620,
+          "first_case_cycles": 150
+        },
+        {
+          "group": 7,
+          "kind": "native",
+          "enter_totalcycles": 153911758,
+          "leave_totalcycles": 153911854,
+          "first_case_cycles": 96
+        },
+        {
+          "group": 7,
+          "kind": "extension",
+          "enter_totalcycles": 162054094,
+          "leave_totalcycles": 162054208,
+          "first_case_cycles": 114
+        },
+        {
+          "group": 8,
+          "kind": "native",
+          "enter_totalcycles": 162791046,
+          "leave_totalcycles": 162791142,
+          "first_case_cycles": 96
+        },
+        {
+          "group": 8,
+          "kind": "extension",
+          "enter_totalcycles": 170977158,
+          "leave_totalcycles": 170977272,
+          "first_case_cycles": 114
+        },
+        {
+          "group": 9,
+          "kind": "native",
+          "enter_totalcycles": 171717950,
+          "leave_totalcycles": 171717962,
+          "first_case_cycles": 12
+        },
+        {
+          "group": 10,
+          "kind": "native",
+          "enter_totalcycles": 179145334,
+          "leave_totalcycles": 179145354,
+          "first_case_cycles": 20
+        },
+        {
+          "group": 11,
+          "kind": "native",
+          "enter_totalcycles": 186660270,
+          "leave_totalcycles": 186660290,
+          "first_case_cycles": 20
+        },
+        {
+          "group": 12,
+          "kind": "native",
+          "enter_totalcycles": 194248166,
+          "leave_totalcycles": 194248186,
+          "first_case_cycles": 20
+        },
+        {
+          "group": 13,
+          "kind": "extension",
+          "enter_totalcycles": 201879838,
+          "leave_totalcycles": 201879936,
+          "first_case_cycles": 98
+        },
+        {
+          "group": 14,
+          "kind": "extension",
+          "enter_totalcycles": 202515798,
+          "leave_totalcycles": 202515946,
+          "first_case_cycles": 148
+        },
+        {
+          "group": 15,
+          "kind": "extension",
+          "enter_totalcycles": 203195150,
+          "leave_totalcycles": 203195262,
+          "first_case_cycles": 112
+        },
+        {
+          "group": 16,
+          "kind": "extension",
+          "enter_totalcycles": 203859526,
+          "leave_totalcycles": 203859638,
+          "first_case_cycles": 112
+        }
+      ],
+      "helper_overhead_vs_direct_cycles": [
+        70,
+        76,
+        76,
+        76
+      ],
+      "extension_only_delta_vs_shared_cycles": [
+        -2,
+        -2,
+        -2,
+        -2
+      ]
+    },
+    {
+      "fixture_sha256": "794d6ab558401f0e7ad09e468f12724111e77873c54cd6cff32c2d2a2a7b29a8",
+      "program_sha256": "a2e839c33bdd7966c8247c63eed83e116c775444a7dd6443767b4abb00ab1bed",
+      "compact_helper_sha256": "e0822af181f0a03b29b1fb56402e79509bdb38d9ecf7db6369bcd72053160f8f",
+      "reference_helper_sha256": "0b93dd91c5f4bfd06be8db40473dc28432ce6a2d61fe4f79b80039ba6a05a0b3",
+      "extension_helper_sha256": "2074d2527eefe20e624a5ce410b4d5e8710b2b1529610222d72e421e30e6ca93",
+      "extension_helper_bytes": 142,
+      "runner_sha256": "595d93c3662ba34b256e591f54fcc1218505bd9d8ff3e7123f6dfc9b1eff3931",
+      "negative_control": true,
+      "timing_points": [
+        {
+          "sample": 1,
+          "group": 1,
+          "kind": "native",
+          "enter": 4280,
+          "leave": 4286,
+          "first_record": 65536
+        },
+        {
+          "sample": 101,
+          "group": 1,
+          "kind": "extension",
+          "enter": 4280,
+          "leave": 4286,
+          "first_record": 211456
+        },
+        {
+          "sample": 2,
+          "group": 2,
+          "kind": "native",
+          "enter": 4658,
+          "leave": 4664,
+          "first_record": 224256
+        },
+        {
+          "sample": 102,
+          "group": 2,
+          "kind": "extension",
+          "enter": 4658,
+          "leave": 4664,
+          "first_record": 370176
+        },
+        {
+          "sample": 3,
+          "group": 3,
+          "kind": "native",
+          "enter": 5036,
+          "leave": 5042,
+          "first_record": 382976
+        },
+        {
+          "sample": 103,
+          "group": 3,
+          "kind": "extension",
+          "enter": 5036,
+          "leave": 5042,
+          "first_record": 528896
+        },
+        {
+          "sample": 4,
+          "group": 4,
+          "kind": "native",
+          "enter": 5416,
+          "leave": 5422,
+          "first_record": 382976
+        },
+        {
+          "sample": 104,
+          "group": 4,
+          "kind": "extension",
+          "enter": 5416,
+          "leave": 5422,
+          "first_record": 528896
+        },
+        {
+          "sample": 5,
+          "group": 5,
+          "kind": "native",
+          "enter": 5798,
+          "leave": 5804,
+          "first_record": 65536
+        },
+        {
+          "sample": 105,
+          "group": 5,
+          "kind": "extension",
+          "enter": 5798,
+          "leave": 5804,
+          "first_record": 211456
+        },
+        {
+          "sample": 6,
+          "group": 6,
+          "kind": "native",
+          "enter": 6176,
+          "leave": 6182,
+          "first_record": 224256
+        },
+        {
+          "sample": 106,
+          "group": 6,
+          "kind": "extension",
+          "enter": 6176,
+          "leave": 6182,
+          "first_record": 370176
+        },
+        {
+          "sample": 7,
+          "group": 7,
+          "kind": "native",
+          "enter": 6554,
+          "leave": 6560,
+          "first_record": 382976
+        },
+        {
+          "sample": 107,
+          "group": 7,
+          "kind": "extension",
+          "enter": 6554,
+          "leave": 6560,
+          "first_record": 528896
+        },
+        {
+          "sample": 8,
+          "group": 8,
+          "kind": "native",
+          "enter": 6934,
+          "leave": 6940,
+          "first_record": 382976
+        },
+        {
+          "sample": 108,
+          "group": 8,
+          "kind": "extension",
+          "enter": 6934,
+          "leave": 6940,
+          "first_record": 528896
+        },
+        {
+          "sample": 9,
+          "group": 9,
+          "kind": "native",
+          "enter": 7316,
+          "leave": 7322,
+          "first_record": 65536
+        },
+        {
+          "sample": 10,
+          "group": 10,
+          "kind": "native",
+          "enter": 7694,
+          "leave": 7700,
+          "first_record": 224256
+        },
+        {
+          "sample": 11,
+          "group": 11,
+          "kind": "native",
+          "enter": 8072,
+          "leave": 8078,
+          "first_record": 382976
+        },
+        {
+          "sample": 12,
+          "group": 12,
+          "kind": "native",
+          "enter": 8452,
+          "leave": 8458,
+          "first_record": 382976
+        },
+        {
+          "sample": 113,
+          "group": 13,
+          "kind": "extension",
+          "enter": 8834,
+          "leave": 8840,
+          "first_record": 541696
+        },
+        {
+          "sample": 114,
+          "group": 14,
+          "kind": "extension",
+          "enter": 9212,
+          "leave": 9218,
+          "first_record": 553216
+        },
+        {
+          "sample": 115,
+          "group": 15,
+          "kind": "extension",
+          "enter": 9590,
+          "leave": 9596,
+          "first_record": 564736
+        },
+        {
+          "sample": 116,
+          "group": 16,
+          "kind": "extension",
+          "enter": 9970,
+          "leave": 9976,
+          "first_record": 564736
+        }
+      ],
+      "groups": [
+        {
+          "group": 1,
+          "variant": "compact",
+          "abi": "word_index",
+          "cases": 7936
+        },
+        {
+          "group": 2,
+          "variant": "compact",
+          "abi": "prescaled_long",
+          "cases": 7936
+        },
+        {
+          "group": 3,
+          "variant": "compact",
+          "abi": "lsl_word",
+          "cases": 7936
+        },
+        {
+          "group": 4,
+          "variant": "compact",
+          "abi": "add_long",
+          "cases": 7936
+        },
+        {
+          "group": 5,
+          "variant": "reference",
+          "abi": "word_index",
+          "cases": 7936
+        },
+        {
+          "group": 6,
+          "variant": "reference",
+          "abi": "prescaled_long",
+          "cases": 7936
+        },
+        {
+          "group": 7,
+          "variant": "reference",
+          "abi": "lsl_word",
+          "cases": 7936
+        },
+        {
+          "group": 8,
+          "variant": "reference",
+          "abi": "add_long",
+          "cases": 7936
+        },
+        {
+          "group": 9,
+          "variant": "direct_native",
+          "abi": "word_index",
+          "cases": 7296
+        },
+        {
+          "group": 10,
+          "variant": "direct_native",
+          "abi": "prescaled_long",
+          "cases": 7296
+        },
+        {
+          "group": 11,
+          "variant": "direct_native",
+          "abi": "lsl_word",
+          "cases": 7296
+        },
+        {
+          "group": 12,
+          "variant": "direct_native",
+          "abi": "add_long",
+          "cases": 7296
+        },
+        {
+          "group": 13,
+          "variant": "extension_only",
+          "abi": "word_index",
+          "cases": 576
+        },
+        {
+          "group": 14,
+          "variant": "extension_only",
+          "abi": "prescaled_long",
+          "cases": 576
+        },
+        {
+          "group": 15,
+          "variant": "extension_only",
+          "abi": "lsl_word",
+          "cases": 576
+        },
+        {
+          "group": 16,
+          "variant": "extension_only",
+          "abi": "add_long",
+          "cases": 576
+        }
+      ],
+      "expected_cases": 94976,
+      "profile": "aes:unibios40",
+      "bios_sha256": "36a47cf50a585cafc812e19ef7646ad1556a5de90440d9dcb06f373926cd68ea",
+      "magic": 1178683724,
+      "completed": 0,
+      "group": 1,
+      "failure": 21,
+      "d0": 2882338816,
+      "sr": 9984,
+      "base": 589824,
+      "group_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "frame": 501
+    },
+    {
+      "fixture_sha256": "edfa18dbf625caca05d153b02c3f91b2308b230d98da1165e2b6f2e1af05af56",
+      "program_sha256": "bf3fd8949a14f7cf32fa7fcbd5275f1e9dfcba668a66648d209a8690b7b1c44d",
+      "extension_helper_sha256": "2074d2527eefe20e624a5ce410b4d5e8710b2b1529610222d72e421e30e6ca93",
+      "extension_helper_bytes": 142,
+      "runner_sha256": "2ecb9655773423d50f1d379dc88dd7c3bc680eedda3f5c22d2c07a58518dc949",
+      "negative_control": false,
+      "guard_control": true,
+      "groups": [
+        {
+          "group": 1,
+          "variant": "extension_only_reject",
+          "abi": "word_index",
+          "d0": 2882338816,
+          "expected_illegal_pc": 656408,
+          "cases": 1
+        },
+        {
+          "group": 2,
+          "variant": "extension_only_reject",
+          "abi": "word_index",
+          "d0": 2882346111,
+          "expected_illegal_pc": 656408,
+          "cases": 1
+        },
+        {
+          "group": 3,
+          "variant": "extension_only_reject",
+          "abi": "word_index",
+          "d0": 7680,
+          "expected_illegal_pc": 656408,
+          "cases": 1
+        },
+        {
+          "group": 4,
+          "variant": "extension_only_reject",
+          "abi": "word_index",
+          "d0": 65535,
+          "expected_illegal_pc": 656408,
+          "cases": 1
+        },
+        {
+          "group": 5,
+          "variant": "extension_only_reject",
+          "abi": "prescaled_long",
+          "d0": 0,
+          "expected_illegal_pc": 656524,
+          "cases": 1
+        },
+        {
+          "group": 6,
+          "variant": "extension_only_reject",
+          "abi": "prescaled_long",
+          "d0": 29180,
+          "expected_illegal_pc": 656524,
+          "cases": 1
+        },
+        {
+          "group": 7,
+          "variant": "extension_only_reject",
+          "abi": "prescaled_long",
+          "d0": 30720,
+          "expected_illegal_pc": 656524,
+          "cases": 1
+        },
+        {
+          "group": 8,
+          "variant": "extension_only_reject",
+          "abi": "prescaled_long",
+          "d0": 29185,
+          "expected_illegal_pc": 656524,
+          "cases": 1
+        },
+        {
+          "group": 9,
+          "variant": "extension_only_reject",
+          "abi": "lsl_word",
+          "d0": 0,
+          "expected_illegal_pc": 656524,
+          "cases": 1
+        },
+        {
+          "group": 10,
+          "variant": "extension_only_reject",
+          "abi": "lsl_word",
+          "d0": 7295,
+          "expected_illegal_pc": 656524,
+          "cases": 1
+        },
+        {
+          "group": 11,
+          "variant": "extension_only_reject",
+          "abi": "lsl_word",
+          "d0": 7680,
+          "expected_illegal_pc": 656524,
+          "cases": 1
+        },
+        {
+          "group": 12,
+          "variant": "extension_only_reject",
+          "abi": "lsl_word",
+          "d0": 65536,
+          "expected_illegal_pc": 656524,
+          "cases": 1
+        },
+        {
+          "group": 13,
+          "variant": "extension_only_reject",
+          "abi": "add_long",
+          "d0": 0,
+          "expected_illegal_pc": 656524,
+          "cases": 1
+        },
+        {
+          "group": 14,
+          "variant": "extension_only_reject",
+          "abi": "add_long",
+          "d0": 7295,
+          "expected_illegal_pc": 656524,
+          "cases": 1
+        },
+        {
+          "group": 15,
+          "variant": "extension_only_reject",
+          "abi": "add_long",
+          "d0": 7680,
+          "expected_illegal_pc": 656524,
+          "cases": 1
+        },
+        {
+          "group": 16,
+          "variant": "extension_only_reject",
+          "abi": "add_long",
+          "d0": 65536,
+          "expected_illegal_pc": 656524,
+          "cases": 1
+        }
+      ],
+      "expected_cases": 16,
+      "profile": "aes:unibios40",
+      "bios_sha256": "36a47cf50a585cafc812e19ef7646ad1556a5de90440d9dcb06f373926cd68ea",
+      "magic": 1346458451,
+      "completed": 16,
+      "group": 16,
+      "failure": 0,
+      "d0": 65536,
+      "sr": 10000,
+      "base": 656524,
+      "group_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "frame": 501
+    },
+    {
+      "fixture_sha256": "2476bdbcace17a2c50d8b87094de5b212d4b3b23263b5d2bfaa6cb279d9962b4",
+      "program_sha256": "332b164a0f24606222be116887e57ae82366ef4b38948ee5be6a6d48955d53b7",
+      "compact_helper_sha256": "e0822af181f0a03b29b1fb56402e79509bdb38d9ecf7db6369bcd72053160f8f",
+      "reference_helper_sha256": "0b93dd91c5f4bfd06be8db40473dc28432ce6a2d61fe4f79b80039ba6a05a0b3",
+      "extension_helper_sha256": "2074d2527eefe20e624a5ce410b4d5e8710b2b1529610222d72e421e30e6ca93",
+      "extension_helper_bytes": 142,
+      "runner_sha256": "595d93c3662ba34b256e591f54fcc1218505bd9d8ff3e7123f6dfc9b1eff3931",
+      "negative_control": false,
+      "timing_points": [
+        {
+          "sample": 1,
+          "group": 1,
+          "kind": "native",
+          "enter": 4280,
+          "leave": 4286,
+          "first_record": 65536
+        },
+        {
+          "sample": 101,
+          "group": 1,
+          "kind": "extension",
+          "enter": 4280,
+          "leave": 4286,
+          "first_record": 211456
+        },
+        {
+          "sample": 2,
+          "group": 2,
+          "kind": "native",
+          "enter": 4658,
+          "leave": 4664,
+          "first_record": 224256
+        },
+        {
+          "sample": 102,
+          "group": 2,
+          "kind": "extension",
+          "enter": 4658,
+          "leave": 4664,
+          "first_record": 370176
+        },
+        {
+          "sample": 3,
+          "group": 3,
+          "kind": "native",
+          "enter": 5036,
+          "leave": 5042,
+          "first_record": 382976
+        },
+        {
+          "sample": 103,
+          "group": 3,
+          "kind": "extension",
+          "enter": 5036,
+          "leave": 5042,
+          "first_record": 528896
+        },
+        {
+          "sample": 4,
+          "group": 4,
+          "kind": "native",
+          "enter": 5416,
+          "leave": 5422,
+          "first_record": 382976
+        },
+        {
+          "sample": 104,
+          "group": 4,
+          "kind": "extension",
+          "enter": 5416,
+          "leave": 5422,
+          "first_record": 528896
+        },
+        {
+          "sample": 5,
+          "group": 5,
+          "kind": "native",
+          "enter": 5798,
+          "leave": 5804,
+          "first_record": 65536
+        },
+        {
+          "sample": 105,
+          "group": 5,
+          "kind": "extension",
+          "enter": 5798,
+          "leave": 5804,
+          "first_record": 211456
+        },
+        {
+          "sample": 6,
+          "group": 6,
+          "kind": "native",
+          "enter": 6176,
+          "leave": 6182,
+          "first_record": 224256
+        },
+        {
+          "sample": 106,
+          "group": 6,
+          "kind": "extension",
+          "enter": 6176,
+          "leave": 6182,
+          "first_record": 370176
+        },
+        {
+          "sample": 7,
+          "group": 7,
+          "kind": "native",
+          "enter": 6554,
+          "leave": 6560,
+          "first_record": 382976
+        },
+        {
+          "sample": 107,
+          "group": 7,
+          "kind": "extension",
+          "enter": 6554,
+          "leave": 6560,
+          "first_record": 528896
+        },
+        {
+          "sample": 8,
+          "group": 8,
+          "kind": "native",
+          "enter": 6934,
+          "leave": 6940,
+          "first_record": 382976
+        },
+        {
+          "sample": 108,
+          "group": 8,
+          "kind": "extension",
+          "enter": 6934,
+          "leave": 6940,
+          "first_record": 528896
+        },
+        {
+          "sample": 9,
+          "group": 9,
+          "kind": "native",
+          "enter": 7316,
+          "leave": 7322,
+          "first_record": 65536
+        },
+        {
+          "sample": 10,
+          "group": 10,
+          "kind": "native",
+          "enter": 7694,
+          "leave": 7700,
+          "first_record": 224256
+        },
+        {
+          "sample": 11,
+          "group": 11,
+          "kind": "native",
+          "enter": 8072,
+          "leave": 8078,
+          "first_record": 382976
+        },
+        {
+          "sample": 12,
+          "group": 12,
+          "kind": "native",
+          "enter": 8452,
+          "leave": 8458,
+          "first_record": 382976
+        },
+        {
+          "sample": 113,
+          "group": 13,
+          "kind": "extension",
+          "enter": 8834,
+          "leave": 8840,
+          "first_record": 541696
+        },
+        {
+          "sample": 114,
+          "group": 14,
+          "kind": "extension",
+          "enter": 9212,
+          "leave": 9218,
+          "first_record": 553216
+        },
+        {
+          "sample": 115,
+          "group": 15,
+          "kind": "extension",
+          "enter": 9590,
+          "leave": 9596,
+          "first_record": 564736
+        },
+        {
+          "sample": 116,
+          "group": 16,
+          "kind": "extension",
+          "enter": 9970,
+          "leave": 9976,
+          "first_record": 564736
+        }
+      ],
+      "groups": [
+        {
+          "group": 1,
+          "variant": "compact",
+          "abi": "word_index",
+          "cases": 7936
+        },
+        {
+          "group": 2,
+          "variant": "compact",
+          "abi": "prescaled_long",
+          "cases": 7936
+        },
+        {
+          "group": 3,
+          "variant": "compact",
+          "abi": "lsl_word",
+          "cases": 7936
+        },
+        {
+          "group": 4,
+          "variant": "compact",
+          "abi": "add_long",
+          "cases": 7936
+        },
+        {
+          "group": 5,
+          "variant": "reference",
+          "abi": "word_index",
+          "cases": 7936
+        },
+        {
+          "group": 6,
+          "variant": "reference",
+          "abi": "prescaled_long",
+          "cases": 7936
+        },
+        {
+          "group": 7,
+          "variant": "reference",
+          "abi": "lsl_word",
+          "cases": 7936
+        },
+        {
+          "group": 8,
+          "variant": "reference",
+          "abi": "add_long",
+          "cases": 7936
+        },
+        {
+          "group": 9,
+          "variant": "direct_native",
+          "abi": "word_index",
+          "cases": 7296
+        },
+        {
+          "group": 10,
+          "variant": "direct_native",
+          "abi": "prescaled_long",
+          "cases": 7296
+        },
+        {
+          "group": 11,
+          "variant": "direct_native",
+          "abi": "lsl_word",
+          "cases": 7296
+        },
+        {
+          "group": 12,
+          "variant": "direct_native",
+          "abi": "add_long",
+          "cases": 7296
+        },
+        {
+          "group": 13,
+          "variant": "extension_only",
+          "abi": "word_index",
+          "cases": 576
+        },
+        {
+          "group": 14,
+          "variant": "extension_only",
+          "abi": "prescaled_long",
+          "cases": 576
+        },
+        {
+          "group": 15,
+          "variant": "extension_only",
+          "abi": "lsl_word",
+          "cases": 576
+        },
+        {
+          "group": 16,
+          "variant": "extension_only",
+          "abi": "add_long",
+          "cases": 576
+        }
+      ],
+      "expected_cases": 94976,
+      "profile": "neogeo:euro",
+      "bios_sha256": "36a47cf50a585cafc812e19ef7646ad1556a5de90440d9dcb06f373926cd68ea",
+      "magic": 1346458451,
+      "completed": 94976,
+      "group": 16,
+      "failure": 0,
+      "d0": 7679,
+      "sr": 10015,
+      "base": 602112,
+      "group_counts": [
+        7936,
+        7936,
+        7936,
+        7936,
+        7936,
+        7936,
+        7936,
+        7936,
+        7296,
+        7296,
+        7296,
+        7296,
+        576,
+        576,
+        576,
+        576
+      ],
+      "frame": 1010,
+      "cycle_samples": [
+        {
+          "group": 1,
+          "kind": "native",
+          "enter_totalcycles": 101174653,
+          "leave_totalcycles": 101174735,
+          "first_case_cycles": 82
+        },
+        {
+          "group": 1,
+          "kind": "extension",
+          "enter_totalcycles": 109112701,
+          "leave_totalcycles": 109112801,
+          "first_case_cycles": 100
+        },
+        {
+          "group": 2,
+          "kind": "native",
+          "enter_totalcycles": 109819445,
+          "leave_totalcycles": 109819541,
+          "first_case_cycles": 96
+        },
+        {
+          "group": 2,
+          "kind": "extension",
+          "enter_totalcycles": 117888821,
+          "leave_totalcycles": 117888971,
+          "first_case_cycles": 150
+        },
+        {
+          "group": 3,
+          "kind": "native",
+          "enter_totalcycles": 118640109,
+          "leave_totalcycles": 118640205,
+          "first_case_cycles": 96
+        },
+        {
+          "group": 3,
+          "kind": "extension",
+          "enter_totalcycles": 126782445,
+          "leave_totalcycles": 126782559,
+          "first_case_cycles": 114
+        },
+        {
+          "group": 4,
+          "kind": "native",
+          "enter_totalcycles": 127519397,
+          "leave_totalcycles": 127519493,
+          "first_case_cycles": 96
+        },
+        {
+          "group": 4,
+          "kind": "extension",
+          "enter_totalcycles": 135705509,
+          "leave_totalcycles": 135705623,
+          "first_case_cycles": 114
+        },
+        {
+          "group": 5,
+          "kind": "native",
+          "enter_totalcycles": 136446301,
+          "leave_totalcycles": 136446383,
+          "first_case_cycles": 82
+        },
+        {
+          "group": 5,
+          "kind": "extension",
+          "enter_totalcycles": 144384349,
+          "leave_totalcycles": 144384449,
+          "first_case_cycles": 100
+        },
+        {
+          "group": 6,
+          "kind": "native",
+          "enter_totalcycles": 145091093,
+          "leave_totalcycles": 145091189,
+          "first_case_cycles": 96
+        },
+        {
+          "group": 6,
+          "kind": "extension",
+          "enter_totalcycles": 153160469,
+          "leave_totalcycles": 153160619,
+          "first_case_cycles": 150
+        },
+        {
+          "group": 7,
+          "kind": "native",
+          "enter_totalcycles": 153911757,
+          "leave_totalcycles": 153911853,
+          "first_case_cycles": 96
+        },
+        {
+          "group": 7,
+          "kind": "extension",
+          "enter_totalcycles": 162054093,
+          "leave_totalcycles": 162054207,
+          "first_case_cycles": 114
+        },
+        {
+          "group": 8,
+          "kind": "native",
+          "enter_totalcycles": 162791045,
+          "leave_totalcycles": 162791141,
+          "first_case_cycles": 96
+        },
+        {
+          "group": 8,
+          "kind": "extension",
+          "enter_totalcycles": 170977157,
+          "leave_totalcycles": 170977271,
+          "first_case_cycles": 114
+        },
+        {
+          "group": 9,
+          "kind": "native",
+          "enter_totalcycles": 171717949,
+          "leave_totalcycles": 171717961,
+          "first_case_cycles": 12
+        },
+        {
+          "group": 10,
+          "kind": "native",
+          "enter_totalcycles": 179145333,
+          "leave_totalcycles": 179145353,
+          "first_case_cycles": 20
+        },
+        {
+          "group": 11,
+          "kind": "native",
+          "enter_totalcycles": 186660269,
+          "leave_totalcycles": 186660289,
+          "first_case_cycles": 20
+        },
+        {
+          "group": 12,
+          "kind": "native",
+          "enter_totalcycles": 194248165,
+          "leave_totalcycles": 194248185,
+          "first_case_cycles": 20
+        },
+        {
+          "group": 13,
+          "kind": "extension",
+          "enter_totalcycles": 201879837,
+          "leave_totalcycles": 201879935,
+          "first_case_cycles": 98
+        },
+        {
+          "group": 14,
+          "kind": "extension",
+          "enter_totalcycles": 202515797,
+          "leave_totalcycles": 202515945,
+          "first_case_cycles": 148
+        },
+        {
+          "group": 15,
+          "kind": "extension",
+          "enter_totalcycles": 203195149,
+          "leave_totalcycles": 203195261,
+          "first_case_cycles": 112
+        },
+        {
+          "group": 16,
+          "kind": "extension",
+          "enter_totalcycles": 203859525,
+          "leave_totalcycles": 203859637,
+          "first_case_cycles": 112
+        }
+      ],
+      "helper_overhead_vs_direct_cycles": [
+        70,
+        76,
+        76,
+        76
+      ],
+      "extension_only_delta_vs_shared_cycles": [
+        -2,
+        -2,
+        -2,
+        -2
+      ]
+    },
+    {
+      "fixture_sha256": "794d6ab558401f0e7ad09e468f12724111e77873c54cd6cff32c2d2a2a7b29a8",
+      "program_sha256": "a2e839c33bdd7966c8247c63eed83e116c775444a7dd6443767b4abb00ab1bed",
+      "compact_helper_sha256": "e0822af181f0a03b29b1fb56402e79509bdb38d9ecf7db6369bcd72053160f8f",
+      "reference_helper_sha256": "0b93dd91c5f4bfd06be8db40473dc28432ce6a2d61fe4f79b80039ba6a05a0b3",
+      "extension_helper_sha256": "2074d2527eefe20e624a5ce410b4d5e8710b2b1529610222d72e421e30e6ca93",
+      "extension_helper_bytes": 142,
+      "runner_sha256": "595d93c3662ba34b256e591f54fcc1218505bd9d8ff3e7123f6dfc9b1eff3931",
+      "negative_control": true,
+      "timing_points": [
+        {
+          "sample": 1,
+          "group": 1,
+          "kind": "native",
+          "enter": 4280,
+          "leave": 4286,
+          "first_record": 65536
+        },
+        {
+          "sample": 101,
+          "group": 1,
+          "kind": "extension",
+          "enter": 4280,
+          "leave": 4286,
+          "first_record": 211456
+        },
+        {
+          "sample": 2,
+          "group": 2,
+          "kind": "native",
+          "enter": 4658,
+          "leave": 4664,
+          "first_record": 224256
+        },
+        {
+          "sample": 102,
+          "group": 2,
+          "kind": "extension",
+          "enter": 4658,
+          "leave": 4664,
+          "first_record": 370176
+        },
+        {
+          "sample": 3,
+          "group": 3,
+          "kind": "native",
+          "enter": 5036,
+          "leave": 5042,
+          "first_record": 382976
+        },
+        {
+          "sample": 103,
+          "group": 3,
+          "kind": "extension",
+          "enter": 5036,
+          "leave": 5042,
+          "first_record": 528896
+        },
+        {
+          "sample": 4,
+          "group": 4,
+          "kind": "native",
+          "enter": 5416,
+          "leave": 5422,
+          "first_record": 382976
+        },
+        {
+          "sample": 104,
+          "group": 4,
+          "kind": "extension",
+          "enter": 5416,
+          "leave": 5422,
+          "first_record": 528896
+        },
+        {
+          "sample": 5,
+          "group": 5,
+          "kind": "native",
+          "enter": 5798,
+          "leave": 5804,
+          "first_record": 65536
+        },
+        {
+          "sample": 105,
+          "group": 5,
+          "kind": "extension",
+          "enter": 5798,
+          "leave": 5804,
+          "first_record": 211456
+        },
+        {
+          "sample": 6,
+          "group": 6,
+          "kind": "native",
+          "enter": 6176,
+          "leave": 6182,
+          "first_record": 224256
+        },
+        {
+          "sample": 106,
+          "group": 6,
+          "kind": "extension",
+          "enter": 6176,
+          "leave": 6182,
+          "first_record": 370176
+        },
+        {
+          "sample": 7,
+          "group": 7,
+          "kind": "native",
+          "enter": 6554,
+          "leave": 6560,
+          "first_record": 382976
+        },
+        {
+          "sample": 107,
+          "group": 7,
+          "kind": "extension",
+          "enter": 6554,
+          "leave": 6560,
+          "first_record": 528896
+        },
+        {
+          "sample": 8,
+          "group": 8,
+          "kind": "native",
+          "enter": 6934,
+          "leave": 6940,
+          "first_record": 382976
+        },
+        {
+          "sample": 108,
+          "group": 8,
+          "kind": "extension",
+          "enter": 6934,
+          "leave": 6940,
+          "first_record": 528896
+        },
+        {
+          "sample": 9,
+          "group": 9,
+          "kind": "native",
+          "enter": 7316,
+          "leave": 7322,
+          "first_record": 65536
+        },
+        {
+          "sample": 10,
+          "group": 10,
+          "kind": "native",
+          "enter": 7694,
+          "leave": 7700,
+          "first_record": 224256
+        },
+        {
+          "sample": 11,
+          "group": 11,
+          "kind": "native",
+          "enter": 8072,
+          "leave": 8078,
+          "first_record": 382976
+        },
+        {
+          "sample": 12,
+          "group": 12,
+          "kind": "native",
+          "enter": 8452,
+          "leave": 8458,
+          "first_record": 382976
+        },
+        {
+          "sample": 113,
+          "group": 13,
+          "kind": "extension",
+          "enter": 8834,
+          "leave": 8840,
+          "first_record": 541696
+        },
+        {
+          "sample": 114,
+          "group": 14,
+          "kind": "extension",
+          "enter": 9212,
+          "leave": 9218,
+          "first_record": 553216
+        },
+        {
+          "sample": 115,
+          "group": 15,
+          "kind": "extension",
+          "enter": 9590,
+          "leave": 9596,
+          "first_record": 564736
+        },
+        {
+          "sample": 116,
+          "group": 16,
+          "kind": "extension",
+          "enter": 9970,
+          "leave": 9976,
+          "first_record": 564736
+        }
+      ],
+      "groups": [
+        {
+          "group": 1,
+          "variant": "compact",
+          "abi": "word_index",
+          "cases": 7936
+        },
+        {
+          "group": 2,
+          "variant": "compact",
+          "abi": "prescaled_long",
+          "cases": 7936
+        },
+        {
+          "group": 3,
+          "variant": "compact",
+          "abi": "lsl_word",
+          "cases": 7936
+        },
+        {
+          "group": 4,
+          "variant": "compact",
+          "abi": "add_long",
+          "cases": 7936
+        },
+        {
+          "group": 5,
+          "variant": "reference",
+          "abi": "word_index",
+          "cases": 7936
+        },
+        {
+          "group": 6,
+          "variant": "reference",
+          "abi": "prescaled_long",
+          "cases": 7936
+        },
+        {
+          "group": 7,
+          "variant": "reference",
+          "abi": "lsl_word",
+          "cases": 7936
+        },
+        {
+          "group": 8,
+          "variant": "reference",
+          "abi": "add_long",
+          "cases": 7936
+        },
+        {
+          "group": 9,
+          "variant": "direct_native",
+          "abi": "word_index",
+          "cases": 7296
+        },
+        {
+          "group": 10,
+          "variant": "direct_native",
+          "abi": "prescaled_long",
+          "cases": 7296
+        },
+        {
+          "group": 11,
+          "variant": "direct_native",
+          "abi": "lsl_word",
+          "cases": 7296
+        },
+        {
+          "group": 12,
+          "variant": "direct_native",
+          "abi": "add_long",
+          "cases": 7296
+        },
+        {
+          "group": 13,
+          "variant": "extension_only",
+          "abi": "word_index",
+          "cases": 576
+        },
+        {
+          "group": 14,
+          "variant": "extension_only",
+          "abi": "prescaled_long",
+          "cases": 576
+        },
+        {
+          "group": 15,
+          "variant": "extension_only",
+          "abi": "lsl_word",
+          "cases": 576
+        },
+        {
+          "group": 16,
+          "variant": "extension_only",
+          "abi": "add_long",
+          "cases": 576
+        }
+      ],
+      "expected_cases": 94976,
+      "profile": "neogeo:euro",
+      "bios_sha256": "36a47cf50a585cafc812e19ef7646ad1556a5de90440d9dcb06f373926cd68ea",
+      "magic": 1178683724,
+      "completed": 0,
+      "group": 1,
+      "failure": 21,
+      "d0": 2882338816,
+      "sr": 9984,
+      "base": 589824,
+      "group_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "frame": 501
+    },
+    {
+      "fixture_sha256": "edfa18dbf625caca05d153b02c3f91b2308b230d98da1165e2b6f2e1af05af56",
+      "program_sha256": "bf3fd8949a14f7cf32fa7fcbd5275f1e9dfcba668a66648d209a8690b7b1c44d",
+      "extension_helper_sha256": "2074d2527eefe20e624a5ce410b4d5e8710b2b1529610222d72e421e30e6ca93",
+      "extension_helper_bytes": 142,
+      "runner_sha256": "2ecb9655773423d50f1d379dc88dd7c3bc680eedda3f5c22d2c07a58518dc949",
+      "negative_control": false,
+      "guard_control": true,
+      "groups": [
+        {
+          "group": 1,
+          "variant": "extension_only_reject",
+          "abi": "word_index",
+          "d0": 2882338816,
+          "expected_illegal_pc": 656408,
+          "cases": 1
+        },
+        {
+          "group": 2,
+          "variant": "extension_only_reject",
+          "abi": "word_index",
+          "d0": 2882346111,
+          "expected_illegal_pc": 656408,
+          "cases": 1
+        },
+        {
+          "group": 3,
+          "variant": "extension_only_reject",
+          "abi": "word_index",
+          "d0": 7680,
+          "expected_illegal_pc": 656408,
+          "cases": 1
+        },
+        {
+          "group": 4,
+          "variant": "extension_only_reject",
+          "abi": "word_index",
+          "d0": 65535,
+          "expected_illegal_pc": 656408,
+          "cases": 1
+        },
+        {
+          "group": 5,
+          "variant": "extension_only_reject",
+          "abi": "prescaled_long",
+          "d0": 0,
+          "expected_illegal_pc": 656524,
+          "cases": 1
+        },
+        {
+          "group": 6,
+          "variant": "extension_only_reject",
+          "abi": "prescaled_long",
+          "d0": 29180,
+          "expected_illegal_pc": 656524,
+          "cases": 1
+        },
+        {
+          "group": 7,
+          "variant": "extension_only_reject",
+          "abi": "prescaled_long",
+          "d0": 30720,
+          "expected_illegal_pc": 656524,
+          "cases": 1
+        },
+        {
+          "group": 8,
+          "variant": "extension_only_reject",
+          "abi": "prescaled_long",
+          "d0": 29185,
+          "expected_illegal_pc": 656524,
+          "cases": 1
+        },
+        {
+          "group": 9,
+          "variant": "extension_only_reject",
+          "abi": "lsl_word",
+          "d0": 0,
+          "expected_illegal_pc": 656524,
+          "cases": 1
+        },
+        {
+          "group": 10,
+          "variant": "extension_only_reject",
+          "abi": "lsl_word",
+          "d0": 7295,
+          "expected_illegal_pc": 656524,
+          "cases": 1
+        },
+        {
+          "group": 11,
+          "variant": "extension_only_reject",
+          "abi": "lsl_word",
+          "d0": 7680,
+          "expected_illegal_pc": 656524,
+          "cases": 1
+        },
+        {
+          "group": 12,
+          "variant": "extension_only_reject",
+          "abi": "lsl_word",
+          "d0": 65536,
+          "expected_illegal_pc": 656524,
+          "cases": 1
+        },
+        {
+          "group": 13,
+          "variant": "extension_only_reject",
+          "abi": "add_long",
+          "d0": 0,
+          "expected_illegal_pc": 656524,
+          "cases": 1
+        },
+        {
+          "group": 14,
+          "variant": "extension_only_reject",
+          "abi": "add_long",
+          "d0": 7295,
+          "expected_illegal_pc": 656524,
+          "cases": 1
+        },
+        {
+          "group": 15,
+          "variant": "extension_only_reject",
+          "abi": "add_long",
+          "d0": 7680,
+          "expected_illegal_pc": 656524,
+          "cases": 1
+        },
+        {
+          "group": 16,
+          "variant": "extension_only_reject",
+          "abi": "add_long",
+          "d0": 65536,
+          "expected_illegal_pc": 656524,
+          "cases": 1
+        }
+      ],
+      "expected_cases": 16,
+      "profile": "neogeo:euro",
+      "bios_sha256": "36a47cf50a585cafc812e19ef7646ad1556a5de90440d9dcb06f373926cd68ea",
+      "magic": 1346458451,
+      "completed": 16,
+      "group": 16,
+      "failure": 0,
+      "d0": 65536,
+      "sr": 10000,
+      "base": 656524,
+      "group_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "frame": 501
+    }
+  ],
+  "production_rom_written": false,
+  "gameplay_tested": false,
+  "actual_game_dispatch_tested": false,
+  "synthetic_reader_cycles_measured": true,
+  "gameplay_timing_measured": false,
+  "activation_allowed": false
+}
