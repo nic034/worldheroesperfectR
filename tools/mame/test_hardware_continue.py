@@ -15,11 +15,12 @@ from test_raster_probe import LuaRuntime
 SOURCE = Path(__file__).with_name("hardware_continue.lua").read_text(encoding="utf-8")
 HOST = r'''
 local frame, output, taps, callbacks, scheduled, stopped = 0, {}, {}, {}, {}, false
-local p2_rights = 0
+local p2_rights, p2_locked_normal, host_phase = 0, false, 'boot'
 local bytes = {[0x10b408]=0}
 local state = {CURPC={value=0},SR={value=0x2000}}
 local env = {
-  WHPR_HW_CASE=(CASE=='complete_versus' or CASE=='delayed_p2' or CASE=='missing_p2')
+  WHPR_HW_CASE=(CASE=='complete_versus' or CASE=='delayed_p2' or CASE=='missing_p2'
+    or CASE=='pending_character_a' or CASE=='versus_missing_prompt')
     and 'continue_versus' or 'continue_solo',
   WHPR_HW_CONTINUE_LIMIT_F='2500'
 }
@@ -38,6 +39,7 @@ function mem:write_u8(a,v) bytes[a]=v;print(string.format('WRITE8 %x %x',a,v)) e
 function mem:write_u32(a,v) print(string.format('WRITE32 %x %x',a,v)) end
 function mem:install_write_tap(a,b,name,fn) taps[name]=fn;return fn end
 local h={mem=mem,cpu={state=state},aes=true}
+function h.on_continue_phase(next_phase) host_phase=next_phase end
 function h.frame() return frame end
 function h.at(f,fn) scheduled[#scheduled+1]={f=f,fn=fn} end
 function h.start1(f) print('START1',f,'requested_at',frame) end
@@ -54,11 +56,20 @@ function h.p2(f,name)
   if name=='Right' then
     p2_rights=p2_rights+1
     if CASE~='missing_p2' and (CASE~='delayed_p2' or p2_rights>=2) then
-      h.at(f+1,function() bytes[0x10c555]=(bytes[0x10c555] or 0) | 2 end)
+      h.at(f+1,function()
+        if not p2_locked_normal then bytes[0x10c555]=(bytes[0x10c555] or 0) | 2 end
+      end)
     end
+  elseif name=='A' then
+    h.at(f+1,function()
+      if (host_phase=='mode_first' or host_phase=='mode_return') and (bytes[0x10c555] or 0) & 2 == 0 then
+        p2_locked_normal=true
+      end
+    end)
   end
 end
 local vram_values={[0x8201]=1,[0x8202]=0x40,[0x40]=0x1234,[0x41]=0x2500,[0x80]=0x5678,[0x81]=0x3400}
+local continue_letters={0x7543,0x754f,0x754e,0x7554,0x7549,0x754e,0x7555,0x7545}
 local vram={read=function(_,a) return vram_values[a] or 0 end}
 local shadow={read=function() return 1 end}
 local palette_bank={read=function() return 0x1000 end}
@@ -84,7 +95,7 @@ local function cursor()
   taps.hardware_continue_cursor(0x10b076,0x027f,0xffff)
 end
 local function mode()
-  bytes[0x10c555]=0;p2_rights=0
+  bytes[0x10c555]=0;p2_rights=0;p2_locked_normal=false
   state.CURPC.value=0x24220a
   taps.hardware_continue_mode(0x10e204,0,0xff00)
 end
@@ -100,23 +111,39 @@ local return_path=CASE~='missing_continue' and CASE~='interrupted_first_fight'
 for f=0,2500 do
   frame=f
   if f==550 then
-    bytes[0x10b408]=(CASE=='complete_versus' or CASE=='delayed_p2' or CASE=='missing_p2') and 3 or 1
+    bytes[0x10b408]=(CASE=='complete_versus' or CASE=='delayed_p2' or CASE=='missing_p2'
+      or CASE=='pending_character_a' or CASE=='versus_missing_prompt') and 3 or 1
   end
   for _,e in ipairs(scheduled) do if e.f==f then e.fn() end end
   if f==600 then cursor() end
-  if f==699 then bank(1) end
+  if f==699 and CASE~='pending_character_a' then bank(1) end
+  if f==614 and CASE=='pending_character_a' then bank(1) end
+  if f==615 and CASE=='pending_character_a' then mode() end
   if f==700 then
     if CASE=='wrong_players' then bytes[0x10b408]=3 end
-    mode()
+    if CASE~='pending_character_a' then mode() end
   end
   if f==840 and CASE~='delayed_p2' and CASE~='missing_p2' then bank(0) end
   if f==850 and CASE~='delayed_p2' and CASE~='missing_p2' then fight() end
   if f==900 and CASE=='delayed_p2' then bank(0) end
   if f==910 and CASE=='delayed_p2' then fight() end
-  if f==1100 and return_path then bytes[0x10b004]=9 end
-  if f==1200 and return_path and CASE~='missing_return_cursor' then cursor() end
-  if f==1299 and return_path then bank(1) end
-  if f==1300 and return_path and CASE~='missing_return_mode' then mode() end
+  if f==1100 and return_path then
+    if CASE=='complete_versus' or CASE=='delayed_p2' or CASE=='pending_character_a'
+      or CASE=='versus_missing_prompt' then
+      bytes[0x10b004]=1;bytes[0x10b408]=2
+      if CASE~='versus_missing_prompt' then
+        for i,tile in ipairs(continue_letters) do vram_values[0x70e3+(i-1)*0x20]=tile end
+      end
+    else
+      bytes[0x10b004]=9
+    end
+  end
+  if f==1180 and (CASE=='complete_versus' or CASE=='delayed_p2' or CASE=='pending_character_a') then
+    bytes[0x10b408]=3
+  end
+  if f==1200 and return_path and CASE~='missing_return_cursor' and CASE~='versus_missing_prompt' then cursor() end
+  if f==1299 and return_path and CASE~='versus_missing_prompt' then bank(1) end
+  if f==1300 and return_path and CASE~='missing_return_mode' and CASE~='versus_missing_prompt' then mode() end
   if f==1375 and CASE=='selector_closes_before_capture' then bank(0) end
   if f==1440 and CASE~='missing_selector_exit' and CASE~='delayed_p2' then bank(0) end
   if f==1450 and return_path and CASE~='missing_second_fight' and CASE~='delayed_p2' then fight() end
@@ -175,8 +202,11 @@ class ContinueScenarioTests(unittest.TestCase):
     def test_complete_ordered_versus_route(self):
         output = run_case(self.runtime, "complete_versus")
         self.assertIn("WHPR_RESULT continue_versus PASS", output)
+        self.assertIn("event=continue frame=1100", output)
+        self.assertIn("players=2", output)
         self.assertIn("START2 560 requested_at 500", output)
         self.assertIn("P2 Right 1360", output)
+        self.assertNotIn("START2 1150", output)
         self.assertIn("choices=03 requested=03", output)
 
     def test_late_second_player_cursor_retries_only_that_player(self):
@@ -197,6 +227,20 @@ class ContinueScenarioTests(unittest.TestCase):
         self.assertNotIn("P1 A 815", output)
         self.assertNotIn("P2 A 825", output)
         self.assertNotIn("event=fight_first", output)
+
+    def test_pending_character_confirmation_cannot_lock_j2_on_normal(self):
+        output = run_case(self.runtime, "pending_character_a")
+        self.assertIn("WHPR_RESULT continue_versus PASS", output)
+        self.assertIn("event=mode_first frame=615", output)
+        self.assertNotIn("P2 A 625", output)
+        self.assertIn("choices=03 requested=03", output)
+
+    def test_versus_player_drop_without_continue_text_does_not_pass(self):
+        output = run_case(self.runtime, "versus_missing_prompt")
+        self.assertIn("WHPR_RESULT continue_versus FAIL", output)
+        self.assertIn("frame deadline in wait_continue", output)
+        self.assertNotIn("event=continue", output)
+        self.assertNotIn("START1 1150", output)
 
     def test_capture_records_palette_latches_and_linked_sprite_rows(self):
         output = run_case(self.runtime, "complete_with_capture")

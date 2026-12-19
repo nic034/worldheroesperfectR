@@ -20,9 +20,22 @@ return function(h)
   h.whpr_continue_handles = handles
   local pending_open, selector_closed = false, false
   local requested_players = versus and 3 or 1
+  local continue_from_vs = false
   local last_start, last_confirm = -1000, -1000
 
   local function value(a) return mem:read_u8(a) end
+  local fix_vram = emu.item(h.m.devices[':spritegen'].items['0/m_videoram'])
+  local continue_letters = {0x7543, 0x754f, 0x754e, 0x7554, 0x7549, 0x754e, 0x7555, 0x7545}
+  local function versus_continue_visible()
+    -- In versus, the defeated P1's Continue prompt overlays the VS screen
+    -- (state 1), while P2 remains active. Require the actual FIX lettering.
+    if not versus or value(0x10b004) ~= 1 or value(0x10b408) ~= 2
+      or value(0x105f00) ~= 1 then return false end
+    for i, word in ipairs(continue_letters) do
+      if fix_vram:read(0x70e3 + (i - 1) * 0x20) ~= word then return false end
+    end
+    return true
+  end
   local function mark(event)
     print(string.format('CONTINUE_EVENT case=%s event=%s frame=%d phase=%d stage=%02x dmact=%d rasok=%d pc=%06x sr=%04x players=%d',
       name, event, h.frame(), value(0x10b004), value(0x10b005), value(0x105f02), value(0x105f0d),
@@ -194,14 +207,19 @@ return function(h)
           if not h.aes then h.coin(f + 2) end
           h.start2(f + 9, 8)
         end
-        h.p2(f + 25, 'A', 8)
+        -- A queued during character select can land after MODE SELECT opens
+        -- and confirm Normal before J2's Death Match direction is processed.
+        local character_phase = phase
+        h.at(f + 25, function()
+          if phase == character_phase then h.p2(h.frame() + 1, 'A', 8) end
+        end)
       end
     elseif phase == 'continue' and f - phase_at >= 30 and f - last_start >= 120 then
       -- No Continue input before an actual Continue phase has been observed.
       last_start = f
-      if not h.aes then h.coin(f + 1); if versus then h.coin(f + 14) end end
+      if not h.aes then h.coin(f + 1); if versus and not continue_from_vs then h.coin(f + 14) end end
       h.start1(f + 20, 8)
-      if versus then h.start2(f + 20, 8) end
+      if versus and not continue_from_vs then h.start2(f + 20, 8) end
     end
 
     local bank, state = value(0x105f02), value(0x10b004)
@@ -225,7 +243,9 @@ return function(h)
       -- A flickering or interrupted fight must not accumulate isolated active
       -- frames until the scenario forces a loss and conceals the instability.
       fight_frames = 0
-    elseif phase == 'wait_continue' and state == 9 and bank >= 2 and bank <= 6 then
+    elseif phase == 'wait_continue' and bank >= 2 and bank <= 6
+      and (state == 9 or versus_continue_visible()) then
+      continue_from_vs = state ~= 9
       continued = true
       enter('continue')
       capture('continue-screen')

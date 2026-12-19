@@ -321,9 +321,15 @@ as accelerated, not natural play.
 At each mode entry, the driver checks the Deathmatch choice bits in `0x10C555`
 for every active player before sending A. It records the selector visit and
 each check, retries Right only for players whose bit is missing, and fails
-after five checks if the required choice is still absent. The host tests
-cover a delayed J2 choice and a J2 choice that never arrives; an AES/MVS MAME
-replay is still required to qualify the versus Continue route.
+after five checks if the required choice is still absent. A character-select A
+queued for J2 is suppressed if MODE SELECT opens before that input fires.
+The versus Continue prompt uses state 1 with the surviving J2 active, so the
+driver also requires the visible FIX `CONTINUE` lettering before resuming the
+defeated J1. The host tests cover delayed and missing choices and a missing
+prompt. On the published kit, the full solo and versus routes passed in MAME
+0.276 on AES and MVS. Their hardware-contract verdict remains FAIL because
+stock WHP writes bytes to the bank-port alias `0x2FFFFE`; physical hardware
+qualification remains open.
 
 ## Tests and remaining physical work
 

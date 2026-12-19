@@ -196,10 +196,13 @@ def run_scenario(name, executable, rompath, output, timeout, raster_pc=None, *,
     elif name in MUSIC_CASES:
         env = dict(base_env, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_music.lua"), WHPR_MUSIC_CASE=name)
     elif stage_case in STAGE_BANKS:
+        # The stage-19 spike hit is reached on both BIOS profiles at frame 2400;
+        # the later generic start can miss it entirely on AES.
         env = dict(base_env, DRIVE_SCRIPT=str(MAME_SCRIPTS / "verify_stage.lua"),
                    WHPR_STAGE_CASE=name, WHPR_STAGE_BANK=str(stage_banks[stage_case]),
                    WHPR_SCENARIO=str(MAME_SCRIPTS / ("stgtrap.lua" if name in TRAP_CASES else "stg.lua")),
-                   GAME="whp", S=stage_case.removeprefix("stage_"), T="2600", TAG=name)
+                   GAME="whp", S=stage_case.removeprefix("stage_"),
+                   T="2400" if name == "trap_19" else "2600", TAG=name)
         env["WHPR_TRAPS_SCRIPT"] = str(MAME_SCRIPTS / "verify_traps.lua") if name in TRAP_CASES else ""
         if program is not None:
             env["WHPR_BANK_IMAGE"] = str(program)

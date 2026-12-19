@@ -151,6 +151,18 @@ class ModeResultsTest(unittest.TestCase):
                     result = run_scenario("decor_17", "unused-mame", tmp, output, 1, 0x2f9000)
                 self.assertEqual(result is None, succeeds)
 
+    def test_spike_trap_start_is_stage_specific(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp)
+            for name, start in (("trap_19", "2400"), ("trap_18", "2600"), ("stage_19", "2600")):
+                def emulate(command, **kwargs):
+                    self.assertEqual(kwargs["env"]["T"], start)
+                    self.assertEqual(kwargs["env"]["S"], name[-2:])
+                    kwargs["stdout"].write(f"WHPR_RESULT {name} PASS\n".encode())
+                    return subprocess.CompletedProcess(command, 0)
+                with self.subTest(name=name), patch("test_modes.subprocess.run", side_effect=emulate):
+                    self.assertIsNone(run_scenario(name, "unused-mame", tmp, output, 1))
+
 
 if __name__ == "__main__":
     unittest.main()
