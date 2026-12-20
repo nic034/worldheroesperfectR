@@ -2,6 +2,9 @@
 
 Use [WHPR_IPS.zip](WHPR_IPS.zip) with your original WHP ZIP. The kit contains both IPS stages, their manifest, the Python patcher, the MAME software list and a short installation guide.
 
+The [revision log](../CHANGELOG.md) distinguishes ROM and IPS releases from
+later MAME validation updates and records the current kit fingerprints.
+
 ## Install
 
 1. Install Python 3.9 or later with Tkinter for the graphical patcher.

@@ -88,6 +88,7 @@ python3 tools/build/export_rom.py build-stage/whpdm.zip build-stage/neogeo.xml n
 
 ## Validation
 
+- [Journal des révisions et empreintes du kit](CHANGELOG.md)
 - [ROM architecture and memory map](docs/ARCHITECTURE.md)
 - [Patcher, export and release validation](docs/PATCHER_VALIDATION.md)
 - [Death Match oil-arena visual correction and emulator evidence](docs/DEATHMATCH_VISUAL_FIX_2026-12-20.md)
