@@ -19,6 +19,8 @@ A Neo Geo AES and MVS mod for World Heroes Perfect, featuring eight World Heroes
 
 The kit fixes returning to character selection after a Death Match loss and Continue. It restores the normal program bank and disables the Death Match raster before the selection opens. The kit also waits for the fighters before displaying the Death Match clock and corrects Satellite Beam laser sound routing. [Validation](docs/PATCHER_VALIDATION.md#death-match-continue)
 
+On the Death Match oil arena (`0x15`), the life bar now keeps Japanese status text from flashing across it, and Zeus's Japanese victory quote retains its intended glyph colours. The fix keeps the existing 8 MiB program layout and the NeoSD C32 sprite layout. The visual correction passed the AES and MVS MAME arena matrix; [the test report](docs/DEATHMATCH_VISUAL_FIX_2026-12-20.md) records the remaining strict bank-register alerts and the open physical NeoSD check.
+
 After confirming the fighters, choose **Standard** (Up) or **Turbo** (Down) beneath the portrait grid and press **A**. In versus, Player 1 chooses the speed for both fighters. Standard is the default after ten seconds. Turbo increases walking and dash speed by 12.5% outside the water arena and keeps the original attack timing. Jump direction handling is restored to the native zero-delay decoder in both speeds. The fix removes direction-dependent freezes without altering jump physics. [Jump-direction validation](docs/PATCHER_VALIDATION.md#jump-direction-input-fix) [Speed selection and MAME results](docs/PATCHER_VALIDATION.md#standard-and-turbo-in-the-ips-kit)
 
 Jungle retains its stage-specific HUD threshold and native SCB2 fill address restoration at `$BE1C/$BE1E`. The new kit also corrects the residual raster skips in Exploding Spike (`0x17`), stage `0x19` and Skinhead (`0x1B`), with separate program-bank handlers. The fixed P1, Jungle raster handler and unrelated banks remain byte-identical. [Raster timing and regression bench](docs/PATCHER_VALIDATION.md#residual-arena-stage-local-raster-recovery). Physical hardware validation remains open.
@@ -60,7 +62,7 @@ mame neogeo -bios euro whpdm -hashpath OUT -rompath "OUT;bios"
 
 ### NeoSD
 
-Build a fresh `WHPR_NeoSD_C32.neo` with the current IPS kit. The GUI selects **Include NeoSD C32 export (sprite tile compatibility)** by default. Flash the generated `.neo` from the cartridge menu. [Release checksums and test coverage](docs/PATCHER_VALIDATION.md#combat-performance)
+Build a fresh `WHPR_NeoSD_C32.neo` with the current IPS kit. The GUI selects **Include NeoSD C32 export (sprite tile compatibility)** by default. Flash the generated `.neo` from the cartridge menu. [Release checksums and test coverage](docs/PATCHER_VALIDATION.md#current-compact-kit)
 
 ### Geolith / MiSTer
 
@@ -88,6 +90,7 @@ python3 tools/build/export_rom.py build-stage/whpdm.zip build-stage/neogeo.xml n
 
 - [ROM architecture and memory map](docs/ARCHITECTURE.md)
 - [Patcher, export and release validation](docs/PATCHER_VALIDATION.md)
+- [Death Match oil-arena visual correction and emulator evidence](docs/DEATHMATCH_VISUAL_FIX_2026-12-20.md)
 - [Release test bench and JSON reports](docs/PATCHER_VALIDATION.md#current-main-release-audit)
 - [Combat cadence and slowdown benchmark](docs/PATCHER_VALIDATION.md#combat-performance)
 - [Decor and floor observer regression gates](docs/PATCHER_VALIDATION.md#decor-observer-regression-gates), including speed verification and the reserved-palette check

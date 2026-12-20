@@ -6,9 +6,9 @@ Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [install
 
 | File | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `8de2a51352e027e3be7d5bf85f246821d0517f77e571340a1a12518dc60f1cb0` |
-| `WHPR.neo` | `d80d537a9eb3c326414619314cd6dc35d8f1802be7a9fcce3fc5938a6a0cabf5` |
-| `WHPR_NeoSD_C32.neo` | `28de4c516a4de0260e0b60914fec1f10a07856c1ed7bcc4f3b45610817b88686` |
+| `WHPR_IPS.zip` | `eb5dd53fc84201552c0992271deac44900a9605d0d2898e1b65cacbba521d8be` |
+| `WHPR.neo` | `a05f1aa941e146b1c061d57e200b140a1487eb77bbaf10afb83c95389b665cbd` |
+| `WHPR_NeoSD_C32.neo` | `1ebfeae263fc701d60d066401c08078c543e984db7952ea416069156e457d20d` |
 
 The MVS MODE SELECT printers for LEVEL, CREDIT and their digits use FIX palette 15. The imported palette had set the glyph fill colours to black in palette 0, which also supplies the black edge mask. In MAME 0.276, the pixel changes on MVS are confined to the caption row in solo and versus, before and after Continue. The corresponding AES menu captures are pixel-identical to the preceding kit. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
 
@@ -17,6 +17,41 @@ The MVS MODE SELECT printers for LEVEL, CREDIT and their digits use FIX palette 
 The Continue driver captures both PLAYER SELECT and MODE SELECT before and after the return. The standard kit completed the solo and versus routes in MAME 0.276 on AES with UniBIOS 4.0 and MVS with the Europe BIOS. In MVS solo replays on Exploding Spike and Satellite Beam, the simulated 32 MiB C-ROM alias reproduced corruption in MODE SELECT with the standard export. The corresponding PLAYER SELECT captures were pixel-identical with and without the alias, including a separate Exploding Spike run that navigated to Zeus using the controller. With the C32 export, the alias changed none of the captured screens in these solo replays or in the AES and MVS versus replays on Exploding Spike.
 
 The earlier title kit `ca3390d` failed to complete the same solo Continue sequence on Satellite Beam. The client photograph shows a different checkpoint, PLAYER SELECT. Its hardware and kit revision are unknown, and the mosaic shown there was not reproduced in the checked PLAYER SELECT frames. The replays accelerate the defeat and sample specific frames. Physical validation remains open.
+
+### Oil-arena FIX rows and Japanese victory quote
+
+The current kit puts Death Match life-bar glyphs on FIX palette E, leaving
+palette 1 for the original Japanese text renderer. Only the compact P2 bank
+shared by the oil arena (`0x15`) and cage (`0x1C`) clears the two native status
+print requests after drawing the bar. This prevents the stock status writer
+from replacing bar tiles during a move or `ROUND BONUS`. P1, S-ROM, C-ROM and
+sound content do not change; the P2 code still occupies 6,138 of its 6,144
+available bytes. The NeoSD C32 relocation regions do not overlap the edits.
+
+MAME 0.276 accepted the software set. The 38-scenario Death Match matrix
+passed 38/38 on AES with UniBIOS 4.0 and 38/38 on MVS with the Europe BIOS.
+The focused arena matrix passed 4/4 per platform for `0x15`, `0x17`, `0x18`
+and `0x1C`; a Japanese oil-arena replay recorded zero status writes over the
+bar and valid 30-tile upper and lower rows across 1,854 frames. The C32 alias
+bench passed 8/8 runs, with 20/20 matching captures on each platform.
+The source tests passed 511/511.
+
+Both supported stock WHP variants reconstructed the release through all
+48/48 component steps per variant. The 24 decompressed MAME ROM members matched the tested
+oil-bank image from either source. Both builds produced the standard and C32
+NEO fingerprints above, and their BackBit and Darksoft exports matched. MAME
+reported `romset neogeo:whpdm is good` for both builds. The two generated
+`whpdm.zip` archive byte streams differ in their ZIP timestamps; member data
+is identical.
+
+The isolated Continue bench passed 52/52 synthetic sensor controls. All four
+game routes logged their gameplay `PASS` marker and had no CPU exception,
+reset or bank-window mismatch, but the **strict bench verdict is FAIL** on all
+four. A pre-existing byte write to the bank register's `0x2FFFFE` mirror at
+PC `0x1C0E4` triggers `BANK_BYTE` and `BANK_PORT_ALIAS`; the same events occur
+in the preceding candidate. The two versus runs also lack the bench's solo
+Continue-screen coverage (`continue_frames: 0 < 1`). Physical NeoSD and
+MiSTer qualification remains open. See the [complete visual-fix report](DEATHMATCH_VISUAL_FIX_2026-12-20.md).
 
 ### Centered Zeus slot
 
@@ -1050,7 +1085,7 @@ To regenerate the overlay and package from the corresponding standard `WHPR.neo`
 python3 tools/build/neosd_c32.py OUT/WHPR.neo c32-build --kit patches/WHPR_IPS.zip
 ```
 
-This table identifies the first C32 kit. The [current fingerprints](#combat-performance) identify the latest C32 release. The [title-screen fix](#title-screen-fix) records the NeoSD title test.
+This table identifies the first C32 kit. The [current fingerprints](#current-compact-kit) identify the latest C32 release. The [title-screen fix](#title-screen-fix) records the NeoSD title test.
 
 ### MAME cold-boot software list
 

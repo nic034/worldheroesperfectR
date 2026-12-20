@@ -27,8 +27,8 @@ C32_RESERVED = tuple(sorted(
     [(target, target + last - first) for first, last, target in RELOCATIONS]
 ))
 RELEASE_NEO = {
-    'WHPR.neo': 'd80d537a9eb3c326414619314cd6dc35d8f1802be7a9fcce3fc5938a6a0cabf5',
-    'WHPR_NeoSD_C32.neo': '28de4c516a4de0260e0b60914fec1f10a07856c1ed7bcc4f3b45610817b88686',
+    'WHPR.neo': 'a05f1aa941e146b1c061d57e200b140a1487eb77bbaf10afb83c95389b665cbd',
+    'WHPR_NeoSD_C32.neo': '1ebfeae263fc701d60d066401c08078c543e984db7952ea416069156e457d20d',
 }
 
 

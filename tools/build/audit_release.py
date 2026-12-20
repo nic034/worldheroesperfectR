@@ -130,6 +130,7 @@ def audit():
             API["JUNGLE_FLOOR_NEO_SHA256"]: API["JUNGLE_FLOOR_C32_SHA256"],
             API["JUNGLE_FLOOR_V2_NEO_SHA256"]: API["JUNGLE_FLOOR_V2_C32_SHA256"],
             API["RESIDUAL_ARENA_NEO_SHA256"]: API["RESIDUAL_ARENA_C32_SHA256"],
+            API["OIL_GUARD_NEO_SHA256"]: API["OIL_GUARD_C32_SHA256"],
         }.get(meta["neo_sha256"])
         if expected_c32 is not None:
             check(expected[groups[2][0]] == API["DEATH_MATCH_HUD_M1"], "Unexpected Death Match M1")
@@ -173,7 +174,7 @@ def rebuild(stock, work, expected):
     pack = PATCHES / "WHPR_IPS.zip"
     output = work / "OUT"
     source_hash = sha(stock.read_bytes())
-    jump_fix = expected["neo_sha256"] in (API["JUMP_DIRECTION_NEO_SHA256"], API["JUNGLE_FLOOR_NEO_SHA256"], API["JUNGLE_FLOOR_V2_NEO_SHA256"], API["RESIDUAL_ARENA_NEO_SHA256"])
+    jump_fix = expected["neo_sha256"] in (API["JUMP_DIRECTION_NEO_SHA256"], API["JUNGLE_FLOOR_NEO_SHA256"], API["JUNGLE_FLOOR_V2_NEO_SHA256"], API["RESIDUAL_ARENA_NEO_SHA256"], API["OIL_GUARD_NEO_SHA256"])
     if jump_fix:
         verify_jump_stock(stock)
     API["patch_rom"](stock, pack, output, backbit=True, darksoft=True, neosd=True)

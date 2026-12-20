@@ -20,6 +20,8 @@ python WHPR_Patcher.py --apply "/path/to/whp_v2.zip"
 
 The kit includes the NeoSD title fixes, the Death Match Continue and combat timing fixes, and improved MVS MODE SELECT text contrast. It also restores immediate native direction decoding in both Standard and Turbo, correcting unreliable diagonal jumps and movement. It reduces intermittent MVS floor offsets, lowers the damage of selected Zeus and NEO-DIO attacks, and centers Zeus in PLAYER SELECT. In Death Match, the timer appears once the fighters are visible and Satellite Beam uses an alternate sound voice when needed. [Current release fingerprints and results](../docs/PATCHER_VALIDATION.md#current-compact-kit)
 
+The oil-arena (`0x15`) update prevents status glyphs from appearing over the Death Match life bar and preserves Japanese victory-quote colours. The same compact program size and NeoSD C32 sprite layout are retained. The AES/MVS MAME visual tests passed; the [visual-fix report](../docs/DEATHMATCH_VISUAL_FIX_2026-12-20.md) records the strict bank-register alerts and the physical NeoSD check still needed.
+
 | Target | File and installation |
 |---|---|
 | MAME AES and MVS | Keep `whpdm.zip` and `neogeo.xml` together. [Launch commands](../README.md#mame) |
@@ -126,6 +128,8 @@ The following compact P2 update extends the floor correction to stages `0x19`, `
 
 The [current-main audit](../docs/PATCHER_VALIDATION.md#current-main-release-audit) verifies the shipped ZIP, manifests, IPS syntax, standalone copies and release fingerprints. For a full local run with all exports, use `python tools/build/audit_release.py --stock /path/to/WHP.zip` from the repository root. Add `--bios-dir /path/to/bios` to exercise MAME AES and MVS (MAME must be installed). Native hardware validation is separate.
 
+The oil-arena visual correction passed the 38-scenario Death Match matrix on both AES and MVS, a four-arena focused matrix on each, and a C32 alias replay on both. The hardware-contract Continue bench still returns **FAIL** for byte writes to the bank-register mirror at `0x2FFFFE`; this behavior was already present before the visual correction. The two versus runs also lack the bench's solo Continue-screen coverage. [Results and limits](../docs/PATCHER_VALIDATION.md#oil-arena-fix-rows-and-japanese-victory-quote)
+
 See the [compact kit checksums and test coverage](../docs/PATCHER_VALIDATION.md). For a reported missing startup logo on MiSTer, use the [current compact release startup bench](../docs/STARTUP_LOGO_VALIDATION.md). The earlier SCB1 v2 report below does not establish title visibility on the current MiSTer core.
 
 ### MAME regression results
@@ -141,7 +145,7 @@ The tested `WHPR_IPS.zip` has SHA-256 `10ba1a1cd2cbd9a8828e9b02096e96266f8807271
 The hardware bench passed 52 synthetic controls under MAME 0.276 on AES and
 MVS. The controls detected injected VRAM corruption, an inconsistent LSPC
 address and an out-of-range sprite tile. These results validate the bench.
-The current IPS kit adds the Death Match Continue fix to the title-screen build.
+The Death Match Continue fix was added to the earlier title-screen build.
 [Hardware bench and evidence](../docs/HARDWARE_BENCH.md#vram-and-sprites)
 
 To capture the selector before and after Continue, rebuild the kit into `OUT`,
@@ -152,8 +156,10 @@ python tools/mame/hardware_bench.py run --rompath "OUT;bios" --hashpath OUT --ca
 ```
 
 Use a new output directory for each run. The AES and MVS solo and versus Continue
-routes pass in MAME. The MVS LEVEL/CREDIT contrast is improved in the current kit.
-Physical verification remains open.
+routes log gameplay `PASS` in MAME, while the strict hardware-contract verdict
+remains **FAIL** for the bank-register mirror writes described above. The MVS
+LEVEL/CREDIT contrast is improved in the current kit. Physical verification
+remains open.
 [Version B replay](../docs/PATCHER_VALIDATION.md#version-b-mame-replay) · [GitHub issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
 
 ### SCB1 v2 validation

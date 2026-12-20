@@ -281,6 +281,8 @@ def make_neosd_c32(path, result, ordered, bundle, metadata):
         require(expected == JUNGLE_FLOOR_V2_C32_SHA256, 'Incorrect NeoSD C32 hash for the Jungle floor update.')
     elif metadata.get('neo_sha256') == RESIDUAL_ARENA_NEO_SHA256:
         require(expected == RESIDUAL_ARENA_C32_SHA256, 'Incorrect NeoSD C32 hash for the residual arena correction.')
+    elif metadata.get('neo_sha256') == OIL_GUARD_NEO_SHA256:
+        require(expected == OIL_GUARD_C32_SHA256, 'Incorrect NeoSD C32 hash for the Death Match FIX correction.')
     return make_neo(path, patched, ordered, expected)
 
 
@@ -447,6 +449,9 @@ JUNGLE_FLOOR_V2_P2 = (6291456, 'a6a0e6dc', '06eb49c1e40f11e28838fc30387ddc38ea18
 RESIDUAL_ARENA_NEO_SHA256 = 'd80d537a9eb3c326414619314cd6dc35d8f1802be7a9fcce3fc5938a6a0cabf5'
 RESIDUAL_ARENA_C32_SHA256 = '28de4c516a4de0260e0b60914fec1f10a07856c1ed7bcc4f3b45610817b88686'
 RESIDUAL_ARENA_P2 = (6291456, '2328cbf5', 'f53c81e4767a41a41eaeac874718a13ed8f016a1')
+OIL_GUARD_NEO_SHA256 = 'a05f1aa941e146b1c061d57e200b140a1487eb77bbaf10afb83c95389b665cbd'
+OIL_GUARD_C32_SHA256 = '1ebfeae263fc701d60d066401c08078c543e984db7952ea416069156e457d20d'
+OIL_GUARD_P2 = (6291456, 'a0a23a21', '6d4a61d23c5e6cbf96e8b9f2c03fca9815d2a4ff')
 COMPACT_RELEASES = {
     (COMPACT_P1, (6291456, '48fc34f7', 'ad6fef4f2b883e266844a44573edaaa097049f27')):
         '8709c0d43a9f5df62a9591806870e094355f989fb1b85948da18e0556e0beeb8',
@@ -472,6 +477,7 @@ COMPACT_RELEASES = {
     (JUMP_DIRECTION_P1, JUNGLE_FLOOR_P2): JUNGLE_FLOOR_NEO_SHA256,
     (JUMP_DIRECTION_P1, JUNGLE_FLOOR_V2_P2): JUNGLE_FLOOR_V2_NEO_SHA256,
     (JUMP_DIRECTION_P1, RESIDUAL_ARENA_P2): RESIDUAL_ARENA_NEO_SHA256,
+    (JUMP_DIRECTION_P1, OIL_GUARD_P2): OIL_GUARD_NEO_SHA256,
 }
 RELEASE_P1_IPS = bytes.fromhex('5041544348010c000001b9010c0100014e010c02000104010c040001de010c050001d704d7de00013904d7df00011004d7e000011004d7e100010004d7e200018804d7e30001fd04d7e500010c04d7e600016304d7e700010004d7e800010404d7e900016304d7ea00013c04d7eb00011004d7ec00016304d7ed00010004d7ee00017504d7ef00014e07945200010c07948200010c0794b200010c0794e400010c0829160001090a93be0001040af8e100010c0c4d0e0001050d5e5c00011a454f46')
 
@@ -517,10 +523,11 @@ def enforce_release(pack, result, xml, metadata, report):
         neo_hash = COMPACT_RELEASES.get((final_p1, p2))
         require(neo_hash is not None, 'Compact P2 verification failed')
         if neo_hash in (DEATH_MATCH_HUD_NEO_SHA256, JUNGLE_RASTER_NEO_SHA256,
-                        TURBO_NEO_SHA256, JUNGLE_IRQ_NEO_SHA256, SAW_RASTER_NEO_SHA256, WATER_RASTER_NEO_SHA256, LATE_ARENA_RASTER_NEO_SHA256, JUMP_DIRECTION_NEO_SHA256, JUNGLE_FLOOR_NEO_SHA256, JUNGLE_FLOOR_V2_NEO_SHA256, RESIDUAL_ARENA_NEO_SHA256):
+                        TURBO_NEO_SHA256, JUNGLE_IRQ_NEO_SHA256, SAW_RASTER_NEO_SHA256, WATER_RASTER_NEO_SHA256, LATE_ARENA_RASTER_NEO_SHA256, JUMP_DIRECTION_NEO_SHA256, JUNGLE_FLOOR_NEO_SHA256, JUNGLE_FLOOR_V2_NEO_SHA256, RESIDUAL_ARENA_NEO_SHA256, OIL_GUARD_NEO_SHA256):
             require(identity(result['whpr-m1.m1']) == DEATH_MATCH_HUD_M1, 'Death Match M1 verification failed')
         revision = {
             (JUMP_DIRECTION_P1, RESIDUAL_ARENA_P2): 'Arena-specific raster floor recovery for Exploding Spike and the two selector-5 arenas',
+            (JUMP_DIRECTION_P1, OIL_GUARD_P2): 'Death Match FIX palette and Oil life-bar correction',
             (JUMP_DIRECTION_P1, JUNGLE_FLOOR_V2_P2): 'Jungle stage-specific BE1C/BE1E floor IRQ classification and restored directional input',
             (JUMP_DIRECTION_P1, JUNGLE_FLOOR_P2): 'Jungle stage-specific floor installation and restored directional input',
             (SAW_RASTER_P1, WATER_RASTER_P2): 'Water arena floor and foreground timing',

@@ -15,7 +15,8 @@ Rebuild from the same supported stock input with the corresponding IPS kit. Hash
 | [Jungle cadence update](https://github.com/nic034/worldheroesperfectR/tree/81c384f/patches) | `c3b6e16a26528bb17c29477dab3130519f0f4a317dc9e571dff74f3bc7b1a5f2` |
 | [Standard and Turbo update](https://github.com/nic034/worldheroesperfectR/tree/18445a8/patches) | `ec84f7d68c96798707c12f3c0065de83671a4956b21ab4275de4271da4fe0fa3` |
 | [Jungle interrupt update](https://github.com/nic034/worldheroesperfectR/tree/66d258b/patches) | `7b7eaf01780fc0b37670a0e67239e766c84d967aa8db92e9aee23de776fcade8` |
-| [Current kit](../patches/README.md) | `78a73bb5a0a8be6d35f673ccc08f5db8505c4fdc7e8813fe758a7081e80b3b53` |
+| Earlier audio-tested kit | `78a73bb5a0a8be6d35f673ccc08f5db8505c4fdc7e8813fe758a7081e80b3b53` |
+| [Current kit](../patches/README.md) | `a05f1aa941e146b1c061d57e200b140a1487eb77bbaf10afb83c95389b665cbd` |
 
 The first two builds contain the same 256 KiB Z80 program and 8 MiB ADPCM data, with no second ADPCM region. The 68000 program differs. Equal audio data does not rule out changes in when the 68000 sends sound commands, nor does it test the core's playback.
 
@@ -38,11 +39,11 @@ An isolated A/B test changed only the `A3` entry's voice selector. With channel 
 
 ### Satellite Beam audio routing in the current kit
 
-The current kit routes `A3` to voice 5 when voice 6 is occupied and voice 5 is available, allowing later commands in the same burst to reuse the selected voice. Voice 6 stays the normal route. The native priority check still applies. Under MAME 0.276, all ten `A3` commands produced starts with each BIOS. The preceding sampled sound started on the same seven frames as the previous kit for each profile. All `AA` commands still produced key-ons. The AES replay dispatched ten `AA` commands with the current kit and twelve with the previous kit. The WH2 table entries and ADPCM sample bytes match the baseline export.
+The current kit retains the `A3` routing to voice 5 when voice 6 is occupied and voice 5 is available, allowing later commands in the same burst to reuse the selected voice. Voice 6 stays the normal route. The native priority check still applies. In the audio-tested kit, MAME 0.276 recorded starts for all ten `A3` commands with each BIOS. The preceding sampled sound started on the same seven frames as the previous kit for each profile. All `AA` commands still produced key-ons. The AES replay dispatched ten `AA` commands with the audio-tested kit and twelve with its predecessor. The WH2 table entries and ADPCM sample bytes match the baseline export.
 
 Compare the two releases' `WHPR.neo` files on the same MiSTer core and audio output. In MAME, add `--satellite-all-beam-starts` to the capture command to fail a run when `A3` dispatches are missing distinct key-ons. Physical audio and variation across other fights remain open.
 
-The Jungle and Standard/Turbo updates passed the 1,200-frame replay with WAV capture on both profiles. The current kit again recorded ten key-ons for `AA` and ten for `A3` on each profile.
+The Jungle and Standard/Turbo updates passed the 1,200-frame replay with WAV capture on both profiles. The audio-tested kit again recorded ten key-ons for `AA` and ten for `A3` on each profile. The current oil-arena visual correction changes P2 only; its M1 and V-ROM data match the audio-tested release. The 1,200-frame WAV replay has not been repeated for this revision.
 
 The `AA` and `A3` primary command entries match the supplied stock WH2 dump, and the 6,400-byte and 2,560-byte ADPCM samples match it byte for byte in the standard `WHPR.neo` rebuilt from either stock input. Both addresses fit in the 8 MiB V region. These checks cover command delivery, voice allocation in the emulator and the exported samples. The MiSTer core and its physical audio output still require the matched capture.
 

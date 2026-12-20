@@ -567,14 +567,18 @@ B2_AFTPAL:
         rts
 | barre de vie unique (WH2 0x2CAA4) : construction recopiée telle quelle (lit la vie affichée du joueur 1,
 | -$1FF3(a6)), puis impression sur 2 lignes avec traduction des codes de caractères WH2 vers les
-| emplacements de la S-ROM de WHP qui reçoivent les dessins de WH2 (haut : 0x4xx, bas : 0xAxx), palette 1.
+| emplacements de la S-ROM de WHP qui reçoivent les dessins de WH2 (haut : 0x4xx, bas : 0xAxx), palette E.
 B2_BARS:
         movem.l %d0-%d7/%a0-%a5,-(%sp)
         lea     (BARBUF-0x108000)(%a6),%a0
         .incbin "barbuild.bin"          | WH2 0x2CAAA-0x2CB41 (fin des branches = étiquette suivante)
 barprint:
         cmpi.b  #2,0x3004(%a6)          | comme les barres de WHP (0x454F2) : affichée seulement en combat ; sinon la
-        bne.w   9f                      | barre DM restait sur l'écran de continuation (redessinée après l'effacement)
+        .if     ID0 == 0x15
+        bne.s   9f
+        .else
+        bne.w   9f
+        .endif                          | ne pas redessiner la barre sur l'écran de continuation
         lea     (BARBUF-0x108000)(%a6),%a0
         lea     (BARTOP-0x108000)(%a6),%a1
         lea     bartab(%pc),%a2
@@ -585,20 +589,33 @@ barprint:
         beq.s   1f
         subq.w  #2,%d0
 1:      lea     (BARTOP-0x108000)(%a6),%a0
-        move.w  #0x1400,%d1
+        move.w  #0xe400,%d1
+        .if     ID0 == 0x15
+        move.w  %d0,-(%sp)              | départ de la rangée haute ; bartr écrase d0 avant la rangée basse
+        .endif
         bsr.s   barrow
         lea     (BARBUF-0x108000)(%a6),%a0
         lea     (BARBOT-0x108000)(%a6),%a1
         lea     bartab+64(%pc),%a2
         st      %d5
         bsr.s   bartr
+        .if     ID0 == 0x15
+        move.w  (%sp)+,%d0
+        addq.w  #1,%d0                  | même décalage miroir que la rangée haute
+        .else
         move.w  #0x70a6,%d0
         tst.b   0x340f(%a6)
         beq.s   2f
         subq.w  #2,%d0
-2:      lea     (BARBOT-0x108000)(%a6),%a0
-        move.w  #0x1a00,%d1
+2:
+        .endif
+        lea     (BARBOT-0x108000)(%a6),%a0
+        move.w  #0xea00,%d1
         bsr.s   barrow
+        .if     ID0 == 0x15
+        clr.b   (0x106072-0x108000)(%a6) | le statut WHP recouvrirait la barre DM en FIX
+        clr.b   (0x106172-0x108000)(%a6)
+        .endif
 9:      movem.l (%sp)+,%d0-%d7/%a0-%a5
         jmp     0x45668
 | impression d'une ligne de 30 caractères (a0) en d0, attribut d1 : un caractère à la fois, colonne suivante
@@ -642,15 +659,15 @@ fixpal: moveq   #0,%d1
         moveq   #0xd,%d0
         moveq   #1,%d2
         jsr     0xb606
-        move.w  (%sp)+,%d1              | palette de texte 1 = palette 1 de WH2 (barre unique), emplacement 61
+        move.w  (%sp)+,%d1              | palette de texte E = palette 1 de WH2 (barre unique), emplacement 61
         subq.w  #1,%d1
         move.w  %d1,-(%sp)
-        moveq   #1,%d0
+        moveq   #0xe,%d0
         moveq   #1,%d2
         jsr     0xb5f2
         move.w  (%sp)+,%d1
         move.w  %d1,-(%sp)
-        moveq   #1,%d0
+        moveq   #0xe,%d0
         moveq   #1,%d2
         jsr     0xb606
         move.w  (%sp)+,%d1              | palettes des objets DM de WH2 (arbitre 0x77, chiffres 7, BANG 0x5C, lettres 8)

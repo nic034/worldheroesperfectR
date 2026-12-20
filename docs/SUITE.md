@@ -10,7 +10,8 @@
 - [ ] Complete the full matrix of win, loss, draw, Time Over and trap KO for each fighter and side, in both modes and platforms.
 - [ ] Test natural consecutive matches, boss mirrors, complete endings, music, credits, continue, Game Over and return to title.
 - [ ] Audit every character-indexed table for IDs 17–19, including both player sides, CPU AI and ending dispatch.
-- [ ] Fix Japanese victory dialogue corruption and verify portraits, VS screens and all languages.
+- [x] Correct the Death Match oil-arena bar overlap and Japanese victory-quote palette; pass the AES/MVS MAME arena matrix and C32 alias bench. The strict Continue hardware-contract bench still reports the existing `0x2FFFFE` bank byte writes. [Visual-fix report](DEATHMATCH_VISUAL_FIX_2026-12-20.md).
+- [ ] Qualify the Japanese victory dialogue and Death Match bar corrections on physical NeoSD; verify portraits, VS screens and all languages.
 - [x] Verify title entry, warm reset and both game modes on AES and MVS using the published kit. Check all eight Death Match arenas on AES. [Release tests](RELEASE_RESTORATION.md#title-reveal-release).
 - [x] Re-run the complete 38-scenario regression suite against the published compact release: 30/38 scenarios passed per platform on 5 December; the eight background/raster cases reported anomalies. This is a completed replay, not a fully passing release. [Results](../patches/README.md).
 - [x] Re-run the eight arena background/raster cases on both platforms with the corrected measured-frame coverage checks. The cadence kit passed the 8 px floor assertion in 5 of 16 replays. [Per-arena results](WHPR_DEATH_MATCH_2026-12-12.csv).

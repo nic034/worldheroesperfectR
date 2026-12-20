@@ -17,7 +17,7 @@ import roster
 from preview_rom import P1, P2, word_swap
 
 RELEASE_PROGRAM = ("7254d41c9351beabc21aaf56396b4f44b29f0cd3",
-                   "f53c81e4767a41a41eaeac874718a13ed8f016a1")
+                   "6d4a61d23c5e6cbf96e8b9f2c03fca9815d2a4ff")
 SELECTOR_ORIGIN = 0x2ED40  # existing, documented developer preview reservation
 WINDOW = 0x100000
 COMBAT_SELECTORS = (0, 2, 3, 4, 5, 6)

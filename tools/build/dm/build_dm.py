@@ -371,7 +371,7 @@ for b in range(len(GROUPS)):
         if shared_fire:
             compact_gaps.append([pbase + len(used)*32, pbase + 23*32])
         for i,old in enumerate(used): put(pbase+32*i, rd.B('wh2',0x1000+src[old]*32,32))
-        put(pbase+32*61, rd.B('wh2',0x1000+1*32,32))  # palette 1 de WH2 (barre unique) -> palette 1 en combat DM
+        put(pbase+32*61, rd.B('wh2',0x1000+1*32,32))  # palette 1 de WH2 (barre unique) -> palette FIX E en combat DM
         put(pbase+32*62, rd.B('wh2',0x1000+6*32,32))  # palette 6 de WH2 (texte : minuterie DM) -> palette 13 en combat DM
         put(pbase+32*63, b'\0\0'+b'\x80\0'*15)     # 0xFF : ombres des persos WHP -> noir (ombres noires de WH2 ; WHP fait de même sur son stage 9)
         PL=alloc_stage(18); put(PL, struct.pack('>9H',0,0,0x60, 0x60,0x60,0x60, 0xc0,0x400+0x40*k,0x40))
