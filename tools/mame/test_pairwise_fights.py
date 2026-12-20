@@ -27,10 +27,11 @@ SCRIPTS = Path(__file__).resolve().parent
 PROFILES = {'aes:unibios40': ('aes', 'unibios40'), 'neogeo:euro': ('neogeo', 'euro')}
 FIGHTERS = tuple(range(1, 20))
 MODES = ('normal', 'dm')
-RELEASE_P1 = '7254d41c9351beabc21aaf56396b4f44b29f0cd3'
-RELEASE_P2 = '6d4a61d23c5e6cbf96e8b9f2c03fca9815d2a4ff'
+RELEASE_P1 = 'c883ff8a8e0a0e1b09b658ebcc1339e668376731'
+RELEASE_P2 = 'd242ef038acb29d8e8612ccccdeb686529bf95e2'
 WATCH_FILES = ('pairwise_fights.lua', 'drive.lua', 'hardware_watch.lua', 'hardware_banks.lua',
-               'hardware_exceptions.lua', 'hardware_bench.py', 'test_pairwise_fights.py')
+               'hardware_exceptions.lua', 'hardware_bench.py', 'test_pairwise_fights.py',
+               'hardware_vram.lua', 'hardware_inputs.py', 'hardware_assets.py', 'test_modes.py')
 SELECT = re.compile(r'PAIR_SELECT frame=(\d+) slot=(\d+) fighter=(\d+)')
 FIGHT = re.compile(r'PAIR_FIGHT frame=(\d+) p1=(\d+) p2=(\d+) mode=(normal|dm) stage=([0-9a-f]{2}) bank=(\d+) players=(\d+)')
 RESULT = re.compile(r'PAIR_RESULT p1=(\d+) p2=(\d+) mode=(normal|dm) stage=([0-9a-f]{2}) '
@@ -90,11 +91,14 @@ def matrix_tasks(args):
     opponents = args.p2 or FIGHTERS
     modes = args.mode or MODES
     explicit = args.profile or []
+    inverted = getattr(args, 'invert_balanced', False)
+    if inverted and explicit:
+        raise ValueError('--invert-balanced cannot be combined with --profile')
     tasks = []
     for mode, p1, p2 in itertools.product(modes, players, opponents):
         # Opposite ordered cells remain on the same platform. Across opponents,
         # every fighter is exercised on both platforms and both player sides.
-        balanced = tuple(PROFILES)[(p1 + p2 + (mode == 'dm')) % len(PROFILES)]
+        balanced = tuple(PROFILES)[(p1 + p2 + (mode == 'dm') + inverted) % len(PROFILES)]
         for profile in explicit or (balanced,):
             tasks.append((profile, p1, p2, mode))
     if len(tasks) != len(set(tasks)):
@@ -304,6 +308,8 @@ def main():
     parser.add_argument('--mame', default='mame')
     parser.add_argument('--profile', action='append', choices=PROFILES,
                         help='specify one or both profiles; default balances one profile per pair')
+    parser.add_argument('--invert-balanced', action='store_true',
+                        help='select the opposite profile for each ordered pair/mode')
     parser.add_argument('--p1', action='append', type=int, choices=FIGHTERS)
     parser.add_argument('--p2', action='append', type=int, choices=FIGHTERS)
     parser.add_argument('--mode', action='append', choices=MODES)
@@ -326,7 +332,10 @@ def main():
         executable = mame_identity(mame)
     except (OSError, UnicodeError, ValueError) as exc:
         parser.error(str(exc))
-    tasks = matrix_tasks(args)
+    try:
+        tasks = matrix_tasks(args)
+    except ValueError as exc:
+        parser.error(str(exc))
     if args.resume and not output.is_dir() or not args.resume and output.exists():
         parser.error('output must exist only with --resume')
     if not args.resume:
@@ -338,6 +347,7 @@ def main():
         parser.error(str(exc))
     sources = {name: sha(SCRIPTS/name) for name in WATCH_FILES}
     manifest = dict(schema=1, scope='ordered roster pair entry; no result, natural-hit or ending claim',
+                    profile_policy='inverted' if args.invert_balanced else 'balanced',
                     tasks=[list(task) for task in tasks], assets=hashes,
                     program_sha1=list(program_sha1), sources=sources,
                     mame_identity=executable,

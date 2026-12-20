@@ -77,9 +77,16 @@ Normal and Death Match, with the native ending actor verified as J2 and
 ordered credits, Game Over and title return. The [J2 evidence](evidence/ending-campaign-p2-aes-2026-12-20.json)
 rechecks every log and PNG. Tested MVS Euro BIOS Start2/Coin1 and Coin2
 routes did not establish solo J2; other MVS credit configurations, natural
-full-life fights and the strict 1,444-cell ordered-pair grid remain open.
-The inherited `0x2FFFFE`
-bank-register mirror writes remain an open hardware-contract finding.
+full-life fights and physical hardware qualification remain open. The
+[strict ordered-pair matrix](PAIRWISE_COMBAT_MATRIX_2026-12-20.md) qualifies
+**1,444/1,444** native fighter-pair combat entries on the final ROM: every
+ordered pair in Normal and Death Match on AES and MVS held 180 stable combat
+frames. There were 1,441 first-attempt passes and three pre-selection MAME
+`IN5` failures. Seven unchanged-input replays include six passes and one
+more `IN5`; each failed key passed twice. This pair-entry scope does not
+establish natural full bouts or every arena. The inherited `0x2FFFFE`
+bank-register mirror writes remain an open hardware-contract finding;
+palette active-access REVIEW events are retained separately in the evidence.
 
 The final C32 export passed 11/11 static relocation checks. Its extended
 MAME comparison passed 60/60 AES and 52/52 MVS runs, with 266/266 and
@@ -1255,7 +1262,7 @@ The `contact` style in `frame_probe.lua` approaches a defender with A/B/C/D inpu
 | AES, P1 attacks on Jungle `0x18` | 19/19 | 10,906 | 72 | 13 |
 | MVS, P2 attacks on Exploding Spike `0x17` | 19/19 | 10,906 | 133 | 19 |
 
-All 38 paired `frames.csv` files and the ordered damage events match the 9 MiB reference. The 205 logged events include 167 with fighter attack IDs. Each route recorded at least one such event. Nine starts on MVS were replayed with a shifted opening input schedule before the fight. The selection, mode and expected stage window were confirmed before accepting those traces. This checks both player positions across the recorded routes, with complete attacker coverage against the selected defenders. The full roster-by-roster matrix remains open.
+All 38 paired `frames.csv` files and the ordered damage events match the 9 MiB reference. The 205 logged events include 167 with fighter attack IDs. Each route recorded at least one such event. Nine starts on MVS were replayed with a shifted opening input schedule before the fight. The selection, mode and expected stage window were confirmed before accepting those traces. This checks both player positions across the recorded routes, with complete attacker coverage against the selected defenders. The full roster-by-roster contact matrix remains open; the separate [pair-entry matrix](PAIRWISE_COMBAT_MATRIX_2026-12-20.md) checks native selection and 180 stable combat frames without exercising every attack pairing.
 
 For example, set `WHPR_STYLE=contact WHPR_MODE=dm WHPR_FRAMES=575 WHPR_CHAR=18 WHPR_TARGET=2 WHPR_SIDE=2 STAGE=17` and `OUT` to a new directory. Launch `drive.lua` with `DRIVE_SCRIPT` pointing to `tools/mame/frame_probe.lua`. Require `FIGHT_WINDOW mode=1 stage=17 bank=4` and 574 rows after the CSV header. On AES use `WHPR_SIDE=1 STAGE=18`, which loads bank 5 on the reference and bank 4 on the compact build.
 

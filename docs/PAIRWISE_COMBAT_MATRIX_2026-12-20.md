@@ -6,8 +6,9 @@ platform-complete grid is **19 × 19 × 2 modes × 2 platforms = 1,444 cells**.
 The first balanced pass assigns one AES or MVS profile to each ordered
 pair/mode (722 cells); a complementary pass uses the opposite profile (722
 cells). Because both `(A,B)` and `(B,A)` are included, every fighter occupies
-both player sides on both platforms. Extra AES/MVS mirror cases explicitly
-qualify Zeus (17), NEO-DIO (18) and Son Gokuu (19) in both modes.
+both player sides on both platforms. The grid includes the Zeus (17/17),
+NEO-DIO (18/18) and Son Gokuu (19/19) mirrors on both platforms and modes.
+Eight additional final-candidate pilot cells cover Zeus and NEO-DIO mirrors.
 
 The probe enters the menus with controller inputs, substitutes only the two
 character IDs at the native character-write instructions, then requires 180
@@ -24,11 +25,16 @@ every-stage combat matrix.
 The host copies the selected ROM, software-list XML and BIOS ZIPs into a
 closed MAME path. It checks every XML member against its CRC and SHA-1, pins
 P1/P2 SHA-1 and records SHA-256 for the staged assets, MAME and probe sources.
-Every cell records native ID selection, actual IDs/mode/stage/bank/side at
-fight entry, the 180-frame gate, a MAME log and the read-only hardware trace.
-The trace must have complete native CPU-exception observation from probe
-registration, zero observed CPU exceptions, resets and sampled fixed/banked ROM mismatches. Missing markers,
-changed evidence, probe errors and incomplete traces fail closed.
+Every successful combat attempt records native ID selection, actual
+IDs/mode/stage/bank/side at fight entry, the 180-frame gate, a MAME log and
+the read-only hardware trace. Pre-selection startup failures retain the MAME
+log and incomplete trace without those combat markers.
+A combat attempt marked PASS must have complete native CPU-exception
+observation from probe registration, zero observed CPU exceptions, resets and
+sampled fixed/banked ROM mismatches. Missing markers, changed evidence, probe
+errors and incomplete traces cannot pass that attempt. A pre-selection `IN5`
+failure remains red with its incomplete trace; its pair-entry cell is
+qualified only after two isolated, unchanged-input PASS replays.
 
 For the exploratory Normal sweep, the MAME path was a shell launcher (SHA-256
 `080355f653f94f3a597a8872d79b68ca99333ed63b38982be03c3a36213f69dc`).
@@ -49,6 +55,11 @@ pre-fight signature: two `BANK_BYTE` and two `BANK_PORT_ALIAS` events, value
 zero, high-byte mask, phase zero, before fight entry. It retains the raw
 hardware failure and event details in each case. A different count, address,
 PC, phase or any additional hardware violation fails the pairwise case.
+The traces also record `PALETTE_ACTIVE_ACCESS` as a **REVIEW** indicator,
+typically 4,680–4,707 events per completed first-attempt combat trace. It is
+not established as a physical defect and is not included in the bank-write
+allowlist. The final JSON retains its counts separately from the bank
+violations; pairwise PASS does not make the REVIEW indicator disappear.
 The earlier `OUT_PaletteE` kit (ZIP SHA-256
 `5c159a61a420fe8aff748f1982e47ab0f1267fbc901728b1ade5a22724acadb3`)
 already produced the same two events in the MVS Continue trace at frames
@@ -91,18 +102,58 @@ P1 SHA-1 `c883ff8a8e0a0e1b09b658ebcc1339e668376731` and P2 SHA-1
 `d242ef038acb29d8e8612ccccdeb686529bf95e2`. Source-delta A/B byte
 reconstruction qualified the 24 chips. On these exact bytes, all eight
 explicit Zeus 17/17 and NEO-DIO 18/18 mirror cells passed AES/MVS Normal/DM.
-Their raw hardware reports still show only the inherited `0x2FFFFE` startup
-failure. `--resume` revalidated the four Zeus logs and traces without a MAME
-relaunch. Evidence: `work/pairwise/final-mirror17` and
-`work/pairwise/final-mirror18`. The balanced 361-cell Normal and 361-cell
-Death Match sweeps are both running on these frozen bytes. The two
-complementary platform passes remain open, so the strict 1,444-cell matrix is
-not yet qualified. The final JSON audit must contain all 1,444
-distinct `(mode, J1, J2, profile)` cells, including any initial MAME failures
-and their isolated unchanged-input replays.
+Their raw hardware reports still show the inherited `0x2FFFFE` startup
+failure and palette REVIEW events. `--resume` revalidated the four Zeus logs
+and traces without a MAME relaunch. Evidence: `work/pairwise/final-mirror17`
+and `work/pairwise/final-mirror18`. The strict grid also includes Zeus 17/17,
+NEO-DIO 18/18 and Son Gokuu 19/19 on both platforms and modes; all twelve
+mirror cells passed on first launch.
 
-The current final runs supply `--rom`, `--bios-dir`, `--mame`, `--output`,
+## Strict matrix result
+
+The independent saved-log audit reports
+**1,444/1,444 pair-entry cells qualified**, with **1,441 first-attempt PASS**
+and three MAME `IN5` failures before fighter selection. The two balanced
+grids also have a separate 722-cell audit at
+`work/pairwise/audit-balanced722.json`.
+
+| Grid | First-attempt PASS | Pre-selection `IN5` |
+| --- | ---: | ---: |
+| Normal, balanced AES/MVS | 361/361 | 0 |
+| Death Match, balanced AES/MVS | 360/361 | 1 |
+| Normal, complementary AES/MVS | 359/361 | 2 |
+| Death Match, complementary AES/MVS | 361/361 | 0 |
+
+The three original failures were MVS J1 ID 7/J2 ID 17 in Death Match,
+MVS J1 ID 15/J2 ID 1 in Normal, and MVS mirror ID 16/16 in Normal. All
+three original red cases remain in their grids. Seven isolated replays used
+unchanged ROM, BIOS, MAME and probe inputs: six passed the 180-frame gate and
+one again hit `IN5` before selection (the ID 7/17 case). Each original red
+key has two distinct PASS replay sessions. This qualifies the combat entry
+route; it does not erase the MAME startup failures or qualify startup
+reliability. The auditor rehashes the staged assets of every replay as well
+as the original grids.
+
+The first-attempt stage counts are 1,441; the three pre-selection failures
+have no stage. Successful Normal routes selected AES stage `0x00` (361) and
+MVS stage `0x04` (359); successful Death Match routes selected stage `0x1C`
+on AES (361) and MVS (360). All completed combat traces passed the CPU
+exception, reset and sampled ROM-window checks. The raw hardware verdict
+remains **FAIL** for the inherited `0x2FFFFE` writes; first-attempt PASS
+traces also contain 6,761,860 palette REVIEW events in aggregate.
+
+The compact aggregate [pairwise combat evidence](evidence/pairwise-combat-matrix-2026-12-20.json)
+contains all 1,444 distinct `(mode, J1, J2, profile)` keys, first-attempt
+status and qualification, seven replay records, SHA-256 log/trace/manifest
+hashes, ROM/BIOS/MAME pins and the raw hardware findings. Detailed logs and
+traces remain under `work/pairwise/`. The JSON contains no ROM or image bytes.
+
+The final runs supplied `--rom`, `--bios-dir`, `--mame`, `--output`,
 `--expect-p1-sha1` and `--expect-p2-sha1` for the frozen scratch candidate.
+Their source snapshots are preserved in each evidence directory; the tracked
+runner's default P1/P2 pins were updated to those same final hashes afterward.
+The tracked runner now supports `--invert-balanced` and matches the saved
+complementary runner and its eleven pinned source files byte for byte.
 `--resume` rechecks the source and asset manifest and each completed log and
 trace before skipping a cell. It rejects a changed probe or launcher. The
 current runner also rejects a changed inner MAME ELF.

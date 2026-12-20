@@ -138,7 +138,12 @@ complementary 228/228 winner routes also passed, bringing qualified accelerated
 result paths to 912/912. All 38/38 AES solo J2 campaigns also reached their
 ending, Game Over and title; a MVS solo J2 route was not established by the
 tested Euro BIOS credit inputs. The C32 comparison passed 60/60 AES and 52/52
-MVS runs. The strict 1,444-cell ordered-pair grid remains under test.
+MVS runs. The strict ordered-pair grid qualified 1,444/1,444 native combat
+entries on the final ROM (180 stable frames each), including three
+pre-selection MAME `IN5` failures whose routes each passed twice on unchanged
+inputs. Seven replays retained one more `IN5`. Natural full bouts and every
+arena are outside this grid's scope; see the
+[pairwise report](../docs/PAIRWISE_COMBAT_MATRIX_2026-12-20.md).
 [Current-release tests and evidence](../docs/PATCHER_VALIDATION.md#combined-ending-and-bank-handoff-release-20-december-2026).
 
 The C32 export keeps the 64 MiB declared C region and an 84,283,392-byte NEO
