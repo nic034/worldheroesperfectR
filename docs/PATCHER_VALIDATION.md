@@ -72,8 +72,13 @@ complementary winner routes passed directly on the final ROM, bringing the
 accelerated result-path scope to **912/912**. The first MAME Time Over sweep
 retains one `IN5` startup failure; two isolated, unchanged-input replays
 passed, as recorded in the [result audit](evidence/combat-outcome-complement-2026-12-20.json).
-Solo J2 endings, natural full-life fights and the strict 1,444-cell ordered-pair
-grid remain under test. The inherited `0x2FFFFE`
+The final QA_A export also passed **38/38 AES solo J2 campaigns** across
+Normal and Death Match, with the native ending actor verified as J2 and
+ordered credits, Game Over and title return. The [J2 evidence](evidence/ending-campaign-p2-aes-2026-12-20.json)
+rechecks every log and PNG. Tested MVS Euro BIOS Start2/Coin1 and Coin2
+routes did not establish solo J2; other MVS credit configurations, natural
+full-life fights and the strict 1,444-cell ordered-pair grid remain open.
+The inherited `0x2FFFFE`
 bank-register mirror writes remain an open hardware-contract finding.
 
 The final C32 export passed 11/11 static relocation checks. Its extended

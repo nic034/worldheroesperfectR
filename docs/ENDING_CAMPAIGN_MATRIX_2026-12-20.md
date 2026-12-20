@@ -108,6 +108,8 @@ Ending length varies by fighter: Hanzou's state 7 lasted 9,375 frames on MVS, wh
 
 The corrected local kit `work/boss-dispatch/jack_camera_helper/whpdm.zip` has ZIP SHA-256 `db163b2120a96a933d89f435c3906e295c102e2a592f324a0058c2de83743ee5`, P1 SHA-1 `c883ff8a8e0a0e1b09b658ebcc1339e668376731`, and P2 SHA-1 `d242ef038acb29d8e8612ccccdeb686529bf95e2`. Both full grids ran on these **same program ROM bytes** with MAME 0.276 and pinned AES/MVS BIOS files. Their manifests fingerprint the inner MAME ELF, launcher, XML, all 24 ZIP members, Lua drivers and native exception observer.
 
+A read-only comparison with Python `zipfile` and SHA-256 over **every decompressed member** found the same 24 names and **zero differing ROM members** between this scratch ZIP and each packaged final kit: `work/jack_camera_release_candidate/QA_A/OUT/whpdm.zip` (ZIP SHA-256 `04d79d8b7dd855c65f28077667f33ebc592f1f8d0f572c06701d7ac87b5002dd`) and `QA_B/OUT/whpdm.zip` (`3eca8758aea1c8a20974efb102aecc16ffcc683a45b2d0294d0cf65e0387a9b4`). The container ZIP hashes differ because of packaging metadata; the game ROM bytes tested in the J1 grids are identical to the final QA_A/B contents. The input paths and per-member hashes are retained in the local manifests and the [76-cell evidence JSON](evidence/ending-campaign-matrix-2026-12-20.json).
+
 | Solo J1 route | AES | MVS | Per-cell oracle |
 |---|---:|---:|---|
 | Normal Game, 19 selected IDs | 19/19 PASS | 19/19 PASS | 23/23 round wins, ten distinct regular opponents, native Zeus and NEO-DIO rounds, ordered ending → Game Over → title, native CPU exceptions 0 |
@@ -119,13 +121,23 @@ The corrected Normal run is `work/ending_matrix/full-normal-jack-camera-helper/`
 
 The compact [76-cell evidence JSON](evidence/ending-campaign-matrix-2026-12-20.json) records the pinned inputs, per-cell route counters and phase transitions, and SHA-256 of every MAME log and capture. `tools/mame/export_campaign_evidence.py` independently reparsed all 76 logs and rehashed their PNGs before exporting it. The ROMs, WAVs, PNGs and full logs remain local under `work/`.
 
-## Representative ending audio and J2 entry
+## Representative ending audio and solo J2 campaigns
 
 `tools/mame/test_ending_audio.py` replayed the full Hanzou Normal campaign on the corrected kit with `-wavwrite` and read-only 68k→Z80/YM2610 taps. AES and MVS both passed the 23-win ending route and produced audible-output evidence in a 10.138-second credits window: AES had 50 sound sends, 50 Z80 latch reads, 737 FM key-ons, PCM RMS 1483.0 and 972,613 nonzero samples; MVS had 50/50/736, RMS 1496.4 and 972,556 nonzero samples. Both WAVs are 48 kHz stereo. The pinned report is `work/ending_matrix/ending-audio-final-c883/ending-audio-results.json`. This verifies mixed audio presence for one representative ending on each BIOS profile; it does not certify listening quality or all 19 themes.
 
-A read-only Start2 entry pilot on the same kit reached AES **solo J2** Normal combat with `players=2`, using no J1 input or RAM mutation. With six Coin1 pulses, MVS Start2 reached a **two-player** combat (`players=3`). The pilot establishes entry semantics only; it does not prove a J2 campaign or ending. One-credit and Coin2 MVS controls, followed by selected J2 Jack/boss campaign replays if a native solo route is available, are separate follow-ups. The pinned pilot trace is `work/ending_matrix/solo-p2-entry-final-c883/solo-p2-entry-results.json`.
+A read-only Start2 entry pilot on the same program ROM reached AES **solo J2** Normal combat with `players=2`, using no J1 input or RAM mutation. With six Coin1 pulses, MVS Start2 reached a **two-player** combat (`players=3`). On the packaged final QA_A kit, an isolated **one Coin1** Start2 control never entered player combat by frame 6,000; an isolated **one Coin2** control set start request mask `$10FDB4=03` and `players=3` at frame 501, then entered two-player Normal combat. Thus none of these tested MVS Euro BIOS Start2/credit sequences established a solo J2 route; other BIOS/DIP credit configurations are outside this observation. The pinned traces are `work/ending_matrix/solo-p2-entry-final-c883/` and `solo-p2-mvs-{coin1,coin2}-qa-a/`.
+
+An AES solo-J2 selected Jack (ID 15) **Normal** pilot on the final QA_A kit **PASS**: 23/23 round wins, ten distinct regular opponents, native Zeus and NEO-DIO rounds, and ending → Game Over → title with zero observed native exceptions. At first final state 7, `$10C14E=2` selected J2's fighter ID 15 over P1 CPU ID 18 for native ending dispatch. Jack's tower/dialogue and staff credits render cleanly in sampled captures. Its pinned case log and result are under `work/ending_matrix/normal-p2-qa-a-aes15/`.
+
+A separate AES solo-J2 Jack **Death Match** pilot on the same final QA_A kit also **PASS**: 12/12 native wins, final state 7 with actor `$10C14E=2`, first stage `$1F` write at native PC `$028A54` with streak 12, bank selector 0 and mapped program words `002f:f130:002f:f14c`, then clean Jack scene, credits, Game Over and title with zero observed native exceptions. Evidence is under `work/ending_matrix/dm-p2-qa-a-aes15/`. The later full-grid Jack cells reproduced the isolated pilots' phase routes and all captured PNG hashes exactly.
+
+The two pinned **AES solo J2** full grids on the final QA_A kit completed **38/38 PASS**. Normal Game passed 19/19 selected IDs with 23/23 round wins, ten distinct regular opponents, native Zeus and NEO-DIO rounds, actor `$10C14E=2`, ordered ending → Game Over → title and zero native CPU exceptions. Death Match passed 19/19 with 12/12 wins; an independent log check found ten distinct ordinary opponents, the native Zeus encounter/substitution, and NEO-DIO last in every cell. Each DM cell reached the first stage `$1F` write in mapped bank 0 with streak 12, entered the selected J2 character's ending (actor 2), then Game Over and title with zero native exceptions. Selected Zeus ID 17 uses native substitute ID 11 on these AES J2 runs and the deliberate common-credits fallback; selected NEO-DIO ID 18 keeps the native mirror.
+
+The full results are `work/ending_matrix/full-normal-p2-qa-a/` and `full-dm-p2-qa-a/`. The [AES J2 evidence JSON](evidence/ending-campaign-p2-aes-2026-12-20.json) revalidates the 38 case logs, 38 sets of PNG hashes, exact QA_A ROM/BIOS/MAME pins, actor 2 and the MVS Coin1/Coin2 entry controls. I manually reviewed the AES J2 +480 ending panels: the expected character scenes/dialogue render without a persistent shard; IDs 7 and 13 are in their known blue/black transition at that instant. Normal J2 credits +5000, Game Over +120 and title captures are byte-identical to their J1 counterparts for all 19 IDs; Death Match J2 credits are byte-identical for 18/19, with Zeus one scroll step apart but clean. Death Match J2 Game Over +120 and title are identical for 19/19. This is sampled visual evidence, not continuous video inspection.
 
 Natural consecutive combat, two-player campaign/Continue paths, and physical AES/MVS, MiSTer and NeoSD playback remain distinct from these accelerated MAME campaign checks.
+
+The AES J2 result does not imply a **MVS solo J2** ending route: the tested MVS Euro BIOS Start2 sequences entered either no player game or two-player mode. Other BIOS/DIP credit configurations and native two-player ending behavior remain separate tests.
 
 ## Reproduce the corrected solo J1 grids
 
@@ -148,5 +160,29 @@ python3 tools/mame/test_campaign_matrix.py \
   --expected-p2-sha1 d242ef038acb29d8e8612ccccdeb686529bf95e2 \
   --output work/ending_matrix/repro-dm-final \
   --profile aes --profile mvs --all-fighters --jobs 2 \
+  --limit-frames 60000 --timeout 360
+```
+
+## Reproduce the AES solo J2 grids
+
+Use the packaged QA_A kit whose ZIP SHA-256 is `04d79d8b7dd855c65f28077667f33ebc592f1f8d0f572c06701d7ac87b5002dd`. Both drivers select J2 through the native roster; only the opponent's life is shortened after 120 live frames. They require actor `$10C14E=2` at the ending. Use new output directories; `--resume` applies only to a matching existing manifest.
+
+```sh
+python3 tools/mame/test_normal_p2_campaign.py \
+  --mame work/mame-0.276/mame \
+  --kit-dir work/jack_camera_release_candidate/QA_A/OUT \
+  --bios-dir work/mame-roms/bios \
+  --expected-kit-sha256 04d79d8b7dd855c65f28077667f33ebc592f1f8d0f572c06701d7ac87b5002dd \
+  --output work/ending_matrix/repro-normal-p2-qa-a \
+  --profile aes --all-fighters --jobs 1 --limit-frames 60000 --timeout 360
+
+python3 tools/mame/test_campaign_p2_matrix.py \
+  --mame work/mame-0.276/mame \
+  --hashpath work/jack_camera_release_candidate/QA_A/OUT \
+  --bios-dir work/mame-roms/bios \
+  --expected-p1-sha1 c883ff8a8e0a0e1b09b658ebcc1339e668376731 \
+  --expected-p2-sha1 d242ef038acb29d8e8612ccccdeb686529bf95e2 \
+  --output work/ending_matrix/repro-dm-p2-qa-a \
+  --profile aes --all-fighters --jobs 1 --wins 12 \
   --limit-frames 60000 --timeout 360
 ```
