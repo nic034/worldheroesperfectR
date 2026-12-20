@@ -1,0 +1,238 @@
+{
+  "candidate_program_sha1": [
+    "c883ff8a8e0a0e1b09b658ebcc1339e668376731",
+    "d242ef038acb29d8e8612ccccdeb686529bf95e2"
+  ],
+  "direct_candidate_smoke_cells": 64,
+  "helper_scratch_audit": {
+    "input_fingerprints": {
+      "bios_sha256": {
+        "aes:unibios40": "7e053638220417bdeeb4c5986deb0ce4b73cd405768ba85eb75367c3871e434e",
+        "neogeo:euro": "481792f323a9924d325ff004d6dd8d8dda8e0cf7c34e4c857f23471dac81a27e"
+      },
+      "mame_sha256": "080355f653f94f3a597a8872d79b68ca99333ed63b38982be03c3a36213f69dc",
+      "mame_version": "0.276 (unknown)",
+      "program_sha1": [
+        "1f924bc1402e95876c2e563621180eea3f15f7a4",
+        "d242ef038acb29d8e8612ccccdeb686529bf95e2"
+      ],
+      "rom_zip_sha256": "924a3d5160a625557ecf0c7b0f46892301749e78f6a4675d8d4581ef4ea4ee6a",
+      "xml_sha256": "1a01e83a92076caeba9425de2104620e5dd2f162b1f73f2b946aec06308cb0c5"
+    },
+    "oilguard_normal_transfer_baseline": {
+      "audit_sha256": "b4a8b511e164091ef9143b77798a313f7d6fba510330ddb1c3e68c6439d90dab",
+      "first_pass_final_states": {
+        "('normal', 'draw', 2)": 76,
+        "('normal', 'loss', 3)": 76,
+        "('normal', 'timeout', 3)": 76,
+        "('normal', 'win', 3)": 76
+      },
+      "qualified_cells": 304
+    },
+    "probe_sha256_by_run": {
+      "dm": {
+        "drive.lua": "904f8b7c4b67adcf6af30b0d6a0857d155e781c1c4db67c9844c6f780deefa5a",
+        "outcome_matrix.lua": "597d77775ad0ed6bd7bc0a28781e562b0c86e0ef3fe3a870e26d4ef8045791fb",
+        "test_outcome_matrix.py": "4a8fdbc3acf2cec1d52c2aa9a06c8be05e13e3ef90515cd06b5cb5711140191d"
+      },
+      "normal_boss": {
+        "drive.lua": "904f8b7c4b67adcf6af30b0d6a0857d155e781c1c4db67c9844c6f780deefa5a",
+        "outcome_matrix.lua": "597d77775ad0ed6bd7bc0a28781e562b0c86e0ef3fe3a870e26d4ef8045791fb",
+        "test_outcome_matrix.py": "4a8fdbc3acf2cec1d52c2aa9a06c8be05e13e3ef90515cd06b5cb5711140191d"
+      },
+      "trap": {
+        "drive.lua": "904f8b7c4b67adcf6af30b0d6a0857d155e781c1c4db67c9844c6f780deefa5a",
+        "outcome_trap.lua": "391414044f723a681e30f0850a99a3b22ed9870888a3fffcf13f69251f43152f",
+        "test_outcome_matrix.py": "4a8fdbc3acf2cec1d52c2aa9a06c8be05e13e3ef90515cd06b5cb5711140191d",
+        "test_outcome_trap.py": "cc8720067aa123549a297bf6723f8662dfeb8f00dac5ca87babc57907e578013"
+      }
+    },
+    "release_equivalence": [
+      {
+        "chip_count": 24,
+        "content_identical_to_helper": true,
+        "directory": "work/ending_helper_release_candidate/QA_A/OUT",
+        "xml_identical_to_helper": true,
+        "zip_sha256": "5493da32488922b129d62af88d8b65210d1666571ba5ffa3d0f816a0b94b868d"
+      },
+      {
+        "chip_count": 24,
+        "content_identical_to_helper": true,
+        "directory": "work/ending_helper_release_candidate/QA_B/OUT",
+        "xml_identical_to_helper": true,
+        "zip_sha256": "ff22d42a636cb1ef4e6dbb77dbe465807a302c83907417913f75040bfebeaaec"
+      }
+    ],
+    "retests": [],
+    "runs": {
+      "dm": {
+        "final_states": {
+          "(2, 5, 3)": 228,
+          "(3, 7, 0)": 76
+        },
+        "first_pass": 304,
+        "kind": "dm",
+        "qualified": 304,
+        "required": 304,
+        "startup_failure_tasks": []
+      },
+      "normal_boss": {
+        "final_states": {
+          "(2, 0, 3)": 12,
+          "(3, 7, 1)": 18,
+          "(3, 7, 2)": 18
+        },
+        "first_pass": 48,
+        "kind": "normal_boss",
+        "qualified": 48,
+        "required": 48,
+        "startup_failure_tasks": []
+      },
+      "trap": {
+        "final_states": {
+          "(2, 5)": 76
+        },
+        "first_pass": 76,
+        "kind": "trap",
+        "qualified": 76,
+        "required": 76,
+        "startup_failure_tasks": []
+      }
+    },
+    "transfer": {
+      "changed_p1_offsets": [
+        "0x108f8",
+        "0x108f9",
+        "0x2011c",
+        "0x2011e",
+        "0x2011f",
+        "0x20120",
+        "0x20121",
+        "0x20122",
+        "0x20123",
+        "0x20124",
+        "0x20125",
+        "0x20126",
+        "0x20127",
+        "0x20128",
+        "0x20129",
+        "0x2012a",
+        "0x2012b",
+        "0x2012c",
+        "0x2012d",
+        "0x2012e",
+        "0x2012f",
+        "0x20130",
+        "0x20132",
+        "0x20133"
+      ],
+      "changed_p2_offsets": [
+        "0x3f9796",
+        "0x3f9797",
+        "0x3f9798",
+        "0x3f9799",
+        "0x3f979a",
+        "0x3f979b"
+      ],
+      "chip_count": 24,
+      "helper_p1_sha1": "1f924bc1402e95876c2e563621180eea3f15f7a4",
+      "helper_p2_sha1": "d242ef038acb29d8e8612ccccdeb686529bf95e2",
+      "helper_zip_sha256": "924a3d5160a625557ecf0c7b0f46892301749e78f6a4675d8d4581ef4ea4ee6a",
+      "normal_p2_bank0_identical": true
+    }
+  },
+  "jack_p1_candidate_audit": {
+    "input_fingerprints": {
+      "bios_sha256": {
+        "aes:unibios40": "7e053638220417bdeeb4c5986deb0ce4b73cd405768ba85eb75367c3871e434e",
+        "neogeo:euro": "481792f323a9924d325ff004d6dd8d8dda8e0cf7c34e4c857f23471dac81a27e"
+      },
+      "mame_sha256": "080355f653f94f3a597a8872d79b68ca99333ed63b38982be03c3a36213f69dc",
+      "mame_version": "0.276 (unknown)",
+      "probe_sha256": {
+        "drive.lua": "904f8b7c4b67adcf6af30b0d6a0857d155e781c1c4db67c9844c6f780deefa5a",
+        "outcome_matrix.lua": "597d77775ad0ed6bd7bc0a28781e562b0c86e0ef3fe3a870e26d4ef8045791fb",
+        "test_outcome_matrix.py": "9e6e39036ae1ac658dcd1a591dc62f4bb1933ef1ca9d705e7976c6c184f26bcf"
+      },
+      "program_sha1": [
+        "c883ff8a8e0a0e1b09b658ebcc1339e668376731",
+        "d242ef038acb29d8e8612ccccdeb686529bf95e2"
+      ],
+      "rom_zip_sha256": "db163b2120a96a933d89f435c3906e295c102e2a592f324a0058c2de83743ee5",
+      "xml_sha256": "7ae8cc7409494b664542d1fde3307ff1b1f79549d8463dab02d480301d7c4a82"
+    },
+    "release_equivalence": [
+      {
+        "chip_content_identical": true,
+        "directory": "work/jack_camera_release_candidate/QA_A/OUT",
+        "xml_identical": true,
+        "zip_sha256": "04d79d8b7dd855c65f28077667f33ebc592f1f8d0f572c06701d7ac87b5002dd"
+      },
+      {
+        "chip_content_identical": true,
+        "directory": "work/jack_camera_release_candidate/QA_B/OUT",
+        "xml_identical": true,
+        "zip_sha256": "3eca8758aea1c8a20974efb102aecc16ffcc683a45b2d0294d0cf65e0387a9b4"
+      }
+    ],
+    "retests": [],
+    "smoke": {
+      "final_states": {
+        "(2, 0, 3)": 16,
+        "(2, 5, 3)": 16,
+        "(3, 7, 0)": 16,
+        "(3, 7, 1)": 8,
+        "(3, 7, 2)": 8
+      },
+      "first_pass": 64,
+      "qualified": 64,
+      "required": 64,
+      "startup_failure_tasks": []
+    },
+    "transfer": {
+      "changed_chip": "whpr-p1.p1",
+      "changed_raw_offsets": [
+        "0x20124",
+        "0x2012c",
+        "0x2012d",
+        "0x2012e",
+        "0x2012f",
+        "0x20130",
+        "0x20131",
+        "0x20132",
+        "0x20133",
+        "0x20134",
+        "0x20135",
+        "0x20136",
+        "0x20137"
+      ],
+      "new_p1_sha1": "c883ff8a8e0a0e1b09b658ebcc1339e668376731",
+      "new_xml_sha256": "7ae8cc7409494b664542d1fde3307ff1b1f79549d8463dab02d480301d7c4a82",
+      "new_zip_sha256": "db163b2120a96a933d89f435c3906e295c102e2a592f324a0058c2de83743ee5",
+      "sole_direct_jsr_to_helper_cpu_address": "0x108f4",
+      "unchanged_chip_count": 23,
+      "unchanged_p2_sha1": "d242ef038acb29d8e8612ccccdeb686529bf95e2"
+    }
+  },
+  "limits": [
+    "accelerated life, fall, and timer fixtures",
+    "one Death Match saw stage",
+    "one opposing fighter per selected fighter",
+    "campaign endings, natural full-life combat, audio, and physical hardware are audited separately"
+  ],
+  "oilguard_baseline": {
+    "first_sweep_mame_preselection_in5_fail": 3,
+    "first_sweep_pass": 605,
+    "report": "docs/evidence/combat-outcome-oilguard-2026-12-20.json",
+    "sha256": "b4a8b511e164091ef9143b77798a313f7d6fba510330ddb1c3e68c6439d90dab",
+    "unchanged_input_replays_pass": 6
+  },
+  "qualified_result_cells": {
+    "death_match_nontrap": 304,
+    "death_match_saw_trap": 76,
+    "normal": 304,
+    "total": 684
+  },
+  "schema": 1,
+  "scope": "accelerated one-result routing; stage 0x1C for Death Match ordinary outcomes and stage 0x16 for saw-trap KO; one fixed opponent per selected fighter"
+}

@@ -16,8 +16,10 @@ from zipfile import ZipFile
 import roster
 from preview_rom import P1, P2, word_swap
 
-RELEASE_PROGRAM = ("7254d41c9351beabc21aaf56396b4f44b29f0cd3",
-                   "6d4a61d23c5e6cbf96e8b9f2c03fca9815d2a4ff")
+HISTORICAL_RELEASE_PROGRAM = ("7254d41c9351beabc21aaf56396b4f44b29f0cd3",
+                              "6d4a61d23c5e6cbf96e8b9f2c03fca9815d2a4ff")
+RELEASE_PROGRAM = ("c883ff8a8e0a0e1b09b658ebcc1339e668376731",
+                   "d242ef038acb29d8e8612ccccdeb686529bf95e2")
 SELECTOR_ORIGIN = 0x2ED40  # existing, documented developer preview reservation
 WINDOW = 0x100000
 COMBAT_SELECTORS = (0, 2, 3, 4, 5, 6)

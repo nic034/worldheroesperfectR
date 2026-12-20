@@ -1,0 +1,458 @@
+{
+  "schema": 1,
+  "rom_zip_sha256": "924a3d5160a625557ecf0c7b0f46892301749e78f6a4675d8d4581ef4ea4ee6a",
+  "hash_xml_sha256": "1a01e83a92076caeba9425de2104620e5dd2f162b1f73f2b946aec06308cb0c5",
+  "mame_version": "0.276 (unknown)",
+  "mame_sha256": "b2dc14200a8318a5e123ad58491e68a4473fd14cfafd2e075c40600ad38cdf86",
+  "raster_pc": "2f9e64",
+  "bios_sha256": {
+    "aes": "7e053638220417bdeeb4c5986deb0ce4b73cd405768ba85eb75367c3871e434e",
+    "neogeo": "481792f323a9924d325ff004d6dd8d8dda8e0cf7c34e4c857f23471dac81a27e"
+  },
+  "probe_sha256": {
+    "test_modes.py": "a0a175b039d112ce4b762ce981f636fa09d2b94f1d918307120607964a3f4157",
+    "drive.lua": "904f8b7c4b67adcf6af30b0d6a0857d155e781c1c4db67c9844c6f780deefa5a",
+    "bgcheck.lua": "b49c8c4cf4e355066196e4026827dfc7fecf5c1d31ac1efa806475131563a0c2",
+    "raster_detail.lua": "ac9da979785c65eee9c240615edba7ec29da27e0203dd618286a4922623e516c"
+  },
+  "tasks": [
+    [
+      "aes",
+      "turbo",
+      "17",
+      2300
+    ],
+    [
+      "aes",
+      "turbo",
+      "19",
+      2300
+    ],
+    [
+      "neogeo",
+      "turbo",
+      "17",
+      2300
+    ],
+    [
+      "neogeo",
+      "turbo",
+      "19",
+      2300
+    ]
+  ],
+  "cases": [
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "turbo",
+      "stage": "17",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "/workspace/worldheroesperfectR/work/mame-0.276/root/usr/games/mame",
+          "aes",
+          "-bios",
+          "unibios40",
+          "-cart",
+          "whpdm",
+          "-hashpath",
+          "/workspace/worldheroesperfectR/work/boss-dispatch/ending-helper",
+          "-rompath",
+          "/workspace/worldheroesperfectR/work/boss-dispatch/ending-helper;/workspace/worldheroesperfectR/work/mame-roms/bios",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "/workspace/worldheroesperfectR/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 36943,
+          "skipped": 79,
+          "error_gt2": 13,
+          "max_px": 7,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1037,
+          "next_data": 267,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0180",
+          "max_ack_to_write": 646
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 319
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_17-details_1.bin": "70aa02d4b22996d770049013873c84403dd70e9fab6350354c1928718d235e00",
+        "decor_17-details_1.png": "bbff13381a6e9501b723afed4862c7cb6ba2a538ea44d5ea607b3a46b811bbf6",
+        "decor_17-details_1.txt": "80d5b23e526d8e1616f1e97e2b0d8d81389930ca09be491c8797ecbc5dcaee14",
+        "decor_17-details_2.bin": "5ef1b44f11ff4d166847a96ac18fd5f715b6aeda8723e6c638914746680f10d6",
+        "decor_17-details_2.png": "28ee305832d6358f0a7bbf48ef1c818b81ef012b3104d65831f2579715174f30",
+        "decor_17-details_2.txt": "6e0624f1740d1a4dd5e77cd0e84ec6fe912c58938b881d90723fe3a0432e4783",
+        "decor_17-details_3.bin": "e6c9ba96163fa1872327fa6d7de18ae2d88274da63d8b31f3dde50ff3d901473",
+        "decor_17-details_3.png": "6d531124c4ca76e5e7a5fbd54f2109b4604a7ad1777d884dc3fca4f9cabd8bf4",
+        "decor_17-details_3.txt": "ee0310b671fd74771cfc990547162b831c7b3246e4f2097ec5193b3121691756"
+      },
+      "path": "aes_turbo_17_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 92,
+        "raster_lines": 45797,
+        "cage": 186
+      },
+      "floor_metrics": {
+        "samples": 36943,
+        "max_px": 7,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true,
+      "seconds": 22.365
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "turbo",
+      "stage": "19",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "/workspace/worldheroesperfectR/work/mame-0.276/root/usr/games/mame",
+          "aes",
+          "-bios",
+          "unibios40",
+          "-cart",
+          "whpdm",
+          "-hashpath",
+          "/workspace/worldheroesperfectR/work/boss-dispatch/ending-helper",
+          "-rompath",
+          "/workspace/worldheroesperfectR/work/boss-dispatch/ending-helper;/workspace/worldheroesperfectR/work/mame-roms/bios",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "/workspace/worldheroesperfectR/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 50808,
+          "skipped": 24,
+          "error_gt2": 131,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1256,
+          "next_data": 345,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1022
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 76
+        },
+        "RASTER_PAIRED": {
+          "rows": 25404
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_19-details_1.bin": "4ad89f4a8315976f905265e0326cff4a52ebbbf0ce5419901562ba6a067bfde9",
+        "decor_19-details_1.png": "56553e84166b9fc95d696731ef7e3bb9d13d53c6cdfdd7b26ad3de6aaf59f4e0",
+        "decor_19-details_1.txt": "80d5b23e526d8e1616f1e97e2b0d8d81389930ca09be491c8797ecbc5dcaee14",
+        "decor_19-details_2.bin": "d04c675ae49f1a6f9f7732184cbe3d214176e57b58559a470d1e5fcb0ee0f2c2",
+        "decor_19-details_2.png": "926cd8bc8178d31a01dd1bae8cf85297836a6f1f2fbf77c8e1b012008f4e0ee9",
+        "decor_19-details_2.txt": "a9640f0aa75e6cddc3d24f44574f626f526cfc0c0c0b4b3530488740d85dd03e",
+        "decor_19-details_3.bin": "39ec3387ad3b32dff3d1205b07d459a94b36fea62f10b02c98b4a160d834fcda",
+        "decor_19-details_3.png": "18b8ac054387d5f530bb48a9a6caa9de0ee245534bb579146a806d9a54c3e97a",
+        "decor_19-details_3.txt": "29888e6d2f8ce1d9a4a0486495ed4778b6e8d467e85504fa436a0a84aaaad485"
+      },
+      "path": "aes_turbo_19_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 29947,
+        "cage": 148
+      },
+      "floor_metrics": {
+        "samples": 50808,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true,
+      "seconds": 21.156
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "turbo",
+      "stage": "17",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "/workspace/worldheroesperfectR/work/mame-0.276/root/usr/games/mame",
+          "neogeo",
+          "-bios",
+          "euro",
+          "whpdm",
+          "-hashpath",
+          "/workspace/worldheroesperfectR/work/boss-dispatch/ending-helper",
+          "-rompath",
+          "/workspace/worldheroesperfectR/work/boss-dispatch/ending-helper;/workspace/worldheroesperfectR/work/mame-roms/bios",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "/workspace/worldheroesperfectR/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 35101,
+          "skipped": 146,
+          "error_gt2": 37,
+          "max_px": 8,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1103,
+          "next_data": 354,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0180",
+          "max_ack_to_write": 646
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 329
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_17-details_1.bin": "5972189d6eaafe29b33e6a530b49296b91e9c738eff1652d3217445e6c3fc753",
+        "decor_17-details_1.png": "ad3c6a561ba77871758db0898b27c3c8e6f23a58a881c723cf9af775188a032c",
+        "decor_17-details_1.txt": "434928772e77e1a6624657b118c366e6150d1648c3301f3fdd8f64a6d764a4bc",
+        "decor_17-details_2.bin": "a7a08b284da0dd69c5f4e875db4606006ca7da5c0f22bcd2a20635666a7145ac",
+        "decor_17-details_2.png": "8d580c385ffc1be605b11ba1056113e48bac69a79e4af3397b361547f8ee5516",
+        "decor_17-details_2.txt": "8d6798c374225a9a784c1c1b7a7426c307f09f48b5df5838bb539b9717fcd4ca",
+        "decor_17-details_3.bin": "d3d0bdc3a81e2c6998395d0186141f2045c6b91db0ed66326f93cf912e12f00e",
+        "decor_17-details_3.png": "e22d8a06ca95d561e63f516ad09f018ab092de8ec291c497a117489c446a2613",
+        "decor_17-details_3.txt": "bcc68b67770a38943f96a02ce5d9e3c4d8ee8016f7caac17a235f716bbf15741"
+      },
+      "path": "neogeo_turbo_17_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 92,
+        "raster_lines": 43820,
+        "cage": 187
+      },
+      "floor_metrics": {
+        "samples": 35101,
+        "max_px": 8,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true,
+      "seconds": 23.095
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "turbo",
+      "stage": "19",
+      "start": 2300,
+      "status": "PASS",
+      "error": null,
+      "execution": {
+        "command": [
+          "/workspace/worldheroesperfectR/work/mame-0.276/root/usr/games/mame",
+          "neogeo",
+          "-bios",
+          "euro",
+          "whpdm",
+          "-hashpath",
+          "/workspace/worldheroesperfectR/work/boss-dispatch/ending-helper",
+          "-rompath",
+          "/workspace/worldheroesperfectR/work/boss-dispatch/ending-helper;/workspace/worldheroesperfectR/work/mame-roms/bios",
+          "-noreadconfig",
+          "-noautosave",
+          "-skip_gameinfo",
+          "-video",
+          "none",
+          "-sound",
+          "none",
+          "-nothrottle",
+          "-seconds_to_run",
+          "75",
+          "-autoboot_script",
+          "/workspace/worldheroesperfectR/tools/mame/drive.lua"
+        ],
+        "returncode": 0,
+        "error": null
+      },
+      "markers": {
+        "RASTER": {
+          "samples": 36828,
+          "skipped": 12,
+          "error_gt2": 68,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1139,
+          "next_data": 146,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 1042
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 3
+        },
+        "RASTER_PAIRED": {
+          "rows": 18414
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_19-details_1.bin": "dda870c743eae4bd76d31d147d639be80858e27bcf0b14e0b26a247973a1448f",
+        "decor_19-details_1.png": "d222d77f0d9f188938146cd50988f298e047a606aad3d3eb080e1fc01ff473d3",
+        "decor_19-details_1.txt": "434928772e77e1a6624657b118c366e6150d1648c3301f3fdd8f64a6d764a4bc",
+        "decor_19-details_2.bin": "e4655b120da8d49269cb8792c7d115c553c7c6153c4641f61e0d7c9ce691da9e",
+        "decor_19-details_2.png": "ef0cae5f4565c6668bf87caf2c352fba96f3082da8dc44d4255b0996a83255d6",
+        "decor_19-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_19-details_3.bin": "41677f41598a488318c460cfc52c2646a357351f99b9b1fb553ea5b36e908c6d",
+        "decor_19-details_3.png": "d113aecdb5907389acebbaf845ad1fc14cf9dcc996019a2d43f88bfcde56d9de",
+        "decor_19-details_3.txt": "b3c7951ef4ef8356de193f1f5fa553fe89218709d34ebf39f8fa530ef9d84c8f"
+      },
+      "path": "neogeo_turbo_19_2300",
+      "parse_errors": [],
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 94,
+        "raster_lines": 22974,
+        "cage": 188
+      },
+      "floor_metrics": {
+        "samples": 36828,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "decor_status": "PASS",
+      "raster_status": "PASS",
+      "reset": 0,
+      "integrity_errors": [],
+      "complete": true,
+      "seconds": 21.802
+    }
+  ]
+}

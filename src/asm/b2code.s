@@ -782,8 +782,21 @@ B2_TITLE:
 | retour d0.w = banque DM du stage
 B2_STAGE:
         clr.b   (RASOK-0x108000)(%a6)
+        | Les stages 0x17/0x18 peuvent laisser dans $10EB0C un classificateur
+        | raster propre a leur banque. Restaurer l'adresse native avant que
+        | st_hook ne commute vers la prochaine banque : une IRQ peut survenir
+        | avant l'installation du classificateur de celle-ci.
+        | Seul le stage 0x15 ecrit DM_GLIDE et son B2_STAGE l'efface avant de
+        | quitter sa banque : il reste donc nul dans les stages 0x17/0x18.
+        | d0 est initialise par st_hook puis recharge sur chaque sortie.
+        .if     ID0 == 0x17
+        move.w  #0x9e3e,(0x10eb0e-0x108000)(%a6)
+        .elseif ID0 == 0x18
+        move.w  #0x9e3e,(0x10eb0e-0x108000)(%a6)
+        .else
         clr.l   (DM_GLIDE-0x108000)(%a6)
         moveq   #0,%d0                  | (essai) stage DM imposé : 0x105F7E = 0xA5, 0x105F7F = n° de stage WHP
+        .endif
         cmpi.b  #0xa5,(0x105f7e-0x108000)(%a6)
         bne.s   0f
         move.b  (0x105f7f-0x108000)(%a6),%d0

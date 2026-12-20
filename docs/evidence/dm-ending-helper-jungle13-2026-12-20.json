@@ -1,0 +1,951 @@
+{
+  "schema": 1,
+  "rom_zip_sha256": "924a3d5160a625557ecf0c7b0f46892301749e78f6a4675d8d4581ef4ea4ee6a",
+  "hash_xml_sha256": "1a01e83a92076caeba9425de2104620e5dd2f162b1f73f2b946aec06308cb0c5",
+  "mame_version": "0.276 (unknown)",
+  "mame_sha256": "b2dc14200a8318a5e123ad58491e68a4473fd14cfafd2e075c40600ad38cdf86",
+  "raster_pc": "2f9e64",
+  "bios_sha256": {
+    "aes": "7e053638220417bdeeb4c5986deb0ce4b73cd405768ba85eb75367c3871e434e",
+    "neogeo": "481792f323a9924d325ff004d6dd8d8dda8e0cf7c34e4c857f23471dac81a27e"
+  },
+  "probe_sha256": {
+    "test_modes.py": "a0a175b039d112ce4b762ce981f636fa09d2b94f1d918307120607964a3f4157",
+    "drive.lua": "904f8b7c4b67adcf6af30b0d6a0857d155e781c1c4db67c9844c6f780deefa5a",
+    "bgcheck.lua": "b49c8c4cf4e355066196e4026827dfc7fecf5c1d31ac1efa806475131563a0c2",
+    "raster_detail.lua": "ac9da979785c65eee9c240615edba7ec29da27e0203dd618286a4922623e516c"
+  },
+  "cases": [
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "standard",
+      "stage": "18",
+      "start": 2280,
+      "status": "PASS",
+      "markers": {
+        "RASTER": {
+          "samples": 37196,
+          "skipped": 68,
+          "error_gt2": 67,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1301,
+          "next_data": 492,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 754
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 92
+        },
+        "RASTER_PAIRED": {
+          "rows": 18598
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "11c47a9512682a9d0cdc003b931c16709ee1c255bd501f3d44ea5bbee309f343",
+        "decor_18-details_1.png": "2af9d9addf4f7c42dd51b86c8a2805bf714656d1c8177311355d6f04f480a956",
+        "decor_18-details_1.txt": "2a5367c97cfbe4cf46255a7216333b89d791b83c6af181b19dc0875091c37747",
+        "decor_18-details_2.bin": "4e4324680656393a893de2b18e04a6f4a4456a97d1def2ccb4a184bd8f97a3bd",
+        "decor_18-details_2.png": "df010b0cf33bc455da8c29f3bbf3a4376810b02d1a24a24bfb3dbd140c57a037",
+        "decor_18-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_18-details_3.bin": "2143ead4f2ac0bcb3b1f5a377f3136642f0761f7cbde6b23a23bf0b865ebcf4a",
+        "decor_18-details_3.png": "43c363816a7e01ff2f5246eb2f0db58705ddad2b4649e5570ed6fba1c80f0952",
+        "decor_18-details_3.txt": "7921aa51fd2936d08251dea2536b21bba0ca3ed6456003dcf7d6e58a56f44cc6"
+      },
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 22871,
+        "cage": 217
+      },
+      "floor_metrics": {
+        "samples": 37196,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "integrity_errors": [],
+      "complete": true,
+      "evidence_dir": "ending_helper_jungle_aes_standard/aes_standard_18_2280"
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "standard",
+      "stage": "18",
+      "start": 2300,
+      "status": "PASS",
+      "markers": {
+        "RASTER": {
+          "samples": 37814,
+          "skipped": 66,
+          "error_gt2": 107,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1254,
+          "next_data": 428,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 840
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 72
+        },
+        "RASTER_PAIRED": {
+          "rows": 18907
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "77cba3fd7e8d40a00584385432af6d89696d8c7b87407187de39a09bc2f19b72",
+        "decor_18-details_1.png": "f9bcd990db039198e42263ed324e02bb1c26c1ac66883727bb736b9759c33b2c",
+        "decor_18-details_1.txt": "9aa6d832ee4ba556e9f1409f2bca1197e3acadb21d856a2c7914a491fff37583",
+        "decor_18-details_2.bin": "fbedc5bad967f37aaedd34030778ca299ffff399f6f0270b610581d39461b740",
+        "decor_18-details_2.png": "feba56e3d2104b06ef997907658b7ec5641064d9b62ea36a9cecfe0c366fb423",
+        "decor_18-details_2.txt": "a89f3c7e37c8a08935dc24a51cc4a401559d15f3286d971a091265bc9410f85b",
+        "decor_18-details_3.bin": "922c2720fefc0e68cc91427a12e683b3ba56e98cff5bf30011d5544fffadccfa",
+        "decor_18-details_3.png": "3096c86d53ead173ca360dc5c858ba0688230c7ce7dc042010e195583976d29d",
+        "decor_18-details_3.txt": "9dd043b02fedba766da8dc26d65ee412c0d060b73cd423b5439aea4ae8e9ac60"
+      },
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 23313,
+        "cage": 246
+      },
+      "floor_metrics": {
+        "samples": 37814,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "integrity_errors": [],
+      "complete": true,
+      "evidence_dir": "ending_helper_jungle_aes_standard/aes_standard_18_2300"
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "standard",
+      "stage": "18",
+      "start": 2340,
+      "status": "PASS",
+      "markers": {
+        "RASTER": {
+          "samples": 37362,
+          "skipped": 72,
+          "error_gt2": 119,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1376,
+          "next_data": 597,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 754
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 127
+        },
+        "RASTER_PAIRED": {
+          "rows": 18681
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "8f89c31fe041523bff2fc58b8be4f209c99c7fec5be72fcf799294185f2e81b4",
+        "decor_18-details_1.png": "b6bb3f9e8559f88169838ff3c69dfb06538fc54ca56f4b3888f7f11cdbefce1d",
+        "decor_18-details_1.txt": "28b4632599e240cc64b51c8048042b3a8d62c6700e220c0bde6cefa56996f358",
+        "decor_18-details_2.bin": "b500936a2b267bbb3950a7e98ebbcb2922ddfc10f42408499f5be01b06c4f2df",
+        "decor_18-details_2.png": "575bed9259f2644cc0086724b6e5bf7e03d025df7dce89bfe1e5ebb9bac4c6b1",
+        "decor_18-details_2.txt": "47675edc5cfdd5bb4341d3c2de251cd2a60da09d623ec26910d28c30eecdbbf3",
+        "decor_18-details_3.bin": "cb0dae9573391d07f5d26935373afaa4ff9ab5aafb64e21b4b84c6cc4d757959",
+        "decor_18-details_3.png": "e45a0e35dc2803c4cd2b51f5b82e2657af99b8dee2bf0e23a5164727eb7086ed",
+        "decor_18-details_3.txt": "bcc68b67770a38943f96a02ce5d9e3c4d8ee8016f7caac17a235f716bbf15741"
+      },
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 22786,
+        "cage": 242
+      },
+      "floor_metrics": {
+        "samples": 37362,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "integrity_errors": [],
+      "complete": true,
+      "evidence_dir": "ending_helper_jungle_aes_standard/aes_standard_18_2340"
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "standard",
+      "stage": "18",
+      "start": 2350,
+      "status": "PASS",
+      "markers": {
+        "RASTER": {
+          "samples": 40564,
+          "skipped": 81,
+          "error_gt2": 476,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1547,
+          "next_data": 858,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 754
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 93
+        },
+        "RASTER_PAIRED": {
+          "rows": 20282
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "1e502004da31d51494b74e35ff2b6ef998ad8390279e41a42bf1cc8ab104fd51",
+        "decor_18-details_1.png": "723b8207e1a24144e0a154501ea931665ae54fb243ef067398ae33427546c449",
+        "decor_18-details_1.txt": "28b4632599e240cc64b51c8048042b3a8d62c6700e220c0bde6cefa56996f358",
+        "decor_18-details_2.bin": "a3ad4ebd30bf98e8550b00834a145f9455b94d39c26a78f883fb9b99d1b67f86",
+        "decor_18-details_2.png": "f9d3bf1136ea1cfbd2a0e8aea60168a3b879459fa47c1e021fe6f45233d7a8a1",
+        "decor_18-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_18-details_3.bin": "3d53c9bbf8c8507eb4f217ad63dd4dab924bb26bc82bce78f9499539efe7e385",
+        "decor_18-details_3.png": "7d4789b6cb218f272780422f283d9951d0d8f3932f4fe421b1943a74c661af42",
+        "decor_18-details_3.txt": "434eb9d0a6ed5d5a11a47feb73aa08b05defadf70e2f25963dd67d5fb9179d6f"
+      },
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 24015,
+        "cage": 88
+      },
+      "floor_metrics": {
+        "samples": 40564,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "integrity_errors": [],
+      "complete": true,
+      "evidence_dir": "ending_helper_jungle_aes_standard/aes_standard_18_2350"
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "turbo",
+      "stage": "18",
+      "start": 2280,
+      "status": "PASS",
+      "markers": {
+        "RASTER": {
+          "samples": 39174,
+          "skipped": 102,
+          "error_gt2": 246,
+          "max_px": 6,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1633,
+          "next_data": 1264,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 840
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 200
+        },
+        "RASTER_PAIRED": {
+          "rows": 19587
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "800577074d9f2e36c0b9fdc4da5685c54f20e309b53f63da4bfb9b53e5d7f8b5",
+        "decor_18-details_1.png": "c42060bf8cbce4f1f546ee850920982f3cc496182b1e6c89ff462093f88bd338",
+        "decor_18-details_1.txt": "2a5367c97cfbe4cf46255a7216333b89d791b83c6af181b19dc0875091c37747",
+        "decor_18-details_2.bin": "b0d55c883ae1f3a6d78aace0da3f4068e78154e5df7aa4cb1689abf21c7f6acb",
+        "decor_18-details_2.png": "a163d4628d9a573b6406bd83e5f867a9089fd3b0e97896f7f00cb43f832971dc",
+        "decor_18-details_2.txt": "01162148d01cab8a7e5398798a0add72912f72c618e5f102a3ae59526b26116e",
+        "decor_18-details_3.bin": "c2093d0594787b3532230ccffd3283a70689da643ff76711d363601b61515efa",
+        "decor_18-details_3.png": "37585ba44297d8ea9d4a58b6aef4f77f0217a0e0481b368eab90802c28677a8c",
+        "decor_18-details_3.txt": "bcc68b67770a38943f96a02ce5d9e3c4d8ee8016f7caac17a235f716bbf15741"
+      },
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 22926,
+        "cage": 169
+      },
+      "floor_metrics": {
+        "samples": 39174,
+        "max_px": 6,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "integrity_errors": [],
+      "complete": true,
+      "evidence_dir": "ending_helper_jungle_aes_turbo/aes_turbo_18_2280"
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "turbo",
+      "stage": "18",
+      "start": 2300,
+      "status": "PASS",
+      "markers": {
+        "RASTER": {
+          "samples": 37260,
+          "skipped": 58,
+          "error_gt2": 63,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1312,
+          "next_data": 428,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 840
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 57
+        },
+        "RASTER_PAIRED": {
+          "rows": 18630
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "e1066504f98b813b6f9b567f0450ade4988d52b4edcb84d4ca4a6512d6e69bf2",
+        "decor_18-details_1.png": "bb9cd0a0187360a9250ff2158af042e503660c4a0b26e589c2f0ace3cabc0435",
+        "decor_18-details_1.txt": "9aa6d832ee4ba556e9f1409f2bca1197e3acadb21d856a2c7914a491fff37583",
+        "decor_18-details_2.bin": "97e962a30fedbfc2257e53363ba80d4f8eb3084abe6b5afaaaf7034ef2a5f432",
+        "decor_18-details_2.png": "d6600ef1a8eb5cc02fec1890b1f90a4926be65da74c70fd907108282ac42ede4",
+        "decor_18-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_18-details_3.bin": "6bec74f8854a28842fae715913b625a3532f954fb252d87d23dcb6254cf4046c",
+        "decor_18-details_3.png": "7f42fa93fef848d5a50036edcffb38045752249d5705a7f1eb82c6ba78edc7a1",
+        "decor_18-details_3.txt": "5809726c1a5877ee6fbe8a1f91f2cb2d3d435461cf3493616fad630b819d2ae7"
+      },
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 22999,
+        "cage": 161
+      },
+      "floor_metrics": {
+        "samples": 37260,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "integrity_errors": [],
+      "complete": true,
+      "evidence_dir": "ending_helper_jungle_aes_turbo/aes_turbo_18_2300"
+    },
+    {
+      "system": "aes",
+      "bios": "unibios40",
+      "speed": "turbo",
+      "stage": "18",
+      "start": 2360,
+      "status": "PASS",
+      "markers": {
+        "RASTER": {
+          "samples": 38134,
+          "skipped": 53,
+          "error_gt2": 160,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1170,
+          "next_data": 339,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 754
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 60
+        },
+        "RASTER_PAIRED": {
+          "rows": 19067
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "b56bfed76fce2d939a5fbaf87860025988c56b2a5c9c79e15ab6f5dfdd1e7f3a",
+        "decor_18-details_1.png": "1f0f5519279ea3ec7633d688681cf0ff8e7a36373d9b6f118e9aac949dbe848a",
+        "decor_18-details_1.txt": "28b4632599e240cc64b51c8048042b3a8d62c6700e220c0bde6cefa56996f358",
+        "decor_18-details_2.bin": "8868fbdef307c5879e0a5044119c2f13c60f6ec72eda8f8d56537c2efaa9cc67",
+        "decor_18-details_2.png": "6dbd075605cffeb8fd710635202f5f4814d07c1020d50d540699d14ddf2d2175",
+        "decor_18-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_18-details_3.bin": "8a02d0c3d74b3b2ce149ec2586811df0b58a980a861f235c467fdf41a5e3edad",
+        "decor_18-details_3.png": "e5cfa509139ede2101b74fbc7c6e7d08d19aa5226c79851b598c80614e221f71",
+        "decor_18-details_3.txt": "36db4405cecc780cb7855d150e9fbd05bab668d5dccd6a130c29cd9bec850ae9"
+      },
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 23572,
+        "cage": 121
+      },
+      "floor_metrics": {
+        "samples": 38134,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "integrity_errors": [],
+      "complete": true,
+      "evidence_dir": "ending_helper_jungle_aes_turbo/aes_turbo_18_2360"
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "standard",
+      "stage": "18",
+      "start": 2280,
+      "status": "PASS",
+      "markers": {
+        "RASTER": {
+          "samples": 37052,
+          "skipped": 82,
+          "error_gt2": 239,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1378,
+          "next_data": 379,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 754
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 29
+        },
+        "RASTER_PAIRED": {
+          "rows": 18526
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "888a67d2bbf16e6a545cc2b85153b6048c8695a40c0112ac65a4b69d50d987e8",
+        "decor_18-details_1.png": "9c74e3a4f65175212bd936f2fcffb8da320b8bc43b43e6a2071418cfe48dc6c6",
+        "decor_18-details_1.txt": "a375c1c279920122a4aba57478c011a7f49bd771881acd01632616187b88f936",
+        "decor_18-details_2.bin": "ee0df3e6a055b3341db97b205202d941144c73537ea1fa9dc03d9865b4105be7",
+        "decor_18-details_2.png": "140fecf4d795407bab20f1c0e5b7192f2e25bbbc83763e13ea3e9a9b79922b7b",
+        "decor_18-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_18-details_3.bin": "16f527e4562c06910ec7a1e919f767afb60fa98f80c80dda95ba214cf19964c3",
+        "decor_18-details_3.png": "8973557c42b18f64afb0969e7007eff300550f2ddf52eb989241e586bfa514a3",
+        "decor_18-details_3.txt": "bcc68b67770a38943f96a02ce5d9e3c4d8ee8016f7caac17a235f716bbf15741"
+      },
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 22874,
+        "cage": 181
+      },
+      "floor_metrics": {
+        "samples": 37052,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "integrity_errors": [],
+      "complete": true,
+      "evidence_dir": "ending_helper_jungle_mvs_standard/neogeo_standard_18_2280"
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "standard",
+      "stage": "18",
+      "start": 2300,
+      "status": "PASS",
+      "markers": {
+        "RASTER": {
+          "samples": 37666,
+          "skipped": 123,
+          "error_gt2": 149,
+          "max_px": 7,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1658,
+          "next_data": 711,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 754
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 29
+        },
+        "RASTER_PAIRED": {
+          "rows": 18833
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "c4013468b2b9ab22b19f78e8818265084b8209408f48f83c3f3a09ccf41d82b1",
+        "decor_18-details_1.png": "d5087220eec4b0969446614c7ffe804f8f66595fd862313b78f250714ce6e530",
+        "decor_18-details_1.txt": "a375c1c279920122a4aba57478c011a7f49bd771881acd01632616187b88f936",
+        "decor_18-details_2.bin": "0fd69b5803d17e70046123980661aeed4541231d27d0302d68bce21b359374fe",
+        "decor_18-details_2.png": "e33cca80f5a73a5205cf3908a9e19ef03d0131d36a2ec0013336ea8380d35cf8",
+        "decor_18-details_2.txt": "0e6d62194efe706c30d5bde9d2c7edfd8cb6da44b194e8aa7526da80bfaae430",
+        "decor_18-details_3.bin": "8d2a0fe3dafb2ea42988cdc11844285b05643d52ade106e80680fd1a09d6cc19",
+        "decor_18-details_3.png": "59ee1918dfe416236a908d7b84d3b0e3dd96b2657d8db1c9959178126046962b",
+        "decor_18-details_3.txt": "cf615dceb80d10de31e2eb191690bc366ff68f220bd6c5e8d8e79e49fab417ec"
+      },
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 22800,
+        "cage": 203
+      },
+      "floor_metrics": {
+        "samples": 37666,
+        "max_px": 7,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "integrity_errors": [],
+      "complete": true,
+      "evidence_dir": "ending_helper_jungle_mvs_standard/neogeo_standard_18_2300"
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "standard",
+      "stage": "18",
+      "start": 2360,
+      "status": "PASS",
+      "markers": {
+        "RASTER": {
+          "samples": 38472,
+          "skipped": 102,
+          "error_gt2": 188,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1569,
+          "next_data": 668,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 754
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 27
+        },
+        "RASTER_PAIRED": {
+          "rows": 19236
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "d92adf6df9bc76baf2a22f98105f52297b36c77b5e51155c8f87a6d46b5c5943",
+        "decor_18-details_1.png": "dce8b658ad6967f0590942c5e62c0679c0e1da8bc337607cca3fde3f0e7f2a30",
+        "decor_18-details_1.txt": "80d5b23e526d8e1616f1e97e2b0d8d81389930ca09be491c8797ecbc5dcaee14",
+        "decor_18-details_2.bin": "582d16afb4bd846e0d407f1184db7764998daceab260ec469857f2b4b52c630d",
+        "decor_18-details_2.png": "0c78ae6ea1acf9b7100d91f09aec5d99ada3c80138aacfeb0226fe4ab842e835",
+        "decor_18-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_18-details_3.bin": "d2f42424bbaae020f5eb5ca8a9f211f32a9d3f39cb80f1e8a6866188863e4ddc",
+        "decor_18-details_3.png": "e8919201d13a96142367681ef03d692da1f7d16149764aae71567d0d6075a43c",
+        "decor_18-details_3.txt": "bcc68b67770a38943f96a02ce5d9e3c4d8ee8016f7caac17a235f716bbf15741"
+      },
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 23156,
+        "cage": 183
+      },
+      "floor_metrics": {
+        "samples": 38472,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "integrity_errors": [],
+      "complete": true,
+      "evidence_dir": "ending_helper_jungle_mvs_standard/neogeo_standard_18_2360"
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "turbo",
+      "stage": "18",
+      "start": 2280,
+      "status": "PASS",
+      "markers": {
+        "RASTER": {
+          "samples": 37402,
+          "skipped": 83,
+          "error_gt2": 234,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1420,
+          "next_data": 462,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 754
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 23
+        },
+        "RASTER_PAIRED": {
+          "rows": 18701
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "888a67d2bbf16e6a545cc2b85153b6048c8695a40c0112ac65a4b69d50d987e8",
+        "decor_18-details_1.png": "9c74e3a4f65175212bd936f2fcffb8da320b8bc43b43e6a2071418cfe48dc6c6",
+        "decor_18-details_1.txt": "a375c1c279920122a4aba57478c011a7f49bd771881acd01632616187b88f936",
+        "decor_18-details_2.bin": "466ad77402c1005a0e44f24af4773a9fd1fddf78f6092dfb765b816e461ee291",
+        "decor_18-details_2.png": "3776bd101f14d7ca3bcad73bbbc9ec8c0cb4e4c480b1026f32e1daed25fbd1ec",
+        "decor_18-details_2.txt": "98f84caf932bf8f2514d12c7a71798c9e278e67c74555bd0f60578d469fec794",
+        "decor_18-details_3.bin": "97ad1f576be8e78a22f457959c318d026fdfd2d21c99cce855016da409f8ce07",
+        "decor_18-details_3.png": "38880e153e0fa43f5bb6f17d19376a01145e73058c8fe476a014b308018b50b7",
+        "decor_18-details_3.txt": "bcc68b67770a38943f96a02ce5d9e3c4d8ee8016f7caac17a235f716bbf15741"
+      },
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 22971,
+        "cage": 172
+      },
+      "floor_metrics": {
+        "samples": 37402,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "integrity_errors": [],
+      "complete": true,
+      "evidence_dir": "ending_helper_raster_mvs_turbo/neogeo_turbo_18_2280"
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "turbo",
+      "stage": "18",
+      "start": 2300,
+      "status": "PASS",
+      "markers": {
+        "RASTER": {
+          "samples": 37848,
+          "skipped": 87,
+          "error_gt2": 357,
+          "max_px": 8,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1493,
+          "next_data": 567,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 754
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 29
+        },
+        "RASTER_PAIRED": {
+          "rows": 18924
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "c4013468b2b9ab22b19f78e8818265084b8209408f48f83c3f3a09ccf41d82b1",
+        "decor_18-details_1.png": "d5087220eec4b0969446614c7ffe804f8f66595fd862313b78f250714ce6e530",
+        "decor_18-details_1.txt": "a375c1c279920122a4aba57478c011a7f49bd771881acd01632616187b88f936",
+        "decor_18-details_2.bin": "84ed233a5a4f230a772582e9662058bd1cf40cf75867afaa37f8cec3459b1636",
+        "decor_18-details_2.png": "fbc64480da1658b7232c4f52061bdd036b0e79c24a1a6a6d28f357ecce37cd49",
+        "decor_18-details_2.txt": "977ff5111131424dad88467b0fed8ad2cd9d7489308a840883937f603a9addf4",
+        "decor_18-details_3.bin": "021e05556603feddfa80ae13d58454b4bb6d55cb46cf0b1b922ec6edee6bbf0a",
+        "decor_18-details_3.png": "fa9b37cdb356366395ab62d69661c9a3d7af7e24e5ae467fbda9602aacd334c9",
+        "decor_18-details_3.txt": "480d65f486c041f9f65e4f8073a3a5679dda6af13c8484d6e426b2760ff973c2"
+      },
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 23001,
+        "cage": 105
+      },
+      "floor_metrics": {
+        "samples": 37848,
+        "max_px": 8,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "integrity_errors": [],
+      "complete": true,
+      "evidence_dir": "ending_helper_jungle_mvs_turbo_primary/neogeo_turbo_18_2300"
+    },
+    {
+      "system": "neogeo",
+      "bios": "euro",
+      "speed": "turbo",
+      "stage": "18",
+      "start": 2360,
+      "status": "PASS",
+      "markers": {
+        "RASTER": {
+          "samples": 38028,
+          "skipped": 169,
+          "error_gt2": 873,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "a6_ne_108000": 0,
+          "outside_table": 0,
+          "outside_table_writes": 0
+        },
+        "RASTER_VRAM": {
+          "next_address": 1898,
+          "next_data": 1061,
+          "bad_resumes": 0
+        },
+        "RASTER_TIMING": {
+          "timer_reload": "0301",
+          "max_ack_to_write": 754
+        },
+        "RASTER_COVERAGE": {
+          "measured_frames": 1021,
+          "unmeasured_samples": 63
+        },
+        "RASTER_PAIRED": {
+          "rows": 19014
+        },
+        "RASTER_PALETTE": {
+          "reserved_attr_writes": 0
+        }
+      },
+      "captures": {
+        "decor_18-details_1.bin": "168ef94e9d164c3de879b4d91543693f9ab5b7c773a6fc5e613e8914e2013978",
+        "decor_18-details_1.png": "9f696bf38e13d8cce16ca3076307c16a2a5a725134c5ff42cff3e661ff154e98",
+        "decor_18-details_1.txt": "80d5b23e526d8e1616f1e97e2b0d8d81389930ca09be491c8797ecbc5dcaee14",
+        "decor_18-details_2.bin": "0c4f30e3b9079101d2c9015a1366143f0359d7879573783c4f0f9df1d0382373",
+        "decor_18-details_2.png": "1e4e57e8d50bf70fdfbd2b9d858348417f8f6be4e80c8fc9f81a2097545bd8b0",
+        "decor_18-details_2.txt": "c792080c8fed7761583e60d41adb76cc17ebf5c52490909544325e0786e04ef6",
+        "decor_18-details_3.bin": "fd6286ce3013201108d99cbb77ae42ecdd419914f9a2f4263eb92a5feeb84ec4",
+        "decor_18-details_3.png": "99934b0de05b0f5f1cea12f4efe17d7c8ef1e66fef0d0deb6158b8c31fc17a65",
+        "decor_18-details_3.txt": "bcc68b67770a38943f96a02ce5d9e3c4d8ee8016f7caac17a235f716bbf15741"
+      },
+      "decor_metrics": {
+        "active": 1021,
+        "speed_frames": 1021,
+        "foreground": 0,
+        "traps": 0,
+        "offscreen": 0,
+        "pool": 82,
+        "raster_lines": 22426,
+        "cage": 228
+      },
+      "floor_metrics": {
+        "samples": 38028,
+        "max_px": 5,
+        "bad_frames_gt8": 0,
+        "outside_table_writes": 0,
+        "measured_frames": 1021,
+        "status": "PASS"
+      },
+      "integrity_errors": [],
+      "complete": true,
+      "evidence_dir": "ending_helper_raster_mvs_turbo/neogeo_turbo_18_2360"
+    }
+  ],
+  "totals": {
+    "complete": 13,
+    "pass": 13,
+    "measured_frames": 13273,
+    "floor_samples": 493972,
+    "bad_frames_gt8": 0,
+    "outside_table_writes": 0
+  }
+}

@@ -9,6 +9,7 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"art"))
 from roster import apply_roster, portrait_bytes
 from apply_gokuu import apply as fix_gokuu_guard
+from zeus_ending_fallback import apply_zeus_credits_fallback, apply_ending_bank_handoff
 
 work = Path(os.environ['WHPR_WORK_DIR'])
 whp_low, hi = images('whp')
@@ -96,6 +97,15 @@ patch(0x4d9f8,sd)                                   # bloc debug mort (saut 0x4D
 patch(0x901e,H('4ef9')+SW['tirq'].to_bytes(4,'big'),H('4ef9000092d8'))   # interruption timer
 patch(0x9266,T(0x9caa),H('4eb900009caa'))           # VBL : partie VBL du défilement du sol WH2 en DM
 patch(0xff2c,T(0x14664),H('4eb900014664'))          # GAME OVER / demande de sauvegarde : ressources WHP en banque 0
+# The native Zeus ending at $2011C enters an interactive character-preview
+# loop and never reaches the shared credits in an unattended campaign. RTS
+# returns to the stock dispatcher at $2007E. Its now-unreachable preview body
+# holds a synchronous final-ending bank handoff: the fixed $108F4 call first
+# restores bank 0 in Death Match, then runs the selected native fighter ending.
+# Normal Game goes directly to that ending. $108FA still calls shared credits;
+# neither helper grows P1 or adds Zeus-specific ending art.
+apply_zeus_credits_fallback(lo)
+apply_ending_bank_handoff(lo)
 # Le relais du mode NORMAL conserve les instructions déplacées et leurs drapeaux.
 # 0x1AE4C suit le JMP de sortie du titre (14 octets devenus inaccessibles).
 patch(0x1ae4c,H('102e30040c0000024e75'),H('4e71')*5)

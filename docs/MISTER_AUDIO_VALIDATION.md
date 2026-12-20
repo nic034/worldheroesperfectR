@@ -16,7 +16,7 @@ Rebuild from the same supported stock input with the corresponding IPS kit. Hash
 | [Standard and Turbo update](https://github.com/nic034/worldheroesperfectR/tree/18445a8/patches) | `ec84f7d68c96798707c12f3c0065de83671a4956b21ab4275de4271da4fe0fa3` |
 | [Jungle interrupt update](https://github.com/nic034/worldheroesperfectR/tree/66d258b/patches) | `7b7eaf01780fc0b37670a0e67239e766c84d967aa8db92e9aee23de776fcade8` |
 | Earlier audio-tested kit | `78a73bb5a0a8be6d35f673ccc08f5db8505c4fdc7e8813fe758a7081e80b3b53` |
-| [Current kit](../patches/README.md) | `a05f1aa941e146b1c061d57e200b140a1487eb77bbaf10afb83c95389b665cbd` |
+| [Current kit](../patches/README.md) | `de9036a08e08afab7b99675f50b4e779eb4414639a58315f0830e7d9e2832b3a` |
 
 The first two builds contain the same 256 KiB Z80 program and 8 MiB ADPCM data, with no second ADPCM region. The 68000 program differs. Equal audio data does not rule out changes in when the 68000 sends sound commands, nor does it test the core's playback.
 
@@ -43,7 +43,11 @@ The current kit retains the `A3` routing to voice 5 when voice 6 is occupied and
 
 Compare the two releases' `WHPR.neo` files on the same MiSTer core and audio output. In MAME, add `--satellite-all-beam-starts` to the capture command to fail a run when `A3` dispatches are missing distinct key-ons. Physical audio and variation across other fights remain open.
 
-The Jungle and Standard/Turbo updates passed the 1,200-frame replay with WAV capture on both profiles. The audio-tested kit again recorded ten key-ons for `AA` and ten for `A3` on each profile. The current oil-arena visual correction changes P2 only; its M1 and V-ROM data match the audio-tested release. The 1,200-frame WAV replay has not been repeated for this revision.
+The Jungle and Standard/Turbo updates passed the 1,200-frame replay with WAV capture on both profiles. The audio-tested kit again recorded ten key-ons for `AA` and ten for `A3` on each profile. The earlier OilGuard visual correction changed P2 only. The 20 December combined ending release changes P1 and P2; M1 and all V-ROM sample bytes still match the audio-tested export from both supported stock inputs.
+
+The final standard export (`WHPR.neo` SHA-256 `de9036a08e08afab7b99675f50b4e779eb4414639a58315f0830e7d9e2832b3a`; P1 SHA-1 `c883ff8a8e0a0e1b09b658ebcc1339e668376731`; P2 SHA-1 `d242ef038acb29d8e8612ccccdeb686529bf95e2`) passed the Satellite Beam replay on MAME 0.276 with AES UniBIOS 4.0 and MVS Europe BIOS, rebuilt from both stock inputs. All four requested 1,200-frame runs passed at their first MAME boot attempt, each with a 48 kHz WAV. In each profile the A and B audio CSV and WAV were byte-identical. Each run matched all 206 68000 sound sends to Z80 latch reads and replies, including the music start `FC 04 50`; the longest reply was 71.4 µs on AES and 71.8 µs on MVS. Both profiles had 10/10 `AA` ADPCM-A key-ons on channel 4 and 10/10 distinct `A3` key-ons, first five on channel 5 and last five on channel 6. The mixed WAV contained audio at the final `AA` marker. The raw traces, WAVs and report are in `work/jack_camera_release_candidate/satellite_audio_A/` and `satellite_audio_B/`; those work files are local validation evidence rather than files distributed with the IPS kit.
+
+A separate representative Hanzou ending replay on the same P1/P2 passed on AES and MVS: no observed CPU exception, 50 sound sends and 50 latch reads per profile, 737 and 736 FM key-ons respectively, and nonzero audio in the sampled ending window of each 48 kHz stereo WAV. This establishes mixed output for that route, not every character ending or individual sound channel. The MiSTer core and physical audio output still require the matched capture below.
 
 The `AA` and `A3` primary command entries match the supplied stock WH2 dump, and the 6,400-byte and 2,560-byte ADPCM samples match it byte for byte in the standard `WHPR.neo` rebuilt from either stock input. Both addresses fit in the 8 MiB V region. These checks cover command delivery, voice allocation in the emulator and the exported samples. The MiSTer core and its physical audio output still require the matched capture.
 

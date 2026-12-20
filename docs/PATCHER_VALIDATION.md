@@ -6,9 +6,92 @@ Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [install
 
 | File | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `eb5dd53fc84201552c0992271deac44900a9605d0d2898e1b65cacbba521d8be` |
-| `WHPR.neo` | `a05f1aa941e146b1c061d57e200b140a1487eb77bbaf10afb83c95389b665cbd` |
-| `WHPR_NeoSD_C32.neo` | `1ebfeae263fc701d60d066401c08078c543e984db7952ea416069156e457d20d` |
+| `WHPR_IPS.zip` | `1f7f5ef348b357ba79c8cdeb55c9d23ca83ec4d081f12bf25f7b1cccbdba6439` |
+| `WHPR.neo` | `de9036a08e08afab7b99675f50b4e779eb4414639a58315f0830e7d9e2832b3a` |
+| `WHPR_NeoSD_C32.neo` | `46f9fbfbefee80ae6ca11b635b5a8a8b6d82d32d16f7f10a80f28764d260458e` |
+| `WHPR_Patcher.py` | `bb88f0d727c699385fae63169e4506fd0f5cf073f1652a8808e70faa6619de3e` |
+| `neogeo.xml` | `7ae8cc7409494b664542d1fde3307ff1b1f79549d8463dab02d480301d7c4a82` |
+
+### Combined ending and bank-handoff release (20 December 2026)
+
+The frozen candidate has a 2 MiB P1 (CRC-32 `cdd0076b`, SHA-1
+`c883ff8a8e0a0e1b09b658ebcc1339e668376731`) and a 6 MiB P2 (CRC-32
+`df972c94`, SHA-1 `d242ef038acb29d8e8612ccccdeb686529bf95e2`).
+The scratch MAME ZIP is SHA-256
+`db163b2120a96a933d89f435c3906e295c102e2a592f324a0058c2de83743ee5`;
+its container hash is distinct from the patcher-built A/B ZIPs because of ZIP
+metadata. All 24 decompressed chip payloads and the software-list XML agree
+across the scratch target and both stock-source outputs. Version A and B
+completed 48/48 patcher component steps each; their standard and C32 NEO
+exports are byte-identical across sources. The isolated A/B release audits
+report static, unit and patcher reconstruction `PASS`, but their own MAME and
+hardware fields remain `NOT_RUN`. Separate MAME reports below provide runtime
+evidence. The full art-source `rebuild.sh` cannot run in this workspace because
+its approved title image and WH2 capture inputs are absent; an independent
+source-delta rebuild reproduced every changed P1/P2 byte and all 24 output
+chips from both stock inputs.
+
+After installing the matching kit and patcher in `patches/`, the production
+release audit passed again for both stock versions: static checks, 413 unit
+cases per version, and reconstruction. Sixteen focused static checks across
+the two rebuilt outputs and 25 release-pin checks also passed. MAME 0.276
+accepted both rebuilt software sets with `romset neogeo:whpdm is good`;
+the campaign and C32 runs below provide the separate dynamic evidence.
+
+The final P2 changes six bytes in the stage-`0x17`/`0x18` Death Match
+cross-bank raster classifier restore. The fixed P1 uses a length-neutral
+26-byte ending helper: after the last Death Match win it returns to bank 0,
+clears the stale camera-layer flag and calls the selected native ending.
+Normal Game calls that ending directly. Zeus's original preview loop now
+returns to the shared credits; this supplies no new Zeus-specific ending art.
+The corrected Jack route passed strict AES/MVS 12-win pilots with zero
+observed native CPU exceptions and an ordered ending, credits, Game Over and
+title return. See the [handoff](DM_ENDING_BANK_HANDOFF_2026-12-20.md),
+[campaign](ENDING_CAMPAIGN_MATRIX_2026-12-20.md),
+[bank transition](DM_CAMPAIGN_BANK_RESET_2026-12-20.md) and
+[boss dispatch](BOSS_DISPATCH_PREFLIGHT_2026-12-20.md) reports. The earlier
+22-byte helper's 36/38 Death Match result, with both Jack endings stalled,
+remains recorded in the campaign report as the rejected predecessor.
+
+The [result-path matrix](COMBAT_OUTCOME_MATRIX_2026-12-20.md) qualifies
+608/608 ordinary win/loss/draw/Time Over cells and 76/76 saw-trap KO cells
+over 19 fighters, both controller sides, AES/MVS and applicable modes. These
+are accelerated fixtures: 304 Normal cases ran on the earlier OilGuard P1,
+304 Death Match and 76 trap cases on the intermediate helper P1, followed by
+an exact changed-byte transfer and 64/64 direct final-P1 smoke cases. It is
+not a 684-cell direct replay of the final ROM. The full
+[ordered pair matrix](PAIRWISE_COMBAT_MATRIX_2026-12-20.md) uses actual native
+fighter selection and 180 stable combat frames per ordered pair.
+
+The final same-ROM accelerated solo J1 campaigns passed **38/38 Normal** and
+**38/38 Death Match** routes: all 19 fighters on both AES and MVS reached
+their ending, credits, Game Over and title return with zero observed native
+CPU exceptions. The complete [campaign evidence](evidence/ending-campaign-matrix-2026-12-20.json)
+independently rechecks all 76 logs and captured image hashes. Solo J2 endings
+and natural full-life fights remain unqualified. The strict 1,444-cell
+ordered-pair grid and the 228 complementary winner routes are still running;
+their interim cells are not a complete verdict. The inherited `0x2FFFFE`
+bank-register mirror writes remain an open hardware-contract finding.
+
+The final C32 export passed 11/11 static relocation checks. Its extended
+MAME comparison passed 60/60 AES and 52/52 MVS runs, with 266/266 and
+235/235 matching standard-versus-C32 image pairs, the same counts for C32
+versus C32 alias, and 15/15 and 13/13 matching placement traces. Neither
+profile needed an incomplete-start retry or reported an address outside
+the C32 ceiling. Its NeoSD file is 84,283,392 bytes and still declares a
+64 MiB C region. Every referenced imported sprite tile is placed below
+the 32 MiB address ceiling; the file itself is not a 32 MiB C image.
+
+The final Satellite Beam audio replay passed on AES and MVS from both stock inputs: all 206 sound commands in each run reached the Z80 latch and reply, and all ten `AA` plus ten `A3` effects produced their expected YM2610 key-ons. The A/B 48 kHz WAVs were byte-identical within each BIOS profile and contained mixed audio after the final `AA` event. A representative Hanzou ending replay also passed on both systems with nonzero mixed ending audio and no observed CPU exception. These MAME checks do not qualify physical MiSTer audio or every character ending. See the [audio validation](MISTER_AUDIO_VALIDATION.md).
+
+The 13 strict Jungle pans and four focused stage-`0x17`/`0x19` pans passed
+on the preceding 22-byte helper. AES/MVS Continue-versus replays passed on
+that predecessor too. The final candidate has the same P2, and its only
+further P1 delta is 13 bytes inside the campaign-ending helper, outside
+those combat observation windows. These are byte-scope transfers, not direct
+final-ROM replays. The strict hardware bench still detects inherited byte
+writes to the `0x2FFFFE` bank-register mirror; physical NeoSD/MiSTer/AES/MVS
+qualification remains open.
 
 The MVS MODE SELECT printers for LEVEL, CREDIT and their digits use FIX palette 15. The imported palette had set the glyph fill colours to black in palette 0, which also supplies the black edge mask. In MAME 0.276, the pixel changes on MVS are confined to the caption row in solo and versus, before and after Continue. The corresponding AES menu captures are pixel-identical to the preceding kit. [Issue #7](https://github.com/nic034/worldheroesperfectR/issues/7)
 
@@ -20,7 +103,7 @@ The earlier title kit `ca3390d` failed to complete the same solo Continue sequen
 
 ### Oil-arena FIX rows and Japanese victory quote
 
-The current kit puts Death Match life-bar glyphs on FIX palette E, leaving
+The earlier OilGuard kit puts Death Match life-bar glyphs on FIX palette E, leaving
 palette 1 for the original Japanese text renderer. Only the compact P2 bank
 shared by the oil arena (`0x15`) and cage (`0x1C`) clears the two native status
 print requests after drawing the bar. This prevents the stock status writer
@@ -39,7 +122,8 @@ The source tests passed 511/511.
 Both supported stock WHP variants reconstructed the release through all
 48/48 component steps per variant. The 24 decompressed MAME ROM members matched the tested
 oil-bank image from either source. Both builds produced the standard and C32
-NEO fingerprints above, and their BackBit and Darksoft exports matched. MAME
+NEO fingerprints recorded in the linked OilGuard report, and their BackBit
+and Darksoft exports matched. MAME
 reported `romset neogeo:whpdm is good` for both builds. The two generated
 `whpdm.zip` archive byte streams differ in their ZIP timestamps; member data
 is identical.

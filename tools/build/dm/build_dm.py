@@ -550,7 +550,14 @@ for b in range(len(GROUPS)):
     assert stage_selector
     if stage_selector_reference is None:
         stage_selector_reference = stage_selector
-    assert stage_selector == stage_selector_reference, 'Stage selector differs between DM banks'
+    # Stages 0x17/0x18 use bank-local raster classifiers. Before changing banks,
+    # restore the native classifier at the same address in every combat bank.
+    # This substitution is length-neutral so all following symbols stay fixed.
+    expected_selector = bytearray(stage_selector_reference)
+    if IDS[GROUPS[b][0]] in (0x17, 0x18):
+        assert expected_selector[4:10] == bytes.fromhex('42ae df7a 7000')
+        expected_selector[4:10] = bytes.fromhex('3d7c 9e3e 6b0e')
+    assert stage_selector == expected_selector, 'Unexpected DM stage selector bytes'
     rsm=rsmap.decode({a:code[nm[f'rsm{a:x}']-CODE:] for a,_ in rsmap.regions()})   # cartes relues dans le binaire = plages de rsmap.py
     assert all(rsm.get(pc,0)==rsmap.kind(pc) for pc in range(0x9000,0x10000,2))
     subprocess.run(['m68k-linux-gnu-objcopy', '-O', 'binary', '-j', '.b2x', 'b2code.elf', 'b2x.bin'], cwd='dm', check=True)

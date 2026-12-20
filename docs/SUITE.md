@@ -7,8 +7,11 @@
 - [x] Use the native PRNG for Deathmatch arenas involving unlocked fighters.
 - [x] Fix the crossed-fighter corner deadlock at the end of Deathmatch.
 - [x] Exercise nine accelerated win/loss/draw result scenarios and two 12-win campaigns.
-- [ ] Complete the full matrix of win, loss, draw, Time Over and trap KO for each fighter and side, in both modes and platforms.
+- [x] Complete the accelerated result-path matrix for the 19 playable fighters on both controller sides and AES/MVS: 608/608 Normal and Death Match win, loss, draw and Time Over cells, plus 76/76 Death Match saw-trap KO cells. The final candidate qualifies these 684 cells through pinned earlier-ROM replays, an exact program-byte transfer and 64/64 direct final-ROM smoke cells. This checks native result routing after 120 live frames; it does not prove natural full-health combat. [Outcome matrix](COMBAT_OUTCOME_MATRIX_2026-12-20.md).
+- [ ] Qualify the complementary winner-by-Time-Over and winner-by-saw-trap routes on both sides and BIOS profiles. The 228-cell extension has a separate pinned probe; update this item only after its full final-ROM run. [Outcome matrix](COMBAT_OUTCOME_MATRIX_2026-12-20.md).
 - [ ] Test natural consecutive matches, boss mirrors, complete endings, music, credits, continue, Game Over and return to title.
+- [x] Complete the pinned accelerated solo J1 campaign and ending grid for all 19 fighters on AES and MVS in both Normal Game and Death Match: 76/76 routes passed, including credits, Game Over and title return. This does not qualify solo J2 campaigns or natural full-life fights. [Campaign and ending matrix](ENDING_CAMPAIGN_MATRIX_2026-12-20.md).
+- [ ] Complete the strict 1,444-cell ordered fighter-pair active-combat grid on the exact final ROM: every one of the 19 × 19 ordered pairs in both modes and on both AES and MVS. [Pairwise matrix and current status](PAIRWISE_COMBAT_MATRIX_2026-12-20.md).
 - [ ] Audit every character-indexed table for IDs 17–19, including both player sides, CPU AI and ending dispatch.
 - [x] Correct the Death Match oil-arena bar overlap and Japanese victory-quote palette; pass the AES/MVS MAME arena matrix and C32 alias bench. The strict Continue hardware-contract bench still reports the existing `0x2FFFFE` bank byte writes. [Visual-fix report](DEATHMATCH_VISUAL_FIX_2026-12-20.md).
 - [ ] Qualify the Japanese victory dialogue and Death Match bar corrections on physical NeoSD; verify portraits, VS screens and all languages.

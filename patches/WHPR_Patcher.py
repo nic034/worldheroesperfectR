@@ -283,6 +283,8 @@ def make_neosd_c32(path, result, ordered, bundle, metadata):
         require(expected == RESIDUAL_ARENA_C32_SHA256, 'Incorrect NeoSD C32 hash for the residual arena correction.')
     elif metadata.get('neo_sha256') == OIL_GUARD_NEO_SHA256:
         require(expected == OIL_GUARD_C32_SHA256, 'Incorrect NeoSD C32 hash for the Death Match FIX correction.')
+    elif metadata.get('neo_sha256') == COMBINED_NEO_SHA256:
+        require(expected == COMBINED_C32_SHA256, 'Incorrect NeoSD C32 hash for the combined campaign correction.')
     return make_neo(path, patched, ordered, expected)
 
 
@@ -452,6 +454,10 @@ RESIDUAL_ARENA_P2 = (6291456, '2328cbf5', 'f53c81e4767a41a41eaeac874718a13ed8f01
 OIL_GUARD_NEO_SHA256 = 'a05f1aa941e146b1c061d57e200b140a1487eb77bbaf10afb83c95389b665cbd'
 OIL_GUARD_C32_SHA256 = '1ebfeae263fc701d60d066401c08078c543e984db7952ea416069156e457d20d'
 OIL_GUARD_P2 = (6291456, 'a0a23a21', '6d4a61d23c5e6cbf96e8b9f2c03fca9815d2a4ff')
+COMBINED_P1 = (2097152, 'cdd0076b', 'c883ff8a8e0a0e1b09b658ebcc1339e668376731')
+COMBINED_P2 = (6291456, 'df972c94', 'd242ef038acb29d8e8612ccccdeb686529bf95e2')
+COMBINED_NEO_SHA256 = 'de9036a08e08afab7b99675f50b4e779eb4414639a58315f0830e7d9e2832b3a'
+COMBINED_C32_SHA256 = '46f9fbfbefee80ae6ca11b635b5a8a8b6d82d32d16f7f10a80f28764d260458e'
 COMPACT_RELEASES = {
     (COMPACT_P1, (6291456, '48fc34f7', 'ad6fef4f2b883e266844a44573edaaa097049f27')):
         '8709c0d43a9f5df62a9591806870e094355f989fb1b85948da18e0556e0beeb8',
@@ -478,6 +484,7 @@ COMPACT_RELEASES = {
     (JUMP_DIRECTION_P1, JUNGLE_FLOOR_V2_P2): JUNGLE_FLOOR_V2_NEO_SHA256,
     (JUMP_DIRECTION_P1, RESIDUAL_ARENA_P2): RESIDUAL_ARENA_NEO_SHA256,
     (JUMP_DIRECTION_P1, OIL_GUARD_P2): OIL_GUARD_NEO_SHA256,
+    (COMBINED_P1, COMBINED_P2): COMBINED_NEO_SHA256,
 }
 RELEASE_P1_IPS = bytes.fromhex('5041544348010c000001b9010c0100014e010c02000104010c040001de010c050001d704d7de00013904d7df00011004d7e000011004d7e100010004d7e200018804d7e30001fd04d7e500010c04d7e600016304d7e700010004d7e800010404d7e900016304d7ea00013c04d7eb00011004d7ec00016304d7ed00010004d7ee00017504d7ef00014e07945200010c07948200010c0794b200010c0794e400010c0829160001090a93be0001040af8e100010c0c4d0e0001050d5e5c00011a454f46')
 
@@ -517,17 +524,19 @@ def enforce_release(pack, result, xml, metadata, report):
         JUNGLE_IRQ_P1: 'Jungle interrupt timing and Standard/Turbo selection',
         SAW_RASTER_P1: 'Saw arena floor and foreground timing',
         JUMP_DIRECTION_P1: 'Restored directional input timing',
+        COMBINED_P1: 'Synchronous ending bank handoff and Death Match camera reset',
     }
     if final_p1 in compact_revisions:
         p2 = identity(result['whpr-p2.p2'])
         neo_hash = COMPACT_RELEASES.get((final_p1, p2))
         require(neo_hash is not None, 'Compact P2 verification failed')
         if neo_hash in (DEATH_MATCH_HUD_NEO_SHA256, JUNGLE_RASTER_NEO_SHA256,
-                        TURBO_NEO_SHA256, JUNGLE_IRQ_NEO_SHA256, SAW_RASTER_NEO_SHA256, WATER_RASTER_NEO_SHA256, LATE_ARENA_RASTER_NEO_SHA256, JUMP_DIRECTION_NEO_SHA256, JUNGLE_FLOOR_NEO_SHA256, JUNGLE_FLOOR_V2_NEO_SHA256, RESIDUAL_ARENA_NEO_SHA256, OIL_GUARD_NEO_SHA256):
+                        TURBO_NEO_SHA256, JUNGLE_IRQ_NEO_SHA256, SAW_RASTER_NEO_SHA256, WATER_RASTER_NEO_SHA256, LATE_ARENA_RASTER_NEO_SHA256, JUMP_DIRECTION_NEO_SHA256, JUNGLE_FLOOR_NEO_SHA256, JUNGLE_FLOOR_V2_NEO_SHA256, RESIDUAL_ARENA_NEO_SHA256, OIL_GUARD_NEO_SHA256, COMBINED_NEO_SHA256):
             require(identity(result['whpr-m1.m1']) == DEATH_MATCH_HUD_M1, 'Death Match M1 verification failed')
         revision = {
             (JUMP_DIRECTION_P1, RESIDUAL_ARENA_P2): 'Arena-specific raster floor recovery for Exploding Spike and the two selector-5 arenas',
             (JUMP_DIRECTION_P1, OIL_GUARD_P2): 'Death Match FIX palette and Oil life-bar correction',
+            (COMBINED_P1, COMBINED_P2): 'Synchronous ending bank handoff and Death Match camera reset',
             (JUMP_DIRECTION_P1, JUNGLE_FLOOR_V2_P2): 'Jungle stage-specific BE1C/BE1E floor IRQ classification and restored directional input',
             (JUMP_DIRECTION_P1, JUNGLE_FLOOR_P2): 'Jungle stage-specific floor installation and restored directional input',
             (SAW_RASTER_P1, WATER_RASTER_P2): 'Water arena floor and foreground timing',

@@ -22,6 +22,14 @@ The kit includes the NeoSD title fixes, the Death Match Continue and combat timi
 
 The oil-arena (`0x15`) update prevents status glyphs from appearing over the Death Match life bar and preserves Japanese victory-quote colours. The same compact program size and NeoSD C32 sprite layout are retained. The AES/MVS MAME visual tests passed; the [visual-fix report](../docs/DEATHMATCH_VISUAL_FIX_2026-12-20.md) records the strict bank-register alerts and the physical NeoSD check still needed.
 
+The 20 December combined release restores the Death Match bank-0 handoff
+before fighter endings, clears Jack's stale camera-layer flag on that route,
+and lets Zeus reach the shared credits. It also restores the cross-bank raster
+classifier for stages `0x17` and `0x18`. The 2 MiB P1, 6 MiB P2, compact bank
+layout and existing C32 sprite relocation remain within their checked bounds.
+Zeus does not have a new character-specific ending scene.
+[Current release tests and exact fingerprints](../docs/PATCHER_VALIDATION.md#combined-ending-and-bank-handoff-release-20-december-2026).
+
 | Target | File and installation |
 |---|---|
 | MAME AES and MVS | Keep `whpdm.zip` and `neogeo.xml` together. [Launch commands](../README.md#mame) |
@@ -116,9 +124,29 @@ in PowerShell and compare the results with `SHA256SUMS`.
 
 ## Validation
 
+The current kit SHA-256 is
+`1f7f5ef348b357ba79c8cdeb55c9d23ca83ec4d081f12bf25f7b1cccbdba6439`.
+Both supported stock WHP versions passed 48/48 patcher component steps and
+produced the exact same 24 chip payloads, software list, standard NEO and
+NeoSD C32 NEO. The standalone kit, patcher and software list hashes are in
+[SHA256SUMS](SHA256SUMS). The accelerated result-path matrix qualifies
+684/684 cells with an exact ROM-delta transfer and 64/64 direct final-ROM
+smoke cells; these fixtures do not simulate full-health fights. On the final
+ROM, all 76/76 accelerated solo J1 campaigns passed across Normal/Death Match
+and AES/MVS, including endings, credits, Game Over and title return. The C32
+comparison passed 60/60 AES and 52/52 MVS runs. The strict 1,444-cell
+ordered-pair grid, the 228 complementary winner routes and solo J2 endings
+remain open. [Current-release tests and evidence](../docs/PATCHER_VALIDATION.md#combined-ending-and-bank-handoff-release-20-december-2026).
+
+The C32 export keeps the 64 MiB declared C region and an 84,283,392-byte NEO
+file while keeping every referenced imported tile below 32 MiB. NeoSD uses
+`WHPR_NeoSD_C32.neo`; MiSTer uses the standard `WHPR.neo`. Physical NeoSD,
+MiSTer, AES and MVS testing is still open. The strict bank-register contract
+still reports inherited byte writes to mirrored address `0x2FFFFE`.
+
 The kit includes the Standard and Turbo selector on PLAYER SELECT. After confirming the fighters, press Up for Standard or Down for Turbo, and press A to confirm. Player 1 sets a single speed for both players in versus. [Speed selection and MAME results](../docs/PATCHER_VALIDATION.md#standard-and-turbo-in-the-ips-kit)
 
-The kit retains the Jungle-specific HUD threshold and native SCB2 fill address recovery. Stage-local residual raster recovery also corrects floor offsets in `0x17` (Exploding Spike), `0x19` and `0x1B` (Skinhead), with only 212 new P2 bytes relative to the preceding kit. All other chips and the existing NeoSD C32 IPS overlay are unchanged. [Current timing and regression gate](../docs/PATCHER_VALIDATION.md#residual-arena-stage-local-raster-recovery). Both original stock input variants rebuild the same compact program and C32 export. Physical hardware qualification remains open.
+The kit retains the Jungle-specific HUD threshold and native SCB2 fill address recovery. The earlier stage-local residual raster update also corrected floor offsets in `0x17` (Exploding Spike), `0x19` and `0x1B` (Skinhead), with 212 new P2 bytes relative to its predecessor. All other chips and the existing NeoSD C32 IPS overlay are unchanged. [Current timing and regression gate](../docs/PATCHER_VALIDATION.md#residual-arena-stage-local-raster-recovery). Both original stock input variants rebuild the same compact program and C32 export. Physical hardware qualification remains open.
 
 The same IPS kit updates the floor and foreground timing in the Saw arena (`0x16`). Use the current kit to rebuild any supported export from either original WHP input. [Pan and regression results](../docs/PATCHER_VALIDATION.md#saw-arena-floor-and-foreground)
 
@@ -138,7 +166,7 @@ The earlier compact IPS kit was tested with MAME 0.276 on AES with UniBIOS 4.0 a
 
 The historical regression suite passed 30 of 38 scenarios per platform. All eight arena background and raster scenarios still reported anomalies. In a separate 1,500-frame active combat replay per ring and platform, the maximum floor text displacement was 10 px (AES) and 37 px (MVS) on Exploding Spike, and 15 px (AES) and 90 px (MVS) on Skinhead. These results cover emulation. Physical NeoSD validation remains open.
 
-The tested `WHPR_IPS.zip` has SHA-256 `10ba1a1cd2cbd9a8828e9b02096e96266f880727172baeed3f866658e2f944cc`. The [MAME test runner](../tools/mame/test_modes.py) can use the generated `whpdm.zip` directly for the arena tests.
+That earlier compact `WHPR_IPS.zip` has SHA-256 `10ba1a1cd2cbd9a8828e9b02096e96266f880727172baeed3f866658e2f944cc`. The [MAME test runner](../tools/mame/test_modes.py) can use the generated `whpdm.zip` directly for the arena tests.
 
 ### VRAM, sprites and Continue
 

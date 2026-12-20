@@ -1,0 +1,180 @@
+{
+  "ordinary": {
+    "bios_sha256": {
+      "aes:unibios40": "7e053638220417bdeeb4c5986deb0ce4b73cd405768ba85eb75367c3871e434e",
+      "neogeo:euro": "481792f323a9924d325ff004d6dd8d8dda8e0cf7c34e4c857f23471dac81a27e"
+    },
+    "completed": 608,
+    "final_phases": {
+      "('dm', 'draw', 3)": 75,
+      "('dm', 'loss', 2)": 74,
+      "('dm', 'timeout', 2)": 76,
+      "('dm', 'win', 2)": 76,
+      "('normal', 'draw', 2)": 76,
+      "('normal', 'loss', 3)": 76,
+      "('normal', 'timeout', 3)": 76,
+      "('normal', 'win', 3)": 76
+    },
+    "final_results": {
+      "('dm', 'draw', 7)": 75,
+      "('dm', 'loss', 5)": 74,
+      "('dm', 'timeout', 5)": 76,
+      "('dm', 'win', 5)": 76,
+      "('normal', 'draw', 0)": 76,
+      "('normal', 'loss', 7)": 76,
+      "('normal', 'timeout', 7)": 76,
+      "('normal', 'win', 7)": 76
+    },
+    "mame_sha256": "080355f653f94f3a597a8872d79b68ca99333ed63b38982be03c3a36213f69dc",
+    "mame_version": "0.276 (unknown)",
+    "passed": 605,
+    "probe_sha256": {
+      "drive.lua": "904f8b7c4b67adcf6af30b0d6a0857d155e781c1c4db67c9844c6f780deefa5a",
+      "outcome_matrix.lua": "9a50fd837b80a4b7746f5eac65fba342ae954a373bf1b9dd021c9a8d8fa90b2c",
+      "test_outcome_matrix.py": "d0286aaa55211d7121a637c731958e87895e14fbeb7a000e8c4d260a2b2778d8"
+    },
+    "program_sha1": [
+      "7254d41c9351beabc21aaf56396b4f44b29f0cd3",
+      "6d4a61d23c5e6cbf96e8b9f2c03fca9815d2a4ff"
+    ],
+    "qualified": 608,
+    "required": 608,
+    "retests": [
+      {
+        "directory": "work/matrix-outcome/retest-f02-p1-dm-loss-attempt1",
+        "final_phase": 2,
+        "final_result": 5,
+        "log_sha256": "9bef6694c7ed9049643c9fd59e4ebc003161bf8e9758e52d3240f7c77e5a1b39",
+        "task": [
+          "neogeo:euro",
+          2,
+          1,
+          "dm",
+          "loss"
+        ]
+      },
+      {
+        "directory": "work/matrix-outcome/retest-f02-p1-dm-loss-attempt2",
+        "final_phase": 2,
+        "final_result": 5,
+        "log_sha256": "38d8b149548d197795e5d7495975d3f9b16a2315530a19da51b6a2748ab50db8",
+        "task": [
+          "neogeo:euro",
+          2,
+          1,
+          "dm",
+          "loss"
+        ]
+      },
+      {
+        "directory": "work/matrix-outcome/retest-f12-p1-dm-loss-attempt1",
+        "final_phase": 2,
+        "final_result": 5,
+        "log_sha256": "b4a9965e3a7b0118251009d5140be48b45df841b36c3ee8f9146f3e9e64e5bd4",
+        "task": [
+          "neogeo:euro",
+          12,
+          1,
+          "dm",
+          "loss"
+        ]
+      },
+      {
+        "directory": "work/matrix-outcome/retest-f12-p1-dm-loss-attempt2",
+        "final_phase": 2,
+        "final_result": 5,
+        "log_sha256": "61b8548f55be92fc85293e69a63cb7f1bfb78413624f40754e90f3e3ac835073",
+        "task": [
+          "neogeo:euro",
+          12,
+          1,
+          "dm",
+          "loss"
+        ]
+      },
+      {
+        "directory": "work/matrix-outcome/retest-f15-p2-dm-draw-attempt1",
+        "final_phase": 3,
+        "final_result": 7,
+        "log_sha256": "d735218efc27aa76ec7ac019428c6b1f8625b70ae7a0957574499881a44716e4",
+        "task": [
+          "neogeo:euro",
+          15,
+          2,
+          "dm",
+          "draw"
+        ]
+      },
+      {
+        "directory": "work/matrix-outcome/retest-f15-p2-dm-draw-attempt2",
+        "final_phase": 3,
+        "final_result": 7,
+        "log_sha256": "fff2fddeffb8fb5f3ce1dde5ade4ac859c79e5b2b574f8b9ea802d8c1c13b4c4",
+        "task": [
+          "neogeo:euro",
+          15,
+          2,
+          "dm",
+          "draw"
+        ]
+      }
+    ],
+    "rom_zip_sha256": "7d42838ccca0e4aa8eae13090bb42e44bc122bb4c8596d9785ce7b6498cf4893",
+    "scope": "ordinary",
+    "startup_failure_tasks": [
+      [
+        "neogeo:euro",
+        2,
+        1,
+        "dm",
+        "loss"
+      ],
+      [
+        "neogeo:euro",
+        12,
+        1,
+        "dm",
+        "loss"
+      ],
+      [
+        "neogeo:euro",
+        15,
+        2,
+        "dm",
+        "draw"
+      ]
+    ],
+    "xml_sha256": "7f1b45e0edcb13ce1f84de69cccc4abef7c06460d580fc12c74e8c2bcfb94d60"
+  },
+  "trap": {
+    "bios_sha256": {
+      "aes:unibios40": "7e053638220417bdeeb4c5986deb0ce4b73cd405768ba85eb75367c3871e434e",
+      "neogeo:euro": "481792f323a9924d325ff004d6dd8d8dda8e0cf7c34e4c857f23471dac81a27e"
+    },
+    "completed": 76,
+    "final_phases": {
+      "('dm', 'trap', 2)": 76
+    },
+    "final_results": {
+      "('dm', 'trap', 5)": 76
+    },
+    "mame_sha256": "080355f653f94f3a597a8872d79b68ca99333ed63b38982be03c3a36213f69dc",
+    "mame_version": "0.276 (unknown)",
+    "passed": 76,
+    "probe_sha256": {
+      "drive.lua": "904f8b7c4b67adcf6af30b0d6a0857d155e781c1c4db67c9844c6f780deefa5a",
+      "outcome_trap.lua": "fdc2d0798edb1f9433955fd6b1bce5cfdef80e36af517d02f87e4df949f2bb4f",
+      "test_outcome_matrix.py": "d0286aaa55211d7121a637c731958e87895e14fbeb7a000e8c4d260a2b2778d8",
+      "test_outcome_trap.py": "cc8720067aa123549a297bf6723f8662dfeb8f00dac5ca87babc57907e578013"
+    },
+    "program_sha1": [
+      "7254d41c9351beabc21aaf56396b4f44b29f0cd3",
+      "6d4a61d23c5e6cbf96e8b9f2c03fca9815d2a4ff"
+    ],
+    "required": 76,
+    "rom_zip_sha256": "7d42838ccca0e4aa8eae13090bb42e44bc122bb4c8596d9785ce7b6498cf4893",
+    "scope": "trap",
+    "startup_failure_tasks": [],
+    "xml_sha256": "7f1b45e0edcb13ce1f84de69cccc4abef7c06460d580fc12c74e8c2bcfb94d60"
+  }
+}

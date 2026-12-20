@@ -26,9 +26,13 @@ C32_RESERVED = tuple(sorted(
     [(BLANK_TILE, BLANK_TILE + 8)] +
     [(target, target + last - first) for first, last, target in RELOCATIONS]
 ))
-RELEASE_NEO = {
+HISTORICAL_RELEASE_NEO = {
     'WHPR.neo': 'a05f1aa941e146b1c061d57e200b140a1487eb77bbaf10afb83c95389b665cbd',
     'WHPR_NeoSD_C32.neo': '1ebfeae263fc701d60d066401c08078c543e984db7952ea416069156e457d20d',
+}
+RELEASE_NEO = {
+    'WHPR.neo': 'de9036a08e08afab7b99675f50b4e779eb4414639a58315f0830e7d9e2832b3a',
+    'WHPR_NeoSD_C32.neo': '46f9fbfbefee80ae6ca11b635b5a8a8b6d82d32d16f7f10a80f28764d260458e',
 }
 
 
@@ -119,12 +123,17 @@ def describe(ranges):
 
 
 def audit(directory: Path):
+    standard_hash = sha256((directory / 'WHPR.neo').read_bytes())
+    supported = {pair['WHPR.neo']: pair for pair in
+                 (HISTORICAL_RELEASE_NEO, RELEASE_NEO)}
+    require(standard_hash in supported, 'Unsupported standard NEO SHA-256')
+    expected = supported[standard_hash]
     standard, c32 = (read_current_region(directory / name, digest)
-                     for name, digest in RELEASE_NEO.items())
+                     for name, digest in expected.items())
     common, candidates = survey(standard, c32)
     return {
         'status': 'CANDIDATES_ONLY_NOT_OWNERSHIP_PROOF',
-        'source_neo_sha256': RELEASE_NEO,
+        'source_neo_sha256': expected,
         'lower_tile_region_sha256': {'standard': sha256(standard), 'c32': sha256(c32)},
         'tile_size_bytes': TILE_SIZE,
         'tile_limit_exclusive': hex(C32_LIMIT),
