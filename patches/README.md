@@ -48,6 +48,14 @@ passes 54 next-fight transitions; two historical floor offsets remain open.
 All export formats pass data-level checks. No change to IPS bytes was needed.
 [Matrix and export report](../docs/DEATHMATCH_TRANSITION_MATRIX_2026-12-20.md).
 
+**Current C32 hardware test reference:** the dated 18:52:57 and 19:16:07
+CET exports of 20 December 2026 are byte-identical (84,283,392 bytes),
+SHA-256 `46f9fbfbefee80ae6ca11b635b5a8a8b6d82d32d16f7f10a80f28764d260458e`.
+The physical standard NeoSD/AES retest is pending. No new ROM delta or IPS
+archive change is required for these two exports. See the [hardware
+acceptance checklist](../docs/NEOSD_HARDWARE_FOLLOWUP_2026-12-20.md)
+and [revision log](../CHANGELOG.md) for the current state.
+
 | Target | File and installation |
 |---|---|
 | MAME AES and MVS | Keep `whpdm.zip` and `neogeo.xml` together. [Launch commands](../README.md#mame) |

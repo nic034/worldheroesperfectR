@@ -9,12 +9,16 @@ antérieures à l'historique Git ci-dessous, voir la
 
 ## 20 décembre 2026
 
+**Suivi matériel :** le contact doit tester sur NeoSD standard / AES. Les deux exports C32 de 18:52:57 et 19:16:07 CET sont identiques octet pour octet (84 283 392 octets, même SHA-256). La ROM reste celle de `31654ca` ; aucun nouveau delta IPS. Résultat matériel en attente. [Fiche de suivi et critères d'acceptation](docs/NEOSD_HARDWARE_FOLLOWUP_2026-12-20.md).
+
 Validation complémentaire : [matrice des transitions Death Match et exports](docs/DEATHMATCH_TRANSITION_MATRIX_2026-12-20.md). 256/256 transitions AES (standard et C32 simulée, deux vitesses) et 54 transitions MVS ciblées aboutissent au combat suivant sans reboot ni exception. Deux écarts de sol MVS historiques (12 et 28 px) restent ouverts. Tous les formats exportés passent le contrôle des données ; aucun nouveau delta ROM.
 
 Dernière validation : [reproduction ciblée Janne/Fuuma et Zeus/Janne](docs/RASTER_TRANSITION_JANNE_FUUMA_2026-12-20.md) du redémarrage après Exploding Spike. Le kit `31654ca` passe là où les deux versions optimisées antérieures échouent ; aucun nouveau delta ROM.
 
 | Commit | Nature | Révision et vérification |
 | --- | --- | --- |
+| [`b0f6018`](https://github.com/nic034/worldheroesperfectR/commit/b0f6018f2160f3210067af53183320d2403e869b) | Validation | 256/256 transitions AES (MAME standard et C32 simulée, Standard/Turbo) ; 54/54 transitions MVS ciblées sans reboot ni exception. Deux écarts de sol MVS historiques (12 et 28 px) encore ouverts ; tous les exports passent les contrôles de données. [Matrice et limites](docs/DEATHMATCH_TRANSITION_MATRIX_2026-12-20.md). |
+| [`532c708`](https://github.com/nic034/worldheroesperfectR/commit/532c708eb2ce45a7203d263e957ba80f45f8dd4d) | Validation | Reproduction du reboot après Exploding Spike et confirmation en MAME du correctif avec Janne et Fuuma, dont rejeu ciblé Zeus/Janne. [Rapport](docs/RASTER_TRANSITION_JANNE_FUUMA_2026-12-20.md). |
 | [`17a5f3b`](https://github.com/nic034/worldheroesperfectR/commit/17a5f3ba2d5dcef23abffb71a1bf2bc93e70b98f) | Validation | Matrice des 19 × 19 paires ordonnées, deux modes, AES et MVS : **1 444/1 444 entrées en combat qualifiées** avec 180 images stables. Sur les essais initiaux, 1 441 réussissent et trois échouent dans MAME avant la sélection (`IN5`). Chaque route concernée réussit deux réessais identiques ; les sept réessais, dont un nouvel `IN5`, restent dans les [preuves](docs/PAIRWISE_COMBAT_MATRIX_2026-12-20.md). Aucun combat complet n'est déduit de cette matrice. |
 | [`5cd2d64`](https://github.com/nic034/worldheroesperfectR/commit/5cd2d64f661b62ab9343763e58f92873147b9f81) | Validation | **38/38 campagnes solo J2 accélérées** passent sur AES, en Normal et Death Match : fin du personnage J2, crédits, Game Over et retour au titre. La route solo J2 sur MVS n'est pas encore établie. [Rapport](docs/ENDING_CAMPAIGN_MATRIX_2026-12-20.md). |
 | [`6f1a122`](https://github.com/nic034/worldheroesperfectR/commit/6f1a122) | Validation | Ajout des **228 routes gagnantes complémentaires** par Time Over et piège scie sur la ROM finale, portant la matrice des résultats accélérés à **912/912 routes qualifiées**. Un démarrage MAME `IN5` et deux réessais réussis sont conservés. [Rapport](docs/COMBAT_OUTCOME_MATRIX_2026-12-20.md). |

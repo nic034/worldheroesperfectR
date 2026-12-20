@@ -33,6 +33,15 @@ The `0x19`, `0x1A` (Satellite Beam) and `0x1B` (Skinhead) arenas also use the pa
 
 **Death Match transition regression:** the corrected release passed all 64 directed arena transitions in each speed on both the normal MAME AES set and the simulated NeoSD C32 layout (256 total). MVS also passed 54 targeted next-fight transitions, with two historical one-frame floor offsets still open. All export layouts passed data checks; physical cartridge/core timing remains unverified. [Full matrix and export report](docs/DEATHMATCH_TRANSITION_MATRIX_2026-12-20.md).
 
+### Current release and hardware verification
+
+- ROM/IPS release: [`31654ca`](https://github.com/nic034/worldheroesperfectR/commit/31654ca).
+- Latest transition qualification: [`b0f6018`](https://github.com/nic034/worldheroesperfectR/commit/b0f6018).
+- NeoSD C32 test image (20 December 2026, 18:52:57 CET): SHA-256 `46f9fbfbefee80ae6ca11b635b5a8a8b6d82d32d16f7f10a80f28764d260458e`. The 19:16:07 CET export is byte-identical; no reflash is required if the earlier image is already installed.
+- **Physical NeoSD standard / AES:** a tester is expected to replay the reported Death Match reboot and complete natural-play campaigns. Results are pending; no new ROM patch was released after the 18:52 export.
+
+[Hardware acceptance checklist and version tracking](docs/NEOSD_HARDWARE_FOLLOWUP_2026-12-20.md) · [Revision log](CHANGELOG.md)
+
 ### Supported WHP inputs
 
 | Version | Tested source archive | C1 CRC-32 | MAME 0.276 stock audit |
