@@ -67,10 +67,13 @@ The final same-ROM accelerated solo J1 campaigns passed **38/38 Normal** and
 **38/38 Death Match** routes: all 19 fighters on both AES and MVS reached
 their ending, credits, Game Over and title return with zero observed native
 CPU exceptions. The complete [campaign evidence](evidence/ending-campaign-matrix-2026-12-20.json)
-independently rechecks all 76 logs and captured image hashes. Solo J2 endings
-and natural full-life fights remain unqualified. The strict 1,444-cell
-ordered-pair grid and the 228 complementary winner routes are still running;
-their interim cells are not a complete verdict. The inherited `0x2FFFFE`
+independently rechecks all 76 logs and captured image hashes. The 228
+complementary winner routes passed directly on the final ROM, bringing the
+accelerated result-path scope to **912/912**. The first MAME Time Over sweep
+retains one `IN5` startup failure; two isolated, unchanged-input replays
+passed, as recorded in the [result audit](evidence/combat-outcome-complement-2026-12-20.json).
+Solo J2 endings, natural full-life fights and the strict 1,444-cell ordered-pair
+grid remain under test. The inherited `0x2FFFFE`
 bank-register mirror writes remain an open hardware-contract finding.
 
 The final C32 export passed 11/11 static relocation checks. Its extended

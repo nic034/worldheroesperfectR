@@ -133,10 +133,11 @@ NeoSD C32 NEO. The standalone kit, patcher and software list hashes are in
 684/684 cells with an exact ROM-delta transfer and 64/64 direct final-ROM
 smoke cells; these fixtures do not simulate full-health fights. On the final
 ROM, all 76/76 accelerated solo J1 campaigns passed across Normal/Death Match
-and AES/MVS, including endings, credits, Game Over and title return. The C32
-comparison passed 60/60 AES and 52/52 MVS runs. The strict 1,444-cell
-ordered-pair grid, the 228 complementary winner routes and solo J2 endings
-remain open. [Current-release tests and evidence](../docs/PATCHER_VALIDATION.md#combined-ending-and-bank-handoff-release-20-december-2026).
+and AES/MVS, including endings, credits, Game Over and title return. The
+complementary 228/228 winner routes also passed, bringing qualified accelerated
+result paths to 912/912. The C32 comparison passed 60/60 AES and 52/52 MVS
+runs. The strict 1,444-cell ordered-pair grid and solo J2 endings remain under
+test. [Current-release tests and evidence](../docs/PATCHER_VALIDATION.md#combined-ending-and-bank-handoff-release-20-december-2026).
 
 The C32 export keeps the 64 MiB declared C region and an 84,283,392-byte NEO
 file while keeping every referenced imported tile below 32 MiB. NeoSD uses

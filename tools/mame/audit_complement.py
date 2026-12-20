@@ -152,10 +152,21 @@ def main():
               'mame_sha256': ordinary_manifest['mame_sha256'],
               'baseline_evidence_sha256': timeout_win.sha(args.base_evidence),
               'baseline_qualified': 684, 'timeout_win': {'required': 152, 'selected': len(ordinary),
+                  'manifest_sha256': timeout_win.sha(args.timeout_dir/'manifest.json'),
+                  'summary_sha256': timeout_win.sha(args.timeout_dir/'summary.json'),
+                  'probe_sha256': ordinary_manifest['probe_sha256'],
                   'passed_first_attempt': sum(v == 'PASS' for v in ordinary.values()),
                   'startup_failures': [list(t) for t, v in ordinary.items() if v != 'PASS'],
+                  'startup_failure_log_sha256': [
+                      {'task': list(task), 'log_sha256': row['log_sha256'],
+                       'mame_returncode': row['mame_returncode']}
+                      for row in load_json(args.timeout_dir/'summary.json')['cases']
+                      if (task := task_of(row, 'timeout')) in ordinary and ordinary[task] != 'PASS'],
                   'qualified': ordinary_qualified},
               'trap_win': {'required': 76, 'selected': len(trap),
+                  'manifest_sha256': timeout_win.sha(args.trap_dir/'manifest.json'),
+                  'summary_sha256': timeout_win.sha(args.trap_dir/'summary.json'),
+                  'probe_sha256': trap_manifest['probe_sha256'],
                   'passed_first_attempt': sum(v == 'PASS' for v in trap.values()),
                   'startup_failures': [list(t) for t, v in trap.items() if v != 'PASS'],
                   'qualified': trap_qualified},

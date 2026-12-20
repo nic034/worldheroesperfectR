@@ -4,12 +4,15 @@
 
 The outcome bench selects each of the **19 currently playable fighters** on
 both human controller sides, under AES UniBIOS 4.0 and MVS Euro. It runs Normal
-and Death Match win, loss, draw and Time Over cases. It separately runs a Death
-Match saw-trap KO for each fighter and side. This yields
+and Death Match win, loss, draw and Time Over loss cases. It separately runs a
+Death Match saw-trap loss for each fighter and side. This first set yields
 `19 × 2 × 2 × (4 + 4) = 608` non-trap cells and
-`19 × 2 × 2 = 76` trap cells: **684** meaningful result cells. Trap KO is
-Death Match only. This is a result-path matrix, not an ordered 19-by-19
-matchup or full-campaign matrix.
+`19 × 2 × 2 = 76` trap cells: **684** meaningful result cells. A complementary
+bench adds Time Over wins in both modes (`152` cells) and saw-trap wins in
+Death Match (`76` cells). The qualified two-direction cause matrix is thus
+`19 × 2 × 2 × (5 Normal + 7 Death Match) = 912` cells. Trap results are Death
+Match only. This is a result-path matrix, not an ordered 19-by-19 matchup or
+full-campaign matrix.
 
 The bench starts an actual two-player fight using controller inputs. A gated
 character-selection write tap assigns the requested game ID to J1 or J2 and
@@ -23,8 +26,8 @@ writes the native result or loser flags.
 | --- | --- | --- |
 | Win / loss | Set the victim's life to `FF`; set falls to 2 in Death Match | Correct loser and result; two rounds in Normal, one result in Death Match |
 | Draw | Set both lives to `FF`; set both falls to 2 in Death Match | Draw loser code; a fresh round in Normal or Death Match draw result |
-| Time Over | Set the victim's life to `40`; set the timer to 1 | Timer ticks to zero natively, followed by the expected loser/result |
-| Saw-trap KO | On an actual stage `0x16` saw attack `0x0993`, set the selected victim's life to 5 and falls to 2 | Native trap damage 10, KO, third fall, expected loser/result |
+| Time Over loss / win | Set the selected fighter's or opponent's life to `40`; set the timer to 1 | Timer ticks to zero natively, then the expected loser/result |
+| Saw-trap loss / win | On an actual stage `0x16` saw attack `0x0993`, set the selected fighter's or opponent's life to 5 and falls to 2 | Native trap damage 10, KO, third fall, expected loser/result |
 
 Normal cases validate the native stage ID range and bank 0. Non-trap Death
 Match cases use trap-free stage `0x1C`, bank 2; trap cases use stage `0x16`,
@@ -158,6 +161,64 @@ audits and fingerprints are in
 The per-cell logs and manifests remain under `work/matrix-outcome/` in the
 test workspace.
 
+## Complementary winner routes on the final candidate
+
+The complementary probes run directly on the Jack-helper candidate with P1
+SHA-1 `c883ff8a8e0a0e1b09b658ebcc1339e668376731` and P2 SHA-1
+`d242ef038acb29d8e8612ccccdeb686529bf95e2`. For Time Over wins, the
+fixture lowers the **opponent's** life to `40` and sets the timer to 1 after
+120 consecutive active combat frames. Every Normal round and Death Match
+result must show native timer zero, non-KO victim life, the opponent's loser ID
+and the expected winner/post-result state. For saw-trap wins, the **opponent**
+is moved into the stage-`0x16` saw; the fixture arms that opponent only on the
+native `0x0993` trap attack. It requires native damage 10, KO, third fall,
+opponent loser ID and the post-result state. Neither probe writes the game's
+result or loser flags.
+
+| New route | First full sweep | Isolated unchanged-input replays | Qualified |
+| --- | ---: | ---: | ---: |
+| Time Over win, Normal and Death Match | 151/152 PASS | 2/2 PASS | 152/152 |
+| Stage-`0x16` saw-trap win, Death Match | 76/76 PASS | — | 76/76 |
+| **Complement** | **227/228 PASS** | **2/2 PASS** | **228/228** |
+
+The single first-sweep failure was `neogeo-f17-p2-normal-timeout_win`:
+MAME exited with code 3 and fatal `Attempted to map non-existent port 'IN5'`
+after four emulated seconds, before selection or combat. Its failed log and
+verdict remain in the full sweep. Two separate serial replays with identical
+ROM, XML, BIOS, MAME and probe fingerprints passed the native Time Over result.
+The auditor requires both replays before qualifying this cell. The pilots
+preceding the full sweep passed 8/8 Time Over and 8/8 trap cases across AES,
+MVS, J1 and J2; the Time Over pilot covered both modes and the trap pilot
+included ID 19. Every completed full-sweep gameplay case passed its native
+result and post-result oracle on the first attempt.
+
+```sh
+python3 tools/mame/test_timeout_win.py \
+  --rom work/boss-dispatch/jack_camera_helper --bios-dir work/mame-roms/bios \
+  --mame work/mame-0.276/mame --jobs 1 \
+  --output work/matrix-outcome/full152-timeout-win
+python3 tools/mame/test_trap_win.py \
+  --rom work/boss-dispatch/jack_camera_helper --bios-dir work/mame-roms/bios \
+  --mame work/mame-0.276/mame --jobs 1 \
+  --output work/matrix-outcome/full76-trap-win
+python3 tools/mame/audit_complement.py \
+  work/matrix-outcome/full152-timeout-win work/matrix-outcome/full76-trap-win \
+  --timeout-retest work/matrix-outcome/retest-timeout-win-f17-p2-normal-attempt1 \
+  --timeout-retest work/matrix-outcome/retest-timeout-win-f17-p2-normal-attempt2 \
+  --report work/matrix-outcome/audit-complement-final.json
+```
+
+These commands use fresh output directories; `--resume` validates hashes and
+rechecks saved PASS logs if a run is interrupted. The auditor verifies the
+exact 152/76 task sets, first-sweep logs, native event order, final states,
+fingerprints and both distinct retests. Deliberate mutations of selected ID,
+timer-zero evidence, non-KO life, victim, saw attack, damage, loser, final
+phase and duplicated result markers were rejected by the host validators
+(`work/matrix-outcome/complement-negative-checks.txt`). Its aggregate is
+[combat-outcome-complement-2026-12-20.json](evidence/combat-outcome-complement-2026-12-20.json).
+Together with the qualified 684-cell baseline, the final candidate has
+**912/912 qualified accelerated result-path cells** in this defined scope.
+
 ## Limits
 
 These are accelerated life, fall and timer fixtures. They do not prove natural
@@ -166,6 +227,5 @@ every Death Match trap/stage, long-term multi-match stability, Continue, all
 ending/credits routes or physical AES/MVS/NeoSD/MiSTer compatibility. The
 post-result checkpoint is limited to the recorded observation window; a
 separate campaign bench must observe subsequent fights and endings.
-The selected fighter is the Time Over or trap victim in those two categories;
-winning by timeout and defeating the opponent with a trap are additional
-routes, outside the 684-cell denominator.
+The Time Over draw, every ordered fighter pairing, and all other trap-stage
+permutations remain outside the 912-cell denominator.

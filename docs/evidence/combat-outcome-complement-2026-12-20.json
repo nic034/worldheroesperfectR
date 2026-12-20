@@ -1,0 +1,97 @@
+{
+  "baseline_evidence_sha256": "2deba63ac37141b3f37477fd23b93aca31641bb8bb597b3495d369291713a295",
+  "baseline_qualified": 684,
+  "limits": [
+    "accelerated fixture after 120 consecutive active combat frames",
+    "only one fixed opponent per selected fighter",
+    "saw trap only on Death Match stage 0x16",
+    "no natural match or complete campaign assertion"
+  ],
+  "mame_sha256": "080355f653f94f3a597a8872d79b68ca99333ed63b38982be03c3a36213f69dc",
+  "partial_pilot": false,
+  "program_sha1": [
+    "c883ff8a8e0a0e1b09b658ebcc1339e668376731",
+    "d242ef038acb29d8e8612ccccdeb686529bf95e2"
+  ],
+  "qualified_two_direction_result_cells": 912,
+  "retests": [
+    {
+      "directory": "work/matrix-outcome/retest-timeout-win-f17-p2-normal-attempt1",
+      "kind": "timeout",
+      "log_sha256": "6a2016a339fef30c15387c341ebc149504cd0b7d6fa87d3fd380304e4c03fc63",
+      "task": [
+        "neogeo:euro",
+        17,
+        2,
+        "normal",
+        "timeout_win"
+      ]
+    },
+    {
+      "directory": "work/matrix-outcome/retest-timeout-win-f17-p2-normal-attempt2",
+      "kind": "timeout",
+      "log_sha256": "56f610cae7bbb2cc69025106e3a8acc8c4d18e24381a1b8e7580c1569c88b143",
+      "task": [
+        "neogeo:euro",
+        17,
+        2,
+        "normal",
+        "timeout_win"
+      ]
+    }
+  ],
+  "rom_zip_sha256": "db163b2120a96a933d89f435c3906e295c102e2a592f324a0058c2de83743ee5",
+  "schema": 1,
+  "scope": "two-direction Time Over and saw-trap cause results; one trap stage/opponent",
+  "timeout_win": {
+    "manifest_sha256": "652e77b95d461e6b92a59bccf67bbbbf320f242b4d79b6838b4e634f38eefa5c",
+    "passed_first_attempt": 151,
+    "probe_sha256": {
+      "drive.lua": "904f8b7c4b67adcf6af30b0d6a0857d155e781c1c4db67c9844c6f780deefa5a",
+      "test_timeout_win.py": "6a63db23ea1096974834f99ab6c2cb219497de449e588034d913b3b9922f8610",
+      "timeout_win.lua": "30b985f2442208b37e21af0ff4b22f5e2e96f8dc391c6b56d3eae4b7e20e0769"
+    },
+    "qualified": 152,
+    "required": 152,
+    "selected": 152,
+    "startup_failure_log_sha256": [
+      {
+        "log_sha256": "3e7dcbba17f9aded923a3ac95dd8e9ce7472641180898d968ca66b9e0babb890",
+        "mame_returncode": 3,
+        "task": [
+          "neogeo:euro",
+          17,
+          2,
+          "normal",
+          "timeout_win"
+        ]
+      }
+    ],
+    "startup_failures": [
+      [
+        "neogeo:euro",
+        17,
+        2,
+        "normal",
+        "timeout_win"
+      ]
+    ],
+    "summary_sha256": "07244c29283c7b697b55967bdbf617de7fff9a6d748bb44d31b5354620d8c1cb"
+  },
+  "trap_win": {
+    "manifest_sha256": "be98e795df0a80e7d3fa35f160b66ab390794a518528b50e48dfa9c2546dd403",
+    "passed_first_attempt": 76,
+    "probe_sha256": {
+      "drive.lua": "904f8b7c4b67adcf6af30b0d6a0857d155e781c1c4db67c9844c6f780deefa5a",
+      "test_timeout_win.py": "6a63db23ea1096974834f99ab6c2cb219497de449e588034d913b3b9922f8610",
+      "test_trap_win.py": "ae3bb852b6dc8128f9a78ad092422bb6d49081d19745924502b82961d37d6824",
+      "trap_win.lua": "1c9ac97cf138dd0371d729f1016efd72102eccb3ea4523d41a8794bf502b75e2"
+    },
+    "qualified": 76,
+    "required": 76,
+    "selected": 76,
+    "startup_failures": [],
+    "summary_sha256": "0cc283b117eaf9a5f88b033a71ee62adbc20c6963cb7ac0ef7d32330dff12bf9"
+  },
+  "xml_sha256": "7ae8cc7409494b664542d1fde3307ff1b1f79549d8463dab02d480301d7c4a82"
+}
