@@ -42,6 +42,12 @@ and passes on this corrected kit. Fuuma’s ring transition and both
 accelerated 12-win campaigns also passed. Physical NeoSD and full natural
 campaign confirmation remain open. [Regression evidence](../docs/RASTER_TRANSITION_JANNE_FUUMA_2026-12-20.md).
 
+The full directed AES arena transition matrix now passes in both speeds on
+the normal and simulated C32 layouts (256/256). The MVS targeted matrix
+passes 54 next-fight transitions; two historical floor offsets remain open.
+All export formats pass data-level checks. No change to IPS bytes was needed.
+[Matrix and export report](../docs/DEATHMATCH_TRANSITION_MATRIX_2026-12-20.md).
+
 | Target | File and installation |
 |---|---|
 | MAME AES and MVS | Keep `whpdm.zip` and `neogeo.xml` together. [Launch commands](../README.md#mame) |

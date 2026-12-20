@@ -9,6 +9,8 @@ antérieures à l'historique Git ci-dessous, voir la
 
 ## 20 décembre 2026
 
+Validation complémentaire : [matrice des transitions Death Match et exports](docs/DEATHMATCH_TRANSITION_MATRIX_2026-12-20.md). 256/256 transitions AES (standard et C32 simulée, deux vitesses) et 54 transitions MVS ciblées aboutissent au combat suivant sans reboot ni exception. Deux écarts de sol MVS historiques (12 et 28 px) restent ouverts. Tous les formats exportés passent le contrôle des données ; aucun nouveau delta ROM.
+
 Dernière validation : [reproduction ciblée Janne/Fuuma et Zeus/Janne](docs/RASTER_TRANSITION_JANNE_FUUMA_2026-12-20.md) du redémarrage après Exploding Spike. Le kit `31654ca` passe là où les deux versions optimisées antérieures échouent ; aucun nouveau delta ROM.
 
 | Commit | Nature | Révision et vérification |

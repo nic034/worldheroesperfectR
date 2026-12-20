@@ -31,6 +31,8 @@ The Water arena (`0x15`) now uses paired floor updates and schedules the foregro
 
 The `0x19`, `0x1A` (Satellite Beam) and `0x1B` (Skinhead) arenas also use the paired floor update. The stage-local residual raster correction preserves this timer configuration and leaves Satellite Beam unchanged. [Measurements](docs/PATCHER_VALIDATION.md#additional-arena-floor-timing)
 
+**Death Match transition regression:** the corrected release passed all 64 directed arena transitions in each speed on both the normal MAME AES set and the simulated NeoSD C32 layout (256 total). MVS also passed 54 targeted next-fight transitions, with two historical one-frame floor offsets still open. All export layouts passed data checks; physical cartridge/core timing remains unverified. [Full matrix and export report](docs/DEATHMATCH_TRANSITION_MATRIX_2026-12-20.md).
+
 ### Supported WHP inputs
 
 | Version | Tested source archive | C1 CRC-32 | MAME 0.276 stock audit |
