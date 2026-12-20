@@ -2,12 +2,14 @@
 
 Ce journal suit la branche `main`. Les commits sont présentés du plus récent au
 plus ancien. **La dernière modification de la ROM et du kit IPS est
-`31654ca`** ; les trois commits suivants ajoutent des bancs, des résultats et
+`31654ca`** ; les commits suivants ajoutent des bancs, des résultats et
 de la documentation, sans changer les octets du kit publié. Pour les versions
 antérieures à l'historique Git ci-dessous, voir la
 [restauration des versions](docs/RELEASE_RESTORATION.md).
 
 ## 20 décembre 2026
+
+Dernière validation : [reproduction ciblée Janne/Fuuma et Zeus/Janne](docs/RASTER_TRANSITION_JANNE_FUUMA_2026-12-20.md) du redémarrage après Exploding Spike. Le kit `31654ca` passe là où les deux versions optimisées antérieures échouent ; aucun nouveau delta ROM.
 
 | Commit | Nature | Révision et vérification |
 | --- | --- | --- |

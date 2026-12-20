@@ -33,6 +33,15 @@ layout and existing C32 sprite relocation remain within their checked bounds.
 Zeus does not have a new character-specific ending scene.
 [Current release tests and exact fingerprints](../docs/PATCHER_VALIDATION.md#combined-ending-and-bank-handoff-release-20-december-2026).
 
+**NeoSD AES reboot regression:** the reported Janne/Rasputin → Erick
+transition out of Exploding Spike (`0x17`) was reproduced on the earlier
+optimized ROM and passed on this corrected kit, including a natural first
+combat and a simulated C32 alias replay. A directed Zeus/Janne C32 replay
+matching the reported outgoing arena and pairing also fails on the old kit
+and passes on this corrected kit. Fuuma’s ring transition and both
+accelerated 12-win campaigns also passed. Physical NeoSD and full natural
+campaign confirmation remain open. [Regression evidence](../docs/RASTER_TRANSITION_JANNE_FUUMA_2026-12-20.md).
+
 | Target | File and installation |
 |---|---|
 | MAME AES and MVS | Keep `whpdm.zip` and `neogeo.xml` together. [Launch commands](../README.md#mame) |

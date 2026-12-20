@@ -1,0 +1,316 @@
+{
+  "bios_zip_sha256": "9a8cf2b88488969d7000028b30474175067f753a649a1fe0c008efd8450d60a0",
+  "full_accelerated_cases": [
+    {
+      "bank0_frame": 34300,
+      "ending_frames": 10384,
+      "events": 196,
+      "exceptions": 0,
+      "fighter": 5,
+      "fights": 12,
+      "game_over_frames": 787,
+      "input_id": "7cf1dd03a997fa1c353e939b53c4b7754403be998ba9afc3c5420ff8cea9c981",
+      "mame_log_sha256": "457ac3240e6b50bf14e71a39454b6acf605fa132e984161c6f5f491960dccc9b",
+      "postfinal_route": [
+        {
+          "bank": 0,
+          "frame": 34300,
+          "stage": 0,
+          "state": 7
+        },
+        {
+          "bank": 0,
+          "frame": 44684,
+          "stage": 31,
+          "state": 5
+        },
+        {
+          "bank": 0,
+          "frame": 45471,
+          "stage": 31,
+          "state": 15
+        },
+        {
+          "bank": 0,
+          "frame": 45473,
+          "stage": 0,
+          "state": 0
+        }
+      ],
+      "profile": "aes",
+      "reason": "none",
+      "seconds": 161.68,
+      "snapshots": {
+        "ending-120.png": "135de8e7407f9d3c745a33f3cf3f39bd67c354f4864b749fd68e2b96f78f8125",
+        "ending-480.png": "ac66e6c9348d10699f48eb31c60fd388b51219b94b23d72fb6c6ad44b912942a",
+        "ending-5000.png": "af6639d78bab599a21cf1798a29b2d30f62290d12791714072e2a5cc1278f594",
+        "ending-8500.png": "5a1b43a7f2ae9fdb6b879a7f5a55dbe67f499b1325caaeb62d0833b3178d9bcd",
+        "game-over-120.png": "ba39659cb8bf1835530eee261211223ba58a675240f98597f7958eff0a4e9140",
+        "game-over-start.png": "e258f1e7cbb9528bd5cea6ca7aad0c2a281930acd68cd850dce9d13b79123ade",
+        "postfinal-2000.png": "c3bb8b1febf9052a68aff404b1b1c4edb8ccaab326cb5d01d94633af4d1b56e8",
+        "postfinal-500.png": "f6e24a7b1f9277ac6440eb77090360902fe5cca42059eb74760573bf50165c37",
+        "postfinal-5000.png": "3941f85b7b243419af36048558495ec041a81c8d4724d4f4316af791b74eff5b",
+        "postfinal-8500.png": "3e0bfa41fd1afc001f224747efbe0db44b540891934a7145c46f514df18fb112",
+        "title-return.png": "04f8aa22890c42247e96be863ff98b064885623cc5cb2115ed06a0e32b081f46"
+      },
+      "status": "PASS",
+      "wins": 12
+    },
+    {
+      "bank0_frame": 32862,
+      "ending_frames": 10185,
+      "events": 196,
+      "exceptions": 0,
+      "fighter": 7,
+      "fights": 12,
+      "game_over_frames": 787,
+      "input_id": "7cf1dd03a997fa1c353e939b53c4b7754403be998ba9afc3c5420ff8cea9c981",
+      "mame_log_sha256": "c02d61b0e331ed0979c8a3dab7d187cd7263a50e3053bdc4c536138fcbd2e899",
+      "postfinal_route": [
+        {
+          "bank": 0,
+          "frame": 32862,
+          "stage": 0,
+          "state": 7
+        },
+        {
+          "bank": 0,
+          "frame": 43047,
+          "stage": 31,
+          "state": 5
+        },
+        {
+          "bank": 0,
+          "frame": 43834,
+          "stage": 31,
+          "state": 15
+        },
+        {
+          "bank": 0,
+          "frame": 43836,
+          "stage": 0,
+          "state": 0
+        }
+      ],
+      "profile": "aes",
+      "reason": "none",
+      "seconds": 157.1,
+      "snapshots": {
+        "ending-120.png": "71ea1ba0879d230bdd1125207e2fb8f97c2cf3b959b2ed9c77f26ac27a6c35ac",
+        "ending-480.png": "fe59df0496c2b5787a7472cb8675d3f9c2d60ccf6b8aaa90ca802746aac7e0bf",
+        "ending-5000.png": "9d049dcc49158679dce99ca992d3b609cb5a790e715776e6a421d2eac0b406b9",
+        "ending-8500.png": "fdf8df6266a5e0f57f63a34595b1e1a2af81139fea95b9f75d7862dd506e7c21",
+        "game-over-120.png": "ba39659cb8bf1835530eee261211223ba58a675240f98597f7958eff0a4e9140",
+        "game-over-start.png": "e258f1e7cbb9528bd5cea6ca7aad0c2a281930acd68cd850dce9d13b79123ade",
+        "postfinal-2000.png": "9ff65df0b0f843b4d2a1b06d4b2dc0a78bff9b5574fdb6a1525bdb778d9669f3",
+        "postfinal-500.png": "a718389c7b692594fb3e0bfb87a46cacb1eff5d22362666919290fc4321b49c4",
+        "postfinal-5000.png": "0ecd2c483aefc15dd047f6aceb16b49f82243cd7fd6ab2c85c2ccfb838bbd937",
+        "postfinal-8500.png": "dcdb5aa4566420695fc6a3458c5b3d8ad32bdb271ebfafc438d36d11d4f515b1",
+        "title-return.png": "04f8aa22890c42247e96be863ff98b064885623cc5cb2115ed06a0e32b081f46"
+      },
+      "status": "PASS",
+      "wins": 12
+    }
+  ],
+  "full_natural_attempts": {
+    "5": {
+      "events": [
+        "WHPR_CAMPAIGN_EVENT event=fight frame=2273 number=1 fighter=5 opponent=12 stage=16 bank=3",
+        "WHPR_CAMPAIGN_EVENT event=win_result frame=4131 number=1 loser=2 stage=16 bank=3",
+        "WHPR_CAMPAIGN_EVENT event=fight frame=5511 number=2 fighter=5 opponent=13 stage=1c bank=2",
+        "WHPR_CAMPAIGN_EVENT event=win_result frame=9642 number=2 loser=1 stage=1c bank=2",
+        "WHPR_CAMPAIGN_RESULT FAIL fighter=5 fights=2 wins=2 target=12 reason=unexpected_winner exceptions=0 ending_frames=0 game_over_frames=0 bank0_frame=0"
+      ],
+      "log_sha256": "e1a1ecad8e45dcca4cf45c632e5cc27bd62ffcbf9ebdc59ca5051fec2a534095"
+    },
+    "7": {
+      "events": [
+        "WHPR_CAMPAIGN_EVENT event=fight frame=2259 number=1 fighter=7 opponent=15 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=win_result frame=8993 number=1 loser=1 stage=17 bank=4",
+        "WHPR_CAMPAIGN_RESULT FAIL fighter=7 fights=1 wins=1 target=12 reason=unexpected_winner exceptions=0 ending_frames=0 game_over_frames=0 bank0_frame=0"
+      ],
+      "log_sha256": "099e86a95bd42823764ddc0779c15c818a803ceda02ea71386422f5b53fced7d"
+    }
+  },
+  "mame_elf_sha256": "b2dc14200a8318a5e123ad58491e68a4473fd14cfafd2e075c40600ad38cdf86",
+  "natural_script_sha256": "b6e31359e2c3a29f4c2bae20786b64247fd556d0a608d36e506a14d8e95ffb7e",
+  "schema": 1,
+  "scope": "MAME 0.276 AES / UniBIOS 4.0 - directed Death Match transitions and full accelerated campaigns, natural first-match control; not physical NeoSD qualification",
+  "transition_cases": {
+    "fuuma-before": {
+      "events": [
+        "WHPR_CAMPAIGN_EVENT event=ladder_index frame=1452 pc=01105c original=6 selected=6 read=1",
+        "WHPR_CAMPAIGN_EVENT event=fight frame=2259 number=1 fighter=7 opponent=15 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=win_result frame=3503 number=1 loser=2 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=ladder_index frame=4276 pc=01105c original=6 selected=6 read=2",
+        "WHPR_CAMPAIGN_EVENT event=transition frame=4586 pc=04d5fa next_bank=3 old_bank=4 stage=16 classifier=002f7dae old_word=0480 opponent=12",
+        "WHPR_CAMPAIGN_EVENT event=native_exception frame=4620 code=CPU_ILLEGAL_INSTRUCTION pc=2f7e04 count=1 vector=4 opcode=0fff",
+        "WHPR_CAMPAIGN_RESULT FAIL fighter=7 fights=1 wins=1 target=2 reason=native_exception exceptions=1 ending_frames=0 game_over_frames=0 bank0_frame=0"
+      ],
+      "log_sha256": "f810cc4c5a20ef70c04f7796ae6476485a698ea2acf110f9741d257fbc9b4772"
+    },
+    "fuuma-whpr": {
+      "events": [
+        "WHPR_CAMPAIGN_EVENT event=ladder_index frame=1452 pc=01105c original=6 selected=6 read=1",
+        "WHPR_CAMPAIGN_EVENT event=fight frame=2259 number=1 fighter=7 opponent=15 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=win_result frame=3503 number=1 loser=2 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=ladder_index frame=4276 pc=01105c original=6 selected=6 read=2",
+        "WHPR_CAMPAIGN_EVENT event=transition frame=4586 pc=04d5fa next_bank=3 old_bank=4 stage=16 classifier=002f9e3e old_word=202f opponent=12",
+        "WHPR_CAMPAIGN_EVENT event=fight frame=4841 number=2 fighter=7 opponent=12 stage=16 bank=3",
+        "WHPR_CAMPAIGN_EVENT event=target_transition_pass frame=5020 next_live=180",
+        "WHPR_CAMPAIGN_RESULT PASS fighter=7 fights=2 wins=1 target=2 reason=none exceptions=0 ending_frames=0 game_over_frames=0 bank0_frame=0"
+      ],
+      "log_sha256": "ff4241ad7d4d3cc80e83cc5b3d80034b9cd9c33a5474c28a85f161c4bcba6378"
+    },
+    "janne-before": {
+      "events": [
+        "WHPR_CAMPAIGN_EVENT event=ladder_index frame=1466 pc=01105c original=4 selected=2 read=1",
+        "WHPR_CAMPAIGN_EVENT event=fight frame=2273 number=1 fighter=5 opponent=6 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=win_result frame=3517 number=1 loser=2 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=ladder_index frame=4282 pc=01105c original=4 selected=2 read=2",
+        "WHPR_CAMPAIGN_EVENT event=transition frame=4592 pc=04d5fa next_bank=2 old_bank=4 stage=1c classifier=002f7dae old_word=0480 opponent=13",
+        "WHPR_CAMPAIGN_EVENT event=native_exception frame=4620 code=CPU_ILLEGAL_INSTRUCTION pc=2f7e04 count=1 vector=4 opcode=0fff",
+        "WHPR_CAMPAIGN_RESULT FAIL fighter=5 fights=1 wins=1 target=2 reason=native_exception exceptions=1 ending_frames=0 game_over_frames=0 bank0_frame=0"
+      ],
+      "log_sha256": "7d09208fdd67e84541fa261bb35a6e8fa316e39a31d5156e3759f94f91684a2a"
+    },
+    "janne-before_c32": {
+      "events": [
+        "WHPR_CAMPAIGN_EVENT event=ladder_index frame=1466 pc=01105c original=4 selected=2 read=1",
+        "WHPR_CAMPAIGN_EVENT event=fight frame=2273 number=1 fighter=5 opponent=6 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=win_result frame=3517 number=1 loser=2 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=ladder_index frame=4282 pc=01105c original=4 selected=2 read=2",
+        "WHPR_CAMPAIGN_EVENT event=transition frame=4592 pc=04d5fa next_bank=2 old_bank=4 stage=1c classifier=002f7dae old_word=0480 opponent=13",
+        "WHPR_CAMPAIGN_EVENT event=native_exception frame=4620 code=CPU_ILLEGAL_INSTRUCTION pc=2f7e04 count=1 vector=4 opcode=0fff",
+        "WHPR_CAMPAIGN_RESULT FAIL fighter=5 fights=1 wins=1 target=2 reason=native_exception exceptions=1 ending_frames=0 game_over_frames=0 bank0_frame=0"
+      ],
+      "log_sha256": "930166e914ca11b128d00c6eb8866f2d720902bf9f32a01caa1c481f3e72d361"
+    },
+    "janne-natural-before": {
+      "events": [
+        "WHPR_CAMPAIGN_EVENT event=ladder_index frame=1466 pc=01105c original=4 selected=2 read=1",
+        "WHPR_CAMPAIGN_EVENT event=fight frame=2273 number=1 fighter=5 opponent=6 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=win_result frame=9366 number=1 loser=2 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=ladder_index frame=10103 pc=01105c original=4 selected=2 read=2",
+        "WHPR_CAMPAIGN_EVENT event=transition frame=10413 pc=04d5fa next_bank=2 old_bank=4 stage=1c classifier=002f7dae old_word=0480 opponent=13",
+        "WHPR_CAMPAIGN_EVENT event=native_exception frame=10440 code=CPU_ILLEGAL_INSTRUCTION pc=2f7e04 count=1 vector=4 opcode=0fff",
+        "WHPR_CAMPAIGN_RESULT FAIL fighter=5 fights=1 wins=1 target=2 reason=native_exception exceptions=1 ending_frames=0 game_over_frames=0 bank0_frame=0"
+      ],
+      "log_sha256": "33f6ee088cde3cfedb5083ee29f26cd4025f107b72a099f7b51d54064f88aa28"
+    },
+    "janne-natural-whpr": {
+      "events": [
+        "WHPR_CAMPAIGN_EVENT event=ladder_index frame=1466 pc=01105c original=4 selected=2 read=1",
+        "WHPR_CAMPAIGN_EVENT event=fight frame=2273 number=1 fighter=5 opponent=6 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=win_result frame=9366 number=1 loser=2 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=ladder_index frame=10103 pc=01105c original=4 selected=2 read=2",
+        "WHPR_CAMPAIGN_EVENT event=transition frame=10413 pc=04d5fa next_bank=2 old_bank=4 stage=1c classifier=002f9e3e old_word=202f opponent=13",
+        "WHPR_CAMPAIGN_EVENT event=fight frame=10668 number=2 fighter=5 opponent=13 stage=1c bank=2",
+        "WHPR_CAMPAIGN_EVENT event=target_transition_pass frame=10847 next_live=180",
+        "WHPR_CAMPAIGN_RESULT PASS fighter=5 fights=2 wins=1 target=2 reason=none exceptions=0 ending_frames=0 game_over_frames=0 bank0_frame=0"
+      ],
+      "log_sha256": "7d288aa5094f750c3f8b6ed681281c537d6448d65d19806e67d66ed31db89a28"
+    },
+    "janne-pre_raster": {
+      "events": [
+        "WHPR_CAMPAIGN_EVENT event=ladder_index frame=1466 pc=01105c original=4 selected=2 read=1",
+        "WHPR_CAMPAIGN_EVENT event=fight frame=2273 number=1 fighter=5 opponent=6 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=win_result frame=3517 number=1 loser=2 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=ladder_index frame=4282 pc=01105c original=4 selected=2 read=2",
+        "WHPR_CAMPAIGN_EVENT event=transition frame=4592 pc=04d5fa next_bank=2 old_bank=4 stage=1c classifier=002f9e3e old_word=202f opponent=13",
+        "WHPR_CAMPAIGN_EVENT event=fight frame=4847 number=2 fighter=5 opponent=13 stage=1c bank=2",
+        "WHPR_CAMPAIGN_EVENT event=target_transition_pass frame=5026 next_live=180",
+        "WHPR_CAMPAIGN_RESULT PASS fighter=5 fights=2 wins=1 target=2 reason=none exceptions=0 ending_frames=0 game_over_frames=0 bank0_frame=0"
+      ],
+      "log_sha256": "36a6d8166908d4d12ba3513972901f29055cdb39066a471cf4614c0102fd3fb9"
+    },
+    "janne-snapshot_a92": {
+      "events": [
+        "WHPR_CAMPAIGN_EVENT event=ladder_index frame=1466 pc=01105c original=4 selected=2 read=1",
+        "WHPR_CAMPAIGN_EVENT event=fight frame=2273 number=1 fighter=5 opponent=6 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=win_result frame=3517 number=1 loser=2 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=ladder_index frame=4282 pc=01105c original=4 selected=2 read=2",
+        "WHPR_CAMPAIGN_EVENT event=transition frame=4592 pc=04d5fa next_bank=2 old_bank=4 stage=1c classifier=002f7dae old_word=0480 opponent=13",
+        "WHPR_CAMPAIGN_EVENT event=native_exception frame=4620 code=CPU_ILLEGAL_INSTRUCTION pc=2f7e04 count=1 vector=4 opcode=0fff",
+        "WHPR_CAMPAIGN_RESULT FAIL fighter=5 fights=1 wins=1 target=2 reason=native_exception exceptions=1 ending_frames=0 game_over_frames=0 bank0_frame=0"
+      ],
+      "log_sha256": "6c604798b3029f7d088c1e21335733ee27b51354098b5f77afbcbc1a58f1fe6a"
+    },
+    "janne-whpr": {
+      "events": [
+        "WHPR_CAMPAIGN_EVENT event=ladder_index frame=1466 pc=01105c original=4 selected=2 read=1",
+        "WHPR_CAMPAIGN_EVENT event=fight frame=2273 number=1 fighter=5 opponent=6 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=win_result frame=3517 number=1 loser=2 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=ladder_index frame=4282 pc=01105c original=4 selected=2 read=2",
+        "WHPR_CAMPAIGN_EVENT event=transition frame=4592 pc=04d5fa next_bank=2 old_bank=4 stage=1c classifier=002f9e3e old_word=202f opponent=13",
+        "WHPR_CAMPAIGN_EVENT event=fight frame=4847 number=2 fighter=5 opponent=13 stage=1c bank=2",
+        "WHPR_CAMPAIGN_EVENT event=target_transition_pass frame=5026 next_live=180",
+        "WHPR_CAMPAIGN_RESULT PASS fighter=5 fights=2 wins=1 target=2 reason=none exceptions=0 ending_frames=0 game_over_frames=0 bank0_frame=0"
+      ],
+      "log_sha256": "c695fb091f5dd96f2074a04fb7323dadb2e9fbfbe5348af6786d624c00e52da4"
+    },
+    "janne-whpr_c32": {
+      "events": [
+        "WHPR_CAMPAIGN_EVENT event=ladder_index frame=1466 pc=01105c original=4 selected=2 read=1",
+        "WHPR_CAMPAIGN_EVENT event=fight frame=2273 number=1 fighter=5 opponent=6 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=win_result frame=3517 number=1 loser=2 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=ladder_index frame=4282 pc=01105c original=4 selected=2 read=2",
+        "WHPR_CAMPAIGN_EVENT event=transition frame=4592 pc=04d5fa next_bank=2 old_bank=4 stage=1c classifier=002f9e3e old_word=202f opponent=13",
+        "WHPR_CAMPAIGN_EVENT event=fight frame=4847 number=2 fighter=5 opponent=13 stage=1c bank=2",
+        "WHPR_CAMPAIGN_EVENT event=target_transition_pass frame=5026 next_live=180",
+        "WHPR_CAMPAIGN_RESULT PASS fighter=5 fights=2 wins=1 target=2 reason=none exceptions=0 ending_frames=0 game_over_frames=0 bank0_frame=0"
+      ],
+      "log_sha256": "864684ee052b3f6f9bfede97af5df63552a924e1a6e755daf1a593d9727ad8d9"
+    },
+    "zeus-janne-before_c32": {
+      "events": [
+        "WHPR_CAMPAIGN_EVENT event=ladder_index frame=1466 pc=01105c original=4 selected=2 read=1",
+        "WHPR_CAMPAIGN_EVENT event=fight frame=2273 number=1 fighter=17 opponent=6 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=win_result frame=3517 number=1 loser=2 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=ladder_index frame=4279 pc=01105c original=4 selected=2 read=2",
+        "WHPR_CAMPAIGN_EVENT event=directed_next_opponent frame=4279 pc=011068 original=060d mask=00ff",
+        "WHPR_CAMPAIGN_EVENT event=transition frame=4589 pc=04d5fa next_bank=2 old_bank=4 stage=15 classifier=002f7dae old_word=0480 opponent=5",
+        "WHPR_CAMPAIGN_EVENT event=native_exception frame=4620 code=CPU_ILLEGAL_INSTRUCTION pc=2f7e04 count=1 vector=4 opcode=0fff",
+        "WHPR_CAMPAIGN_RESULT FAIL fighter=17 fights=1 wins=1 target=2 reason=native_exception exceptions=1 ending_frames=0 game_over_frames=0 bank0_frame=0"
+      ],
+      "log_sha256": "6127e6231e4a2c486404d3a15b215c259ba3508ab42abc71ab01d64ef69fe9ff"
+    },
+    "zeus-janne-whpr_c32": {
+      "events": [
+        "WHPR_CAMPAIGN_EVENT event=ladder_index frame=1466 pc=01105c original=4 selected=2 read=1",
+        "WHPR_CAMPAIGN_EVENT event=fight frame=2273 number=1 fighter=17 opponent=6 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=win_result frame=3517 number=1 loser=2 stage=17 bank=4",
+        "WHPR_CAMPAIGN_EVENT event=ladder_index frame=4279 pc=01105c original=4 selected=2 read=2",
+        "WHPR_CAMPAIGN_EVENT event=directed_next_opponent frame=4279 pc=011068 original=060d mask=00ff",
+        "WHPR_CAMPAIGN_EVENT event=transition frame=4589 pc=04d5fa next_bank=2 old_bank=4 stage=15 classifier=002f9e3e old_word=202f opponent=5",
+        "WHPR_CAMPAIGN_EVENT event=fight frame=4844 number=2 fighter=17 opponent=5 stage=15 bank=2",
+        "WHPR_CAMPAIGN_EVENT event=target_transition_pass frame=5023 next_live=180",
+        "WHPR_CAMPAIGN_RESULT PASS fighter=17 fights=2 wins=1 target=2 reason=none exceptions=0 ending_frames=0 game_over_frames=0 bank0_frame=0"
+      ],
+      "log_sha256": "936271d83e2c71d3ae6927901df81450a0b67ac4fd85d7c3df9b16a440b8a783"
+    }
+  },
+  "transition_script_sha256": "aef6221708d187f2cd03d87438e1611ef0b2045377bd0a35b41a881e057d3f98",
+  "versions": {
+    "31654ca": {
+      "c32_sha256": "46f9fbfbefee80ae6ca11b635b5a8a8b6d82d32d16f7f10a80f28764d260458e",
+      "p1_sha1": "c883ff8a8e0a0e1b09b658ebcc1339e668376731",
+      "p2_sha1": "d242ef038acb29d8e8612ccccdeb686529bf95e2"
+    },
+    "4702b48": {
+      "c32_sha256": "1ebfeae263fc701d60d066401c08078c543e984db7952ea416069156e457d20d",
+      "p1_sha1": "7254d41c9351beabc21aaf56396b4f44b29f0cd3",
+      "p2_sha1": "6d4a61d23c5e6cbf96e8b9f2c03fca9815d2a4ff"
+    },
+    "61a2ba2": {
+      "c32_sha256": "6773d5206f8040e6ac1de84def5f04f42d324e6d308cf8cbc621f4c187de6206",
+      "p1_sha1": "7254d41c9351beabc21aaf56396b4f44b29f0cd3",
+      "p2_sha1": "06eb49c1e40f11e28838fc30387ddc38ea1830ec"
+    },
+    "a92e7d9": {
+      "c32_sha256": "28de4c516a4de0260e0b60914fec1f10a07856c1ed7bcc4f3b45610817b88686",
+      "p1_sha1": "7254d41c9351beabc21aaf56396b4f44b29f0cd3",
+      "p2_sha1": "f53c81e4767a41a41eaeac874718a13ed8f016a1"
+    }
+  }
+}
