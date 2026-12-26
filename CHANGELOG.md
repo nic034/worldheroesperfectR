@@ -1,61 +1,80 @@
-# Journal des révisions
+# Revision history
 
-Ce journal suit la branche `main`. Les commits sont présentés du plus récent au
-plus ancien. **La dernière modification de la ROM et du kit IPS est
-`31654ca`** ; les commits suivants ajoutent des bancs, des résultats et
-de la documentation, sans changer les octets du kit publié. Pour les versions
-antérieures à l'historique Git ci-dessous, voir la
-[restauration des versions](docs/RELEASE_RESTORATION.md).
+This log follows the `main` branch, newest first. **The latest ROM and IPS
+kit modification remains `31654ca`.** Later commits add test coverage,
+results and documentation without changing the published kit bytes. For
+revisions preceding the available Git history, see
+[release restoration](docs/RELEASE_RESTORATION.md).
 
-## 20 décembre 2026
+## December 26, 2026
 
-**Suivi matériel :** le contact doit tester sur NeoSD standard / AES. Les deux exports C32 de 18:52:57 et 19:16:07 CET sont identiques octet pour octet (84 283 392 octets, même SHA-256). La ROM reste celle de `31654ca` ; aucun nouveau delta IPS. Résultat matériel en attente. [Fiche de suivi et critères d'acceptation](docs/NEOSD_HARDWARE_FOLLOWUP_2026-12-20.md).
+- **Test bench and documentation only:** harden the Death Match transition
+  runner. MVS selects the existing late bank tap; a full run requires 64
+  directed edges per speed, verified native bank writes and a separate raster
+  gate (8 px maximum, no out-of-table writes, invalid A6 or bad VRAM resumes).
+  A supplied baseline also gates matched-route metric increases. Unit tests
+  and archived-evidence checks pass. No fresh MAME game execution or ROM
+  correction is claimed. The two MVS floor offsets and 74 untested transition
+  cells remain open. [Follow-up and procedure](docs/MVS_TRANSITION_GATE_2026-12-26.md).
 
-Validation complémentaire : [matrice des transitions Death Match et exports](docs/DEATHMATCH_TRANSITION_MATRIX_2026-12-20.md). 256/256 transitions AES (standard et C32 simulée, deux vitesses) et 54 transitions MVS ciblées aboutissent au combat suivant sans reboot ni exception. Deux écarts de sol MVS historiques (12 et 28 px) restent ouverts. Tous les formats exportés passent le contrôle des données ; aucun nouveau delta ROM.
+## December 20, 2026
 
-Dernière validation : [reproduction ciblée Janne/Fuuma et Zeus/Janne](docs/RASTER_TRANSITION_JANNE_FUUMA_2026-12-20.md) du redémarrage après Exploding Spike. Le kit `31654ca` passe là où les deux versions optimisées antérieures échouent ; aucun nouveau delta ROM.
+**Hardware follow-up:** the contact is expected to test on standard NeoSD / AES.
+The two C32 exports at 18:52:57 and 19:16:07 CET are byte-identical (84,283,392
+bytes, same SHA-256). The ROM remains `31654ca`; no new IPS delta. Physical
+results are pending. [Acceptance checklist](docs/NEOSD_HARDWARE_FOLLOWUP_2026-12-20.md).
 
-| Commit | Nature | Révision et vérification |
+Complementary qualification: [Death Match transitions and export matrix](docs/DEATHMATCH_TRANSITION_MATRIX_2026-12-20.md).
+256/256 AES transitions (normal and simulated C32, both speeds) and 54 targeted
+MVS transitions reached the next fight without a reset or exception. Two
+historical MVS floor offsets (12 and 28 px) remain open. All exported formats
+passed the data checks; no new ROM delta.
+
+Latest replay: [targeted Janne/Fuuma and Zeus/Janne scenarios](docs/RASTER_TRANSITION_JANNE_FUUMA_2026-12-20.md)
+for the reboot after Exploding Spike. The `31654ca` kit passes where the two
+previous optimized versions fail; no additional ROM delta.
+
+| Commit | Type | Revision and qualification |
 | --- | --- | --- |
-| [`b0f6018`](https://github.com/nic034/worldheroesperfectR/commit/b0f6018f2160f3210067af53183320d2403e869b) | Validation | 256/256 transitions AES (MAME standard et C32 simulée, Standard/Turbo) ; 54/54 transitions MVS ciblées sans reboot ni exception. Deux écarts de sol MVS historiques (12 et 28 px) encore ouverts ; tous les exports passent les contrôles de données. [Matrice et limites](docs/DEATHMATCH_TRANSITION_MATRIX_2026-12-20.md). |
-| [`532c708`](https://github.com/nic034/worldheroesperfectR/commit/532c708eb2ce45a7203d263e957ba80f45f8dd4d) | Validation | Reproduction du reboot après Exploding Spike et confirmation en MAME du correctif avec Janne et Fuuma, dont rejeu ciblé Zeus/Janne. [Rapport](docs/RASTER_TRANSITION_JANNE_FUUMA_2026-12-20.md). |
-| [`17a5f3b`](https://github.com/nic034/worldheroesperfectR/commit/17a5f3ba2d5dcef23abffb71a1bf2bc93e70b98f) | Validation | Matrice des 19 × 19 paires ordonnées, deux modes, AES et MVS : **1 444/1 444 entrées en combat qualifiées** avec 180 images stables. Sur les essais initiaux, 1 441 réussissent et trois échouent dans MAME avant la sélection (`IN5`). Chaque route concernée réussit deux réessais identiques ; les sept réessais, dont un nouvel `IN5`, restent dans les [preuves](docs/PAIRWISE_COMBAT_MATRIX_2026-12-20.md). Aucun combat complet n'est déduit de cette matrice. |
-| [`5cd2d64`](https://github.com/nic034/worldheroesperfectR/commit/5cd2d64f661b62ab9343763e58f92873147b9f81) | Validation | **38/38 campagnes solo J2 accélérées** passent sur AES, en Normal et Death Match : fin du personnage J2, crédits, Game Over et retour au titre. La route solo J2 sur MVS n'est pas encore établie. [Rapport](docs/ENDING_CAMPAIGN_MATRIX_2026-12-20.md). |
-| [`6f1a122`](https://github.com/nic034/worldheroesperfectR/commit/6f1a122) | Validation | Ajout des **228 routes gagnantes complémentaires** par Time Over et piège scie sur la ROM finale, portant la matrice des résultats accélérés à **912/912 routes qualifiées**. Un démarrage MAME `IN5` et deux réessais réussis sont conservés. [Rapport](docs/COMBAT_OUTCOME_MATRIX_2026-12-20.md). |
-| [`31654ca`](https://github.com/nic034/worldheroesperfectR/commit/31654ca) | **ROM et kit IPS** | Rétablissement du retour en banque 0 avant les fins Death Match, correction de l'état de caméra de Jack, retour de Zeus vers les crédits communs et restauration du classificateur raster interbanques des arènes `0x17` et `0x18`. Le kit, le patcheur et le XML sont publiés dans [`patches/`](patches/). **76/76 campagnes solo J1 accélérées** passent sur AES/MVS, en Normal et Death Match, avec fin, crédits, Game Over et retour au titre. [Validation et empreintes](docs/PATCHER_VALIDATION.md#combined-ending-and-bank-handoff-release-20-december-2026). |
-| [`4702b48`](https://github.com/nic034/worldheroesperfectR/commit/4702b48) | **ROM et kit IPS** | Correction des glyphes japonais superposés à la barre de vie de l'arène pétrolière Death Match (`0x15`) et de la palette de la réplique japonaise de Zeus. Vérification visuelle AES/MVS dans MAME et contrôle C32 ; essai NeoSD physique à confirmer. [Rapport](docs/DEATHMATCH_VISUAL_FIX_2026-12-20.md). |
-| [`c161cdc`](https://github.com/nic034/worldheroesperfectR/commit/c161cdc) | Banc de test | Qualification du Continue à deux joueurs et stabilisation du scénario de piège dans le banc MAME. [Banc matériel](docs/HARDWARE_BENCH.md). |
+| [`b0f6018`](https://github.com/nic034/worldheroesperfectR/commit/b0f6018f2160f3210067af53183320d2403e869b) | Qualification | 256/256 AES transitions (normal MAME and simulated C32, Standard/Turbo); 54/54 targeted MVS transitions without reboot or exception. Two historical MVS floor offsets (12 and 28 px) remain open; all exports pass data checks. [Matrix and limits](docs/DEATHMATCH_TRANSITION_MATRIX_2026-12-20.md). |
+| [`532c708`](https://github.com/nic034/worldheroesperfectR/commit/532c708eb2ce45a7203d263e957ba80f45f8dd4d) | Qualification | Reproduce the reboot after Exploding Spike and confirm the correction in MAME with Janne and Fuuma, including a targeted Zeus/Janne replay. [Report](docs/RASTER_TRANSITION_JANNE_FUUMA_2026-12-20.md). |
+| [`17a5f3b`](https://github.com/nic034/worldheroesperfectR/commit/17a5f3ba2d5dcef23abffb71a1bf2bc93e70b98f) | Qualification | 19 × 19 ordered fighter pairs, both modes, AES and MVS: **1,444/1,444 fight entries qualified**, with 180 stable frames. 1,441 initial runs passed; three failed in MAME before selection (`IN5`). Each affected route passed twice on unchanged-input replays; all seven replays, including one further `IN5`, remain in the [evidence](docs/PAIRWISE_COMBAT_MATRIX_2026-12-20.md). This matrix does not qualify complete fights. |
+| [`5cd2d64`](https://github.com/nic034/worldheroesperfectR/commit/5cd2d64f661b62ab9343763e58f92873147b9f81) | Qualification | **38/38 accelerated solo P2 campaigns** passed on AES, Normal and Death Match: P2 character ending, credits, Game Over and return to title. The MVS solo P2 route is not yet established. [Report](docs/ENDING_CAMPAIGN_MATRIX_2026-12-20.md). |
+| [`6f1a122`](https://github.com/nic034/worldheroesperfectR/commit/6f1a122) | Qualification | Add **228 complementary winner routes** via Time Over and the saw trap on the final ROM, bringing the accelerated outcome matrix to **912/912 qualified routes**. One MAME `IN5` startup failure and two successful replays are preserved. [Report](docs/COMBAT_OUTCOME_MATRIX_2026-12-20.md). |
+| [`31654ca`](https://github.com/nic034/worldheroesperfectR/commit/31654ca) | **ROM and IPS kit** | Restore bank 0 before Death Match endings, correct Jack's camera state, route Zeus to the shared credits and restore the cross-bank raster classifier for stages `0x17` and `0x18`. The kit, patcher and XML are published in [`patches/`](patches/). **76/76 accelerated solo P1 campaigns** passed on AES/MVS, Normal and Death Match, with ending, credits, Game Over and title return. [Qualification and fingerprints](docs/PATCHER_VALIDATION.md#combined-ending-and-bank-handoff-release-20-december-2026). |
+| [`4702b48`](https://github.com/nic034/worldheroesperfectR/commit/4702b48) | **ROM and IPS kit** | Correct overlapping Japanese status glyphs on the life bar of the Death Match oil arena (`0x15`) and Zeus's Japanese victory-quote palette. Visual AES/MVS MAME verification and C32 checks passed; physical NeoSD verification pending. [Report](docs/DEATHMATCH_VISUAL_FIX_2026-12-20.md). |
+| [`c161cdc`](https://github.com/nic034/worldheroesperfectR/commit/c161cdc) | Test bench | Qualify two-player Continue and stabilize the trap replay in the MAME bench. [Hardware bench](docs/HARDWARE_BENCH.md). |
 
-## 19 décembre 2026
+## December 19, 2026
 
-| Commit | Nature | Révision |
+| Commit | Type | Revision |
 | --- | --- | --- |
-| [`a92e7d9`](https://github.com/nic034/worldheroesperfectR/commit/a92e7d9) | Banc de test | Le scénario Continue attend la confirmation du mode par les deux joueurs avant de poursuivre ses assertions. |
-| [`e5f67b2`](https://github.com/nic034/worldheroesperfectR/commit/e5f67b2) | Point de départ Git disponible | Instantané du projet avec le stockage compact des commandes d'animation et le décodeur de signaux sonores ajusté. Ce commit rassemble aussi les travaux antérieurs ; il ne constitue pas un historique détaillé de chacun d'eux. [Notes d'architecture](docs/ROSTER_INTEGRATION.md). |
+| [`a92e7d9`](https://github.com/nic034/worldheroesperfectR/commit/a92e7d9) | Test bench | Wait for both players to confirm the mode in the Continue scenario before checking assertions. |
+| [`e5f67b2`](https://github.com/nic034/worldheroesperfectR/commit/e5f67b2) | Earliest available Git revision | Project snapshot with compact animation-command storage and an adjusted sound-cue decoder. It includes earlier work but is not a detailed history of each individual change. [Architecture notes](docs/ROSTER_INTEGRATION.md). |
 
-## Identification du kit actuel
+## Current kit identification
 
-| Fichier | SHA-256 |
+| File | SHA-256 |
 | --- | --- |
 | [`patches/WHPR_IPS.zip`](patches/WHPR_IPS.zip) | `1f7f5ef348b357ba79c8cdeb55c9d23ca83ec4d081f12bf25f7b1cccbdba6439` |
-| `WHPR.neo` standard généré | `de9036a08e08afab7b99675f50b4e779eb4414639a58315f0830e7d9e2832b3a` |
-| `WHPR_NeoSD_C32.neo` généré | `46f9fbfbefee80ae6ca11b635b5a8a8b6d82d32d16f7f10a80f28764d260458e` |
+| Generated standard `WHPR.neo` | `de9036a08e08afab7b99675f50b4e779eb4414639a58315f0830e7d9e2832b3a` |
+| Generated `WHPR_NeoSD_C32.neo` | `46f9fbfbefee80ae6ca11b635b5a8a8b6d82d32d16f7f10a80f28764d260458e` |
 
-Ces empreintes sont celles du [kit compact actuel](docs/PATCHER_VALIDATION.md#current-compact-kit).
-Le [fichier de contrôle](patches/SHA256SUMS) couvre le ZIP IPS, le patcheur
-autonome et le XML distribués dans `patches/`.
+These fingerprints identify the [current compact kit](docs/PATCHER_VALIDATION.md#current-compact-kit).
+The [checksum file](patches/SHA256SUMS) covers the IPS ZIP, standalone patcher
+and XML distributed in `patches/`.
 
-## Qualification encore ouverte
+## Qualification still open
 
-- Les matrices de résultats et de fins utilisent des combats accélérés ; les
-  combats complets à vie normale, toutes les attaques contre toutes les
-  défenses et les fins correspondantes restent à étendre.
-- La campagne solo J2 n'est qualifiée que sur AES. Les autres configurations
-  de crédits MVS et la validation sur NeoSD, MiSTer et consoles physiques
-  restent à faire.
-- Le banc matériel détecte encore les écritures octet héritées à l'adresse
-  miroir `0x2FFFFE` du registre de banque. Les trois démarrages MAME `IN5`
-  initiaux de la matrice des paires et leurs réessais restent consignés.
+- The outcome and ending matrices use accelerated fights. Full-life natural
+  fights, every attack against every defense, and their endings still need
+  broader coverage.
+- The solo P2 campaign is qualified on AES only. Other MVS credit settings and
+  validation on NeoSD, MiSTer and physical consoles remain outstanding.
+- The hardware bench still detects inherited byte writes to the bank-register
+  mirror `0x2FFFFE`. The three initial MAME `IN5` startup failures in the
+  pairwise matrix and their replays remain documented.
+- Full MVS transition and raster qualification is still open; the stricter
+  runner does not silently waive historical visual errors.
 
-Le [suivi détaillé](docs/SUITE.md) contient les autres scénarios et corrections
-à compléter.
+The [development roadmap](docs/SUITE.md) lists the remaining scenarios and corrections.

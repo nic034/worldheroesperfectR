@@ -3,7 +3,7 @@
 A Neo Geo AES and MVS mod for World Heroes Perfect, featuring eight World Heroes 2 Death Match arenas, an animated title and 19 selectable fighters, including Zeus, NEO-DIO and Son Gokuu. It also includes targeted infinite-combo fixes, a throw fix for Son Gokuu and one cursor sound per change in MODE SELECT.
 
 > [!IMPORTANT]
-> **Minimum verified NeoSD firmware for WHP R gameplay — `1.06 R10 40`.**
+> **Minimum verified NeoSD Pro firmware for WHP R gameplay — `1.06 R10 40`.**
 >
 > In the **December 8, 2026** hardware test, this firmware resolved all previously observed in-game graphics glitches.
 >
@@ -31,7 +31,7 @@ The Water arena (`0x15`) now uses paired floor updates and schedules the foregro
 
 The `0x19`, `0x1A` (Satellite Beam) and `0x1B` (Skinhead) arenas also use the paired floor update. The stage-local residual raster correction preserves this timer configuration and leaves Satellite Beam unchanged. [Measurements](docs/PATCHER_VALIDATION.md#additional-arena-floor-timing)
 
-**Death Match transition regression:** the corrected release passed all 64 directed arena transitions in each speed on both the normal MAME AES set and the simulated NeoSD C32 layout (256 total). MVS also passed 54 targeted next-fight transitions, with two historical one-frame floor offsets still open. All export layouts passed data checks; physical cartridge/core timing remains unverified. [Full matrix and export report](docs/DEATHMATCH_TRANSITION_MATRIX_2026-12-20.md).
+**Death Match transition regression:** the corrected release passed all 64 directed arena transitions in each speed on both the normal MAME AES set and the simulated NeoSD C32 layout (256 total). MVS also passed 54 targeted next-fight transitions, with two historical one-frame floor offsets still open. All export layouts passed data checks; physical cartridge/core timing remains unverified. [Full matrix and export report](docs/DEATHMATCH_TRANSITION_MATRIX_2026-12-20.md). The December 26 test-bench update makes both the native bank check and floor check mandatory for future full MVS qualification. The existing two floor alerts and 74 unobserved edge/speed cells remain open; the IPS kit is unchanged. [Strict transition gate and reproduction procedure](docs/MVS_TRANSITION_GATE_2026-12-26.md).
 
 ### Current release and hardware verification
 
@@ -99,7 +99,7 @@ python3 tools/build/export_rom.py build-stage/whpdm.zip build-stage/neogeo.xml n
 
 ## Validation
 
-- [Journal des révisions et empreintes du kit](CHANGELOG.md)
+- [Revision history and kit fingerprints](CHANGELOG.md)
 - [ROM architecture and memory map](docs/ARCHITECTURE.md)
 - [Patcher, export and release validation](docs/PATCHER_VALIDATION.md)
 - [Death Match oil-arena visual correction and emulator evidence](docs/DEATHMATCH_VISUAL_FIX_2026-12-20.md)

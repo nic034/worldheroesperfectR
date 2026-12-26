@@ -105,6 +105,10 @@ BackBit or physical NeoSD hardware.
 
 ## Reproduce
 
+The [December 26 strict transition gate](MVS_TRANSITION_GATE_2026-12-26.md)
+now selects the late MVS bank probe and fails on visual errors separately from
+transition completion. The historical results above remain unchanged.
+
 Use the separately generated software-list sets and user-provided BIOS ROMs.
 
 ```sh

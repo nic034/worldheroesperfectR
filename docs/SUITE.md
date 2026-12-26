@@ -22,7 +22,8 @@
 
 - [x] Qualify all 64 directed Death Match arena transitions for each speed on each AES layout (normal and simulated C32): 256/256. Qualify 54 targeted MVS next-fight transitions. Export data verification passes for all formats; see [matrix and limits](DEATHMATCH_TRANSITION_MATRIX_2026-12-20.md).
 - [ ] Obtain the planned standard NeoSD/AES hardware retest of the corrected C32 image, including the reported stage exit and Janne/Fuuma natural campaigns in both speeds. The two dated exports are byte-identical; [acceptance checklist and exact version](NEOSD_HARDWARE_FOLLOWUP_2026-12-20.md).
-- [ ] Expand the MVS transition matrix from 27 to 64 ordered pairs per speed; investigate the two historical one-frame floor offsets (12 px Standard, 28 px Turbo) without changing the validated AES handoff or increasing raster latency.
+- [x] Strengthen the transition test runner with late MVS bank instrumentation, mandatory complete coverage and a separate strict floor/VRAM gate; add ROM-free CI tests. [December 26 test-bench update](MVS_TRANSITION_GATE_2026-12-26.md).
+- [ ] Expand the MVS transition matrix from 27 to 64 ordered pairs per speed; investigate the two historical one-frame floor offsets (12 px Standard, 28 px Turbo) without changing the validated AES handoff or increasing raster latency. The strict runner does not change the ROM or close these issues.
 - [ ] Qualify the other ROM formats on physical target hardware / their actual cores. Current export data checks do not certify physical timing.
 
 ## P1 — Gameplay corrections
