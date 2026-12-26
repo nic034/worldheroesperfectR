@@ -15,6 +15,8 @@ import re
 import subprocess
 import time
 
+from natural_video_gate import qualify_video, coverage
+
 HERE=Path(__file__).resolve().parent
 STAGE_BANKS={0x15:2,0x16:3,0x17:4,0x18:4,0x19:5,0x1a:6,0x1b:5,0x1c:2}
 PROFILES={'aes':('aes','unibios40'),'mvs':('neogeo','euro')}
@@ -192,7 +194,7 @@ def run_case(case,args,out):
     env={k:v for k,v in os.environ.items() if not k.startswith('WHPR_') and k not in ('DRIVE_SCRIPT','TILES','OUT','GAME','CASE')}
     env.update(DRIVE_SCRIPT=str(HERE/'natural_gameplay.lua'),WHPR_NATURAL_P1=str(case['p1']),WHPR_NATURAL_P2=str(case['p2']),
                WHPR_NATURAL_MODE=case['mode'],WHPR_NATURAL_GOAL=case['goal'],WHPR_NATURAL_LIMIT=str(args.frames),
-               WHPR_DECOR_SPEED=case['speed'],WHPR_HW_EXCEPTIONS='1',WHPR_HW_ARM_FRAME='500')
+               WHPR_DECOR_SPEED=case['speed'],WHPR_NATURAL_VIDEO='1',WHPR_HW_EXCEPTIONS='1',WHPR_HW_ARM_FRAME='500')
     machine,bios=PROFILES[case['profile']];cart=['-cart','whpdm'] if machine=='aes' else ['whpdm']
     cmd=[str(args.mame),machine,'-bios',bios,*cart,'-hashpath',str(args.romset),'-rompath',f'{args.romset};{args.bios_dir}',
          '-noreadconfig','-noautosave','-cfg_directory',str(path/'cfg'),'-nvram_directory',str(path/'nvram'),
@@ -202,8 +204,22 @@ def run_case(case,args,out):
     with log.open('wb') as stream:
         try: rc=subprocess.run(cmd,cwd=path,env=env,stdout=stream,stderr=subprocess.STDOUT,timeout=args.timeout).returncode
         except (OSError,subprocess.TimeoutExpired) as exc: error=str(exc)
-    if error: result={'status':'INCOMPLETE' if rc is None else 'FAIL','reason':'runtime_unavailable_or_timeout','errors':[error]}
-    else: result=qualify(case,log.read_text(encoding='utf-8',errors='replace').splitlines(),rc)
+    if error:
+        result={'status':'INCOMPLETE','reason':'runtime_unavailable_or_timeout','errors':[error]}
+        # Preserve partial trace and observed floor alerts rather than hiding
+        # them when the wall-clock budget expires. Without a terminal evidence
+        # marker this cannot qualify a completed game.
+        lines=log.read_text(encoding='utf-8',errors='replace').splitlines()
+        partial=qualify(case,lines,rc or 0)
+        result['partial_events']=partial.get('events',[])
+        result['video_partial_alerts']=[line for line in lines if line.startswith('NATURAL_VIDEO event=floor_alert ')]
+    else:
+        lines=log.read_text(encoding='utf-8',errors='replace').splitlines()
+        result=qualify(case,lines,rc)
+        result['gameplay_status']=result['status']
+        result['video']=qualify_video(case,lines,result)
+        if result['video']['status']=='FAIL': result.update(status='FAIL',reason='video_or_bank_fault')
+        elif result['status']=='PASS' and result['video']['status']!='PASS': result.update(status='INCOMPLETE',reason='video_coverage_incomplete')
     result.update(case=case,returncode=rc,log_sha256=digest(log),seconds=round(time.monotonic()-started,2))
     (path/'case.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n',encoding='utf-8')
     return result
@@ -228,21 +244,24 @@ def main():
     if any(not 1<=x<=19 for x in a.fighters) or any(not 0<=x<=19 for x in a.opponents):p.error('invalid fighter index')
     if a.goal!='match' and any(a.opponents):p.error('Continue and campaign automation currently support solo P1 only')
     if any(len(x)!=len(set(x)) for x in (a.profiles,a.modes,a.speeds,a.fighters,a.opponents)):p.error('duplicate matrix dimension')
-    if not a.mame.is_file() or not (a.bios_dir/'neogeo.zip').is_file() or not all((a.romset/n).is_file() for n in ('whpdm.zip','neogeo.xml')):p.error('provide MAME, neogeo.zip and complete whpdm.zip/neogeo.xml')
+    required_bios={PROFILES[p][0]+'.zip' for p in a.profiles}
+    if not a.mame.is_file() or not all((a.bios_dir/n).is_file() for n in required_bios) or not all((a.romset/n).is_file() for n in ('whpdm.zip','neogeo.xml')):p.error('provide runnable MAME, requested BIOS ZIPs ('+', '.join(sorted(required_bios))+') and complete whpdm.zip/neogeo.xml')
     if not re.fullmatch(r'[0-9a-fA-F]{64}',a.expected_rom_sha256) or digest(a.romset/'whpdm.zip')!=a.expected_rom_sha256.lower():p.error('ROM-set hash mismatch')
     if a.out.exists() and any(a.out.iterdir()):p.error('use a fresh output directory')
+    try: version=subprocess.run([str(a.mame),'-help'],capture_output=True,text=True,timeout=30)
+    except (OSError,subprocess.TimeoutExpired) as exc: p.error('cannot start MAME: '+str(exc))
+    if version.returncode or not re.search(r'\b0\.276\b',version.stdout):p.error('native exception observer requires a runnable MAME 0.276 executable: '+version.stderr.strip()[:500])
     a.out.mkdir(parents=True,exist_ok=True)
-    version=subprocess.run([str(a.mame),'-help'],capture_output=True,text=True,timeout=30)
-    if version.returncode or not re.search(r'\b0\.276\b',version.stdout):p.error('native exception observer requires a runnable MAME 0.276 executable')
     plan=tasks(a.profiles,a.modes,a.speeds,a.fighters,a.opponents,a.goal)
-    evidence={'planned':len(plan),'pins':{'mame':digest(a.mame),'bios':digest(a.bios_dir/'neogeo.zip'),'rom':digest(a.romset/'whpdm.zip'),'xml':digest(a.romset/'neogeo.xml'),
-                'scripts':{x:digest(HERE/x) for x in ('drive.lua','natural_gameplay.lua','hardware_exceptions.lua',Path(__file__).name)}},'cases':[]}
+    evidence={'planned':len(plan),'pins':{'mame':digest(a.mame),'bios':{name:digest(a.bios_dir/name) for name in sorted(required_bios)},'rom':digest(a.romset/'whpdm.zip'),'xml':digest(a.romset/'neogeo.xml'),
+                'scripts':{x:digest(HERE/x) for x in ('drive.lua','natural_gameplay.lua','natural_video.lua','natural_video_gate.py','hardware_exceptions.lua',Path(__file__).name)}},'cases':[]}
     print(f'Planned {len(plan)} independent input-only gameplay cases; no forced rounds.',flush=True)
     with ThreadPoolExecutor(max_workers=a.workers) as pool:
         for f in as_completed([pool.submit(run_case,c,a,a.out) for c in plan]):
             result=f.result();evidence['cases'].append(result);print(result['case'],result['status'],result['reason'],flush=True)
     evidence['cases'].sort(key=lambda c:tuple(c['case'][k] for k in ('profile','mode','speed','p1','p2','goal')))
     evidence['counts']={s:sum(c['status']==s for c in evidence['cases']) for s in ('PASS','FAIL','INCOMPLETE')}
+    evidence['video_coverage']=coverage(evidence['cases'])
     evidence['pass']=evidence['counts']['PASS']==len(plan)
     (a.out/'gameplay-results.json').write_text(json.dumps(evidence,indent=2,sort_keys=True)+'\n',encoding='utf-8')
     return 0 if evidence['pass'] else 1

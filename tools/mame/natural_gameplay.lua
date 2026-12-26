@@ -34,6 +34,7 @@ return function(h)
     print(('NATURAL_EVENT event=%s frame=%d %s'):format(tag,h.frame(),details or ''))
   end
   local dir=assert(debug.getinfo(1,'S').source:sub(2):match('^(.*[/\\])'))
+  local video=os.getenv('WHPR_NATURAL_VIDEO')=='1' and dofile(dir..'natural_video.lua')(h) or nil
   local exceptions=dofile(dir..'hardware_exceptions.lua')(h,function(code,fields,state,amount)
     if code=='OBSERVER_ERROR' or code:match('^CPU_') then
       exception_seen=true; event('fault',('code=%s pc=%06x count=%d'):format(code,state.pc or 0,amount or 1))
@@ -186,12 +187,14 @@ return function(h)
       if match.stage~=stage or match.opponent~=opponent then finish('FAIL','match_changed_before_completion');return end
       round={id=rounds+1,start=f,active=0,stage=stage,bank=bank,opponent=opponent,
              initial_timer=clock,min_timer=clock,min1=life1,min2=life2,changed=false}
+      if video then video.begin(round.id,stage,bank,mode=='dm') end
       event('round_start',('round=%d match=%d fighter=%d opponent=%d stage=%02x bank=%d life1=%d life2=%d timer=%x players=%d speed=%02x'):format(round.id,match.id,fighter,opponent,stage,bank,life1,life2,clock,active_players,expected_speed))
     end
     if fighting and round then
       if not valid_mode or stage~=round.stage or bank~=round.bank or fighter~=p1 or opponent~=round.opponent or value(0x105f80)~=expected_speed then
         finish('FAIL','combat_identity_changed');return end
       round.active=round.active+1
+      if video then video.tick() end
       round.min_timer=math.min(round.min_timer,clock);round.min1=math.min(round.min1,life1);round.min2=math.min(round.min2,life2)
       round.changed=round.changed or life1~=0xc0 or life2~=0xc0
       drive(1,round.active,goal=='continue' and continue_count==0)
@@ -202,6 +205,7 @@ return function(h)
       local loser=value(0x10c130)
       if loser>3 then finish('FAIL','invalid_native_loser');return end
       round.min_timer=math.min(round.min_timer,clock);rounds=rounds+1
+      if video then video.finish(round.active) end
       event('round_end',('round=%d match=%d loser=%d active=%d duration=%d timer_min=%x life1_min=%d life2_min=%d damaged=%d'):format(round.id,match.id,loser,round.active,f-round.start,round.min_timer,round.min1,round.min2,round.changed and 1 or 0))
       if loser==2 then match.p1wins=match.p1wins+1 elseif loser==1 then match.p2wins=match.p2wins+1 end
       local needed=(mode=='dm' or (p2==0 and stage==0x0a)) and 1 or 2

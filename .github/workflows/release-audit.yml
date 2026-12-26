@@ -32,7 +32,9 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y liblua5.4-0
       - name: Check full-life gameplay gate without game ROMs
         if: runner.os == 'Linux'
-        run: python tools/mame/test_natural_gameplay_gate.py -v
+        run: |
+          python tools/mame/test_natural_gameplay_gate.py -v
+          python tools/mame/test_natural_video_gate.py -v
       - name: Check raster probe coverage without game ROMs
         if: runner.os == 'Linux'
         run: |

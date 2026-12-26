@@ -54,7 +54,7 @@ def one_match(task=TASK,stage=None,loser=2,opponent=6):
 # The host exposes no write method on emulated RAM. The native API adapter is
 # exercised against full-life round, result, post-result and Continue signals.
 HOST=r'''
-local config={WHPR_NATURAL_P1='5',WHPR_NATURAL_P2=(CASE=='versus_turbo' and '7' or '0'),WHPR_NATURAL_MODE=(CASE=='normal_two_rounds' and 'normal' or 'dm'),WHPR_DECOR_SPEED=(CASE=='versus_turbo' and 'turbo' or 'standard'),WHPR_NATURAL_GOAL=(CASE=='continue_route' and 'continue' or 'match'),WHPR_NATURAL_LIMIT='20000'}
+local config={WHPR_NATURAL_P1='5',WHPR_NATURAL_P2=(CASE=='versus_turbo' and '7' or '0'),WHPR_NATURAL_MODE=(CASE=='normal_two_rounds' and 'normal' or 'dm'),WHPR_DECOR_SPEED=(CASE=='versus_turbo' and 'turbo' or 'standard'),WHPR_NATURAL_GOAL=(CASE=='continue_route' and 'continue' or 'match'),WHPR_NATURAL_LIMIT='20000',WHPR_NATURAL_VIDEO='1'}
 os.getenv=function(k) return config[k] end
 local output={}; print=function(...) local x={...};for i,v in ipairs(x) do x[i]=tostring(v) end;output[#output+1]=table.concat(x,'\t') end
 local callbacks,scheduled,taps={}, {}, {};local f=0;local stopped=false
@@ -66,7 +66,16 @@ local function noop() end
 local h={mem=mem,cpu={state=state},aes=true,J1=function()return buttons end,J2=function()return buttons end,p1=noop,p2=noop,coin=noop,start1=noop,start2=noop,
   m={exit=function()stopped=true end},frame=function()return f end,at=function(frame,fn)scheduled[#scheduled+1]={frame,fn}end}
 local reset;emu={register_frame_done=function(fn) callbacks[#callbacks+1]=fn end,add_machine_reset_notifier=function(fn)reset=fn;return fn end,add_machine_stop_notifier=function(fn)return fn end}
-dofile=function() return function(_,emit,counts) counts.cpu_exceptions=0;return {sample=noop,finish=function()return {healthy=true,observer_errors=0,startup_closed=true,last_poll_frame=f}end} end end
+dofile=function(file)
+ if file:match('natural_video%.lua$') then
+  return function()
+   local rid,active
+   return {begin=function(id,stage,bank,dm)assert(not rid);rid=id;active=0;print('MOCK_VIDEO_BEGIN '..id)end,
+           tick=function()assert(rid);active=active+1 end,
+           finish=function(n)assert(rid and n==active);print('MOCK_VIDEO_END '..rid..' '..n);rid=nil end}
+  end
+ end
+ return function(_,emit,counts) counts.cpu_exceptions=0;return {sample=noop,finish=function()return {healthy=true,observer_errors=0,startup_closed=true,last_poll_frame=f}end} end end
 assert(load(PROBE,'@mock/natural_gameplay.lua'))()(h)
 local dm=config.WHPR_NATURAL_MODE=='dm';local vs=CASE=='versus_turbo';local players=vs and 3 or 1
 local function menu()
@@ -179,6 +188,7 @@ class NaturalGameplayTests(unittest.TestCase):
                 output=lua.run(source,case,HOST).splitlines()
                 r=gate.qualify(task,output)
                 self.assertEqual(r['status'],'PASS',str(r.get('errors'))+' '+str(output[-8:]))
+                self.assertEqual([x for x in output if x.startswith('MOCK_VIDEO_END ')], ['MOCK_VIDEO_END '+str(v['start']['round'])+' '+str(v['end']['active']) for v in r['rounds']])
 
     def test_mock_lua_rejects_bad_start_and_reset(self):
         source=SCRIPT.read_text(encoding='utf-8');lua=LuaRuntime()

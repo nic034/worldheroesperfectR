@@ -103,3 +103,51 @@ No ROMs, BIOS files, generated audio or proprietary game assets are committed.
   libraries (including `libportaudio.so.2`); the package index did not refresh
   successfully. The exact final standard MAME set is not available locally.
   No natural gameplay pass or game-code fix is asserted until these are supplied.
+
+## Full-round raster, native bank and cadence follow-up (December 26)
+
+The natural runner now enables the independent read-only `natural_video.lua`
+observer for **every** execution. A successful native result is not sufficient
+for the combined gate: completed rounds must also have consistent telemetry.
+
+- During the entire active Death Match round, reuse the directed transition
+  floor measurement contract (including paired rows). Record samples, individually
+  measured frames, maximum wrapped X error, missing sample gaps, invalid A6,
+  out-of-table writes, VRAM resume errors and maximum ACK-to-floor-write cycles.
+  A single offset above 8 pixels is a failure, even late in a fight. The first
+  bad scanline per affected frame retains actual/expected coordinates, interrupted
+  PC, writer PC, timing and USP. The inherited 170/180 measured-frame ratio is
+  applied to the full round; sparse samples or a missing resume cannot qualify
+  it. Normal mode does not use this Death Match raster contract.
+- Attach the canonical bank-write tap after MVS slot mapping, as the directed
+  gate does. For each native solo Death Match win followed by a full-life
+  entry, require exactly one protected native `0x04d5fa` bank write in the
+  result-to-entry interval, the correct previous/next bank and stage, and the
+  safe bank-4 classifier. Continue/versus handoffs are separate contracts;
+  this is not ROM-window fingerprint or physical MVS bus proof.
+- Both modes count actual game-update and VBlank acknowledgement intervals,
+  including zero-update intervals and the longest consecutive zero-update
+  stretch. These are measurements, not an absolute FPS or slowdown verdict:
+  hitstop, stalls and different move mixes must be distinguished against a
+  matched baseline before claiming a performance regression or improvement.
+- `gameplay_status` retains the natural result, `video.status` retains the
+  independent evidence verdict, and combined `status` cannot PASS if either
+  is incomplete or fails. The final `video_coverage` aggregates distinct passing
+  natural DM **bank handoffs** by profile and speed, unqualified edges, and
+  diagnostic alerts (including partial timeout logs). A match can stop at the
+  start of its next fight; this does not certify 180 frames of the next arena.
+  Continue and campaign runs observe subsequent completed rounds. The separate
+  directed 64-edge gate remains required for exhaustive transition raster testing.
+- Preflight checks the required `aes.zip`/`neogeo.zip` for the requested profiles,
+  reports MAME startup errors before creating the results directory, and pins
+  the per-profile BIOS ZIPs and both additional observer scripts in the report.
+
+**Verification:** 17 ROM-free video-gate tests passed, including actual Lua tap
+callbacks in a synthetic read-only host (paired rows, delayed MVS tap, one-frame
+floor error after 400 active frames and corrupted VRAM resume). The 16 natural
+lifecycle tests, 19 strict transition tests, 10 raster tests and five decor tests
+also passed locally (67 test methods total). These tests qualify the observer
+logic only; the MAME runtime and exact standard-set blocker above is unchanged.
+No native game-round, floor fix, performance improvement or new IPS release
+is claimed by this follow-up. Complete backgrounds, collision/attack coverage,
+audio and physical hardware remain separate qualifications.

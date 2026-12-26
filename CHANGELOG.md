@@ -8,6 +8,12 @@ revisions preceding the available Git history, see
 
 ## December 26, 2026
 
+- **Natural full-round video and bank gate:** require full-round Death Match
+  raster/VRAM evidence and native solo-win bank handoffs; record Normal/DM
+  cadence and retain floor alerts, including late-match faults. The 17 new
+  ROM-free tests pass; live qualification is still blocked. No IPS bytes
+  changed. [Scope and limitations](docs/NATURAL_GAMEPLAY_QUALIFICATION.md#full-round-raster-native-bank-and-cadence-follow-up-december-26).
+
 - **Natural gameplay test infrastructure:** add an input-only full-life match,
   solo Continue and campaign gate across AES/MVS, both modes and speeds. The
   synthetic observer tests pass; the 3,344 independently selectable natural
