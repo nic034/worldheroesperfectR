@@ -23,19 +23,21 @@ def terminal(task,*,rounds=1,matches=1,continues=0,frame=3500,status='PASS',reas
     return 'NATURAL_RESULT '+' '.join(f'{k}={v}' for k,v in values.items())
 
 
-def fight(task, r=1, match=1, start=2000, stage=None, opponent=6, loser=2, life1=192, life2=192, timer=None):
+def fight(task, r=1, match=1, start=2000, stage=None, opponent=6, loser=2, life1=None, life2=None, timer=None):
     stage=(0x15 if task['mode']=='dm' else 0) if stage is None else stage
     timer=(0x199 if task['mode']=='dm' else 0x99) if timer is None else timer
+    full=119 if task['mode']=='dm' else 192
+    life1=full if life1 is None else life1;life2=full if life2 is None else life2
     return [marker('round_start',start,round=r,match=match,fighter=task['p1'],opponent=opponent,stage=stage,
                    bank=gate.STAGE_BANKS[stage] if task['mode']=='dm' else 0,life1=life1,life2=life2,timer=timer,players=3 if task['p2'] else 1,speed=0xa5 if task['speed']=='turbo' else 0),
-            marker('round_end',start+600,round=r,match=match,loser=loser,active=600,duration=600,timer_min=timer-1,life1_min=150,life2_min=50,damaged=1)]
+            marker('round_end',start+600,round=r,match=match,loser=loser,active=600,duration=600,timer_min=timer-1,life1_min=100 if task['mode']=='dm' else 150,life2_min=50,damaged=1)]
 
 
 def checkpoint(task,frame,match,kind='next_full_round',stage=None,opponent=6):
     stage=(0x15 if task['mode']=='dm' else 0) if stage is None else stage
     return marker('checkpoint',frame,match=match,kind=kind,state=7 if kind=='ending' else 2,
         bank=0 if kind=='ending' or task['mode']=='normal' else gate.STAGE_BANKS[stage],stage=stage,result=0,
-        players=3 if task['p2'] else 1,life1=192,life2=192,timer=0x199 if task['mode']=='dm' else 0x99,
+        players=3 if task['p2'] else 1,life1=119 if task['mode']=='dm' else 192,life2=119 if task['mode']=='dm' else 192,timer=0x199 if task['mode']=='dm' else 0x99,
         fighter=task['p1'],opponent=opponent,speed=0xa5 if task['speed']=='turbo' else 0)
 
 
@@ -87,7 +89,7 @@ end
 local function combat(stage,first)
  values[0x10b004]=2;values[0x10b408]=players;values[0x10c120]=0;values[0x10c1da]=0;values[0x105f00]=dm and 1 or 0
  values[0x105f02]=dm and 2 or 0;values[0x10b005]=stage;values[0x106004]=5;values[0x106104]=vs and 7 or 6
- values[0x10600c]=first and 192 or 150;values[0x10610c]=first and 192 or 50
+ values[0x10600c]=first and (dm and 119 or 192) or (dm and 100 or 150);values[0x10610c]=first and (dm and 119 or 192) or 50
  values[0x105f04]=first and 0x199 or 0x198;values[0x10c109]=first and 0x99 or 0x98;values[0x105f80]=vs and 0xa5 or 0
 end
 for frame=0,6000 do
@@ -109,6 +111,7 @@ for frame=0,6000 do
    if f==3500 then values[0x10c1da]=3;values[0x10c130]=2 end
    if f==3900 then combat(1,true) end
  elseif vs and f==2600 then values[0x10b004]=3;values[0x10b408]=1
+ elseif CASE=='dm_interstitial' and f==2600 then values[0x10b004]=7;values[0x10c1da]=7
  elseif not vs and f==2900 then combat(0x15,true) end
  if CASE=='reset' and f==2100 then reset() end
  for _,fn in ipairs(callbacks) do fn() end
@@ -120,10 +123,28 @@ AUDIT_OUTPUT=table.concat(output,'\n')
 
 
 class NaturalGameplayTests(unittest.TestCase):
+    def test_dm_result_state_7_is_not_an_ending(self):
+        output=LuaRuntime().run(SCRIPT.read_text(), 'dm_interstitial', HOST).splitlines()
+        result=gate.qualify(TASK,output)
+        self.assertEqual(result['status'],'PASS',str(result.get('errors')))
+        self.assertEqual([x['kind'] for x in result['checkpoints']],['next_full_round'])
+        self.assertTrue(any(x.get('state')==7 and x.get('bank')==2 for x in result['events']))
+
+    def test_native_mame_banner(self):
+        self.assertTrue(gate.supported_mame_help("MAME v0.276 (unknown)\nCopyright MAMEdev and contributors\n"))
+        self.assertTrue(gate.supported_mame_help("MAME 0.276\n"))
+        for text in ("MAME v0.277 (unknown)","MAME v0.2761","MAME v0.276.1","Some tool 0.276"):
+            self.assertFalse(gate.supported_mame_help(text))
+
     def test_matrix_has_152_solo_and_2888_versus_cases(self):
         common=(['aes','mvs'],['normal','dm'],['standard','turbo'],range(1,20))
         self.assertEqual(len(gate.tasks(*common,[0],'match')),152)
         self.assertEqual(len(gate.tasks(*common,range(1,20),'match')),2888)
+
+    def test_native_deathmatch_shared_health_pool(self):
+        self.assertEqual(gate.qualify(TASK,one_match())['status'],'PASS')
+        wrong=[x.replace('life1=119','life1=192').replace('life2=119','life2=192') for x in one_match()]
+        self.assertEqual(gate.qualify(TASK,wrong)['status'],'FAIL')
 
     def test_dm_native_full_match_passes(self):
         self.assertEqual(gate.qualify(TASK,one_match())['status'],'PASS')
@@ -138,11 +159,11 @@ class NaturalGameplayTests(unittest.TestCase):
         self.assertEqual(gate.qualify(TASK,lines)['status'],'FAIL')
 
     def test_partial_life_or_timer_fails(self):
-        for a,b in (('life1=192','life1=10'),('timer=199','timer=1')):
+        for a,b in (('life1=119','life1=10'),('timer=199','timer=1')):
             with self.subTest(a=a): self.assertEqual(gate.qualify(TASK,[l.replace(a,b) for l in one_match()])['status'],'FAIL')
 
     def test_no_actual_progress_is_rejected(self):
-        lines=[l.replace('timer_min=198','timer_min=199').replace('life1_min=150','life1_min=192').replace('life2_min=50','life2_min=192') for l in one_match()]
+        lines=[l.replace('timer_min=198','timer_min=199').replace('life1_min=100','life1_min=119').replace('life2_min=50','life2_min=119') for l in one_match()]
         self.assertEqual(gate.qualify(TASK,lines)['status'],'FAIL')
 
     def test_wrong_speed_mode_fighter_or_bank_fails(self):
@@ -164,7 +185,7 @@ class NaturalGameplayTests(unittest.TestCase):
         self.assertEqual(gate.qualify(TASK,one_match()[:-1]+[terminal(TASK,frame=2610)])['status'],'FAIL')
 
     def test_next_scene_requires_full_life_not_only_result_marker(self):
-        lines=[l.replace('life1=192','life1=10') if 'event=checkpoint ' in l else l for l in one_match()]
+        lines=[l.replace('life1=119','life1=10') if 'event=checkpoint ' in l else l for l in one_match()]
         self.assertEqual(gate.qualify(TASK,lines)['status'],'FAIL')
 
     def test_no_faked_campaign_pass_from_single_victory(self):

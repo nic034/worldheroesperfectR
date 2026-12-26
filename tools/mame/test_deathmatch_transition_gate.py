@@ -163,7 +163,8 @@ class TransitionGateTests(unittest.TestCase):
                     print(bank(frame=1000*i-500,edge=i-1,**{'from':previous,'to':stage},
                                oldbank=runner.BANKS[previous],newbank=runner.BANKS[stage],stage=stage),file=stdout)
                 changes={}
-                if alert and speed=='turbo' and (previous,stage)==(0x19,0x17):
+                if (alert and speed=='turbo' and route in runner.critical_walks()
+                        and (previous,stage)==(0x19,0x17)):
                     changes={'maxpx':28,'badframes':1}
                 print(marker(row(i,stage,previous,speed=='turbo',**changes),'qualified'),file=stdout)
             n=len(route)
@@ -179,10 +180,12 @@ class TransitionGateTests(unittest.TestCase):
             with mock.patch.object(sys,'argv',args),mock.patch.object(runner.subprocess,'run',side_effect=fake_run),contextlib.redirect_stdout(io.StringIO()):
                 rc=runner.main()
             report=json.loads((out/'matrix-results.json').read_text())
-        self.assertEqual(len(seen),12)
+        self.assertEqual(len(seen),16)
+        self.assertCountEqual([w for _,_,w,s in seen if s=='standard'],runner.full_walks())
         self.assertTrue(all('neogeo' in cmd and '-cart' not in cmd and script.endswith('deathmatch_transition_mvs_bank.lua') for cmd,script,_,_ in seen))
         self.assertEqual(report['release_gate']['expected_edges_per_speed'],64)
         self.assertTrue(all(report['summary']['after'][s]['qualified']==64 for s in runner.SPEEDS))
+        self.assertTrue(all(c['transition_pass'] and c['bank_verified'] for c in report['cases']))
         self.assertEqual(report['release_gate']['pass'],not alert)
         self.assertEqual(rc,int(alert))
 

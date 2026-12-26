@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Directed 8x8 Death Match transition matrix on AES or MVS, both speeds.
 
-Uses a six-walk Euler decomposition; each walk contains <=12 native fights.
+Uses a six-walk Euler decomposition plus two historical critical walks;
+each walk contains <=12 native fights.
 Each entry is observed for 180 active frames before an accelerated KO. The
 existing B2_STAGE latch directs only the next arena. See Lua for diagnostics.
 No ROMs are included in output evidence. This does not certify cartridge timing.
@@ -38,6 +39,16 @@ def walks():
     circuit.reverse()
     assert len(circuit) == 65 and len(set(zip(circuit, circuit[1:]))) == 64
     return [circuit[i:i+12] for i in range(0, 64, 11)]
+
+
+def critical_walks():
+    """Repeat the historical ordered contexts, not just individual edges."""
+    return [[0x17,0x18,0x16,0x17,0x1b,0x18,0x1c,0x18,0x1a,0x17,0x15,0x19],
+            [0x18,0x19,0x17,0x1c,0x17,0x1a,0x18,0x15,0x18,0x1b,0x17,0x16]]
+
+
+def full_walks():
+    return walks() + critical_walks()
 
 
 def sha(path):
@@ -241,8 +252,7 @@ def main():
     if a.before: inputs['before']=a.before.resolve()
     for root in inputs.values():
         for name in ('neogeo.xml','whpdm.zip'): assert (root/name).is_file()
-    paths = [[0x17,0x18,0x16,0x17,0x1b,0x18,0x1c,0x18,0x1a,0x17,0x15,0x19],
-             [0x18,0x19,0x17,0x1c,0x17,0x1a,0x18,0x15,0x18,0x1b,0x17,0x16]] if a.critical_only else walks()
+    paths = critical_walks() if a.critical_only else full_walks()
     jobs=[(v,s,i,w) for v in inputs for i,w in enumerate(paths) for s in SPEEDS]
     def run(job):
         v,s,i,w=job; root=inputs[v]; output=a.out/f'{v}-{s}-{i:02}';output.mkdir(exist_ok=True)

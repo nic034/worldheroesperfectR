@@ -13,6 +13,9 @@ return function(h)
   assert(mode=='normal' or mode=='dm'); assert(speed=='standard' or speed=='turbo')
   assert(goal=='match' or goal=='continue' or goal=='campaign')
   assert(p2==0 or goal=='match'); assert(limit>=20000)
+  -- Death Match uses the shared native life pool (0x77 per side);
+  -- Normal uses the native independent 0xC0 bars. See b2code.s / B2_LIFE.
+  local full_life=mode=='dm' and 0x77 or 0xc0
   local players=p2==0 and 1 or 3
   local expected_speed=speed=='turbo' and 0xa5 or 0
   local banks={[0x15]=2,[0x16]=3,[0x17]=4,[0x18]=4,[0x19]=5,[0x1a]=6,[0x1b]=5,[0x1c]=2}
@@ -171,8 +174,9 @@ return function(h)
       if not valid_mode or fighter~=p1 or (p2~=0 and opponent~=p2) or value(0x105f80)~=expected_speed then
         finish('FAIL','wrong_fighter_mode_speed_bank');return
       end
-      if life1~=0xc0 or life2~=0xc0 or (mode=='normal' and not (clock>=0x98 and clock<=0x99)) or
+      if life1~=full_life or life2~=full_life or (mode=='normal' and not (clock>=0x98 and clock<=0x99)) or
          (mode=='dm' and not (clock>=0x198 and clock<=0x200)) then
+        event('start_rejected',('life1=%d life2=%d timer=%x stage=%02x bank=%d lock=%d'):format(life1,life2,clock,stage,bank,lock))
         finish('INCOMPLETE','full_life_start_not_observed');return
       end
       if pending then
@@ -196,7 +200,7 @@ return function(h)
       round.active=round.active+1
       if video then video.tick() end
       round.min_timer=math.min(round.min_timer,clock);round.min1=math.min(round.min1,life1);round.min2=math.min(round.min2,life2)
-      round.changed=round.changed or life1~=0xc0 or life2~=0xc0
+      round.changed=round.changed or life1~=full_life or life2~=full_life
       drive(1,round.active,goal=='continue' and continue_count==0)
       if p2~=0 then drive(2,round.active,false) end
       was_fighting=true
@@ -225,7 +229,10 @@ return function(h)
     -- alone means the match completed or the next scene rendered.
     if pending and f>pending.frame then
       if state==9 then checkpoint('continue_prompt')
-      elseif state==7 then checkpoint('ending')
+      -- State 7 is also a native Death Match result/ladder handoff while
+      -- the arena bank is still active. Only the final boss and bank-0
+      -- scene can be an ending checkpoint.
+      elseif state==7 and final_win and bank==0 and (mode=='normal' or active_players==0) then checkpoint('ending')
       elseif p2~=0 and pending.winner~=0 and (state==1 or state==3) and active_players==pending.winner then checkpoint('versus_result') end
     end
     if goal=='match' and last_match and f-last_match.frame>=120 then finish('PASS','complete_match');return end
@@ -240,7 +247,7 @@ return function(h)
       finish('PASS','complete_continue');return
     end
     if goal=='campaign' and final_win then
-      if state==7 then
+      if state==7 and (ending_frame>0 or (bank==0 and (mode=='normal' or active_players==0))) then
         if ending_frame==0 then ending_frame=f;event('ending','bank='..bank) end
         if bank~=0 then finish('FAIL','ending_wrong_bank');return end
         ending_frames=ending_frames+1

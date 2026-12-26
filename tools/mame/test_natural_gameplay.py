@@ -21,6 +21,7 @@ HERE=Path(__file__).resolve().parent
 STAGE_BANKS={0x15:2,0x16:3,0x17:4,0x18:4,0x19:5,0x1a:6,0x1b:5,0x1c:2}
 PROFILES={'aes':('aes','unibios40'),'mvs':('neogeo','euro')}
 FIELDS={
+ 'start_rejected': {'life1','life2','timer','stage','bank','lock'},
  'round_start': {'round','match','fighter','opponent','stage','bank','life1','life2','timer','players','speed'},
  'round_end': {'round','match','loser','active','duration','timer_min','life1_min','life2_min','damaged'},
  'match_end': {'match','winner','rounds','opponent','stage','p1wins','p2wins'},
@@ -34,6 +35,11 @@ HEX={'stage','speed','timer','timer_min','pc'}
 TOKENS={'kind','code'}
 RESULT_FIELDS={'status','reason','goal','mode','speed','p1','p2','rounds','matches','continues',
                'ending_frames','game_over_frames','frame','exceptions','reset'}
+
+
+def supported_mame_help(text):
+    """MAME 0.276 prints `MAME v0.276 (unknown)`, not a bare number."""
+    return re.search(r"(?m)^MAME\s+v?0\.276(?:\s|$)",text) is not None
 
 
 def digest(path):
@@ -68,6 +74,7 @@ def valid_stage(mode,stage,bank):
 
 def qualify(task, lines, returncode=0):
     errors=[]; events=[]; results=[]
+    full_life=119 if task['mode']=='dm' else 192
     for line in lines:
         if 'LUA ERROR' in line.upper() or 'HARDWARE_OBSERVER_ERROR' in line or line.startswith('NATURAL_EVENT event=fault '):
             errors.append('native or observer error: '+line)
@@ -97,7 +104,7 @@ def qualify(task, lines, returncode=0):
             if (e['fighter']!=task['p1'] or not 1<=e['opponent']<=19 or (task['p2'] and e['opponent']!=task['p2']) or
                 e['players']!=(3 if task['p2'] else 1) or e['speed']!=(0xa5 if task['speed']=='turbo' else 0) or
                 not valid_stage(task['mode'],e['stage'],e['bank'])): errors.append('fighter, mode, speed or bank mismatch')
-            if (e['life1'],e['life2'])!=(192,192) or not bcd(e['timer']) or e['timer'] not in ({0x98,0x99} if task['mode']=='normal' else {0x198,0x199,0x200}):
+            if (e['life1'],e['life2'])!=(full_life,full_life) or not bcd(e['timer']) or e['timer'] not in ({0x98,0x99} if task['mode']=='normal' else {0x198,0x199,0x200}):
                 errors.append('full-life/full-clock start not demonstrated')
             if group is None: group={'id':e['match'],'opponent':e['opponent'],'stage':e['stage'],'p1wins':0,'p2wins':0}
             if (e['match'],e['opponent'],e['stage'])!=(group['id'],group['opponent'],group['stage']): errors.append('match identity changed')
@@ -106,8 +113,8 @@ def qualify(task, lines, returncode=0):
         elif tag=='round_end':
             if not current or (e['round'],e['match'])!=(current['round'],current['match']): errors.append('round end without corresponding full-life start');continue
             if (f-current['frame']!=e['duration'] or not 0<e['active']<=e['duration'] or e['loser'] not in (0,1,2,3) or
-                not bcd(e['timer_min']) or e['timer_min']>current['timer'] or not 0<=e['life1_min']<=192 or not 0<=e['life2_min']<=192 or
-                e['damaged'] not in (0,1) or not (min(e['life1_min'],e['life2_min'])<192 or e['timer_min']<current['timer'])):
+                not bcd(e['timer_min']) or e['timer_min']>current['timer'] or not 0<=e['life1_min']<=full_life or not 0<=e['life2_min']<=full_life or
+                e['damaged'] not in (0,1) or not (min(e['life1_min'],e['life2_min'])<full_life or e['timer_min']<current['timer'])):
                 errors.append('native active-frame/health/clock progression missing')
             if e['loser']==2: group['p1wins']+=1
             elif e['loser']==1: group['p2wins']+=1
@@ -127,7 +134,7 @@ def qualify(task, lines, returncode=0):
             else:
                 k=e['kind']
                 if k=='next_full_round' and (e['state']!=2 or e['result']!=0 or e['players']!=(3 if task['p2'] else 1) or
-                        e['life1']!=192 or e['life2']!=192 or e['timer'] not in ({0x98,0x99} if task['mode']=='normal' else {0x198,0x199,0x200}) or
+                        e['life1']!=full_life or e['life2']!=full_life or e['timer'] not in ({0x98,0x99} if task['mode']=='normal' else {0x198,0x199,0x200}) or
                         e['fighter']!=task['p1'] or not 1<=e['opponent']<=19 or task['p2'] and e['opponent']!=task['p2'] or
                         e['speed']!=(0xa5 if task['speed']=='turbo' else 0) or not valid_stage(task['mode'],e['stage'],e['bank'])):
                     errors.append('next full-life fight not demonstrated')
@@ -250,7 +257,7 @@ def main():
     if a.out.exists() and any(a.out.iterdir()):p.error('use a fresh output directory')
     try: version=subprocess.run([str(a.mame),'-help'],capture_output=True,text=True,timeout=30)
     except (OSError,subprocess.TimeoutExpired) as exc: p.error('cannot start MAME: '+str(exc))
-    if version.returncode or not re.search(r'\b0\.276\b',version.stdout):p.error('native exception observer requires a runnable MAME 0.276 executable: '+version.stderr.strip()[:500])
+    if version.returncode or not supported_mame_help(version.stdout):p.error('native exception observer requires a runnable MAME 0.276 executable: '+version.stderr.strip()[:500])
     a.out.mkdir(parents=True,exist_ok=True)
     plan=tasks(a.profiles,a.modes,a.speeds,a.fighters,a.opponents,a.goal)
     evidence={'planned':len(plan),'pins':{'mame':digest(a.mame),'bios':{name:digest(a.bios_dir/name) for name in sorted(required_bios)},'rom':digest(a.romset/'whpdm.zip'),'xml':digest(a.romset/'neogeo.xml'),

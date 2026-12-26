@@ -8,6 +8,19 @@ revisions preceding the available Git history, see
 
 ## December 26, 2026
 
+- **Live MAME recovery and regression gate:** restored MAME 0.276 and ran
+  the owner's exact December 20 C32 payload. All 128 exhaustive MVS ordered
+  transitions and 44 additional critical handoffs completed with bank proof;
+  the critical walks reproduced the 12/28 px floor faults. Default full
+  coverage now includes these route contexts. Corrected three natural
+  observer issues; seven of eight final-observer input-only gameplay cases
+  passed, including MVS Turbo Continue. AES DM reported a 10 px floor fault.
+  Combined release gate remains FAIL; exact standard export and complete
+  natural campaign coverage remain open. No ROM/IPS change.
+  [Live evidence and scope](docs/MAME_LIVE_RECOVERY_2026-12-26.md).
+
+  Earlier infrastructure milestones below are historical.
+
 - **Natural full-round video and bank gate:** require full-round Death Match
   raster/VRAM evidence and native solo-win bank handoffs; record Normal/DM
   cadence and retain floor alerts, including late-match faults. The 17 new

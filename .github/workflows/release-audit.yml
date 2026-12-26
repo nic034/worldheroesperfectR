@@ -35,6 +35,7 @@ jobs:
         run: |
           python tools/mame/test_natural_gameplay_gate.py -v
           python tools/mame/test_natural_video_gate.py -v
+          python tools/mame/test_prepare_existing_neo.py -v
       - name: Check raster probe coverage without game ROMs
         if: runner.os == 'Linux'
         run: |

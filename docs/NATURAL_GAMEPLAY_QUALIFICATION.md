@@ -88,7 +88,9 @@ references. The exit code is zero only when all requested cases pass. Playback
 is headless with sound output disabled; this is not an audio or visual review.
 No ROMs, BIOS files, generated audio or proprietary game assets are committed.
 
-## Local verification and blocker
+## Historical local verification and blocker (before live recovery)
+
+For the later successful runtime recovery and actual C32 replays, see the [live report](MAME_LIVE_RECOVERY_2026-12-26.md). The exact standard set remains unavailable.
 
 - `python tools/mame/test_natural_gameplay_gate.py -v`: **16/16 ROM-free unit
   and Lua-host tests passed**, including both normal rounds, a complete DM
@@ -151,3 +153,16 @@ logic only; the MAME runtime and exact standard-set blocker above is unchanged.
 No native game-round, floor fix, performance improvement or new IPS release
 is claimed by this follow-up. Complete backgrounds, collision/attack coverage,
 audio and physical hardware remain separate qualifications.
+
+
+## Live recovery follow-up
+
+MAME 0.276 now starts and audits the owner's C32 test set. Preflight recognizes
+the actual `MAME v0.276` banner, strict life checks are mode-specific
+(Normal `0xc0`, Death Match `0x77`), and the native DM final-ending check
+excludes intermediate result/ladder state 7. Seven of eight final-observer
+live input-only cases passed: three MVS DM matches, two MVS Normal matches,
+one MVS DM Continue route, and one AES Normal match. AES DM finished its
+native bout but failed the raster gate at 10 px. The earlier attempts remain
+recorded. The exact standard export and 3,344-case full-life coverage remain
+open. See [measurements and provenance](MAME_LIVE_RECOVERY_2026-12-26.md).
