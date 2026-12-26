@@ -8,6 +8,12 @@ revisions preceding the available Git history, see
 
 ## December 26, 2026
 
+- **Natural gameplay test infrastructure:** add an input-only full-life match,
+  solo Continue and campaign gate across AES/MVS, both modes and speeds. The
+  synthetic observer tests pass; the 3,344 independently selectable natural
+  cases remain planned, not executed. No game/IPS bytes changed.
+  [Qualification and procedure](docs/NATURAL_GAMEPLAY_QUALIFICATION.md).
+
 - **Test bench and documentation only:** harden the Death Match transition
   runner. MVS selects the existing late bank tap; a full run requires 64
   directed edges per speed, verified native bank writes and a separate raster
