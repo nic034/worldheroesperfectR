@@ -1,7 +1,8 @@
 # Live MAME recovery and gameplay results — December 26, 2026
 
-**Release gate: FAIL.** The December 20 C32 payload was tested live, not the
-exact standard export. This change updates test infrastructure and evidence;
+**Release gate: FAIL.** This historical run tested the December 20 C32 payload.
+The [subsequent standard baseline](MAME_STANDARD_VISUAL_BASELINE_2026-12-26.md)
+recovered and independently tested the exact standard ROM payload. This change updates test infrastructure and evidence;
 the release program, patcher, manifest and IPS archive remain unchanged.
 
 ## Runtime and input provenance

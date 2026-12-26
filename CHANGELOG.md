@@ -8,6 +8,19 @@ revisions preceding the available Git history, see
 
 ## December 26, 2026
 
+- **Exact standard visual baseline and strict release comparison:** rebuilt
+  the same published payload from both original versions, passed all 32
+  controlled DM stage/profile/speed cells with 96 PNG and 96 VRAM checkpoints,
+  passed all 128 exhaustive standard-layout MVS handoffs, and
+  live-reproduced the 12/28 px MVS critical faults across 44 further handoffs. All 16 selected natural
+  matches completed; 13 pass the combined gate, three AES DM fights retain
+  10–15 px raster failures. Four additional MVS versus matches and one
+  Turbo Continue pass (18/21 targeted combined scenarios). Corrected the native solo DM draw-prompt parser
+  without waiving those failures. Strict visual comparison requires actual
+  checkpoint files and blocks unexplained PNG/VRAM differences. Test-bench
+  and documentation only; release remains FAIL, no IPS change.
+  [Standard baseline](docs/MAME_STANDARD_VISUAL_BASELINE_2026-12-26.md).
+
 - **Live MAME recovery and regression gate:** restored MAME 0.276 and ran
   the owner's exact December 20 C32 payload. All 128 exhaustive MVS ordered
   transitions and 44 additional critical handoffs completed with bank proof;

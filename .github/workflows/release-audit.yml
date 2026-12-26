@@ -26,7 +26,9 @@ jobs:
       - name: Audit archive and run ROM-free tests
         run: python tools/build/audit_release.py --report release-audit.json
       - name: Check strict Death Match transition gate without game ROMs
-        run: python tools/mame/test_deathmatch_transition_gate.py -v
+        run: |
+          python tools/mame/test_deathmatch_transition_gate.py -v
+          python tools/mame/test_arena_matrix_results.py -v
       - name: Install Lua probe test runtime
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y liblua5.4-0

@@ -166,3 +166,19 @@ one MVS DM Continue route, and one AES Normal match. AES DM finished its
 native bout but failed the raster gate at 10 px. The earlier attempts remain
 recorded. The exact standard export and 3,344-case full-life coverage remain
 open. See [measurements and provenance](MAME_LIVE_RECOVERY_2026-12-26.md).
+
+
+## Exact standard baseline follow-up
+
+Both supported original input variants now generate the exact verified
+published standard payload. Sixteen input-only full-life matches (Janne
+and Fuuma, AES/MVS, Normal/DM, Standard/Turbo) completed: eight Normal and
+five DM combined passes, with three AES DM raster failures. The native
+DM draw parser now accepts a solo draw's explicitly observed state-9,
+result-7, players-0 Continue prompt only with a matching same-frame
+native phase and an explicit draw outcome. It does not qualify an accepted
+Continue by itself. The actual Fuuma Turbo draw log was re-evaluated, and
+its raster failure remains. Four MVS Janne/Fuuma versus matches and one MVS solo DM Turbo Continue
+scenario additionally passed (18/21 combined scenarios overall, 22
+matches, 34 rounds, 104,624 active frames). All 3,344 natural cells are
+not qualified. See the [standard baseline](MAME_STANDARD_VISUAL_BASELINE_2026-12-26.md).

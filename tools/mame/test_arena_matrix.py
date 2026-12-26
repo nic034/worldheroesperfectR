@@ -4,7 +4,9 @@
 Default: all eight arenas × AES/MVS × Standard/Turbo, start frame 2300.
 A complete measured failure is retained, not retried or erased. Comparison
 allows an already-failing baseline only when it does not worsen; it never
-allows a missing/incomplete case. No ROM data is written to the report.
+allows a missing/incomplete case. Strict release also requires the full grid,
+clean candidate assertions and unchanged image/VRAM checkpoints. No ROM data
+is written to the report.
 """
 
 import argparse
@@ -331,21 +333,54 @@ def compare_reports(baseline, candidate):
         images = [name for name in captures if name.endswith('.png')]
         row['capture_matches'] = [sum(captures[n] == after['captures'][n] for n in captures), len(captures)]
         row['image_matches'] = [sum(captures[n] == after['captures'][n] for n in images), len(images)]
+        # A changed PNG can be a legitimate correction or a new visual fault.
+        # Preserve its exact identity for independent review; numeric metrics
+        # alone cannot certify that an altered screenshot is acceptable.
+        row['image_changes'] = [{'capture': n, 'before': captures[n], 'after': after['captures'][n]}
+                                for n in sorted(images) if captures[n] != after['captures'][n]]
+        row['vram_changes'] = [{'capture': n, 'before': captures[n], 'after': after['captures'][n]}
+                               for n in sorted(captures) if n.endswith('.bin') and captures[n] != after['captures'][n]]
         row['identical_diagnostics_and_captures'] = (before['floor_metrics'] == after['floor_metrics'] and
             before['decor_metrics'] == after['decor_metrics'] and before['markers'] == after['markers'] and
             before['captures'] == after['captures'] and before['reset'] == after['reset'])
         rows.append(row)
+    full_default=set(old) == set(itertools.product(PROFILES, SPEEDS, STAGES, [2300]))
+    candidate_failures=sum(row['status'][1] == 'FAIL' for row in rows)
+    regressions=sum(bool(row['flags']) for row in rows)
+    image_changes=sum(len(row['image_changes']) for row in rows)
+    vram_changes=sum(len(row['vram_changes']) for row in rows)
+    failures=[]
+    if not full_default: failures.append('full 32-case default matrix missing')
+    if candidate_failures: failures.append('candidate arena assertions failed')
+    if regressions: failures.append('numeric regressions remain')
+    if image_changes: failures.append('changed PNGs require independent visual review')
+    if vram_changes: failures.append('changed VRAM checkpoints require independent visual review')
     return dict(schema=SCHEMA, baseline=baseline['rom_zip_sha256'], candidate=candidate['rom_zip_sha256'],
-                cases=len(rows), full_default_matrix=set(old) == set(itertools.product(PROFILES, SPEEDS, STAGES, [2300])),
+                cases=len(rows), full_default_matrix=full_default,
                 baseline_failures=sum(row['status'][0] == 'FAIL' for row in rows),
-                candidate_failures=sum(row['status'][1] == 'FAIL' for row in rows),
-                regressions=sum(bool(row['flags']) for row in rows), rows=rows)
+                candidate_failures=candidate_failures,
+                regressions=regressions, image_changed_cases=sum(bool(row['image_changes']) for row in rows),
+                image_changes=image_changes, vram_changes=vram_changes,
+                strict_visual_release={'pass':not failures,'failures':failures}, rows=rows)
+
+
+def verify_checkpoint_files(directory, report):
+    """Strict CLI releases require actual captured evidence, not just hashes."""
+    for task, case in indexed_cases(report).items():
+        folder = Path(directory) / '_'.join(map(str, task))
+        for filename, digest in case['captures'].items():
+            file = folder / filename
+            if not file.is_file() or file.stat().st_size == 0 or sha(file) != digest:
+                raise ValueError(f'Missing or changed checkpoint file: {file}')
 
 
 def compare(args):
     before = json.loads((Path(args.baseline) / 'summary.json').read_text(encoding='utf-8'))
     after = json.loads((Path(args.candidate) / 'summary.json').read_text(encoding='utf-8'))
     report = compare_reports(before, after)
+    if args.strict_release:
+        verify_checkpoint_files(args.baseline, before)
+        verify_checkpoint_files(args.candidate, after)
     output = Path(args.output)
     if output.exists():
         raise ValueError(f'Refusing to overwrite {output}')
@@ -355,7 +390,12 @@ def compare(args):
               f"PNG={row['image_matches']} flags={row['flags']}")
     print(f"{report['cases']} complete cases; failures {report['baseline_failures']}→{report['candidate_failures']}; "
           f"{report['regressions']} regressions; full default matrix={report['full_default_matrix']}")
-    return int(report['regressions'] > 0)
+    print(f"{report['image_changes']} changed PNGs in {report['image_changed_cases']} cases; "
+          f"{report['vram_changes']} changed VRAM checkpoints; "
+          f"strict visual release={'PASS' if report['strict_visual_release']['pass'] else 'BLOCKED'}")
+    for failure in report['strict_visual_release']['failures']:
+        print('Visual release:',failure)
+    return int(not report['strict_visual_release']['pass'] if args.strict_release else report['regressions'] > 0)
 
 
 def main():
@@ -376,6 +416,7 @@ def main():
     comp.add_argument('--baseline', required=True)
     comp.add_argument('--candidate', required=True)
     comp.add_argument('--output', required=True, help='new JSON comparison file')
+    comp.add_argument('--strict-release', action='store_true', help='fail closed on incomplete default matrix, candidate assertion failures, numeric regressions or changed/missing PNG and VRAM checkpoints requiring review')
     args = parser.parse_args()
     try:
         if args.command == 'compare':

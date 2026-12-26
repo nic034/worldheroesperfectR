@@ -136,3 +136,19 @@ For AES use `aes -bios unibios40 -cart whpdm`. Require `BANK_RESULT PASS`,
 `WHPR_RESULT continue_solo PASS`. No bank or raster state is forced by the
 observer. The direct mapped-ROM observations qualify the emulated ROM
 window even on MVS where the bank-register tap returned zero writes.
+
+
+
+## Mandatory matched visual release comparison
+
+For changes to the game, preserve a baseline with the exact current
+standard and C32 payloads and rerun the entire 32-case controlled arena
+grid with the same MAME executable, BIOS, scripts and fixture settings.
+Use `tools/mame/test_arena_matrix.py compare --strict-release` to require
+complete coverage, passing candidate assertions, unchanged or improved
+numeric graphics/latency metrics, existing checkpoint files matching
+their reported hashes and no unreviewed PNG or VRAM checkpoint changes.
+A changed screenshot is a review requirement rather than proof of a bug.
+The [standard baseline](MAME_STANDARD_VISUAL_BASELINE_2026-12-26.md) includes
+commands and native full-life results. Short controlled arena passes do
+not override transition or long-fight raster failures.

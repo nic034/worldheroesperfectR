@@ -114,3 +114,16 @@ The combined gate re-evaluated offline on the two actual live reports
 fails for the historical alerts, despite complete bank/edge coverage.
 Exact standard-layout and matched performance qualification remain open.
 See [live measurements](MAME_LIVE_RECOVERY_2026-12-26.md).
+
+
+## Exact standard follow-up
+
+The published IPS kit was recovered and both original input variants
+reconstructed the exact standard ROM payload. The 44 critical MVS
+handoffs were repeated live and reproduced the C32 12/28 px faults with
+native bank proof, independently of the C32 sprite layout. All 128
+exhaustive directed standard-layout handoffs also passed, with floor
+peaks of 8/5 px. New read-only
+diagnostics identify unrecognized IRQ floor writes and subsequent mainline
+VRAM accesses without changing the existing gate. See the
+[standard baseline](MAME_STANDARD_VISUAL_BASELINE_2026-12-26.md).

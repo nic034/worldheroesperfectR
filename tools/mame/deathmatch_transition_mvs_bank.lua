@@ -82,9 +82,18 @@ return function(h)
     if metrics and active<live and fights>wins and mem:read_u8(0x10c120)==0 and mem:read_u8(0x10c1da)==0 then return metrics end
   end
   local function resume_access(kind)
-    if not resume then return end
+    local s=irq_sample
+    if not resume and (not s or s.main_kind) then return end
     local level=(cpu.state.SR.value>>8)&7
-    if level~=0 and (level~=7 or cpu.state.CURPC.value>=0x100000) then return end
+    local pc=cpu.state.CURPC.value
+    if level~=0 and (level~=7 or pc>=0x100000) then return end
+    -- Capture the first mainline VRAM access even when no known floor writer
+    -- ran. This is diagnostic only: a first address write is a clue, not
+    -- permission to expand the interrupt classifier without matched proof.
+    if s and not s.main_kind then
+      s.main_kind=kind;s.main_pc=pc;s.main_address=offset:read(0)
+    end
+    if not resume then return end
     if kind~='address' and offset:read(0)~=resume.address then resume.m.badresume=resume.m.badresume+1 end
     resume.m.resumes=resume.m.resumes+1;resume=nil
   end
@@ -97,7 +106,8 @@ return function(h)
       m.samples=m.samples+1;m.maxpx=math.max(m.maxpx,delta)
       if delta>8 then
         m.badframes[f]=true
-        event('floor_alert',('fight=%d stage=%02x scanline=%d expected=%d actual=%d delta=%d interrupted_pc=%06x writer_pc=%06x ackcycles=%d usp=%06x'):format(fights,mem:read_u8(0x10b005),line,expected>>7,vram:read(0x8432)>>7,delta,irq_sample.pc or 0,irq_sample.writer_pc or 0,irq_sample.cycles or 0,irq_sample.usp or 0))
+        local s=irq_sample
+        event('floor_alert',('fight=%d stage=%02x scanline=%d expected=%d actual=%d delta=%d interrupted_pc=%06x writer_pc=%06x ackcycles=%d usp=%06x interrupted_sr=%04x sample_line=%d pair_step=%d irq_floor_writes=%d last_irq_writer=%06x first_main_kind=%s first_main_pc=%06x first_main_address=%04x'):format(fights,mem:read_u8(0x10b005),line,expected>>7,vram:read(0x8432)>>7,delta,s.pc or 0,s.writer_pc or 0,s.cycles or 0,s.usp or 0,s.sr,s.line,s.step,s.irq_floor_writes or 0,s.last_irq_writer or 0,s.main_kind or 'none',s.main_pc or 0,s.main_address or 0))
       end
     end
     if irq_sample and irq_sample.m==m and irq_sample.expected and irq_sample.frame==f and line==irq_sample.line+irq_sample.step then
@@ -116,8 +126,12 @@ return function(h)
   taps.address=mem:install_write_tap(0x3c0000,0x3c0001,'matrix_vram_address',function() resume_access('address') end)
   taps.data=mem:install_write_tap(0x3c0002,0x3c0003,'matrix_vram_data',function()
     resume_access('data')
-    local s=irq_sample;if not s or s.written or offset:read(0)~=0x8432 or (cpu.state.SR.value>>8)&7~=2 then return end
+    local s=irq_sample;if not s or offset:read(0)~=0x8432 or (cpu.state.SR.value>>8)&7~=2 then return end
     local pc=cpu.state.CURPC.value
+    -- Count every observed level-2 write to the floor address separately
+    -- from the recognized writer whitelist; never relax the raster gate.
+    s.irq_floor_writes=(s.irq_floor_writes or 0)+1;s.last_irq_writer=pc
+    if s.written then return end
     if not (pc>=0x10ea80 and pc<0x10eb40 or pc>=0x2f8800 and pc<0x2fa000 or s.step==2 and pc==0x2f2c0) then return end
     s.written=true;s.m.writes=s.m.writes+1;s.writer_pc=pc;s.cycles=math.floor((h.m.time:as_double()-s.time)*12000000+0.5)
     if not s.expected then s.m.outside=s.m.outside+1 end

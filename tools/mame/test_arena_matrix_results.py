@@ -2,12 +2,13 @@
 """ROM-free validation of complete matrix evidence and regression semantics."""
 
 import copy
+import itertools
 from pathlib import Path
 import tempfile
 import unittest
 
-from test_arena_matrix import (SCHEMA, capture_names, collect_case, compare_reports,
-                               indexed_cases, parse_marker, validate_case)
+from test_arena_matrix import (SCHEMA, PROFILES, SPEEDS, STAGES, capture_names, collect_case, compare_reports,
+                               indexed_cases, parse_marker, validate_case, verify_checkpoint_files)
 from test_modes import scenario_result
 
 
@@ -190,6 +191,67 @@ class MatrixEvidenceTests(unittest.TestCase):
         self.assertEqual(result['regressions'], 0)
         self.assertEqual(result['rows'][0]['image_matches'], [2, 3])
         self.assertFalse(result['rows'][0]['identical_diagnostics_and_captures'])
+        self.assertEqual(result['image_changed_cases'],1)
+        self.assertEqual(result['image_changes'],1)
+        self.assertEqual(result['rows'][0]['image_changes'][0]['capture'],'decor_17-details_2.png')
+        self.assertIn('changed PNGs require independent visual review',result['strict_visual_release']['failures'])
+        self.assertFalse(result['strict_visual_release']['pass'])
+
+    def test_strict_release_positive_full_default_matrix_and_png_negative(self):
+        base=report(fixture())
+        tasks=list(itertools.product(PROFILES,SPEEDS,STAGES,[2300]))
+        base['tasks']=[list(t) for t in tasks]
+        base['bios_sha256']={p:'c'*64 for p in PROFILES}
+        base['cases']=[]
+        for system,speed,stage,start in tasks:
+            c=fixture()
+            c.update(system=system,bios=PROFILES[system],speed=speed,stage=stage,start=start,
+                     captures={name:'1'*64 for name in capture_names(stage)})
+            if stage=='1c':c['decor_metrics']['cage']=1021
+            base['cases'].append(c)
+        self.assertTrue(compare_reports(base,base)['strict_visual_release']['pass'])
+        changed=copy.deepcopy(base)
+        name='decor_'+changed['cases'][0]['stage']+'-details_1.png'
+        changed['cases'][0]['captures'][name]='2'*64
+        result=compare_reports(base,changed)
+        self.assertEqual(result['regressions'],0)
+        self.assertFalse(result['strict_visual_release']['pass'])
+
+    def test_changed_vram_checkpoint_blocks_strict_release_even_with_identical_pngs(self):
+        old=report(fixture())
+        new=copy.deepcopy(old)
+        new['cases'][0]['captures']['decor_17-details_2.bin']='f'*64
+        result=compare_reports(old,new)
+        self.assertEqual(result['image_changes'],0)
+        self.assertEqual(result['vram_changes'],1)
+        self.assertIn('changed VRAM checkpoints require independent visual review',result['strict_visual_release']['failures'])
+
+    def test_strict_cli_requires_unchanged_files_not_just_report_hashes(self):
+        value=report(fixture())
+        with tempfile.TemporaryDirectory() as tmp:
+            directory=Path(tmp)/'neogeo_turbo_17_2300'
+            directory.mkdir()
+            for filename in capture_names('17'):
+                (directory/filename).write_bytes(filename.encode())
+            verify_checkpoint_files(tmp,value)
+            file=directory/'decor_17-details_2.png'
+            file.write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError,'Missing or changed checkpoint file'):
+                verify_checkpoint_files(tmp,value)
+            file.unlink()
+            with self.assertRaisesRegex(ValueError,'Missing or changed checkpoint file'):
+                verify_checkpoint_files(tmp,value)
+
+    def test_strict_release_rejects_partial_or_existing_fault_even_if_no_regression(self):
+        clean=report(fixture())
+        same=compare_reports(clean,clean)
+        self.assertEqual(same['regressions'],0)
+        self.assertIn('full 32-case default matrix missing',same['strict_visual_release']['failures'])
+        bad=report(fixture(log(peak=10,bad=1)))
+        same_bad=compare_reports(bad,bad)
+        self.assertEqual(same_bad['regressions'],0)
+        self.assertIn('candidate arena assertions failed',same_bad['strict_visual_release']['failures'])
+        self.assertFalse(same_bad['strict_visual_release']['pass'])
 
 
 if __name__ == '__main__':

@@ -124,7 +124,11 @@ def qualify(task, lines, returncode=0):
                 errors.append('match end without native final round');continue
             needed=1 if task['mode']=='dm' or (not task['p2'] and group['stage']==0x0a) else 2
             winner=1 if group['p1wins']>=needed else 2 if group['p2wins']>=needed else 0
-            if (e['winner']!=winner or not winner and task['mode']!='dm' or e['rounds']!=len(completed) or
+            # A native Death Match draw (loser=3) is a completed match, not
+            # an unknown outcome. Never infer a draw merely from no wins.
+            if (e['winner']!=winner or (not winner and (task['mode']!='dm' or completed[-1]['end']['loser']!=3))
+                or (task['mode']=='dm' and sum(c['start']['match']==e['match'] for c in completed)!=1)
+                or e['rounds']!=len(completed) or
                 any(e[k]!=group[k] for k in ('opponent','stage','p1wins','p2wins'))): errors.append('native match result not established')
             matches[e['match']]=e;group=None
         elif tag=='checkpoint':
@@ -138,8 +142,17 @@ def qualify(task, lines, returncode=0):
                         e['fighter']!=task['p1'] or not 1<=e['opponent']<=19 or task['p2'] and e['opponent']!=task['p2'] or
                         e['speed']!=(0xa5 if task['speed']=='turbo' else 0) or not valid_stage(task['mode'],e['stage'],e['bank'])):
                     errors.append('next full-life fight not demonstrated')
-                elif k=='continue_prompt' and (e['state']!=9 or match['winner']!=2 or task['p2']):
-                    errors.append('invalid native Continue prompt')
+                elif k=='continue_prompt':
+                    # DM Time Over can be a draw and still enter the native
+                    # Continue prompt. Require the exact observed result
+                    # phase and inactive players for a draw checkpoint.
+                    draw_prompt=(task['mode']=='dm' and match['winner']==0 and
+                        e['state']==9 and e['result']==7 and e['players']==0 and
+                        any(p['event']=='phase' and p['frame']==f and
+                            all(p[k]==e[k] for k in ('state','bank','stage','result','players'))
+                            for p in events))
+                    if e['state']!=9 or task['p2'] or (match['winner']!=2 and not draw_prompt):
+                        errors.append('invalid native Continue prompt')
                 elif k=='ending' and (e['state']!=7 or e['bank']!=0 or match['winner']!=1 or match['opponent']!=18):
                     errors.append('invalid native ending checkpoint')
                 elif k=='versus_result' and (not task['p2'] or match['winner']==0 or e['state'] not in (1,3) or e['players']!=match['winner']):

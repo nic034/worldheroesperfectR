@@ -127,7 +127,9 @@ class TransitionGateTests(unittest.TestCase):
         self.assertFalse(self.parse(extra=['LUA ERROR injected']).get('pass'))
 
     def test_diagnostics_retained(self):
-        line='DM_TRANSITION event=floor_alert frame=1500 delta=12 interrupted_pc=000100'
+        line=('DM_TRANSITION event=floor_alert frame=1500 delta=12 interrupted_pc=000100 '
+              'interrupted_sr=2000 sample_line=58 pair_step=2 irq_floor_writes=0 '
+              'last_irq_writer=000000 first_main_kind=address first_main_pc=000200 first_main_address=8432')
         self.assertEqual(self.parse(extra=[line])['diagnostic_events'],[line])
 
     def test_missing_or_wrong_route_and_speed_do_not_qualify(self):

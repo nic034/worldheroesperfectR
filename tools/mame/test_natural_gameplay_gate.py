@@ -149,6 +149,29 @@ class NaturalGameplayTests(unittest.TestCase):
     def test_dm_native_full_match_passes(self):
         self.assertEqual(gate.qualify(TASK,one_match())['status'],'PASS')
 
+    def test_native_dm_draw_continue_prompt_and_negative_controls(self):
+        frame=2850
+        prompt=marker('checkpoint',frame,match=1,kind='continue_prompt',
+            state=9,bank=2,stage=0x15,result=7,players=0,life1=119,life2=119,
+            timer=0,fighter=0,opponent=0,speed=0)
+        phase=marker('phase',frame,state=9,bank=2,stage=0x15,result=7,players=0)
+        result=marker('match_end',2600,match=1,winner=0,rounds=1,
+            opponent=6,stage=0x15,p1wins=0,p2wins=0)
+        lines=fight(TASK,loser=3)+[result,phase,prompt,terminal(TASK,frame=frame)]
+        self.assertEqual(gate.qualify(TASK,lines)['status'],'PASS')
+        bads=[
+            [l.replace('loser=3','loser=0') for l in lines],
+            [l.replace('result=7','result=6') for l in lines],
+            [l.replace('players=0','players=1') for l in lines],
+            [l for l in lines if l!=phase],
+        ]
+        for bad in bads:
+            self.assertEqual(gate.qualify(TASK,bad)['status'],'FAIL')
+        # A draw alone does not qualify an accepted Continue and another match.
+        task={**TASK,'goal':'continue'}
+        self.assertEqual(gate.qualify(task,lines[:-1]+[terminal(task,frame=frame,
+            reason='complete_continue')])['status'],'FAIL')
+
     def test_normal_requires_two_won_rounds(self):
         task={**TASK,'mode':'normal'};self.assertEqual(gate.qualify(task,one_match(task))['status'],'PASS')
         short=fight(task)+[marker('match_end',2600,match=1,winner=1,rounds=1,opponent=6,stage=0,p1wins=1,p2wins=0),checkpoint(task,2720,1),terminal(task)]
