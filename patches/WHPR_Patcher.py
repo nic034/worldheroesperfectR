@@ -285,6 +285,8 @@ def make_neosd_c32(path, result, ordered, bundle, metadata):
         require(expected == OIL_GUARD_C32_SHA256, 'Incorrect NeoSD C32 hash for the Death Match FIX correction.')
     elif metadata.get('neo_sha256') == COMBINED_NEO_SHA256:
         require(expected == COMBINED_C32_SHA256, 'Incorrect NeoSD C32 hash for the combined campaign correction.')
+    elif metadata.get('neo_sha256') == GEOLITH_FIX_NEO_SHA256:
+        require(expected == GEOLITH_FIX_C32_SHA256, 'Incorrect NeoSD C32 hash for the Geolith audio and navigation fix.')
     return make_neo(path, patched, ordered, expected)
 
 
@@ -458,6 +460,10 @@ COMBINED_P1 = (2097152, 'cdd0076b', 'c883ff8a8e0a0e1b09b658ebcc1339e668376731')
 COMBINED_P2 = (6291456, 'df972c94', 'd242ef038acb29d8e8612ccccdeb686529bf95e2')
 COMBINED_NEO_SHA256 = 'de9036a08e08afab7b99675f50b4e779eb4414639a58315f0830e7d9e2832b3a'
 COMBINED_C32_SHA256 = '46f9fbfbefee80ae6ca11b635b5a8a8b6d82d32d16f7f10a80f28764d260458e'
+GEOLITH_FIX_P1 = (2097152, 'bd4080e3', '2346eda2a47244a02acc4ffe07d310564bc7a2ad')
+GEOLITH_FIX_M1 = (262144, '13127a54', '37f674f59958b8cc93f673a4d28958ac3faada46')
+GEOLITH_FIX_NEO_SHA256 = 'b7e97e1ff7183747e6770a31ffb29346f76850b87c5600f825cce6451f6716c3'
+GEOLITH_FIX_C32_SHA256 = 'c85044f01811bc802bfb4343e487c09496764b226c0090c16a90d91cd8258b09'
 COMPACT_RELEASES = {
     (COMPACT_P1, (6291456, '48fc34f7', 'ad6fef4f2b883e266844a44573edaaa097049f27')):
         '8709c0d43a9f5df62a9591806870e094355f989fb1b85948da18e0556e0beeb8',
@@ -485,6 +491,7 @@ COMPACT_RELEASES = {
     (JUMP_DIRECTION_P1, RESIDUAL_ARENA_P2): RESIDUAL_ARENA_NEO_SHA256,
     (JUMP_DIRECTION_P1, OIL_GUARD_P2): OIL_GUARD_NEO_SHA256,
     (COMBINED_P1, COMBINED_P2): COMBINED_NEO_SHA256,
+    (GEOLITH_FIX_P1, COMBINED_P2): GEOLITH_FIX_NEO_SHA256,
 }
 RELEASE_P1_IPS = bytes.fromhex('5041544348010c000001b9010c0100014e010c02000104010c040001de010c050001d704d7de00013904d7df00011004d7e000011004d7e100010004d7e200018804d7e30001fd04d7e500010c04d7e600016304d7e700010004d7e800010404d7e900016304d7ea00013c04d7eb00011004d7ec00016304d7ed00010004d7ee00017504d7ef00014e07945200010c07948200010c0794b200010c0794e400010c0829160001090a93be0001040af8e100010c0c4d0e0001050d5e5c00011a454f46')
 
@@ -525,12 +532,15 @@ def enforce_release(pack, result, xml, metadata, report):
         SAW_RASTER_P1: 'Saw arena floor and foreground timing',
         JUMP_DIRECTION_P1: 'Restored directional input timing',
         COMBINED_P1: 'Synchronous ending bank handoff and Death Match camera reset',
+        GEOLITH_FIX_P1: 'Geolith audio reset, MVS card saves and Zeus navigation',
     }
     if final_p1 in compact_revisions:
         p2 = identity(result['whpr-p2.p2'])
         neo_hash = COMPACT_RELEASES.get((final_p1, p2))
         require(neo_hash is not None, 'Compact P2 verification failed')
-        if neo_hash in (DEATH_MATCH_HUD_NEO_SHA256, JUNGLE_RASTER_NEO_SHA256,
+        if neo_hash == GEOLITH_FIX_NEO_SHA256:
+            require(identity(result['whpr-m1.m1']) == GEOLITH_FIX_M1, 'Geolith warm-reset M1 verification failed')
+        elif neo_hash in (DEATH_MATCH_HUD_NEO_SHA256, JUNGLE_RASTER_NEO_SHA256,
                         TURBO_NEO_SHA256, JUNGLE_IRQ_NEO_SHA256, SAW_RASTER_NEO_SHA256, WATER_RASTER_NEO_SHA256, LATE_ARENA_RASTER_NEO_SHA256, JUMP_DIRECTION_NEO_SHA256, JUNGLE_FLOOR_NEO_SHA256, JUNGLE_FLOOR_V2_NEO_SHA256, RESIDUAL_ARENA_NEO_SHA256, OIL_GUARD_NEO_SHA256, COMBINED_NEO_SHA256):
             require(identity(result['whpr-m1.m1']) == DEATH_MATCH_HUD_M1, 'Death Match M1 verification failed')
         revision = {

@@ -21,6 +21,8 @@ python WHPR_Patcher.py --apply "/path/to/WHP.zip"
 python WHPR_Patcher.py --apply "/path/to/whp_v2.zip"
 ```
 
+**December 28 Geolith update:** sound is restored after the BIOS-to-cartridge warm reset; game-level memory-card saving is not offered in MVS, while AES saving remains enabled. Hanzou → Zeus is now one Down press, and Up returns to Hanzou. [Qualification](../docs/GEOLITH_NAVIGATION_CARD_RELEASE_2026-12-28.md).
+
 The kit includes the NeoSD title fixes, the Death Match Continue and combat timing fixes, and improved MVS MODE SELECT text contrast. It also restores immediate native direction decoding in both Standard and Turbo, correcting unreliable diagonal jumps and movement. It reduces intermittent MVS floor offsets, lowers the damage of selected Zeus and NEO-DIO attacks, and centers Zeus in PLAYER SELECT. In Death Match, the timer appears once the fighters are visible and Satellite Beam uses an alternate sound voice when needed. [Current release fingerprints and results](../docs/PATCHER_VALIDATION.md#current-compact-kit)
 
 The oil-arena (`0x15`) update prevents status glyphs from appearing over the Death Match life bar and preserves Japanese victory-quote colours. The same compact program size and NeoSD C32 sprite layout are retained. The AES/MVS MAME visual tests passed; the [visual-fix report](../docs/DEATHMATCH_VISUAL_FIX_2026-12-20.md) records the strict bank-register alerts and the physical NeoSD check still needed.
@@ -48,17 +50,17 @@ passes 54 next-fight transitions; two historical floor offsets remain open.
 All export formats pass data-level checks. No change to IPS bytes was needed.
 [Matrix and export report](../docs/DEATHMATCH_TRANSITION_MATRIX_2026-12-20.md).
 
-**Current C32 hardware test reference:** the dated 18:52:57 and 19:16:07
+**Historical C32 hardware test reference (December 20):** the dated 18:52:57 and 19:16:07
 CET exports of 20 December 2026 are byte-identical (84,283,392 bytes),
 SHA-256 `46f9fbfbefee80ae6ca11b635b5a8a8b6d82d32d16f7f10a80f28764d260458e`.
-The physical standard NeoSD/AES retest is pending. No new ROM delta or IPS
-archive change is required for these two exports. See the [hardware
+The physical standard NeoSD/AES retest is pending. Those two historical exports are identical. Build the new kit to obtain the December 28 fixes. See the [hardware
 acceptance checklist](../docs/NEOSD_HARDWARE_FOLLOWUP_2026-12-20.md)
 and [revision log](../CHANGELOG.md) for the current state.
 
 | Target | File and installation |
 |---|---|
 | MAME AES and MVS | Keep `whpdm.zip` and `neogeo.xml` together. [Launch commands](../README.md#mame) |
+| Geolith | Load the standard `OUT/WHPR.neo`, not the C32 export. In-game memory-card saves are disabled in MVS only. |
 | MiSTer FPGA | Copy `OUT/WHPR.neo` to `games/NeoGeo` and load it with the Neo Geo core. Do not select the NeoSD C32 export. [MiSTer setup and known test limits](../README.md#geolith--mister) |
 | NeoSD / NeoSD Pro | Keep **Include NeoSD C32 export (sprite tile compatibility)** checked, then copy `WHPR_NeoSD_C32.neo` to the root of the FAT32 microSD card. Flash that file from the menu. [Terraonion manual](https://shop.terraonion.com/media/public/shop/products/manuals/NeoSD_PRO_AES_Manual.pdf#page=2) |
 | Darksoft MultiAES and MultiMVS | Enable Darksoft export, then copy the `whpr` folder from `WHPR_Darksoft.zip` to `games/` on the microSD card. [Darksoft guide](https://www.arcade-projects.com/threads/how-to-convert-files-to-work-with-neogeo-multi.24393/) |
@@ -151,10 +153,8 @@ in PowerShell and compare the results with `SHA256SUMS`.
 ## Validation
 
 The current kit SHA-256 is
-`1f7f5ef348b357ba79c8cdeb55c9d23ca83ec4d081f12bf25f7b1cccbdba6439`.
-Both supported stock WHP versions passed 48/48 patcher component steps and
-produced the exact same 24 chip payloads, software list, standard NEO and
-NeoSD C32 NEO. The standalone kit, patcher and software list hashes are in
+`43fe0eea303828cac7fdd6e49dfd555fcb4ba9c5b3b90f627d30787691f57120`.
+The new kit verifies all 24 chips, the software list and both NEO checksums; see the [December 28 validation](../docs/GEOLITH_NAVIGATION_CARD_RELEASE_2026-12-28.md). The historical December 20 campaign and gameplay results below remain historical; physical qualification of this new kit is pending. The standalone kit, patcher and software list hashes are in
 [SHA256SUMS](SHA256SUMS). The accelerated result-path matrix qualifies
 684/684 cells with an exact ROM-delta transfer and 64/64 direct final-ROM
 smoke cells; these fixtures do not simulate full-health fights. On the final

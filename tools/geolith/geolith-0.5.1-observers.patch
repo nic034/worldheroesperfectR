@@ -1,0 +1,165 @@
+diff --git a/src/geo_m68k.c b/src/geo_m68k.c
+index 2232298..eb7bfe5 100644
+--- a/src/geo_m68k.c
++++ b/src/geo_m68k.c
+@@ -1,3 +1,4 @@
++#include <stdio.h>
+ /*
+ Copyright (c) 2022-2024 Rupert Carmichael
+ All rights reserved.
+@@ -788,6 +789,7 @@ static void geo_m68k_write_banksw_16_kof10th(uint32_t addr, uint16_t data) {
+  */
+ 
+ static unsigned geo_m68k_cart_read_8(unsigned address) {
++    if(address>=0x1e462 && address<0x1e4b2) fprintf(stderr,"TABLE pc=%06x address=%06x value=%02x d1=%08x cursor=%u\n",m68k_get_reg(NULL,M68K_REG_PC),address,geo_m68k_read_fixed_8(address),m68k_get_reg(NULL,M68K_REG_D1),ram[0xb070]);
+     if (address < 0x000080) { // Vector Table
+         m68k_modify_timeslice(1);
+         return vectable ?
+@@ -906,7 +908,27 @@ static unsigned geo_m68k_cart_read_8(unsigned address) {
+     return 0xff;
+ }
+ 
++static uint32_t whpr_diag[6];
++static unsigned nav_writes[2], nav_pc[2];
++const unsigned* retro_whpr_nav_writes(void) { return nav_writes; }
++const unsigned* retro_whpr_nav_pc(void) { return nav_pc; }
++unsigned retro_whpr_68k_pc(void) { return m68k_get_reg(NULL,M68K_REG_PC); }
++static void nav_write(unsigned addr,unsigned val) {
++ if(addr<0x10b070||addr>0x10b071) return;
++ unsigned side=addr-0x10b070;
++ unsigned pc=m68k_get_reg(NULL,M68K_REG_PC), ppc=m68k_get_reg(NULL,M68K_REG_PPC);
++ if(ppc==0x1e1a6||ppc==0x1e27c||pc==0x1e1aa||pc==0x1e280) { ++nav_writes[side];nav_pc[side]=ppc; }
++ if(ram[addr&0xffff]!=val) fprintf(stderr,"NAV_WRITE side=%u old=%u value=%u ppc=%06x pc=%06x n=%u\n",side+1,ram[addr&0xffff],val,ppc,pc,nav_writes[side]);
++}
++const uint32_t* retro_whpr_diag(void) { return whpr_diag; }
+ static unsigned geo_m68k_cart_read_16(unsigned address) {
++    if(address==0x1e2c2 && ram[0xfd98]) fprintf(stderr,"SELECT pc=%06x d0=%08x d1=%08x a0=%08x cursor=%u\n",m68k_get_reg(NULL,M68K_REG_PC),m68k_get_reg(NULL,M68K_REG_D0),m68k_get_reg(NULL,M68K_REG_D1),m68k_get_reg(NULL,M68K_REG_A0),ram[0xb070]);
++    if(address==0x1e1a6 && ram[0xfd98]) fprintf(stderr,"CURSOR pc=%06x d0=%08x d1=%08x a0=%08x cursor=%u\n",m68k_get_reg(NULL,M68K_REG_PC),m68k_get_reg(NULL,M68K_REG_D0),m68k_get_reg(NULL,M68K_REG_D1),m68k_get_reg(NULL,M68K_REG_A0),ram[0xb070]);
++    if(address==0x14664) ++whpr_diag[0];
++    if(address==0x1466a) ++whpr_diag[1];
++    if(address==0xc00468 && ram[0xfdc4]==3) ++whpr_diag[2];
++    if(address==0xc00468 && ram[0xfdc4]==2) ++whpr_diag[3];
++
+     if (address & 0x01)
+         geo_log(GEO_LOG_WRN, "Unaligned 16-bit Read: %06x\n", address);
+ 
+@@ -979,6 +1001,7 @@ static unsigned geo_m68k_cart_read_16(unsigned address) {
+ 
+ static void geo_m68k_cart_write_8(unsigned address, unsigned value) {
+     address &= 0xffffff;
++    nav_write(address,value & 0xff);
+ 
+     if (address < 0x100000) { // Fixed 1M Program ROM Bank
+         geo_log(GEO_LOG_DBG, "68K write to Program ROM: %06x %02x\n",
+@@ -1000,7 +1023,7 @@ static void geo_m68k_cart_write_8(unsigned address, unsigned value) {
+                 return;
+             }
+             case 0x320000: { // REG_SOUND
+-                ngsys.sound_code = value & 0xff;
++                ngsys.sound_code = value & 0xff; ++whpr_diag[4]; if(ngsys.sound_code==0xff) ++whpr_diag[5];
+                 geo_z80_nmi();
+                 return;
+             }
+@@ -1151,6 +1174,7 @@ static void geo_m68k_cart_write_8(unsigned address, unsigned value) {
+ }
+ 
+ static void geo_m68k_cart_write_16(unsigned address, unsigned value) {
++    if((address&0xffffff)==0x10b070){nav_write(0x10b070,value>>8);nav_write(0x10b071,value&255);}
+     if (address & 0x01)
+         geo_log(GEO_LOG_WRN, "Unaligned 16-bit Write: %06x %04x\n",
+             address, value);
+@@ -1172,7 +1196,7 @@ static void geo_m68k_cart_write_16(unsigned address, unsigned value) {
+     else if (address < 0x400000) { // Memory Mapped Registers
+         switch (address) {
+             case 0x320000: { // REG_SOUND
+-                ngsys.sound_code = (value >> 8) & 0xff; // Use the upper byte
++                ngsys.sound_code = (value >> 8) & 0xff; ++whpr_diag[4]; if(ngsys.sound_code==0xff) ++whpr_diag[5]; // Use the upper byte
+                 geo_z80_nmi();
+                 return;
+             }
+diff --git a/src/geo_z80.c b/src/geo_z80.c
+index b9b8844..b1d70a4 100644
+--- a/src/geo_z80.c
++++ b/src/geo_z80.c
+@@ -29,6 +29,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+ 
+ #include <stdbool.h>
++#include <stdio.h>
+ #include <stddef.h>
+ #include <stdint.h>
+ 
+@@ -39,6 +40,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ #include "z80/z80.h"
+ 
+ static z80 z80ctx;
++static unsigned cart_switches, trace_left, last_pc;
+ 
+ static romdata_t *romdata = NULL;
+ static uint8_t *mrom = NULL;
+@@ -208,7 +210,7 @@ static void geo_z80_port_wr(z80 *userdata, uint16_t port, uint8_t value) {
+             break;
+         }
+         case 0x08: case 0x09: case 0x0a: case 0x0b: {
+-            nmi_enabled = 1;
++            if(!nmi_enabled) fprintf(stderr,"Z80 ENABLE pc=%04x cart=%d\n",z80ctx.pc,mrom==romdata->m); nmi_enabled = 1;
+             break;
+         }
+         case 0x0c: {
+@@ -220,7 +222,7 @@ static void geo_z80_port_wr(z80 *userdata, uint16_t port, uint8_t value) {
+             break;
+         }
+         case 0x18: {
+-            nmi_enabled = 0;
++            if(nmi_enabled) fprintf(stderr,"Z80 DISABLE pc=%04x cart=%d\n",z80ctx.pc,mrom==romdata->m); nmi_enabled = 0;
+             break;
+         }
+         default: {
+@@ -232,6 +234,7 @@ static void geo_z80_port_wr(z80 *userdata, uint16_t port, uint8_t value) {
+ 
+ // Reset the Z80
+ void geo_z80_reset(void) {
++    fprintf(stderr,"Z80 RESET pc=%04x nmi=%d\n",z80ctx.pc,nmi_enabled);
+     z80_reset(&z80ctx);
+     ym2610_reset();
+     nmi_enabled = 0;
+@@ -269,6 +272,16 @@ void geo_z80_init(void) {
+ int geo_z80_run(unsigned cycs) {
+     if (busreq)
+         return 1;
++    if (trace_left) {
++        unsigned used = 0;
++        while(used<cycs && trace_left) {
++            unsigned pc = z80ctx.pc;
++            if(pc!=last_pc) { fprintf(stderr,"TRACE pc=%04x sp=%04x code=%02x nmi=%d latch=%02x fc00=%02x fc09=%02x\n",pc,z80ctx.sp,geo_z80_mem_rd(NULL,pc),nmi_enabled,ngsys.sound_code,zram[0x400],zram[0x409]); trace_left--; last_pc=pc; }
++            used+=z80_step(&z80ctx);
++        }
++        if(used<cycs) used+=z80_step_n(&z80ctx,cycs-used);
++        return used;
++    }
+     return z80_step_n(&z80ctx, cycs);
+ }
+ 
+@@ -279,6 +292,7 @@ void geo_z80_busreq(unsigned b) {
+ 
+ // Pulse the Z80 NMI line
+ void geo_z80_nmi(void) {
++    if(ngsys.sound_code==1||ngsys.sound_code==2)fprintf(stderr,"Z80 SYSTEM_COMMAND code=%02x pc=%04x nmi=%d cart=%d halt=%d\n",ngsys.sound_code,z80ctx.pc,nmi_enabled,mrom==romdata->m,z80ctx.halted);
+     if (nmi_enabled)
+         z80_pulse_nmi(&z80ctx);
+ }
+@@ -307,6 +321,8 @@ void geo_z80_clear_reset(void) {
+ }
+ 
+ void geo_z80_set_mrom(unsigned m) {
++    if(mrom!=(m ? romdata->m : romdata->sm))fprintf(stderr,"Z80 ROM_SWITCH to_cart=%u pc=%04x nmi=%d halt=%d\n",m,z80ctx.pc,nmi_enabled,z80ctx.halted);
++    if(m && mrom!=romdata->m && ++cart_switches==3){trace_left=3000;last_pc=0x10000;}
+     mrom = m ? romdata->m : romdata->sm;
+ }
+ 
+@@ -404,3 +420,5 @@ void geo_z80_state_save(uint8_t *st) {
+ const void* geo_z80_ram_ptr(void) {
+     return zram;
+ }
++
++unsigned retro_whpr_z80_diag(void) { return (nmi_enabled << 16) | (zram[0x549] << 8) | zram[0x540]; }

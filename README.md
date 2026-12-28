@@ -17,6 +17,8 @@ A Neo Geo AES and MVS mod for World Heroes Perfect, featuring eight World Heroes
 2. Follow the [installation guide](patches/README.md) to run the Python patcher.
 3. After **PASS**, open `OUT` next to the patcher and use the output for your platform.
 
+**December 28 update (Geolith):** fix a Z80 warm-reset sound lockup after the BIOS/card transition, disable the in-game memory-card save UI in MVS, and retain AES card saving. At PLAYER SELECT, press **Down** from Hanzou to select Zeus and **Up** from Zeus to return; the existing route from Fuuma is retained. The candidate passed 608 input-only directional transitions across both standard and C32 layouts, AES/MVS and both controllers. Standard Geolith also passed six Normal-mode audio/card transitions. [Field report and test limits](docs/GEOLITH_NAVIGATION_CARD_RELEASE_2026-12-28.md).
+
 The kit fixes returning to character selection after a Death Match loss and Continue. It restores the normal program bank and disables the Death Match raster before the selection opens. The kit also waits for the fighters before displaying the Death Match clock and corrects Satellite Beam laser sound routing. [Validation](docs/PATCHER_VALIDATION.md#death-match-continue)
 
 On the Death Match oil arena (`0x15`), the life bar now keeps Japanese status text from flashing across it, and Zeus's Japanese victory quote retains its intended glyph colours. The fix keeps the existing 8 MiB program layout and the NeoSD C32 sprite layout. The visual correction passed the AES and MVS MAME arena matrix; [the test report](docs/DEATHMATCH_VISUAL_FIX_2026-12-20.md) records the remaining strict bank-register alerts and the open physical NeoSD check.
@@ -35,9 +37,9 @@ The `0x19`, `0x1A` (Satellite Beam) and `0x1B` (Skinhead) arenas also use the pa
 
 ### Current release and hardware verification
 
-- ROM/IPS release: [`31654ca`](https://github.com/nic034/worldheroesperfectR/commit/31654ca).
+- ROM/IPS release: **December 28, 2026 — Geolith sound reset, MVS card saves and Zeus navigation**. [Current fingerprints](docs/PATCHER_VALIDATION.md#current-compact-kit).
 - Latest transition qualification: [`b0f6018`](https://github.com/nic034/worldheroesperfectR/commit/b0f6018).
-- NeoSD C32 test image (20 December 2026, 18:52:57 CET): SHA-256 `46f9fbfbefee80ae6ca11b635b5a8a8b6d82d32d16f7f10a80f28764d260458e`. The 19:16:07 CET export is byte-identical; no reflash is required if the earlier image is already installed.
+- Current NeoSD C32 export: SHA-256 `c85044f01811bc802bfb4343e487c09496764b226c0090c16a90d91cd8258b09`. The December 20 image is the historical hardware test reference; rebuild with the new kit for these fixes.
 - **Physical NeoSD standard / AES:** a tester is expected to replay the reported Death Match reboot and complete natural-play campaigns. Results are pending; no new ROM patch was released after the 18:52 export.
 
 [Hardware acceptance checklist and version tracking](docs/NEOSD_HARDWARE_FOLLOWUP_2026-12-20.md) · [Revision log](CHANGELOG.md)
@@ -79,7 +81,7 @@ Build a fresh `WHPR_NeoSD_C32.neo` with the current IPS kit. The GUI selects **I
 
 For Geolith and MiSTer, use `OUT/WHPR.neo`, not the NeoSD C32 export. A single-module MiSTer setup requires **128 MiB SDRAM** for this layout. On MiSTer, put the file in `games/NeoGeo` and load it with the [Neo Geo core](https://github.com/MiSTer-devel/NeoGeo_MiSTer#installation).
 
-Use the [current WHPR.neo SHA-256](docs/PATCHER_VALIDATION.md#current-compact-kit) to identify the build. Death Match audio, including the Satellite Beam laser effects, is not yet qualified on MiSTer. See the [MiSTer audio test](docs/MISTER_AUDIO_VALIDATION.md) for a comparison procedure and what to record.
+The Geolith test used 0.5.1 and actual joypad inputs. Its in-game MVS DATA SAVE prompt is suppressed without disabling the emulator card device; AES save acceptance and subsequent combat audio were verified. The reported initial USA/EU silence could not be reproduced on the tested BIOS/core configuration. Use the [current WHPR.neo SHA-256](docs/PATCHER_VALIDATION.md#current-compact-kit) to identify the build. Death Match audio, including the Satellite Beam laser effects, is not yet qualified on MiSTer. See the [MiSTer audio test](docs/MISTER_AUDIO_VALIDATION.md) for a comparison procedure and what to record.
 
 ### Darksoft and BackBit
 

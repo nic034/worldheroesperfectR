@@ -16,7 +16,7 @@ Rebuild from the same supported stock input with the corresponding IPS kit. Hash
 | [Standard and Turbo update](https://github.com/nic034/worldheroesperfectR/tree/18445a8/patches) | `ec84f7d68c96798707c12f3c0065de83671a4956b21ab4275de4271da4fe0fa3` |
 | [Jungle interrupt update](https://github.com/nic034/worldheroesperfectR/tree/66d258b/patches) | `7b7eaf01780fc0b37670a0e67239e766c84d967aa8db92e9aee23de776fcade8` |
 | Earlier audio-tested kit | `78a73bb5a0a8be6d35f673ccc08f5db8505c4fdc7e8813fe758a7081e80b3b53` |
-| [Current kit](../patches/README.md) | `de9036a08e08afab7b99675f50b4e779eb4414639a58315f0830e7d9e2832b3a` |
+| Historical December 20 kit (tested in this report) | `de9036a08e08afab7b99675f50b4e779eb4414639a58315f0830e7d9e2832b3a` |
 
 The first two builds contain the same 256 KiB Z80 program and 8 MiB ADPCM data, with no second ADPCM region. The 68000 program differs. Equal audio data does not rule out changes in when the 68000 sends sound commands, nor does it test the core's playback.
 

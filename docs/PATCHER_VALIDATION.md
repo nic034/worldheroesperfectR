@@ -6,11 +6,24 @@ Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [install
 
 | File | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `1f7f5ef348b357ba79c8cdeb55c9d23ca83ec4d081f12bf25f7b1cccbdba6439` |
-| `WHPR.neo` | `de9036a08e08afab7b99675f50b4e779eb4414639a58315f0830e7d9e2832b3a` |
-| `WHPR_NeoSD_C32.neo` | `46f9fbfbefee80ae6ca11b635b5a8a8b6d82d32d16f7f10a80f28764d260458e` |
-| `WHPR_Patcher.py` | `bb88f0d727c699385fae63169e4506fd0f5cf073f1652a8808e70faa6619de3e` |
-| `neogeo.xml` | `7ae8cc7409494b664542d1fde3307ff1b1f79549d8463dab02d480301d7c4a82` |
+| `WHPR_IPS.zip` | `43fe0eea303828cac7fdd6e49dfd555fcb4ba9c5b3b90f627d30787691f57120` |
+| `WHPR.neo` | `b7e97e1ff7183747e6770a31ffb29346f76850b87c5600f825cce6451f6716c3` |
+| `WHPR_NeoSD_C32.neo` | `c85044f01811bc802bfb4343e487c09496764b226c0090c16a90d91cd8258b09` |
+| `WHPR_Patcher.py` | `15ee81c96601b6d8f32647a05c0cbe7bf224bfd13de0fce07b3cb0e50b24e0fd` |
+| `neogeo.xml` | `177650b5435a20721b937379955ad855183dd80ab1164c6b7ecac55c3c23edf4` |
+
+### Geolith sound, card save and navigation update (28 December 2026)
+
+The new compact P1 is CRC-32 `bd4080e3`, SHA-1
+`2346eda2a47244a02acc4ffe07d310564bc7a2ad`; M1 is CRC-32
+`13127a54`, SHA-1 `37f674f59958b8cc93f673a4d28958ac3faada46`.
+The standard NEO and C32 outputs differ from their exact December 20
+predecessors by eight bytes, all program code/navigation data. The P2,
+S1, V1–V4 and all sixteen C-ROMs are byte-identical. The base IPS stage
+and C32 overlay are preserved unchanged. Both independently supplied A/B
+stock archives passed 48/48 component steps and produced identical NEO
+fingerprints, MAME software audits and data-level BackBit/Darksoft checks.
+The static audit and 421 ROM-free cases passed. [Geolith qualification and limitations](GEOLITH_NAVIGATION_CARD_RELEASE_2026-12-28.md).
 
 ### Combined ending and bank-handoff release (20 December 2026)
 

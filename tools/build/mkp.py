@@ -176,6 +176,10 @@ patch(0xd5e5c,H('001a'),H('0019'))
 assert lo[0x5d52c+4*(9*0x180+0x5f):0x5d52c+4*(9*0x180+0x60)] == H('000a9362')
 assert lo[0xa939e:0xa93c2] == H('90f48c001801ffdc0011ffe004be000130cc8c000001fff80101ffdc0011ff980000fffc')
 patch(0xa93be,H('0004'),H('0000'))
+# The game-level card helper checks REG_STATUS_B bits 4..6. Include
+# bit 7 (MVS) so card saves/loads are not offered in arcade mode.
+# Do not alter the BIOS backup RAM, the card device or AES card support.
+patch(0x15196,H('024000f0'),H('02400070'))
 hi=apply_roster(lo,hi)
 zeus_c9,zeus_c10=portrait_bytes(work / "whp.zip", os.getenv("WHPR_ZEUS_PORTRAIT_PNG"))
 p1=word_swap(balance_combat_bank(hi)+bytes(lo))

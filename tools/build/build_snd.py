@@ -102,6 +102,10 @@ patch(0x0ada,H('0ffc'),H('7e0b'))
 def jr(at,target):
     off=target-(at+2); assert -128<=off<128; m1[at+1]=off&0xff
 jr(0x001e,0x0021); jr(0x0026,0x0029); jr(0x002c,0x0031); jr(0x0036,0x0069)
+# Command 03h can execute the IRQ/FF hooks before the ordinary RAM
+# extension installation after a BIOS -> cart handoff.
+from audio_warm_reset import apply_warm_reset_preload
+apply_warm_reset_preload(m1)
 open('c/dm-m1.m1','wb').write(bytes(m1))
 open('c/dm-v4.v4','wb').write(bytes(v4))
 print('M1',hex(len(m1)),'V4 utilisé',hex(pos),'échantillons réutilisés',reused,'ajoutés',added)

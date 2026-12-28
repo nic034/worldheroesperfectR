@@ -34,6 +34,29 @@ def patch(buf,a,old,new):
         raise ValueError(f'unexpected roster bytes at {a:#x}')
     buf[a:a+len(old)]=new
 
+# Direction table byte offsets (UP, DOWN, LEFT, RIGHT).
+HANZOU = 2
+ZEUS = 17
+ZEUS_NAVIGATION = (
+    (SELECTOR_DIRECTIONS[1] + HANZOU, 1, ZEUS),
+    (SELECTOR_DIRECTIONS[0] + ZEUS, 7, HANZOU),
+)
+
+
+def apply_zeus_navigation(program):
+    """Make Down from Hanzou reach Zeus and Up return to Hanzou.
+
+    Input is the already-enabled 19-fighter selector, with its original
+    Zeus route from ID 7 still intact. No other direction is modified.
+    Validate both sites before writing either one.
+    """
+    for address, old, _ in ZEUS_NAVIGATION:
+        if _read_exact(program, address, 1, 'Zeus navigation') != bytes([old]):
+            raise ValueError(f'unexpected Zeus navigation byte at {address:#x}')
+    for address, old, new in ZEUS_NAVIGATION:
+        patch(program, address, bytes([old]), bytes([new]))
+
+
 def apply_roster(lo,hi):
     hi=bytearray(hi)
     for a,old in zip((0x1e322,0x1e326,0x1e32a),(0x1e332,0x1e392,0x1e3f2)):
@@ -43,6 +66,7 @@ def apply_roster(lo,hi):
     # 17 = Zeus. Keep the route from ID 7 and center the new third-row cell.
     for a,old,new in ((0x1e476+7,5,17),(0x1e462+17,0,7),(0x1e476+17,0,5),(0x1e48a+17,0,2),(0x1e49e+17,0,3)):
         patch(lo,a,bytes([old]),bytes([new]))
+    apply_zeus_navigation(lo)
     patch(lo,0x1e4b2+17*4,bytes(4),bytes.fromhex('70009200'))
     # Reuse stock no-op portrait object for Zeus. New image descriptor in bank 0 padding.
     # Shift the portrait and cursor left by six position units (12 display pixels).

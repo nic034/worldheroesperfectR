@@ -1,10 +1,13 @@
 # Revision history
 
-This log follows the `main` branch, newest first. **The latest ROM and IPS
-kit modification remains `31654ca`.** Later commits add test coverage,
-results and documentation without changing the published kit bytes. For
+This log follows the `main` branch, newest first. **The latest ROM and IPS kit modification is the December 28 Geolith update.** Historical test-only commits are identified separately. For
 revisions preceding the available Git history, see
 [release restoration](docs/RELEASE_RESTORATION.md).
+
+## December 28, 2026
+
+- **Geolith field fixes:** preload the existing Z80 RAM extension before the native BIOS reset-command cleanup, fixing persistent post-transition silence; no music or sample data changed. Suppress the in-game memory-card save/load UI in MVS while retaining AES saves and MVS backup RAM. Hanzou Down selects Zeus; Zeus Up returns to Hanzou, and Fuuma Down retains access. The compact P1 changes three bytes, M1 five bytes. P2, S1, V-ROMs and all C-ROMs are unchanged.
+- **Qualification:** 608 real controller direction transitions across the standard and C32 layouts (19 fighters × four directions × AES/MVS × J1/J2 × two layouts), eight successful Zeus selection-to-combat runs and six standard-layout normal-mode audio/card trials. AES accepted and wrote a save; all three MVS regions retained sound on the following game without a game DATA SAVE prompt. The cold USA/EU report was not reproduced. Historical floor/raster gate failures and physical hardware qualification remain open. [Evidence and scope](docs/GEOLITH_NAVIGATION_CARD_RELEASE_2026-12-28.md).
 
 ## December 26, 2026
 
@@ -94,9 +97,9 @@ previous optimized versions fail; no additional ROM delta.
 
 | File | SHA-256 |
 | --- | --- |
-| [`patches/WHPR_IPS.zip`](patches/WHPR_IPS.zip) | `1f7f5ef348b357ba79c8cdeb55c9d23ca83ec4d081f12bf25f7b1cccbdba6439` |
-| Generated standard `WHPR.neo` | `de9036a08e08afab7b99675f50b4e779eb4414639a58315f0830e7d9e2832b3a` |
-| Generated `WHPR_NeoSD_C32.neo` | `46f9fbfbefee80ae6ca11b635b5a8a8b6d82d32d16f7f10a80f28764d260458e` |
+| [`patches/WHPR_IPS.zip`](patches/WHPR_IPS.zip) | `43fe0eea303828cac7fdd6e49dfd555fcb4ba9c5b3b90f627d30787691f57120` |
+| Generated standard `WHPR.neo` | `b7e97e1ff7183747e6770a31ffb29346f76850b87c5600f825cce6451f6716c3` |
+| Generated `WHPR_NeoSD_C32.neo` | `c85044f01811bc802bfb4343e487c09496764b226c0090c16a90d91cd8258b09` |
 
 These fingerprints identify the [current compact kit](docs/PATCHER_VALIDATION.md#current-compact-kit).
 The [checksum file](patches/SHA256SUMS) covers the IPS ZIP, standalone patcher
