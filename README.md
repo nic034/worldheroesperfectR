@@ -17,6 +17,8 @@ A Neo Geo AES and MVS mod for World Heroes Perfect, featuring eight World Heroes
 2. Follow the [installation guide](patches/README.md) to run the Python patcher.
 3. After **PASS**, open `OUT` next to the patcher and use the output for your platform.
 
+**December 28 palette update (Geolith):** guard the native WHP palette animation in active Death Match. This fixes overwritten background colours (factory safety stripes and Jungle truck wheels) and the associated palette flicker, while preserving native Normal-mode palette animation. 46/46 focused DM palette tests passed; the exact reported blue border and any remaining non-palette flicker still need field confirmation. [Evidence and limitations](docs/GEOLITH_DM_PALETTE_2026-12-28.md).
+
 **December 28 update (Geolith):** fix a Z80 warm-reset sound lockup after the BIOS/card transition, disable the in-game memory-card save UI in MVS, and retain AES card saving. At PLAYER SELECT, press **Down** from Hanzou to select Zeus and **Up** from Zeus to return; the existing route from Fuuma is retained. The candidate passed 608 input-only directional transitions across both standard and C32 layouts, AES/MVS and both controllers. Standard Geolith also passed six Normal-mode audio/card transitions. [Field report and test limits](docs/GEOLITH_NAVIGATION_CARD_RELEASE_2026-12-28.md).
 
 The kit fixes returning to character selection after a Death Match loss and Continue. It restores the normal program bank and disables the Death Match raster before the selection opens. The kit also waits for the fighters before displaying the Death Match clock and corrects Satellite Beam laser sound routing. [Validation](docs/PATCHER_VALIDATION.md#death-match-continue)

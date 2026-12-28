@@ -1,10 +1,12 @@
 # Revision history
 
-This log follows the `main` branch, newest first. **The latest ROM and IPS kit modification is the December 28 Geolith update.** Historical test-only commits are identified separately. For
+This log follows the `main` branch, newest first. **The latest ROM and IPS kit modification is the December 28 Death Match palette guard.** Historical test-only commits are identified separately. For
 revisions preceding the available Git history, see
 [release restoration](docs/RELEASE_RESTORATION.md).
 
 ## December 28, 2026
+
+- **Death Match palette animation guard:** suppress the native WHP palette sequencer during active DM, preventing AES background overwrites in slots C4/C6 (factory safety stripes and Jungle truck wheels). A 27-byte P1-only delta preserves the existing hardware layouts, graphics, sound and C32 overlay. 46/46 Geolith palette cases, 8/8 targeted MAME raster cases and both stock ZIP rebuilds passed. Native Normal mode palette writes were unchanged. The reported exact blue frame and any non-palette flicker still require field reproduction. [Evidence](docs/GEOLITH_DM_PALETTE_2026-12-28.md).
 
 - **Cold-start audio gate (tests only):** 36/36 Geolith standard-layout profiles passed, covering 72 cold/reset combat entries and 216 raw stereo PCM windows, including 72 intentionally muted downstream windows and verified recovery. Western Death Match/Turbo, protected/persisted cards and pristine upstream checks passed. The two predecessor controls also passed; the original USA/EU cold silence is still unconfirmed. New input-only harness, matrix, read-only RetroArch settings preflight and aggregate evidence. No ROM/IPS change. [Report](docs/GEOLITH_COLD_AUDIO_GATE_2026-12-28.md).
 
@@ -99,9 +101,9 @@ previous optimized versions fail; no additional ROM delta.
 
 | File | SHA-256 |
 | --- | --- |
-| [`patches/WHPR_IPS.zip`](patches/WHPR_IPS.zip) | `43fe0eea303828cac7fdd6e49dfd555fcb4ba9c5b3b90f627d30787691f57120` |
-| Generated standard `WHPR.neo` | `b7e97e1ff7183747e6770a31ffb29346f76850b87c5600f825cce6451f6716c3` |
-| Generated `WHPR_NeoSD_C32.neo` | `c85044f01811bc802bfb4343e487c09496764b226c0090c16a90d91cd8258b09` |
+| [`patches/WHPR_IPS.zip`](patches/WHPR_IPS.zip) | `5991bc1702350f4942babdb45d31962e7d6044a2095f6df7fc483cf3e19021f4` |
+| Generated standard `WHPR.neo` | `8358984488a2a5044a9dc93b3ed2a0b664d561be9f31812392395196cec5a035` |
+| Generated `WHPR_NeoSD_C32.neo` | `62c7d95077034d8dcd32a630d3c97bb1c2d43549f0360e6e5b5760784ce23d0b` |
 
 These fingerprints identify the [current compact kit](docs/PATCHER_VALIDATION.md#current-compact-kit).
 The [checksum file](patches/SHA256SUMS) covers the IPS ZIP, standalone patcher

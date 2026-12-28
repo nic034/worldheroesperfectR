@@ -6,11 +6,15 @@ Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [install
 
 | File | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `43fe0eea303828cac7fdd6e49dfd555fcb4ba9c5b3b90f627d30787691f57120` |
-| `WHPR.neo` | `b7e97e1ff7183747e6770a31ffb29346f76850b87c5600f825cce6451f6716c3` |
-| `WHPR_NeoSD_C32.neo` | `c85044f01811bc802bfb4343e487c09496764b226c0090c16a90d91cd8258b09` |
-| `WHPR_Patcher.py` | `15ee81c96601b6d8f32647a05c0cbe7bf224bfd13de0fce07b3cb0e50b24e0fd` |
-| `neogeo.xml` | `177650b5435a20721b937379955ad855183dd80ab1164c6b7ecac55c3c23edf4` |
+| `WHPR_IPS.zip` | `5991bc1702350f4942babdb45d31962e7d6044a2095f6df7fc483cf3e19021f4` |
+| `WHPR.neo` | `8358984488a2a5044a9dc93b3ed2a0b664d561be9f31812392395196cec5a035` |
+| `WHPR_NeoSD_C32.neo` | `62c7d95077034d8dcd32a630d3c97bb1c2d43549f0360e6e5b5760784ce23d0b` |
+| `WHPR_Patcher.py` | `b010744de8a0cae381e806cf6a2bd60d252631e43ab105cff7bd25869f628ac6` |
+| `neogeo.xml` | `18ae627eda8fe35fc64eedec2ea69ef2bfc47938b111f96df7d5746146d48b77` |
+
+### Geolith Death Match palette guard (28 December 2026)
+
+The current P1 is CRC-32 `aaf8adcf`, SHA-1 `4b7ef98bc66f1cb06d1e885a437a10591691a628`. Only 27 bytes of the earlier December 28 P1 changed; C-ROMs, P2, M1, V-ROMs, S-ROM, the base IPS stage and C32 overlay are unchanged. The native palette animation no longer overwrites active DM colours. 46/46 Geolith palette cases and 8/8 targeted MAME raster cases passed; the exact blue border and non-palette flicker remain open. See [field evidence](GEOLITH_DM_PALETTE_2026-12-28.md).
 
 ### Geolith sound, card save and navigation update (28 December 2026)
 

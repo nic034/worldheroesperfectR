@@ -1,0 +1,27 @@
+# Geolith Death Match palette animation guard — December 28, 2026
+
+Field report: a blue frame at the top after high jumps, intermittent background flicker, and a wrongly coloured wheel on the left. The owner confirmed Geolith. We inspected both the Saw/factory arena (`0x16`, tyre stacks and safety platforms) and Jungle (`0x18`, truck). The wheel report is consistent with the latter stage. No field screenshot has been supplied yet.
+
+## Confirmed cause and fix
+
+The published predecessor allowed the native WHP background palette animation routine to run in active Death Match. The actual palette port writer at PC `$011216` wrote the native animation into the active palette bank's slots `$C4` and `$C6`, overwriting the imported background palette. The same 30 non-transparent words were wrong at combat entry in each of the AES controls (oil `0x15`, factory `0x16`, Jungle `0x18`); each 240-frame control then recorded 57 changed palette words and 256 native writer-word observations in the traced interval. The matched MVS controls did not exhibit this overwrite.
+
+At `$0111CC`, the fixed P1 now checks the active Death Match bank (`DMACT`, `$105F02`, relative to `a6`). The existing four branches are shortened within their valid range so that the new guard fits in the same 32-byte span. With DMACT zero, the original conditions, register operations and destinations are retained. The change is 27 bytes in P1, with no asset, P2, audio, S-ROM, sprite-ROM or C32 overlay changes. It avoids a code cave and does not change the raster routines. The guard affects only the native WHP palette script; existing Death Match palette loading and other effects are not redirected.
+
+Private same-frame visual inspection using the owner's ROM showed the Jungle truck wheels returning from bright yellow/red to their intended grey/black and the factory's safety stripes returning from blue/white to yellow/black. No images or palette dumps are distributed.
+
+## Qualification
+
+The final repository probe was independently rerun against both the predecessor and the rebuilt candidate in factory AES for 720 frames. It recorded 1,440 native writer-word observations and 177 changed colours before, zero after, with no trace overflow. The predecessor was rejected and the candidate passed the same verifier.
+
+- Geolith 0.5.1, pinned upstream `b165a0dfbfcb3b048f6da3f61cbeab2cc57f9a43`, local read-only graphics and palette observers. All 32 standard-layout EU Death Match runs (eight arenas × AES/MVS × Standard/Turbo) completed 720 active combat frames. All 11,520 non-transparent palette slots checked at fight start matched the loaded program table. All 23,040 combat frames had zero changes to the watched palette slots and the writer was absent from the traced interval. Top 40 scanlines showed no within-frame SCB4 X span greater than 8 px.
+- 14 further runs passed the same palette gate: eight C32 profiles (factory/Jungle, AES/MVS, both speeds), four US-region standard profiles (factory/Jungle, AES/MVS, Standard), and two uncropped-top factory profiles. This is 46/46 candidate DM cases, 33,120 active frames. C32 is diagnostic only; use standard `WHPR.neo` on Geolith. C32 comparisons use the actual C32 P2 (three unused palette-gap words in Jungle differ from standard due to tile relocation). The US AES region loads the same `neo-epo.bin` as EU, whereas MVS loads `sp-u2.sp1`.
+- Four paired Normal-mode controls (AES/MVS × Standard/Turbo): 2,880 frames per revision, zero palette-hash differences. AES preserved 1,440 traced native animation-word writes and 180 changed palette words per run. Four isolated top-pixel hash differences were observed across all 2,880 paired frames, so pixel-identical normal gameplay is not claimed. No full Normal campaign qualification.
+- MAME 0.276: eight targeted raster/floor checks on factory and Jungle, AES/MVS × Standard/Turbo, passed (8,168 measured frames, no >8 px floor frame, no raster/VRAM integrity failure). Prior broader raster and hardware failures remain open.
+- Both supported stock ZIP versions A/B independently rebuilt all 24 components, standard NEO, C32, BackBit and Darksoft. The standard and C32 NEO SHA-256 values match across A/B. The base IPS and C32 overlay are preserved byte-for-byte; only the final P1 IPS, manifest, XML, patcher verification fingerprints and release notes are replaced.
+
+[Aggregate evidence](evidence/GEOLITH_DM_PALETTE_2026-12-28.json). [Reproduction procedure](../tools/geolith/README.md#death-match-visual-and-palette-gate).
+
+## Remaining field checks
+
+The palette collision is confirmed and corrected; the user's exact blue frame and any non-palette flicker are **not independently identified**. On the factory arena with the default top overscan crop (8), no full-width exposed backdrop in the top 40 lines was observed in the tested jump sweeps. With top crop 0, intermittent exposure of a single black top scanline was observed in 204/720 AES and 154/720 MVS Standard frames, unchanged by the palette guard; this is not a reproduced blue border. Keep Geolith's default top crop of 8 for the field retest. Ask for a screenshot or short reproduction if the frame or flicker persists, with the character, AES/MVS type and crop settings. The input harness uses the existing stage-selection debug latch to isolate each stage; it does not write character positions, palette, VRAM or life. The test only qualifies first-fight palette behaviour, not every move, camera transition, complete campaign or cartridge hardware.

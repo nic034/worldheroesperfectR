@@ -113,3 +113,39 @@ python3 tools/geolith/retroarch_audio_preflight.py \
 ```
 
 [Cold-start evidence, limitations and reporter checklist](../../docs/GEOLITH_COLD_AUDIO_GATE_2026-12-28.md).
+
+## Death Match visual and palette gate
+
+Apply both observer patches to the pinned Geolith checkout (the second patch
+adds read-only line-buffer, active palette-bank and palette-writer observations):
+
+```sh
+git -C "$GEOLITH" apply "$PWD/tools/geolith/geolith-0.5.1-visual-observer.patch"
+make -C "$GEOLITH/libretro" -j4 platform=unix
+cc -O2 -I"$GEOLITH/deps/libretro-common/include" \
+  tools/geolith/deathmatch_visual_probe.c -L"$GEOLITH/libretro" \
+  -Wl,-rpath,"$GEOLITH/libretro" -l:geolith_libretro.so -ldl \
+  -o /tmp/deathmatch_visual_probe
+mkdir -p /tmp/whpr-factory-aes
+/tmp/deathmatch_visual_probe /path/OUT/WHPR.neo /path/bios \
+  /tmp/whpr-factory-aes aes eu normal 16 > /tmp/whpr-factory-aes/run.log
+python3 tools/geolith/verify_deathmatch_palette.py --rom /path/OUT/whpdm.zip \
+  --run /tmp/whpr-factory-aes --stage 16
+```
+
+Repeat with stages `15` through `1c`, `aes` and `mvs`, and `normal` and
+`turbo` (speed). Each run requires a fresh writable save directory. The
+observer explicitly sets the resistor-network palette so a headless
+frontend cannot silently measure a black framebuffer. The probe uses the
+existing stage-selection debug latch and regular fight inputs; it makes no
+other gameplay RAM writes. `TOP_CROP=0` enables the uncropped-top test;
+`NORMAL_MODE=1` chooses normal rather than Death Match. `CAPTURE_LOCAL=1`
+optionally stores local frame captures for the ROM owner (never commit these).
+The verifier compares to the actual loaded NEO or MAME program image and
+returns failure if palette integrity is violated. Use the actual C32 NEO
+as `--rom` for a C32 diagnostic; the standard program is not an exact
+reference for C32 palette-table gap bytes. The detector is not a global
+raster or visual release gate. Keep raw CSVs and images local; use aggregate
+counts for publication.
+
+[Results and limitations](../../docs/GEOLITH_DM_PALETTE_2026-12-28.md).

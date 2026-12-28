@@ -84,6 +84,12 @@ patch(0xb8da,J(0x4d6f0),H('41f81000d0c0')); patch(0xb934,J(0x4d6f0),H('41f81000d
 patch(0xd4fe,J(0x4d702),H('43f81000d2c0')); patch(0xd5a6,J(0x4d702),H('43f81000d2c0'))
 patch(0xd7ba,J(0x4d878)+H('eb49')+H('4e71')*4,H('41f8100043f900400000eb4941f00000'))
 patch(0x11206,J(0x4d890)+H('4e71'),H('45f8100045f21000'))
+# The native arena palette sequencer aliases the WHP stage nibble and can
+# overwrite imported DM palettes C4/C6 during AES play. DMACT is -$20FE(a6).
+# Shorten four in-range branches; insert the guard in the same 32-byte span.
+# With DMACT=0 every original condition, register operation and destination is preserved.
+patch(0x111cc, H('4a2edf02 6674 4a2e30b0 666e 4aae3040 6766 526e304a 302e304a b06e3048 6558'),
+      H('4a2e30b0 66000074 4aae3040 6700006a 526e304a 302e304a b06e3048 6500005a'))
 sa=open('dmsw_a.bin','rb').read(); sb=open('dmsw_b.bin','rb').read(); sc=open('dmsw_c.bin','rb').read()
 assert lo[0x4d55e:0x4d562]==H('4a2e30cd') and lo[0x4d90a:0x4d90e]==H('4a2e30cd') and lo[0x4d95e:0x4d962]==H('4a2e30cd')
 assert len(sa)<=60 and len(sb)<=58 and len(sc)<=58

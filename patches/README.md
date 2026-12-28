@@ -153,8 +153,8 @@ in PowerShell and compare the results with `SHA256SUMS`.
 ## Validation
 
 The current kit SHA-256 is
-`43fe0eea303828cac7fdd6e49dfd555fcb4ba9c5b3b90f627d30787691f57120`.
-The new kit verifies all 24 chips, the software list and both NEO checksums; see the [December 28 validation](../docs/GEOLITH_NAVIGATION_CARD_RELEASE_2026-12-28.md). The historical December 20 campaign and gameplay results below remain historical; physical qualification of this new kit is pending. The standalone kit, patcher and software list hashes are in
+`5991bc1702350f4942babdb45d31962e7d6044a2095f6df7fc483cf3e19021f4`.
+The new kit verifies all 24 chips, the software list and both NEO checksums; see the [December 28 palette validation](../docs/GEOLITH_DM_PALETTE_2026-12-28.md) and [earlier audio/card/navigation validation](../docs/GEOLITH_NAVIGATION_CARD_RELEASE_2026-12-28.md). The historical December 20 campaign and gameplay results below remain historical; physical qualification of this new kit is pending. The standalone kit, patcher and software list hashes are in
 [SHA256SUMS](SHA256SUMS). The accelerated result-path matrix qualifies
 684/684 cells with an exact ROM-delta transfer and 64/64 direct final-ROM
 smoke cells; these fixtures do not simulate full-health fights. On the final

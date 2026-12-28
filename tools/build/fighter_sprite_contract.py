@@ -34,9 +34,13 @@ DEC20_RELEASE_NEO = {
     'WHPR.neo': 'de9036a08e08afab7b99675f50b4e779eb4414639a58315f0830e7d9e2832b3a',
     'WHPR_NeoSD_C32.neo': '46f9fbfbefee80ae6ca11b635b5a8a8b6d82d32d16f7f10a80f28764d260458e',
 }
-RELEASE_NEO = {
+GEOLITH_RELEASE_NEO = {
     'WHPR.neo': 'b7e97e1ff7183747e6770a31ffb29346f76850b87c5600f825cce6451f6716c3',
     'WHPR_NeoSD_C32.neo': 'c85044f01811bc802bfb4343e487c09496764b226c0090c16a90d91cd8258b09',
+}
+RELEASE_NEO = {
+    'WHPR.neo': '8358984488a2a5044a9dc93b3ed2a0b664d561be9f31812392395196cec5a035',
+    'WHPR_NeoSD_C32.neo': '62c7d95077034d8dcd32a630d3c97bb1c2d43549f0360e6e5b5760784ce23d0b',
 }
 
 
@@ -129,7 +133,7 @@ def describe(ranges):
 def audit(directory: Path):
     standard_hash = sha256((directory / 'WHPR.neo').read_bytes())
     supported = {pair['WHPR.neo']: pair for pair in
-                 (HISTORICAL_RELEASE_NEO, DEC20_RELEASE_NEO, RELEASE_NEO)}
+                 (HISTORICAL_RELEASE_NEO, DEC20_RELEASE_NEO, GEOLITH_RELEASE_NEO, RELEASE_NEO)}
     require(standard_hash in supported, 'Unsupported standard NEO SHA-256')
     expected = supported[standard_hash]
     standard, c32 = (read_current_region(directory / name, digest)

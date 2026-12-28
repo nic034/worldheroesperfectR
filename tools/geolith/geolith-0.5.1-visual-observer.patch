@@ -1,0 +1,58 @@
+diff --git a/src/geo_lspc.c b/src/geo_lspc.c
+index 6fc647a..f9aa517 100644
+--- a/src/geo_lspc.c
++++ b/src/geo_lspc.c
+@@ -386,15 +386,37 @@ static inline uint32_t geo_lspc_backdrop(void) {
+ }
+
+ // Draw a line of backdrop and pre-calculated sprite pixels
++static uint32_t whpr_visual_scan[LSPC_SCANLINES][6];
++const uint32_t *retro_whpr_visual_scan(void) { return &whpr_visual_scan[0][0]; }
++const uint16_t *retro_whpr_visual_palette(void) { return lspc.palram; }
++/* Read-only palette write observation; drained once per frontend frame. */
++extern unsigned retro_whpr_68k_pc(void);
++static uint32_t whpr_pal_trace[2048][5]; static unsigned whpr_pal_count;
++unsigned retro_whpr_pal_trace_count(void) {return whpr_pal_count;}
++const uint32_t *retro_whpr_pal_trace(void) {return &whpr_pal_trace[0][0];}
++void retro_whpr_pal_trace_clear(void) {whpr_pal_count=0;}
++static void whpr_pal_log(unsigned idx,unsigned value) {
++ if(idx<0xc00||idx>=0xd80)return;
++ if(whpr_pal_count<2048){uint32_t *p=whpr_pal_trace[whpr_pal_count]; p[0]=lspc.palbank;p[1]=idx;p[2]=value;p[3]=retro_whpr_68k_pc();p[4]=lspc.scanline;}
++ whpr_pal_count++;
++}
+ static inline void geo_lspc_bdsprline(void) {
+     uint32_t bdcol = geo_lspc_backdrop();
+     uint32_t *ptr = vbuf + (lspc.scanline * LSPC_WIDTH);
+     unsigned *lb = linebuf[lbactive];
+
++    unsigned empty=0, run=0, maxrun=0;
+     for (unsigned p = 0; p < LSPC_WIDTH; ++p) {
++        if (p>=8 && p<312) { if (!lb[p]) { ++empty; if (++run>maxrun) maxrun=run; } else run=0; }
+         ptr[p] = lb[p] ? palette[lb[p]] : bdcol;
+         lb[p] = 0;
+     }
++    whpr_visual_scan[lspc.scanline][0]=empty;
++    whpr_visual_scan[lspc.scanline][1]=maxrun;
++    whpr_visual_scan[lspc.scanline][2]=bdcol;
++    whpr_visual_scan[lspc.scanline][3]=lspc.vram[0x8432];
++    whpr_visual_scan[lspc.scanline][4]=lspc.vram[0x8232];
++    whpr_visual_scan[lspc.scanline][5]=lspc.palbank;
+ }
+
+ // Read half of a a palette RAM entry from the active bank
+@@ -424,6 +446,7 @@ void geo_lspc_palram_wr08(uint32_t addr, uint8_t data) {
+
+     unsigned idx = (addr & 0x0fff) + (lspc.palbank * SIZE_4K);
+     geo_lspc_palconv(idx, lspc.palram[idx]);
++    whpr_pal_log(addr & 0x0fff,lspc.palram[idx]);
+ }
+
+ // Write a value to the active bank of palette RAM
+@@ -431,6 +454,7 @@ void geo_lspc_palram_wr16(uint32_t addr, uint16_t data) {
+     addr >>= 1; // The address should access 16-bit values rather than bytes
+     lspc.palram[(addr & 0x0fff) + (lspc.palbank * SIZE_4K)] = data;
+     geo_lspc_palconv((addr & 0x0fff) + (lspc.palbank * SIZE_4K), data);
++    whpr_pal_log(addr & 0x0fff,data);
+ }
+
+ // Set the active palette bank
