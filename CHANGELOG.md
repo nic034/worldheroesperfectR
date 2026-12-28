@@ -6,6 +6,8 @@ revisions preceding the available Git history, see
 
 ## December 28, 2026
 
+- **Cold-start audio gate (tests only):** 36/36 Geolith standard-layout profiles passed, covering 72 cold/reset combat entries and 216 raw stereo PCM windows, including 72 intentionally muted downstream windows and verified recovery. Western Death Match/Turbo, protected/persisted cards and pristine upstream checks passed. The two predecessor controls also passed; the original USA/EU cold silence is still unconfirmed. New input-only harness, matrix, read-only RetroArch settings preflight and aggregate evidence. No ROM/IPS change. [Report](docs/GEOLITH_COLD_AUDIO_GATE_2026-12-28.md).
+
 - **Geolith field fixes:** preload the existing Z80 RAM extension before the native BIOS reset-command cleanup, fixing persistent post-transition silence; no music or sample data changed. Suppress the in-game memory-card save/load UI in MVS while retaining AES saves and MVS backup RAM. Hanzou Down selects Zeus; Zeus Up returns to Hanzou, and Fuuma Down retains access. The compact P1 changes three bytes, M1 five bytes. P2, S1, V-ROMs and all C-ROMs are unchanged.
 - **Qualification:** 608 real controller direction transitions across the standard and C32 layouts (19 fighters × four directions × AES/MVS × J1/J2 × two layouts), eight successful Zeus selection-to-combat runs and six standard-layout normal-mode audio/card trials. AES accepted and wrote a save; all three MVS regions retained sound on the following game without a game DATA SAVE prompt. The cold USA/EU report was not reproduced. Historical floor/raster gate failures and physical hardware qualification remain open. [Evidence and scope](docs/GEOLITH_NAVIGATION_CARD_RELEASE_2026-12-28.md).
 

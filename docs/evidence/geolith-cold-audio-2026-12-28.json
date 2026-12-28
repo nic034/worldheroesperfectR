@@ -1,0 +1,2612 @@
+{
+  "schema": 1,
+  "rom_sha256": "b7e97e1ff7183747e6770a31ffb29346f76850b87c5600f825cce6451f6716c3",
+  "baseline_sha256": "de9036a08e08afab7b99675f50b4e779eb4414639a58315f0830e7d9e2832b3a",
+  "bios": {
+    "aes-us": {
+      "archive": "aes.zip",
+      "member": "neo-epo.bin",
+      "sha256": "70f7906d68acbc3630b6e7792ebb485288b05ca72c6d4c243e07e230aae8d1e4",
+      "country": 2
+    },
+    "aes-eu": {
+      "archive": "aes.zip",
+      "member": "neo-epo.bin",
+      "sha256": "70f7906d68acbc3630b6e7792ebb485288b05ca72c6d4c243e07e230aae8d1e4",
+      "country": 2
+    },
+    "aes-jp": {
+      "archive": "aes.zip",
+      "member": "neo-po.bin",
+      "sha256": "b6e770df3f83ec559e2727357224eb8d31666402fc673f5b77586a465fdfbde3",
+      "country": 0
+    },
+    "mvs-us": {
+      "archive": "neogeo.zip",
+      "member": "sp-u2.sp1",
+      "sha256": "01ff1db85c5b209d4f5879ea8348e3b39a237532c37232f14c2b48945e9aa7d8",
+      "country": 1
+    },
+    "mvs-eu": {
+      "archive": "neogeo.zip",
+      "member": "sp-s2.sp1",
+      "sha256": "ae1c5cc9a0acdead8a3d5a16ee84f575582f2209677464b05a2b8b0451f658a1",
+      "country": 2
+    },
+    "mvs-jp": {
+      "archive": "neogeo.zip",
+      "member": "japan-j3.bin",
+      "sha256": "cbbf40e1d6c406c5ebc74860dddd3530411f5913639372e1597f07a6131af5db",
+      "country": 0
+    }
+  },
+  "bench_sha256": "751ca5c8432c2c1eae83d935bb4fd3decef3ee9d883a95aff76a49cfa67b3da5",
+  "plain_bench_sha256": "6ee6fb2fa1e6cc87d2fe1a927b980de6d4c736327c21aa12837c185e56b5358f",
+  "seed_sha256": {
+    "aes_card": "cbc727165ad099889bcef5691f6a0ba2aa8cca84a1862046ab4fae4649f7d43c",
+    "mvs_card": "bbde43e9ada57ae0ec52a9d2aaaa5d919aa576cc21c3d6381abc4ff18ccb79bf",
+    "mvs_nv": "2cd0c57752a615b1d681c0fcda526a1527a312c4a394b77d0f453edb55dc7270"
+  },
+  "criteria": "120 frames x 3 per cold/reset combat; stereo raw threshold; muted middle window; upstream signal must persist",
+  "pass": 36,
+  "total": 36,
+  "status": "PASS",
+  "cases": [
+    {
+      "id": "deathmatch-aes-eu-on-off-dm-normal",
+      "group": "deathmatch",
+      "system": "aes",
+      "region": "eu",
+      "card": "on",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "dm",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "neo-epo.bin"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2374,
+          "country": 2,
+          "mvs": 0,
+          "mode": 1,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2374,
+          "country": 2,
+          "mvs": 0,
+          "mode": 1,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425186,"raw_r":440065,"peak_l":6095,"peak_r":6168,"energy_l":883738997619,"energy_r":892746940667,"sink_l":425186,"sink_r":440065,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2374,"samples":1759061,"raw_l":1546496,"raw_r":1546429,"peak_l":20927,"peak_r":23850,"energy_l":14745378097145,"energy_r":15456912656976,"sink_l":1546496,"sink_r":1546429,"nmi_on":1874,"nmi_samples":1874,"replay_mute_nonzero":0,"commands":44,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2494,"samples":112640,"raw_l":112631,"raw_r":112634,"peak_l":18505,"peak_r":18517,"energy_l":1833438524453,"energy_r":1835957145181,"sink_l":112631,"sink_r":112634,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":11,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2614,"samples":112640,"raw_l":112627,"raw_r":112632,"peak_l":20435,"peak_r":20135,"energy_l":2197741267861,"energy_r":2201094195384,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":81,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2734,"samples":112640,"raw_l":112629,"raw_r":112626,"peak_l":18294,"peak_r":19356,"energy_l":2330763504224,"energy_r":2335905384071,"sink_l":112629,"sink_r":112626,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":120,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469334,"raw_l":425216,"raw_r":440086,"peak_l":6100,"peak_r":6195,"energy_l":885455805788,"energy_r":894933154941,"sink_l":425216,"sink_r":440086,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2374,"samples":1759061,"raw_l":1546500,"raw_r":1546427,"peak_l":21197,"peak_r":23950,"energy_l":14733449202861,"energy_r":15427375258958,"sink_l":1546500,"sink_r":1546427,"nmi_on":1874,"nmi_samples":1874,"replay_mute_nonzero":0,"commands":44,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2494,"samples":112640,"raw_l":112625,"raw_r":112628,"peak_l":17926,"peak_r":18218,"energy_l":1835703948115,"energy_r":1837882811263,"sink_l":112625,"sink_r":112628,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":11,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2614,"samples":112640,"raw_l":112631,"raw_r":112631,"peak_l":20295,"peak_r":20295,"energy_l":2193698968702,"energy_r":2195160283487,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":81,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2734,"samples":112640,"raw_l":112626,"raw_r":112628,"peak_l":21199,"peak_r":21834,"energy_l":2342012706926,"energy_r":2340761521131,"sink_l":112626,"sink_r":112628,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":120,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "deathmatch-aes-eu-on-off-dm-turbo",
+      "group": "deathmatch",
+      "system": "aes",
+      "region": "eu",
+      "card": "on",
+      "wp": "off",
+      "speed": "turbo",
+      "mode": "dm",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "neo-epo.bin"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2374,
+          "country": 2,
+          "mvs": 0,
+          "mode": 1,
+          "speed": 165
+        },
+        {
+          "cycle": 1,
+          "frame": 2374,
+          "country": 2,
+          "mvs": 0,
+          "mode": 1,
+          "speed": 165
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425186,"raw_r":440065,"peak_l":6095,"peak_r":6168,"energy_l":883738997619,"energy_r":892746940667,"sink_l":425186,"sink_r":440065,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2374,"samples":1759061,"raw_l":1546496,"raw_r":1546429,"peak_l":20927,"peak_r":23850,"energy_l":14745378097145,"energy_r":15456912656976,"sink_l":1546496,"sink_r":1546429,"nmi_on":1874,"nmi_samples":1874,"replay_mute_nonzero":0,"commands":44,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2494,"samples":112640,"raw_l":112631,"raw_r":112634,"peak_l":18505,"peak_r":18517,"energy_l":1833438524453,"energy_r":1835957145181,"sink_l":112631,"sink_r":112634,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":11,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2614,"samples":112640,"raw_l":112629,"raw_r":112630,"peak_l":20195,"peak_r":19990,"energy_l":2179392988922,"energy_r":2177946605273,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":76,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2734,"samples":112640,"raw_l":112628,"raw_r":112627,"peak_l":19581,"peak_r":20445,"energy_l":2331010625117,"energy_r":2326502262371,"sink_l":112628,"sink_r":112627,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":120,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469334,"raw_l":425219,"raw_r":440092,"peak_l":6098,"peak_r":6195,"energy_l":885833060795,"energy_r":895273548728,"sink_l":425219,"sink_r":440092,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2374,"samples":1759061,"raw_l":1546471,"raw_r":1546411,"peak_l":22095,"peak_r":21940,"energy_l":14658727867845,"energy_r":15350301075080,"sink_l":1546471,"sink_r":1546411,"nmi_on":1874,"nmi_samples":1874,"replay_mute_nonzero":0,"commands":44,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2494,"samples":112640,"raw_l":112624,"raw_r":112629,"peak_l":17926,"peak_r":18218,"energy_l":1835488868238,"energy_r":1837657064827,"sink_l":112624,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":11,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2614,"samples":112640,"raw_l":112626,"raw_r":112631,"peak_l":21596,"peak_r":21123,"energy_l":2152107620922,"energy_r":2155927761977,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":76,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2734,"samples":112640,"raw_l":112632,"raw_r":112633,"peak_l":17810,"peak_r":18836,"energy_l":2288575063827,"energy_r":2284450672279,"sink_l":112632,"sink_r":112633,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":120,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "deathmatch-aes-us-on-off-dm-normal",
+      "group": "deathmatch",
+      "system": "aes",
+      "region": "us",
+      "card": "on",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "dm",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "neo-epo.bin"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2374,
+          "country": 2,
+          "mvs": 0,
+          "mode": 1,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2374,
+          "country": 2,
+          "mvs": 0,
+          "mode": 1,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425186,"raw_r":440065,"peak_l":6095,"peak_r":6168,"energy_l":883738997619,"energy_r":892746940667,"sink_l":425186,"sink_r":440065,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2374,"samples":1759061,"raw_l":1546496,"raw_r":1546429,"peak_l":20927,"peak_r":23850,"energy_l":14745378097145,"energy_r":15456912656976,"sink_l":1546496,"sink_r":1546429,"nmi_on":1874,"nmi_samples":1874,"replay_mute_nonzero":0,"commands":44,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2494,"samples":112640,"raw_l":112631,"raw_r":112634,"peak_l":18505,"peak_r":18517,"energy_l":1833438524453,"energy_r":1835957145181,"sink_l":112631,"sink_r":112634,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":11,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2614,"samples":112640,"raw_l":112627,"raw_r":112632,"peak_l":20435,"peak_r":20135,"energy_l":2197741267861,"energy_r":2201094195384,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":81,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2734,"samples":112640,"raw_l":112629,"raw_r":112626,"peak_l":18294,"peak_r":19356,"energy_l":2330763504224,"energy_r":2335905384071,"sink_l":112629,"sink_r":112626,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":120,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469334,"raw_l":425216,"raw_r":440086,"peak_l":6100,"peak_r":6195,"energy_l":885455805788,"energy_r":894933154941,"sink_l":425216,"sink_r":440086,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2374,"samples":1759061,"raw_l":1546500,"raw_r":1546427,"peak_l":21197,"peak_r":23950,"energy_l":14733449202861,"energy_r":15427375258958,"sink_l":1546500,"sink_r":1546427,"nmi_on":1874,"nmi_samples":1874,"replay_mute_nonzero":0,"commands":44,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2494,"samples":112640,"raw_l":112625,"raw_r":112628,"peak_l":17926,"peak_r":18218,"energy_l":1835703948115,"energy_r":1837882811263,"sink_l":112625,"sink_r":112628,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":11,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2614,"samples":112640,"raw_l":112631,"raw_r":112631,"peak_l":20295,"peak_r":20295,"energy_l":2193698968702,"energy_r":2195160283487,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":81,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2734,"samples":112640,"raw_l":112626,"raw_r":112628,"peak_l":21199,"peak_r":21834,"energy_l":2342012706926,"energy_r":2340761521131,"sink_l":112626,"sink_r":112628,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":120,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "deathmatch-aes-us-on-off-dm-turbo",
+      "group": "deathmatch",
+      "system": "aes",
+      "region": "us",
+      "card": "on",
+      "wp": "off",
+      "speed": "turbo",
+      "mode": "dm",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "neo-epo.bin"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2374,
+          "country": 2,
+          "mvs": 0,
+          "mode": 1,
+          "speed": 165
+        },
+        {
+          "cycle": 1,
+          "frame": 2374,
+          "country": 2,
+          "mvs": 0,
+          "mode": 1,
+          "speed": 165
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425186,"raw_r":440065,"peak_l":6095,"peak_r":6168,"energy_l":883738997619,"energy_r":892746940667,"sink_l":425186,"sink_r":440065,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2374,"samples":1759061,"raw_l":1546496,"raw_r":1546429,"peak_l":20927,"peak_r":23850,"energy_l":14745378097145,"energy_r":15456912656976,"sink_l":1546496,"sink_r":1546429,"nmi_on":1874,"nmi_samples":1874,"replay_mute_nonzero":0,"commands":44,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2494,"samples":112640,"raw_l":112631,"raw_r":112634,"peak_l":18505,"peak_r":18517,"energy_l":1833438524453,"energy_r":1835957145181,"sink_l":112631,"sink_r":112634,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":11,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2614,"samples":112640,"raw_l":112629,"raw_r":112630,"peak_l":20195,"peak_r":19990,"energy_l":2179392988922,"energy_r":2177946605273,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":76,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2734,"samples":112640,"raw_l":112628,"raw_r":112627,"peak_l":19581,"peak_r":20445,"energy_l":2331010625117,"energy_r":2326502262371,"sink_l":112628,"sink_r":112627,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":120,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469334,"raw_l":425219,"raw_r":440092,"peak_l":6098,"peak_r":6195,"energy_l":885833060795,"energy_r":895273548728,"sink_l":425219,"sink_r":440092,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2374,"samples":1759061,"raw_l":1546471,"raw_r":1546411,"peak_l":22095,"peak_r":21940,"energy_l":14658727867845,"energy_r":15350301075080,"sink_l":1546471,"sink_r":1546411,"nmi_on":1874,"nmi_samples":1874,"replay_mute_nonzero":0,"commands":44,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2494,"samples":112640,"raw_l":112624,"raw_r":112629,"peak_l":17926,"peak_r":18218,"energy_l":1835488868238,"energy_r":1837657064827,"sink_l":112624,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":11,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2614,"samples":112640,"raw_l":112626,"raw_r":112631,"peak_l":21596,"peak_r":21123,"energy_l":2152107620922,"energy_r":2155927761977,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":76,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2734,"samples":112640,"raw_l":112632,"raw_r":112633,"peak_l":17810,"peak_r":18836,"energy_l":2288575063827,"energy_r":2284450672279,"sink_l":112632,"sink_r":112633,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":120,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "deathmatch-mvs-eu-on-off-dm-normal",
+      "group": "deathmatch",
+      "system": "mvs",
+      "region": "eu",
+      "card": "on",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "dm",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "sp-s2.sp1"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2315,
+          "country": 2,
+          "mvs": 128,
+          "mode": 1,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2315,
+          "country": 2,
+          "mvs": 128,
+          "mode": 1,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":195813,"raw_r":195812,"peak_l":6460,"peak_r":6460,"energy_l":571036960911,"energy_r":597177295904,"sink_l":195813,"sink_r":195812,"nmi_on":498,"nmi_samples":500,"replay_mute_nonzero":0,"commands":6,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2315,"samples":1703680,"raw_l":1610436,"raw_r":1610473,"peak_l":22089,"peak_r":21953,"energy_l":14787871720131,"energy_r":15497167324603,"sink_l":1610436,"sink_r":1610473,"nmi_on":1814,"nmi_samples":1815,"replay_mute_nonzero":0,"commands":44,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2435,"samples":112640,"raw_l":112630,"raw_r":112629,"peak_l":19444,"peak_r":19444,"energy_l":1529066607654,"energy_r":1528981540029,"sink_l":112630,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":23,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2555,"samples":112640,"raw_l":112611,"raw_r":112620,"peak_l":17201,"peak_r":17830,"energy_l":1273403545891,"energy_r":1273997426326,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":16,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2675,"samples":112640,"raw_l":112619,"raw_r":112621,"peak_l":20763,"peak_r":20711,"energy_l":1786188596018,"energy_r":1780972376955,"sink_l":112619,"sink_r":112621,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":19,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":237152,"raw_r":237148,"peak_l":6130,"peak_r":6272,"energy_l":648923964052,"energy_r":640402706607,"sink_l":237152,"sink_r":237148,"nmi_on":498,"nmi_samples":500,"replay_mute_nonzero":0,"commands":4,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2315,"samples":1703680,"raw_l":1610480,"raw_r":1610503,"peak_l":21025,"peak_r":21491,"energy_l":14710645224944,"energy_r":15492431855377,"sink_l":1610480,"sink_r":1610503,"nmi_on":1814,"nmi_samples":1815,"replay_mute_nonzero":0,"commands":44,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2435,"samples":112640,"raw_l":112627,"raw_r":112627,"peak_l":19629,"peak_r":19730,"energy_l":1581104030609,"energy_r":1581676149215,"sink_l":112627,"sink_r":112627,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":23,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2555,"samples":112640,"raw_l":112620,"raw_r":112625,"peak_l":20008,"peak_r":19572,"energy_l":1206560491520,"energy_r":1210235532495,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":16,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2675,"samples":112640,"raw_l":112619,"raw_r":112614,"peak_l":18055,"peak_r":18118,"energy_l":1762804502115,"energy_r":1769357251263,"sink_l":112619,"sink_r":112614,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":19,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "deathmatch-mvs-eu-on-off-dm-turbo",
+      "group": "deathmatch",
+      "system": "mvs",
+      "region": "eu",
+      "card": "on",
+      "wp": "off",
+      "speed": "turbo",
+      "mode": "dm",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "sp-s2.sp1"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2315,
+          "country": 2,
+          "mvs": 128,
+          "mode": 1,
+          "speed": 165
+        },
+        {
+          "cycle": 1,
+          "frame": 2315,
+          "country": 2,
+          "mvs": 128,
+          "mode": 1,
+          "speed": 165
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":195813,"raw_r":195812,"peak_l":6460,"peak_r":6460,"energy_l":571036960911,"energy_r":597177295904,"sink_l":195813,"sink_r":195812,"nmi_on":498,"nmi_samples":500,"replay_mute_nonzero":0,"commands":6,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2315,"samples":1703680,"raw_l":1610436,"raw_r":1610473,"peak_l":22089,"peak_r":21953,"energy_l":14787871720131,"energy_r":15497167324603,"sink_l":1610436,"sink_r":1610473,"nmi_on":1814,"nmi_samples":1815,"replay_mute_nonzero":0,"commands":44,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2435,"samples":112640,"raw_l":112629,"raw_r":112625,"peak_l":20041,"peak_r":19451,"energy_l":1628099234537,"energy_r":1630375135500,"sink_l":112629,"sink_r":112625,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":24,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2555,"samples":112640,"raw_l":112619,"raw_r":112620,"peak_l":18591,"peak_r":18619,"energy_l":1370869535675,"energy_r":1371802597566,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":17,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2675,"samples":112640,"raw_l":112614,"raw_r":112624,"peak_l":23121,"peak_r":23121,"energy_l":2022174619143,"energy_r":2016800201683,"sink_l":112614,"sink_r":112624,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":25,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":237147,"raw_r":237133,"peak_l":6111,"peak_r":6230,"energy_l":646798712149,"energy_r":638268934170,"sink_l":237147,"sink_r":237133,"nmi_on":498,"nmi_samples":500,"replay_mute_nonzero":0,"commands":4,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2315,"samples":1703680,"raw_l":1610161,"raw_r":1610182,"peak_l":21025,"peak_r":21491,"energy_l":14719237653087,"energy_r":15502102897188,"sink_l":1610161,"sink_r":1610182,"nmi_on":1814,"nmi_samples":1815,"replay_mute_nonzero":0,"commands":44,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2435,"samples":112640,"raw_l":112619,"raw_r":112627,"peak_l":19576,"peak_r":19576,"energy_l":1664630546388,"energy_r":1664032654537,"sink_l":112619,"sink_r":112627,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":24,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2555,"samples":112640,"raw_l":112626,"raw_r":112624,"peak_l":18876,"peak_r":19591,"energy_l":1366186036624,"energy_r":1369609567356,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":17,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2675,"samples":112640,"raw_l":112619,"raw_r":112619,"peak_l":21534,"peak_r":21534,"energy_l":2033088268147,"energy_r":2033914951756,"sink_l":112619,"sink_r":112619,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":25,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "deathmatch-mvs-us-on-off-dm-normal",
+      "group": "deathmatch",
+      "system": "mvs",
+      "region": "us",
+      "card": "on",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "dm",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "sp-u2.sp1"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2315,
+          "country": 1,
+          "mvs": 128,
+          "mode": 1,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2315,
+          "country": 1,
+          "mvs": 128,
+          "mode": 1,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":195811,"raw_r":195815,"peak_l":6477,"peak_r":6477,"energy_l":570067540858,"energy_r":596612044492,"sink_l":195811,"sink_r":195815,"nmi_on":498,"nmi_samples":500,"replay_mute_nonzero":0,"commands":6,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2315,"samples":1703680,"raw_l":1609084,"raw_r":1609035,"peak_l":20936,"peak_r":20992,"energy_l":14614860029406,"energy_r":15306039693725,"sink_l":1609084,"sink_r":1609035,"nmi_on":1814,"nmi_samples":1815,"replay_mute_nonzero":0,"commands":47,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2435,"samples":112640,"raw_l":112627,"raw_r":112628,"peak_l":20819,"peak_r":21043,"energy_l":1545594531554,"energy_r":1544557460925,"sink_l":112627,"sink_r":112628,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":23,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2555,"samples":112640,"raw_l":112616,"raw_r":112616,"peak_l":17459,"peak_r":17945,"energy_l":1266235524719,"energy_r":1271608675184,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":16,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2675,"samples":112640,"raw_l":112614,"raw_r":112613,"peak_l":19573,"peak_r":19510,"energy_l":1815772119532,"energy_r":1816374535560,"sink_l":112614,"sink_r":112613,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":19,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":237156,"raw_r":237148,"peak_l":6130,"peak_r":6272,"energy_l":648935437141,"energy_r":640402736319,"sink_l":237156,"sink_r":237148,"nmi_on":498,"nmi_samples":500,"replay_mute_nonzero":0,"commands":4,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2315,"samples":1703680,"raw_l":1608916,"raw_r":1608893,"peak_l":20318,"peak_r":20664,"energy_l":14488110011303,"energy_r":15211799461747,"sink_l":1608916,"sink_r":1608893,"nmi_on":1814,"nmi_samples":1815,"replay_mute_nonzero":0,"commands":47,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2435,"samples":112640,"raw_l":112625,"raw_r":112622,"peak_l":18192,"peak_r":18646,"energy_l":1584826432953,"energy_r":1588355113310,"sink_l":112625,"sink_r":112622,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":23,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2555,"samples":112640,"raw_l":112620,"raw_r":112616,"peak_l":16255,"peak_r":16196,"energy_l":1259521632885,"energy_r":1265716118868,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":16,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2675,"samples":112640,"raw_l":112613,"raw_r":112611,"peak_l":20342,"peak_r":20624,"energy_l":1759894195666,"energy_r":1756536003047,"sink_l":112613,"sink_r":112611,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":19,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "deathmatch-mvs-us-on-off-dm-turbo",
+      "group": "deathmatch",
+      "system": "mvs",
+      "region": "us",
+      "card": "on",
+      "wp": "off",
+      "speed": "turbo",
+      "mode": "dm",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "sp-u2.sp1"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2315,
+          "country": 1,
+          "mvs": 128,
+          "mode": 1,
+          "speed": 165
+        },
+        {
+          "cycle": 1,
+          "frame": 2315,
+          "country": 1,
+          "mvs": 128,
+          "mode": 1,
+          "speed": 165
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":195811,"raw_r":195815,"peak_l":6477,"peak_r":6477,"energy_l":570067540858,"energy_r":596612044492,"sink_l":195811,"sink_r":195815,"nmi_on":498,"nmi_samples":500,"replay_mute_nonzero":0,"commands":6,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2315,"samples":1703680,"raw_l":1609084,"raw_r":1609035,"peak_l":20936,"peak_r":20992,"energy_l":14614860029406,"energy_r":15306039693725,"sink_l":1609084,"sink_r":1609035,"nmi_on":1814,"nmi_samples":1815,"replay_mute_nonzero":0,"commands":47,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2435,"samples":112640,"raw_l":112631,"raw_r":112626,"peak_l":18907,"peak_r":18722,"energy_l":1636712887541,"energy_r":1635335607623,"sink_l":112631,"sink_r":112626,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":24,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2555,"samples":112640,"raw_l":112624,"raw_r":112619,"peak_l":17470,"peak_r":17777,"energy_l":1365681800795,"energy_r":1367698025689,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":17,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2675,"samples":112640,"raw_l":112627,"raw_r":112621,"peak_l":23439,"peak_r":23439,"energy_l":2065205527118,"energy_r":2061035439928,"sink_l":112627,"sink_r":112621,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":25,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":237165,"raw_r":237147,"peak_l":6126,"peak_r":6272,"energy_l":649010876769,"energy_r":640621941216,"sink_l":237165,"sink_r":237147,"nmi_on":498,"nmi_samples":500,"replay_mute_nonzero":0,"commands":4,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2315,"samples":1703680,"raw_l":1609172,"raw_r":1609139,"peak_l":20795,"peak_r":20755,"energy_l":14532423811255,"energy_r":15223916053094,"sink_l":1609172,"sink_r":1609139,"nmi_on":1814,"nmi_samples":1815,"replay_mute_nonzero":0,"commands":47,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2435,"samples":112640,"raw_l":112629,"raw_r":112624,"peak_l":20190,"peak_r":20455,"energy_l":1637659616762,"energy_r":1640015463198,"sink_l":112629,"sink_r":112624,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":24,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2555,"samples":112640,"raw_l":112621,"raw_r":112622,"peak_l":18930,"peak_r":18243,"energy_l":1399523506268,"energy_r":1400421243751,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":17,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2675,"samples":112640,"raw_l":112610,"raw_r":112616,"peak_l":23698,"peak_r":23698,"energy_l":2032090244198,"energy_r":2030894093769,"sink_l":112610,"sink_r":112616,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":25,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "fresh-aes-eu-off-off-normal-normal",
+      "group": "fresh",
+      "system": "aes",
+      "region": "eu",
+      "card": "off",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "neo-epo.bin"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2318,
+          "country": 2,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2318,
+          "country": 2,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425186,"raw_r":440065,"peak_l":6095,"peak_r":6168,"energy_l":883738997619,"energy_r":892746940667,"sink_l":425186,"sink_r":440065,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2318,"samples":1706496,"raw_l":1502897,"raw_r":1502811,"peak_l":21676,"peak_r":22216,"energy_l":15540335458772,"energy_r":16245807909666,"sink_l":1502897,"sink_r":1502811,"nmi_on":1818,"nmi_samples":1818,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2438,"samples":112640,"raw_l":112625,"raw_r":112629,"peak_l":23387,"peak_r":23276,"energy_l":2237800972632,"energy_r":2257565063758,"sink_l":112625,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2558,"samples":112640,"raw_l":112629,"raw_r":112633,"peak_l":23525,"peak_r":22437,"energy_l":3307121253810,"energy_r":3360923367742,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":22,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2678,"samples":112640,"raw_l":112631,"raw_r":112629,"peak_l":19569,"peak_r":20633,"energy_l":1990150127692,"energy_r":2083904586734,"sink_l":112631,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":15,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425268,"raw_r":440144,"peak_l":6621,"peak_r":6621,"energy_l":935010229533,"energy_r":970616021245,"sink_l":425268,"sink_r":440144,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2318,"samples":1706496,"raw_l":1502905,"raw_r":1502887,"peak_l":21689,"peak_r":21687,"energy_l":15516895913718,"energy_r":16197231411418,"sink_l":1502905,"sink_r":1502887,"nmi_on":1818,"nmi_samples":1818,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2438,"samples":112640,"raw_l":112633,"raw_r":112624,"peak_l":23078,"peak_r":24026,"energy_l":2274738565477,"energy_r":2288117420090,"sink_l":112633,"sink_r":112624,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2558,"samples":112640,"raw_l":112626,"raw_r":112628,"peak_l":24121,"peak_r":23074,"energy_l":3300137843199,"energy_r":3342910861258,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":22,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2678,"samples":112640,"raw_l":112630,"raw_r":112629,"peak_l":19011,"peak_r":19092,"energy_l":1982620187585,"energy_r":2085213544653,"sink_l":112630,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":15,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "fresh-aes-eu-on-off-normal-normal",
+      "group": "fresh",
+      "system": "aes",
+      "region": "eu",
+      "card": "on",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "neo-epo.bin"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2318,
+          "country": 2,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2318,
+          "country": 2,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425186,"raw_r":440065,"peak_l":6095,"peak_r":6168,"energy_l":883738997619,"energy_r":892746940667,"sink_l":425186,"sink_r":440065,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2318,"samples":1706496,"raw_l":1502897,"raw_r":1502811,"peak_l":21676,"peak_r":22216,"energy_l":15540335458772,"energy_r":16245807909666,"sink_l":1502897,"sink_r":1502811,"nmi_on":1818,"nmi_samples":1818,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2438,"samples":112640,"raw_l":112625,"raw_r":112629,"peak_l":23387,"peak_r":23276,"energy_l":2237800972632,"energy_r":2257565063758,"sink_l":112625,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2558,"samples":112640,"raw_l":112629,"raw_r":112633,"peak_l":23525,"peak_r":22437,"energy_l":3307121253810,"energy_r":3360923367742,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":22,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2678,"samples":112640,"raw_l":112631,"raw_r":112629,"peak_l":19569,"peak_r":20633,"energy_l":1990150127692,"energy_r":2083904586734,"sink_l":112631,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":15,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425268,"raw_r":440144,"peak_l":6621,"peak_r":6621,"energy_l":935008394828,"energy_r":970616021297,"sink_l":425268,"sink_r":440144,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2318,"samples":1706496,"raw_l":1502925,"raw_r":1502881,"peak_l":21689,"peak_r":21612,"energy_l":15520158837931,"energy_r":16201753829776,"sink_l":1502925,"sink_r":1502881,"nmi_on":1818,"nmi_samples":1818,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2438,"samples":112640,"raw_l":112631,"raw_r":112621,"peak_l":23061,"peak_r":24013,"energy_l":2276387639345,"energy_r":2289470446706,"sink_l":112631,"sink_r":112621,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2558,"samples":112640,"raw_l":112633,"raw_r":112632,"peak_l":23147,"peak_r":23074,"energy_l":3292162729473,"energy_r":3330677420697,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":22,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2678,"samples":112640,"raw_l":112630,"raw_r":112628,"peak_l":18768,"peak_r":19082,"energy_l":1982819505521,"energy_r":2085343874495,"sink_l":112630,"sink_r":112628,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":15,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "fresh-aes-jp-off-off-normal-normal",
+      "group": "fresh",
+      "system": "aes",
+      "region": "jp",
+      "card": "off",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "neo-po.bin"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2318,
+          "country": 0,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2318,
+          "country": 0,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":416374,"raw_r":452543,"peak_l":6095,"peak_r":6168,"energy_l":867428398007,"energy_r":885138470330,"sink_l":416374,"sink_r":452543,"nmi_on":496,"nmi_samples":500,"replay_mute_nonzero":0,"commands":3,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2318,"samples":1706496,"raw_l":1589314,"raw_r":1601346,"peak_l":21037,"peak_r":21109,"energy_l":17726426086155,"energy_r":16739089821847,"sink_l":1589314,"sink_r":1601346,"nmi_on":1817,"nmi_samples":1818,"replay_mute_nonzero":0,"commands":45,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2438,"samples":112640,"raw_l":112633,"raw_r":112625,"peak_l":26235,"peak_r":25753,"energy_l":2880938485630,"energy_r":2129544120362,"sink_l":112633,"sink_r":112625,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2558,"samples":112640,"raw_l":112636,"raw_r":112626,"peak_l":24725,"peak_r":23543,"energy_l":3317369290094,"energy_r":2506885529004,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":20,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2678,"samples":112640,"raw_l":112634,"raw_r":112631,"peak_l":23223,"peak_r":23138,"energy_l":2872699614894,"energy_r":2098476008132,"sink_l":112634,"sink_r":112631,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":20,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":416449,"raw_r":452590,"peak_l":6057,"peak_r":6135,"energy_l":866441722028,"energy_r":884691346046,"sink_l":416449,"sink_r":452590,"nmi_on":496,"nmi_samples":500,"replay_mute_nonzero":0,"commands":3,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2318,"samples":1706496,"raw_l":1589354,"raw_r":1601327,"peak_l":22027,"peak_r":22031,"energy_l":17715794321376,"energy_r":16730889653622,"sink_l":1589354,"sink_r":1601327,"nmi_on":1817,"nmi_samples":1818,"replay_mute_nonzero":0,"commands":45,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2438,"samples":112640,"raw_l":112633,"raw_r":112625,"peak_l":25267,"peak_r":23957,"energy_l":2862977433917,"energy_r":2121188990000,"sink_l":112633,"sink_r":112625,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2558,"samples":112640,"raw_l":112629,"raw_r":112628,"peak_l":24611,"peak_r":22474,"energy_l":3301760297471,"energy_r":2497882198829,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":20,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2678,"samples":112640,"raw_l":112632,"raw_r":112621,"peak_l":25465,"peak_r":24609,"energy_l":2888244951024,"energy_r":2103149630621,"sink_l":112632,"sink_r":112621,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":20,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "fresh-aes-jp-on-off-normal-normal",
+      "group": "fresh",
+      "system": "aes",
+      "region": "jp",
+      "card": "on",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "neo-po.bin"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2318,
+          "country": 0,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2318,
+          "country": 0,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":416374,"raw_r":452543,"peak_l":6095,"peak_r":6168,"energy_l":867428398007,"energy_r":885138470330,"sink_l":416374,"sink_r":452543,"nmi_on":496,"nmi_samples":500,"replay_mute_nonzero":0,"commands":3,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2318,"samples":1706496,"raw_l":1589314,"raw_r":1601346,"peak_l":21037,"peak_r":21109,"energy_l":17726426086155,"energy_r":16739089821847,"sink_l":1589314,"sink_r":1601346,"nmi_on":1817,"nmi_samples":1818,"replay_mute_nonzero":0,"commands":45,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2438,"samples":112640,"raw_l":112633,"raw_r":112625,"peak_l":26235,"peak_r":25753,"energy_l":2880938485630,"energy_r":2129544120362,"sink_l":112633,"sink_r":112625,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2558,"samples":112640,"raw_l":112636,"raw_r":112626,"peak_l":24725,"peak_r":23543,"energy_l":3317369290094,"energy_r":2506885529004,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":20,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2678,"samples":112640,"raw_l":112634,"raw_r":112631,"peak_l":23223,"peak_r":23138,"energy_l":2872699614894,"energy_r":2098476008132,"sink_l":112634,"sink_r":112631,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":20,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":416449,"raw_r":452590,"peak_l":6057,"peak_r":6135,"energy_l":866441722028,"energy_r":884691346046,"sink_l":416449,"sink_r":452590,"nmi_on":496,"nmi_samples":500,"replay_mute_nonzero":0,"commands":3,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2318,"samples":1706496,"raw_l":1589354,"raw_r":1601327,"peak_l":22027,"peak_r":22031,"energy_l":17715794321376,"energy_r":16730889653622,"sink_l":1589354,"sink_r":1601327,"nmi_on":1817,"nmi_samples":1818,"replay_mute_nonzero":0,"commands":45,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2438,"samples":112640,"raw_l":112633,"raw_r":112625,"peak_l":25267,"peak_r":23957,"energy_l":2862977433917,"energy_r":2121188990000,"sink_l":112633,"sink_r":112625,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2558,"samples":112640,"raw_l":112629,"raw_r":112628,"peak_l":24611,"peak_r":22474,"energy_l":3301760297471,"energy_r":2497882198829,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":20,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2678,"samples":112640,"raw_l":112632,"raw_r":112621,"peak_l":25465,"peak_r":24609,"energy_l":2888244951024,"energy_r":2103149630621,"sink_l":112632,"sink_r":112621,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":20,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "fresh-aes-us-off-off-normal-normal",
+      "group": "fresh",
+      "system": "aes",
+      "region": "us",
+      "card": "off",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "neo-epo.bin"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2318,
+          "country": 2,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2318,
+          "country": 2,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425186,"raw_r":440065,"peak_l":6095,"peak_r":6168,"energy_l":883738997619,"energy_r":892746940667,"sink_l":425186,"sink_r":440065,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2318,"samples":1706496,"raw_l":1502897,"raw_r":1502811,"peak_l":21676,"peak_r":22216,"energy_l":15540335458772,"energy_r":16245807909666,"sink_l":1502897,"sink_r":1502811,"nmi_on":1818,"nmi_samples":1818,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2438,"samples":112640,"raw_l":112625,"raw_r":112629,"peak_l":23387,"peak_r":23276,"energy_l":2237800972632,"energy_r":2257565063758,"sink_l":112625,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2558,"samples":112640,"raw_l":112629,"raw_r":112633,"peak_l":23525,"peak_r":22437,"energy_l":3307121253810,"energy_r":3360923367742,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":22,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2678,"samples":112640,"raw_l":112631,"raw_r":112629,"peak_l":19569,"peak_r":20633,"energy_l":1990150127692,"energy_r":2083904586734,"sink_l":112631,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":15,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425268,"raw_r":440144,"peak_l":6621,"peak_r":6621,"energy_l":935010229533,"energy_r":970616021245,"sink_l":425268,"sink_r":440144,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2318,"samples":1706496,"raw_l":1502905,"raw_r":1502887,"peak_l":21689,"peak_r":21687,"energy_l":15516895913718,"energy_r":16197231411418,"sink_l":1502905,"sink_r":1502887,"nmi_on":1818,"nmi_samples":1818,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2438,"samples":112640,"raw_l":112633,"raw_r":112624,"peak_l":23078,"peak_r":24026,"energy_l":2274738565477,"energy_r":2288117420090,"sink_l":112633,"sink_r":112624,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2558,"samples":112640,"raw_l":112626,"raw_r":112628,"peak_l":24121,"peak_r":23074,"energy_l":3300137843199,"energy_r":3342910861258,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":22,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2678,"samples":112640,"raw_l":112630,"raw_r":112629,"peak_l":19011,"peak_r":19092,"energy_l":1982620187585,"energy_r":2085213544653,"sink_l":112630,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":15,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "fresh-aes-us-on-off-normal-normal",
+      "group": "fresh",
+      "system": "aes",
+      "region": "us",
+      "card": "on",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "neo-epo.bin"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2318,
+          "country": 2,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2318,
+          "country": 2,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425186,"raw_r":440065,"peak_l":6095,"peak_r":6168,"energy_l":883738997619,"energy_r":892746940667,"sink_l":425186,"sink_r":440065,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2318,"samples":1706496,"raw_l":1502897,"raw_r":1502811,"peak_l":21676,"peak_r":22216,"energy_l":15540335458772,"energy_r":16245807909666,"sink_l":1502897,"sink_r":1502811,"nmi_on":1818,"nmi_samples":1818,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2438,"samples":112640,"raw_l":112625,"raw_r":112629,"peak_l":23387,"peak_r":23276,"energy_l":2237800972632,"energy_r":2257565063758,"sink_l":112625,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2558,"samples":112640,"raw_l":112629,"raw_r":112633,"peak_l":23525,"peak_r":22437,"energy_l":3307121253810,"energy_r":3360923367742,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":22,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2678,"samples":112640,"raw_l":112631,"raw_r":112629,"peak_l":19569,"peak_r":20633,"energy_l":1990150127692,"energy_r":2083904586734,"sink_l":112631,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":15,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425268,"raw_r":440144,"peak_l":6621,"peak_r":6621,"energy_l":935008394828,"energy_r":970616021297,"sink_l":425268,"sink_r":440144,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2318,"samples":1706496,"raw_l":1502925,"raw_r":1502881,"peak_l":21689,"peak_r":21612,"energy_l":15520158837931,"energy_r":16201753829776,"sink_l":1502925,"sink_r":1502881,"nmi_on":1818,"nmi_samples":1818,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2438,"samples":112640,"raw_l":112631,"raw_r":112621,"peak_l":23061,"peak_r":24013,"energy_l":2276387639345,"energy_r":2289470446706,"sink_l":112631,"sink_r":112621,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2558,"samples":112640,"raw_l":112633,"raw_r":112632,"peak_l":23147,"peak_r":23074,"energy_l":3292162729473,"energy_r":3330677420697,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":22,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2678,"samples":112640,"raw_l":112630,"raw_r":112628,"peak_l":18768,"peak_r":19082,"energy_l":1982819505521,"energy_r":2085343874495,"sink_l":112630,"sink_r":112628,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":15,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "fresh-mvs-eu-off-off-normal-normal",
+      "group": "fresh",
+      "system": "mvs",
+      "region": "eu",
+      "card": "off",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "sp-s2.sp1"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2268,
+          "country": 2,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2268,
+          "country": 2,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":195815,"raw_r":195811,"peak_l":6460,"peak_r":6460,"energy_l":569260461337,"energy_r":595402053112,"sink_l":195815,"sink_r":195811,"nmi_on":498,"nmi_samples":500,"replay_mute_nonzero":0,"commands":6,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1575170,"raw_r":1575167,"peak_l":21458,"peak_r":21463,"energy_l":17699872545367,"energy_r":16839593532186,"sink_l":1575170,"sink_r":1575167,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112630,"raw_r":112632,"peak_l":19803,"peak_r":18608,"energy_l":2871493704523,"energy_r":2113622906921,"sink_l":112630,"sink_r":112632,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112632,"raw_r":112634,"peak_l":26149,"peak_r":25165,"energy_l":3201655214054,"energy_r":2380155052453,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112634,"raw_r":112634,"peak_l":31321,"peak_r":29928,"energy_l":4115730353256,"energy_r":3330922385373,"sink_l":112634,"sink_r":112634,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":13,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":237173,"raw_r":237190,"peak_l":6446,"peak_r":6446,"energy_l":705810850478,"energy_r":707136764984,"sink_l":237173,"sink_r":237190,"nmi_on":499,"nmi_samples":500,"replay_mute_nonzero":0,"commands":4,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1574846,"raw_r":1574811,"peak_l":20851,"peak_r":21659,"energy_l":17664113031865,"energy_r":16851187297506,"sink_l":1574846,"sink_r":1574811,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112630,"raw_r":112631,"peak_l":23734,"peak_r":21632,"energy_l":2931123939690,"energy_r":2186429371779,"sink_l":112630,"sink_r":112631,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112634,"raw_r":112627,"peak_l":26273,"peak_r":23937,"energy_l":3287833186814,"energy_r":2464085020169,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112634,"raw_r":112629,"peak_l":29024,"peak_r":25077,"energy_l":3980958320630,"energy_r":3286720656793,"sink_l":112634,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":13,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "fresh-mvs-eu-on-off-normal-normal",
+      "group": "fresh",
+      "system": "mvs",
+      "region": "eu",
+      "card": "on",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "sp-s2.sp1"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2268,
+          "country": 2,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2268,
+          "country": 2,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":195813,"raw_r":195812,"peak_l":6460,"peak_r":6460,"energy_l":571036960911,"energy_r":597177295904,"sink_l":195813,"sink_r":195812,"nmi_on":498,"nmi_samples":500,"replay_mute_nonzero":0,"commands":6,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1575180,"raw_r":1575232,"peak_l":21552,"peak_r":21463,"energy_l":17693593646635,"energy_r":16823304207508,"sink_l":1575180,"sink_r":1575232,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112629,"raw_r":112632,"peak_l":19871,"peak_r":18293,"energy_l":2853283164952,"energy_r":2109909065065,"sink_l":112629,"sink_r":112632,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112635,"raw_r":112629,"peak_l":28313,"peak_r":25503,"energy_l":3197712698365,"energy_r":2377229973451,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112634,"raw_r":112633,"peak_l":31261,"peak_r":29859,"energy_l":4108077030404,"energy_r":3329141931862,"sink_l":112634,"sink_r":112633,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":13,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":237220,"raw_r":237219,"peak_l":6325,"peak_r":6325,"energy_l":639046253344,"energy_r":639913252566,"sink_l":237220,"sink_r":237219,"nmi_on":499,"nmi_samples":500,"replay_mute_nonzero":0,"commands":4,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1574833,"raw_r":1574827,"peak_l":20637,"peak_r":21659,"energy_l":17649932720507,"energy_r":16854294147196,"sink_l":1574833,"sink_r":1574827,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112628,"raw_r":112633,"peak_l":23735,"peak_r":21629,"energy_l":2930927081995,"energy_r":2186510326501,"sink_l":112628,"sink_r":112633,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112632,"raw_r":112629,"peak_l":26273,"peak_r":23799,"energy_l":3290578646028,"energy_r":2466368880912,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112628,"raw_r":112633,"peak_l":29024,"peak_r":25077,"energy_l":3979530463089,"energy_r":3283695061958,"sink_l":112628,"sink_r":112633,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":13,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "fresh-mvs-jp-off-off-normal-normal",
+      "group": "fresh",
+      "system": "mvs",
+      "region": "jp",
+      "card": "off",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "japan-j3.bin"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2268,
+          "country": 0,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2268,
+          "country": 0,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":195814,"raw_r":195815,"peak_l":6546,"peak_r":6546,"energy_l":571074071021,"energy_r":597966121314,"sink_l":195814,"sink_r":195815,"nmi_on":498,"nmi_samples":500,"replay_mute_nonzero":0,"commands":6,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1574847,"raw_r":1574889,"peak_l":21552,"peak_r":21585,"energy_l":17698003870033,"energy_r":16824870583583,"sink_l":1574847,"sink_r":1574889,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112632,"raw_r":112628,"peak_l":18708,"peak_r":17899,"energy_l":2849863732424,"energy_r":2091094763956,"sink_l":112632,"sink_r":112628,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112629,"raw_r":112629,"peak_l":27586,"peak_r":25505,"energy_l":3216298945559,"energy_r":2394993775731,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112630,"raw_r":112627,"peak_l":26141,"peak_r":24492,"energy_l":4010126094721,"energy_r":3244314561559,"sink_l":112630,"sink_r":112627,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":13,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":237237,"raw_r":237230,"peak_l":6522,"peak_r":6522,"energy_l":597169430008,"energy_r":605910599728,"sink_l":237237,"sink_r":237230,"nmi_on":499,"nmi_samples":500,"replay_mute_nonzero":0,"commands":4,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1574896,"raw_r":1574897,"peak_l":21616,"peak_r":21659,"energy_l":17638724132124,"energy_r":16815347322306,"sink_l":1574896,"sink_r":1574897,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112634,"raw_r":112631,"peak_l":24465,"peak_r":22390,"energy_l":2932554431742,"energy_r":2187236330947,"sink_l":112634,"sink_r":112631,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112633,"raw_r":112630,"peak_l":26268,"peak_r":23933,"energy_l":3267519891720,"energy_r":2448664328596,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112628,"raw_r":112626,"peak_l":25909,"peak_r":26909,"energy_l":3998686128573,"energy_r":3280192410684,"sink_l":112628,"sink_r":112626,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":13,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "fresh-mvs-jp-on-off-normal-normal",
+      "group": "fresh",
+      "system": "mvs",
+      "region": "jp",
+      "card": "on",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "japan-j3.bin"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2268,
+          "country": 0,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2268,
+          "country": 0,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":195811,"raw_r":195815,"peak_l":6477,"peak_r":6477,"energy_l":570067472634,"energy_r":596612001642,"sink_l":195811,"sink_r":195815,"nmi_on":498,"nmi_samples":500,"replay_mute_nonzero":0,"commands":6,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1575147,"raw_r":1575200,"peak_l":21552,"peak_r":21465,"energy_l":17701927881019,"energy_r":16825533113379,"sink_l":1575147,"sink_r":1575200,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112632,"raw_r":112628,"peak_l":18657,"peak_r":17956,"energy_l":2850216900025,"energy_r":2091221861689,"sink_l":112632,"sink_r":112628,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112633,"raw_r":112628,"peak_l":27696,"peak_r":25374,"energy_l":3217027047838,"energy_r":2394679453392,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112633,"raw_r":112631,"peak_l":27821,"peak_r":25076,"energy_l":4013808885110,"energy_r":3249154265190,"sink_l":112633,"sink_r":112631,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":13,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":237172,"raw_r":237181,"peak_l":6299,"peak_r":6299,"energy_l":724674923734,"energy_r":724042102998,"sink_l":237172,"sink_r":237181,"nmi_on":499,"nmi_samples":500,"replay_mute_nonzero":0,"commands":4,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1574889,"raw_r":1574883,"peak_l":21616,"peak_r":21659,"energy_l":17669092345792,"energy_r":16845166523287,"sink_l":1574889,"sink_r":1574883,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112634,"raw_r":112629,"peak_l":24465,"peak_r":22390,"energy_l":2932352359168,"energy_r":2187008465717,"sink_l":112634,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112633,"raw_r":112628,"peak_l":26268,"peak_r":23933,"energy_l":3267379889239,"energy_r":2448430358486,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112628,"raw_r":112628,"peak_l":25909,"peak_r":26909,"energy_l":3998311322484,"energy_r":3280114608061,"sink_l":112628,"sink_r":112628,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":13,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "fresh-mvs-us-off-off-normal-normal",
+      "group": "fresh",
+      "system": "mvs",
+      "region": "us",
+      "card": "off",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "sp-u2.sp1"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2268,
+          "country": 1,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2268,
+          "country": 1,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":195816,"raw_r":195811,"peak_l":6460,"peak_r":6460,"energy_l":569970818224,"energy_r":595471928761,"sink_l":195816,"sink_r":195811,"nmi_on":498,"nmi_samples":500,"replay_mute_nonzero":0,"commands":6,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1573816,"raw_r":1573779,"peak_l":22643,"peak_r":22312,"energy_l":17572510295112,"energy_r":16661827268370,"sink_l":1573816,"sink_r":1573779,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":44,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112631,"raw_r":112629,"peak_l":19875,"peak_r":18294,"energy_l":2881621408286,"energy_r":2125343934878,"sink_l":112631,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112632,"raw_r":112629,"peak_l":26370,"peak_r":25212,"energy_l":3209641362931,"energy_r":2401182479638,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112630,"raw_r":112636,"peak_l":30952,"peak_r":29662,"energy_l":4107053367123,"energy_r":3357025011917,"sink_l":112630,"sink_r":112636,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":13,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":237173,"raw_r":237190,"peak_l":6446,"peak_r":6446,"energy_l":705810897542,"energy_r":707136842466,"sink_l":237173,"sink_r":237190,"nmi_on":499,"nmi_samples":500,"replay_mute_nonzero":0,"commands":4,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1573702,"raw_r":1573670,"peak_l":22727,"peak_r":20619,"energy_l":17519481107786,"energy_r":16696608952362,"sink_l":1573702,"sink_r":1573670,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":44,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112633,"raw_r":112630,"peak_l":20453,"peak_r":19226,"energy_l":2903928335367,"energy_r":2138559503621,"sink_l":112633,"sink_r":112630,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112636,"raw_r":112632,"peak_l":27897,"peak_r":26065,"energy_l":3214826816325,"energy_r":2393054633334,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112631,"raw_r":112632,"peak_l":29580,"peak_r":29685,"energy_l":4065197026352,"energy_r":3326113591605,"sink_l":112631,"sink_r":112632,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":13,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "fresh-mvs-us-on-off-normal-normal",
+      "group": "fresh",
+      "system": "mvs",
+      "region": "us",
+      "card": "on",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "sp-u2.sp1"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2268,
+          "country": 1,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2268,
+          "country": 1,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":195811,"raw_r":195815,"peak_l":6477,"peak_r":6477,"energy_l":570067540858,"energy_r":596612044492,"sink_l":195811,"sink_r":195815,"nmi_on":498,"nmi_samples":500,"replay_mute_nonzero":0,"commands":6,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1573846,"raw_r":1573809,"peak_l":22643,"peak_r":22312,"energy_l":17570556123617,"energy_r":16658882420011,"sink_l":1573846,"sink_r":1573809,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":44,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112631,"raw_r":112629,"peak_l":19875,"peak_r":18294,"energy_l":2875492482529,"energy_r":2118263688767,"sink_l":112631,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112631,"raw_r":112624,"peak_l":25503,"peak_r":24078,"energy_l":3206392973122,"energy_r":2398749462469,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112633,"raw_r":112627,"peak_l":31008,"peak_r":29705,"energy_l":4107519037804,"energy_r":3357495398847,"sink_l":112633,"sink_r":112627,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":13,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":237216,"raw_r":237216,"peak_l":6325,"peak_r":6325,"energy_l":639048919489,"energy_r":639913383075,"sink_l":237216,"sink_r":237216,"nmi_on":499,"nmi_samples":500,"replay_mute_nonzero":0,"commands":4,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1573944,"raw_r":1573904,"peak_l":22024,"peak_r":19891,"energy_l":17429784981113,"energy_r":16627592373779,"sink_l":1573944,"sink_r":1573904,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":44,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112637,"raw_r":112629,"peak_l":20314,"peak_r":19459,"energy_l":2899658784661,"energy_r":2136850320406,"sink_l":112637,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112632,"raw_r":112623,"peak_l":27013,"peak_r":26048,"energy_l":3254107766592,"energy_r":2421990116659,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112633,"raw_r":112632,"peak_l":28138,"peak_r":28459,"energy_l":4047204005105,"energy_r":3319428230325,"sink_l":112633,"sink_r":112632,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":13,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "persisted-aes-eu-on-off-normal-normal",
+      "group": "persisted",
+      "system": "aes",
+      "region": "eu",
+      "card": "on",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": true,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "neo-epo.bin"
+      ],
+      "seed_loaded": [
+        ".mcr"
+      ],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2418,
+          "country": 2,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2418,
+          "country": 2,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425186,"raw_r":440065,"peak_l":6095,"peak_r":6168,"energy_l":883738997619,"energy_r":892746940667,"sink_l":425186,"sink_r":440065,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2418,"samples":1800363,"raw_l":1534192,"raw_r":1534067,"peak_l":21645,"peak_r":21364,"energy_l":15711277334240,"energy_r":16434580353671,"sink_l":1534192,"sink_r":1534067,"nmi_on":1918,"nmi_samples":1918,"replay_mute_nonzero":0,"commands":45,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2538,"samples":112640,"raw_l":112634,"raw_r":112631,"peak_l":23377,"peak_r":22834,"energy_l":2549061051311,"energy_r":2564383876667,"sink_l":112634,"sink_r":112631,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":25,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2658,"samples":112640,"raw_l":112629,"raw_r":112629,"peak_l":20816,"peak_r":21174,"energy_l":2848739665784,"energy_r":2922670897827,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":20,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2778,"samples":112640,"raw_l":112635,"raw_r":112626,"peak_l":22692,"peak_r":22460,"energy_l":2722842622182,"energy_r":2798677919375,"sink_l":112635,"sink_r":112626,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425155,"raw_r":440104,"peak_l":6081,"peak_r":6176,"energy_l":884586728929,"energy_r":893302055588,"sink_l":425155,"sink_r":440104,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2418,"samples":1800363,"raw_l":1534181,"raw_r":1534076,"peak_l":21250,"peak_r":21169,"energy_l":15710845352583,"energy_r":16430585990378,"sink_l":1534181,"sink_r":1534076,"nmi_on":1918,"nmi_samples":1918,"replay_mute_nonzero":0,"commands":45,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2538,"samples":112640,"raw_l":112632,"raw_r":112621,"peak_l":23679,"peak_r":22529,"energy_l":2544733700146,"energy_r":2559581630276,"sink_l":112632,"sink_r":112621,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":25,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2658,"samples":112640,"raw_l":112630,"raw_r":112631,"peak_l":21046,"peak_r":21188,"energy_l":2856136713743,"energy_r":2929007992750,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":20,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2778,"samples":112640,"raw_l":112632,"raw_r":112625,"peak_l":21315,"peak_r":22139,"energy_l":2713057134219,"energy_r":2788760544261,"sink_l":112632,"sink_r":112625,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "persisted-aes-us-on-off-normal-normal",
+      "group": "persisted",
+      "system": "aes",
+      "region": "us",
+      "card": "on",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": true,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "neo-epo.bin"
+      ],
+      "seed_loaded": [
+        ".mcr"
+      ],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2418,
+          "country": 2,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2418,
+          "country": 2,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425186,"raw_r":440065,"peak_l":6095,"peak_r":6168,"energy_l":883738997619,"energy_r":892746940667,"sink_l":425186,"sink_r":440065,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2418,"samples":1800363,"raw_l":1534192,"raw_r":1534067,"peak_l":21645,"peak_r":21364,"energy_l":15711277334240,"energy_r":16434580353671,"sink_l":1534192,"sink_r":1534067,"nmi_on":1918,"nmi_samples":1918,"replay_mute_nonzero":0,"commands":45,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2538,"samples":112640,"raw_l":112634,"raw_r":112631,"peak_l":23377,"peak_r":22834,"energy_l":2549061051311,"energy_r":2564383876667,"sink_l":112634,"sink_r":112631,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":25,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2658,"samples":112640,"raw_l":112629,"raw_r":112629,"peak_l":20816,"peak_r":21174,"energy_l":2848739665784,"energy_r":2922670897827,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":20,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2778,"samples":112640,"raw_l":112635,"raw_r":112626,"peak_l":22692,"peak_r":22460,"energy_l":2722842622182,"energy_r":2798677919375,"sink_l":112635,"sink_r":112626,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425155,"raw_r":440104,"peak_l":6081,"peak_r":6176,"energy_l":884586728929,"energy_r":893302055588,"sink_l":425155,"sink_r":440104,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2418,"samples":1800363,"raw_l":1534181,"raw_r":1534076,"peak_l":21250,"peak_r":21169,"energy_l":15710845352583,"energy_r":16430585990378,"sink_l":1534181,"sink_r":1534076,"nmi_on":1918,"nmi_samples":1918,"replay_mute_nonzero":0,"commands":45,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2538,"samples":112640,"raw_l":112632,"raw_r":112621,"peak_l":23679,"peak_r":22529,"energy_l":2544733700146,"energy_r":2559581630276,"sink_l":112632,"sink_r":112621,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":25,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2658,"samples":112640,"raw_l":112630,"raw_r":112631,"peak_l":21046,"peak_r":21188,"energy_l":2856136713743,"energy_r":2929007992750,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":20,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2778,"samples":112640,"raw_l":112632,"raw_r":112625,"peak_l":21315,"peak_r":22139,"energy_l":2713057134219,"energy_r":2788760544261,"sink_l":112632,"sink_r":112625,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "persisted-mvs-eu-on-off-normal-normal",
+      "group": "persisted",
+      "system": "mvs",
+      "region": "eu",
+      "card": "on",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": true,
+      "seed_nv": true,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "sp-s2.sp1"
+      ],
+      "seed_loaded": [
+        ".nv",
+        ".mcr"
+      ],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2268,
+          "country": 2,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2268,
+          "country": 2,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":236078,"raw_r":236089,"peak_l":6049,"peak_r":6094,"energy_l":611426458483,"energy_r":621832443303,"sink_l":236078,"sink_r":236089,"nmi_on":499,"nmi_samples":500,"replay_mute_nonzero":0,"commands":4,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1575579,"raw_r":1575649,"peak_l":22214,"peak_r":22076,"energy_l":17669059343181,"energy_r":16861034466888,"sink_l":1575579,"sink_r":1575649,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112633,"raw_r":112626,"peak_l":22478,"peak_r":19509,"energy_l":2852624011404,"energy_r":2090085166144,"sink_l":112633,"sink_r":112626,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112630,"raw_r":112628,"peak_l":32752,"peak_r":31662,"energy_l":3254580833673,"energy_r":2438620510695,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112634,"raw_r":112631,"peak_l":31124,"peak_r":29779,"energy_l":4122545300397,"energy_r":3344903161386,"sink_l":112634,"sink_r":112631,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":13,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":237218,"raw_r":237217,"peak_l":6325,"peak_r":6325,"energy_l":639031435543,"energy_r":639930039919,"sink_l":237218,"sink_r":237217,"nmi_on":499,"nmi_samples":500,"replay_mute_nonzero":0,"commands":4,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1574862,"raw_r":1574841,"peak_l":20851,"peak_r":21659,"energy_l":17647489307336,"energy_r":16853651814439,"sink_l":1574862,"sink_r":1574841,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112631,"raw_r":112630,"peak_l":23734,"peak_r":21632,"energy_l":2930458469975,"energy_r":2186540706658,"sink_l":112631,"sink_r":112630,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112630,"raw_r":112628,"peak_l":26273,"peak_r":23937,"energy_l":3290019056812,"energy_r":2465788481245,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112633,"raw_r":112629,"peak_l":29024,"peak_r":25077,"energy_l":3982003076796,"energy_r":3287144496625,"sink_l":112633,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":13,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "persisted-mvs-us-on-off-normal-normal",
+      "group": "persisted",
+      "system": "mvs",
+      "region": "us",
+      "card": "on",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": true,
+      "seed_nv": true,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "sp-u2.sp1"
+      ],
+      "seed_loaded": [
+        ".nv",
+        ".mcr"
+      ],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2268,
+          "country": 1,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2268,
+          "country": 1,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":236078,"raw_r":236089,"peak_l":6049,"peak_r":6094,"energy_l":611426458483,"energy_r":621832443303,"sink_l":236078,"sink_r":236089,"nmi_on":499,"nmi_samples":500,"replay_mute_nonzero":0,"commands":4,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1575579,"raw_r":1575620,"peak_l":21972,"peak_r":21879,"energy_l":17605951384871,"energy_r":16798117004957,"sink_l":1575579,"sink_r":1575620,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112635,"raw_r":112620,"peak_l":21667,"peak_r":19484,"energy_l":2860669370176,"energy_r":2098080337884,"sink_l":112635,"sink_r":112620,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112633,"raw_r":112631,"peak_l":25436,"peak_r":26502,"energy_l":3191399215856,"energy_r":2400975817921,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112634,"raw_r":112635,"peak_l":30535,"peak_r":28654,"energy_l":4092798411030,"energy_r":3314414757479,"sink_l":112634,"sink_r":112635,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":13,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":237220,"raw_r":237219,"peak_l":6325,"peak_r":6325,"energy_l":639046253344,"energy_r":639913252566,"sink_l":237220,"sink_r":237219,"nmi_on":499,"nmi_samples":500,"replay_mute_nonzero":0,"commands":4,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1574853,"raw_r":1574893,"peak_l":21230,"peak_r":21257,"energy_l":17666883740550,"energy_r":16873675313559,"sink_l":1574853,"sink_r":1574893,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112632,"raw_r":112622,"peak_l":23383,"peak_r":21024,"energy_l":2930943111482,"energy_r":2185760226757,"sink_l":112632,"sink_r":112622,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112628,"raw_r":112623,"peak_l":26376,"peak_r":23916,"energy_l":3287185030238,"energy_r":2464631329359,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112633,"raw_r":112629,"peak_l":26380,"peak_r":24325,"energy_l":3978444537519,"energy_r":3283337212671,"sink_l":112633,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":13,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "predecessor-mvs-eu-on-off-normal-normal",
+      "group": "predecessor",
+      "system": "mvs",
+      "region": "eu",
+      "card": "on",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "sp-s2.sp1"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2268,
+          "country": 2,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2268,
+          "country": 2,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":195871,"raw_r":195868,"peak_l":6165,"peak_r":6165,"energy_l":525922476864,"energy_r":547055939434,"sink_l":195871,"sink_r":195868,"nmi_on":497,"nmi_samples":500,"replay_mute_nonzero":0,"commands":5,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1575170,"raw_r":1575123,"peak_l":23222,"peak_r":22891,"energy_l":17667903251212,"energy_r":16841634386659,"sink_l":1575170,"sink_r":1575123,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112633,"raw_r":112633,"peak_l":21723,"peak_r":21144,"energy_l":2860960658741,"energy_r":2102840113395,"sink_l":112633,"sink_r":112633,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112627,"raw_r":112628,"peak_l":25203,"peak_r":25845,"energy_l":3224456699737,"energy_r":2422207424863,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112632,"raw_r":112634,"peak_l":27640,"peak_r":25067,"energy_l":4046672563508,"energy_r":3301272129511,"sink_l":112632,"sink_r":112634,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":13,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":236984,"raw_r":236996,"peak_l":6518,"peak_r":6518,"energy_l":617606347240,"energy_r":621726613858,"sink_l":236984,"sink_r":236996,"nmi_on":497,"nmi_samples":500,"replay_mute_nonzero":0,"commands":4,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1575089,"raw_r":1575117,"peak_l":21773,"peak_r":21581,"energy_l":17617059255013,"energy_r":16741446644671,"sink_l":1575089,"sink_r":1575117,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112631,"raw_r":112627,"peak_l":18922,"peak_r":19578,"energy_l":2881395591443,"energy_r":2104297559948,"sink_l":112631,"sink_r":112627,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112628,"raw_r":112623,"peak_l":24570,"peak_r":25203,"energy_l":3220460933939,"energy_r":2399119187171,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112634,"raw_r":112625,"peak_l":31260,"peak_r":30109,"energy_l":4170414321551,"energy_r":3349985646489,"sink_l":112634,"sink_r":112625,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":13,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "predecessor-mvs-us-on-off-normal-normal",
+      "group": "predecessor",
+      "system": "mvs",
+      "region": "us",
+      "card": "on",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "sp-u2.sp1"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2268,
+          "country": 1,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2268,
+          "country": 1,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":195872,"raw_r":195869,"peak_l":6165,"peak_r":6176,"energy_l":525886600694,"energy_r":547033053100,"sink_l":195872,"sink_r":195869,"nmi_on":497,"nmi_samples":500,"replay_mute_nonzero":0,"commands":5,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1573986,"raw_r":1573969,"peak_l":21322,"peak_r":21241,"energy_l":17534087022189,"energy_r":16644420787741,"sink_l":1573986,"sink_r":1573969,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":44,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112635,"raw_r":112626,"peak_l":20765,"peak_r":18530,"energy_l":2914226583596,"energy_r":2168545618220,"sink_l":112635,"sink_r":112626,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112633,"raw_r":112633,"peak_l":24260,"peak_r":23837,"energy_l":3256143270663,"energy_r":2456623384888,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112636,"raw_r":112632,"peak_l":25338,"peak_r":22536,"energy_l":4002925863795,"energy_r":3294949402346,"sink_l":112636,"sink_r":112632,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":13,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":236982,"raw_r":236994,"peak_l":6518,"peak_r":6518,"energy_l":617619746574,"energy_r":621739692469,"sink_l":236982,"sink_r":236994,"nmi_on":497,"nmi_samples":500,"replay_mute_nonzero":0,"commands":4,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1573747,"raw_r":1573756,"peak_l":21959,"peak_r":21839,"energy_l":17487752307215,"energy_r":16629127778584,"sink_l":1573747,"sink_r":1573756,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":44,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112632,"raw_r":112628,"peak_l":21246,"peak_r":18779,"energy_l":2939939908943,"energy_r":2190284768156,"sink_l":112632,"sink_r":112628,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112632,"raw_r":112633,"peak_l":27345,"peak_r":25071,"energy_l":3275308253401,"energy_r":2488459348542,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112634,"raw_r":112627,"peak_l":26155,"peak_r":29472,"energy_l":3977357191743,"energy_r":3263759308764,"sink_l":112634,"sink_r":112627,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":13,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "pristine-aes-eu-on-off-normal-normal",
+      "group": "pristine",
+      "system": "aes",
+      "region": "eu",
+      "card": "on",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": false,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 0
+      },
+      "bios_observed": [
+        "neo-epo.bin"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2318,
+          "country": 2,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2318,
+          "country": 2,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425186,"raw_r":440065,"peak_l":6095,"peak_r":6168,"energy_l":883738997619,"energy_r":892746940667,"sink_l":425186,"sink_r":440065,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2318,"samples":1706496,"raw_l":1502897,"raw_r":1502811,"peak_l":21676,"peak_r":22216,"energy_l":15540335458772,"energy_r":16245807909666,"sink_l":1502897,"sink_r":1502811,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2438,"samples":112640,"raw_l":112625,"raw_r":112629,"peak_l":23387,"peak_r":23276,"energy_l":2237800972632,"energy_r":2257565063758,"sink_l":112625,"sink_r":112629,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2558,"samples":112640,"raw_l":112629,"raw_r":112633,"peak_l":23525,"peak_r":22437,"energy_l":3307121253810,"energy_r":3360923367742,"sink_l":0,"sink_r":0,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2678,"samples":112640,"raw_l":112631,"raw_r":112629,"peak_l":19569,"peak_r":20633,"energy_l":1990150127692,"energy_r":2083904586734,"sink_l":112631,"sink_r":112629,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425268,"raw_r":440144,"peak_l":6621,"peak_r":6621,"energy_l":935008394828,"energy_r":970616021297,"sink_l":425268,"sink_r":440144,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2318,"samples":1706496,"raw_l":1502925,"raw_r":1502881,"peak_l":21689,"peak_r":21612,"energy_l":15520158837931,"energy_r":16201753829776,"sink_l":1502925,"sink_r":1502881,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2438,"samples":112640,"raw_l":112631,"raw_r":112621,"peak_l":23061,"peak_r":24013,"energy_l":2276387639345,"energy_r":2289470446706,"sink_l":112631,"sink_r":112621,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2558,"samples":112640,"raw_l":112633,"raw_r":112632,"peak_l":23147,"peak_r":23074,"energy_l":3292162729473,"energy_r":3330677420697,"sink_l":0,"sink_r":0,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2678,"samples":112640,"raw_l":112630,"raw_r":112628,"peak_l":18768,"peak_r":19082,"energy_l":1982819505521,"energy_r":2085343874495,"sink_l":112630,"sink_r":112628,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "pristine-aes-us-on-off-normal-normal",
+      "group": "pristine",
+      "system": "aes",
+      "region": "us",
+      "card": "on",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": false,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 0
+      },
+      "bios_observed": [
+        "neo-epo.bin"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2318,
+          "country": 2,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2318,
+          "country": 2,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425186,"raw_r":440065,"peak_l":6095,"peak_r":6168,"energy_l":883738997619,"energy_r":892746940667,"sink_l":425186,"sink_r":440065,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2318,"samples":1706496,"raw_l":1502897,"raw_r":1502811,"peak_l":21676,"peak_r":22216,"energy_l":15540335458772,"energy_r":16245807909666,"sink_l":1502897,"sink_r":1502811,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2438,"samples":112640,"raw_l":112625,"raw_r":112629,"peak_l":23387,"peak_r":23276,"energy_l":2237800972632,"energy_r":2257565063758,"sink_l":112625,"sink_r":112629,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2558,"samples":112640,"raw_l":112629,"raw_r":112633,"peak_l":23525,"peak_r":22437,"energy_l":3307121253810,"energy_r":3360923367742,"sink_l":0,"sink_r":0,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2678,"samples":112640,"raw_l":112631,"raw_r":112629,"peak_l":19569,"peak_r":20633,"energy_l":1990150127692,"energy_r":2083904586734,"sink_l":112631,"sink_r":112629,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425268,"raw_r":440144,"peak_l":6621,"peak_r":6621,"energy_l":935008394828,"energy_r":970616021297,"sink_l":425268,"sink_r":440144,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2318,"samples":1706496,"raw_l":1502925,"raw_r":1502881,"peak_l":21689,"peak_r":21612,"energy_l":15520158837931,"energy_r":16201753829776,"sink_l":1502925,"sink_r":1502881,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2438,"samples":112640,"raw_l":112631,"raw_r":112621,"peak_l":23061,"peak_r":24013,"energy_l":2276387639345,"energy_r":2289470446706,"sink_l":112631,"sink_r":112621,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2558,"samples":112640,"raw_l":112633,"raw_r":112632,"peak_l":23147,"peak_r":23074,"energy_l":3292162729473,"energy_r":3330677420697,"sink_l":0,"sink_r":0,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2678,"samples":112640,"raw_l":112630,"raw_r":112628,"peak_l":18768,"peak_r":19082,"energy_l":1982819505521,"energy_r":2085343874495,"sink_l":112630,"sink_r":112628,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "pristine-mvs-eu-on-off-normal-normal",
+      "group": "pristine",
+      "system": "mvs",
+      "region": "eu",
+      "card": "on",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": false,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 0
+      },
+      "bios_observed": [
+        "sp-s2.sp1"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2268,
+          "country": 2,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2268,
+          "country": 2,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":195813,"raw_r":195812,"peak_l":6460,"peak_r":6460,"energy_l":571036960911,"energy_r":597177295904,"sink_l":195813,"sink_r":195812,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1575180,"raw_r":1575232,"peak_l":21552,"peak_r":21463,"energy_l":17693593646635,"energy_r":16823304207508,"sink_l":1575180,"sink_r":1575232,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112629,"raw_r":112632,"peak_l":19871,"peak_r":18293,"energy_l":2853283164952,"energy_r":2109909065065,"sink_l":112629,"sink_r":112632,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112635,"raw_r":112629,"peak_l":28313,"peak_r":25503,"energy_l":3197712698365,"energy_r":2377229973451,"sink_l":0,"sink_r":0,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112634,"raw_r":112633,"peak_l":31261,"peak_r":29859,"energy_l":4108077030404,"energy_r":3329141931862,"sink_l":112634,"sink_r":112633,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":237220,"raw_r":237219,"peak_l":6325,"peak_r":6325,"energy_l":639046253344,"energy_r":639913252566,"sink_l":237220,"sink_r":237219,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1574833,"raw_r":1574827,"peak_l":20637,"peak_r":21659,"energy_l":17649932720507,"energy_r":16854294147196,"sink_l":1574833,"sink_r":1574827,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112628,"raw_r":112633,"peak_l":23735,"peak_r":21629,"energy_l":2930927081995,"energy_r":2186510326501,"sink_l":112628,"sink_r":112633,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112632,"raw_r":112629,"peak_l":26273,"peak_r":23799,"energy_l":3290578646028,"energy_r":2466368880912,"sink_l":0,"sink_r":0,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112628,"raw_r":112633,"peak_l":29024,"peak_r":25077,"energy_l":3979530463089,"energy_r":3283695061958,"sink_l":112628,"sink_r":112633,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "pristine-mvs-us-on-off-normal-normal",
+      "group": "pristine",
+      "system": "mvs",
+      "region": "us",
+      "card": "on",
+      "wp": "off",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": false,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 0
+      },
+      "bios_observed": [
+        "sp-u2.sp1"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2268,
+          "country": 1,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2268,
+          "country": 1,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":195811,"raw_r":195815,"peak_l":6477,"peak_r":6477,"energy_l":570067540858,"energy_r":596612044492,"sink_l":195811,"sink_r":195815,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1573846,"raw_r":1573809,"peak_l":22643,"peak_r":22312,"energy_l":17570556123617,"energy_r":16658882420011,"sink_l":1573846,"sink_r":1573809,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112631,"raw_r":112629,"peak_l":19875,"peak_r":18294,"energy_l":2875492482529,"energy_r":2118263688767,"sink_l":112631,"sink_r":112629,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112631,"raw_r":112624,"peak_l":25503,"peak_r":24078,"energy_l":3206392973122,"energy_r":2398749462469,"sink_l":0,"sink_r":0,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112633,"raw_r":112627,"peak_l":31008,"peak_r":29705,"energy_l":4107519037804,"energy_r":3357495398847,"sink_l":112633,"sink_r":112627,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":237229,"raw_r":237226,"peak_l":6219,"peak_r":6219,"energy_l":638338004354,"energy_r":638921005757,"sink_l":237229,"sink_r":237226,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1573911,"raw_r":1573899,"peak_l":22743,"peak_r":20633,"energy_l":17451960419054,"energy_r":16645140224867,"sink_l":1573911,"sink_r":1573899,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112635,"raw_r":112632,"peak_l":20453,"peak_r":19226,"energy_l":2903805051166,"energy_r":2138042915622,"sink_l":112635,"sink_r":112632,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112633,"raw_r":112626,"peak_l":27898,"peak_r":26070,"energy_l":3214525001443,"energy_r":2392534600619,"sink_l":0,"sink_r":0,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112632,"raw_r":112634,"peak_l":29580,"peak_r":29685,"energy_l":4065050663321,"energy_r":3325854927038,"sink_l":112632,"sink_r":112634,"nmi_on":0,"nmi_samples":0,"replay_mute_nonzero":0,"commands":0,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "protected-aes-eu-on-on-normal-normal",
+      "group": "protected",
+      "system": "aes",
+      "region": "eu",
+      "card": "on",
+      "wp": "on",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "neo-epo.bin"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2318,
+          "country": 2,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2318,
+          "country": 2,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425186,"raw_r":440065,"peak_l":6095,"peak_r":6168,"energy_l":883738997619,"energy_r":892746940667,"sink_l":425186,"sink_r":440065,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2318,"samples":1706496,"raw_l":1502897,"raw_r":1502811,"peak_l":21676,"peak_r":22216,"energy_l":15540335458772,"energy_r":16245807909666,"sink_l":1502897,"sink_r":1502811,"nmi_on":1818,"nmi_samples":1818,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2438,"samples":112640,"raw_l":112625,"raw_r":112629,"peak_l":23387,"peak_r":23276,"energy_l":2237800972632,"energy_r":2257565063758,"sink_l":112625,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2558,"samples":112640,"raw_l":112629,"raw_r":112633,"peak_l":23525,"peak_r":22437,"energy_l":3307121253810,"energy_r":3360923367742,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":22,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2678,"samples":112640,"raw_l":112631,"raw_r":112629,"peak_l":19569,"peak_r":20633,"energy_l":1990150127692,"energy_r":2083904586734,"sink_l":112631,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":15,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425268,"raw_r":440144,"peak_l":6621,"peak_r":6621,"energy_l":935008394828,"energy_r":970616021297,"sink_l":425268,"sink_r":440144,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2318,"samples":1706496,"raw_l":1502925,"raw_r":1502881,"peak_l":21689,"peak_r":21612,"energy_l":15520158837931,"energy_r":16201753829776,"sink_l":1502925,"sink_r":1502881,"nmi_on":1818,"nmi_samples":1818,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2438,"samples":112640,"raw_l":112631,"raw_r":112621,"peak_l":23061,"peak_r":24013,"energy_l":2276387639345,"energy_r":2289470446706,"sink_l":112631,"sink_r":112621,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2558,"samples":112640,"raw_l":112633,"raw_r":112632,"peak_l":23147,"peak_r":23074,"energy_l":3292162729473,"energy_r":3330677420697,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":22,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2678,"samples":112640,"raw_l":112630,"raw_r":112628,"peak_l":18768,"peak_r":19082,"energy_l":1982819505521,"energy_r":2085343874495,"sink_l":112630,"sink_r":112628,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":15,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "protected-aes-us-on-on-normal-normal",
+      "group": "protected",
+      "system": "aes",
+      "region": "us",
+      "card": "on",
+      "wp": "on",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "neo-epo.bin"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2318,
+          "country": 2,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2318,
+          "country": 2,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425186,"raw_r":440065,"peak_l":6095,"peak_r":6168,"energy_l":883738997619,"energy_r":892746940667,"sink_l":425186,"sink_r":440065,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2318,"samples":1706496,"raw_l":1502897,"raw_r":1502811,"peak_l":21676,"peak_r":22216,"energy_l":15540335458772,"energy_r":16245807909666,"sink_l":1502897,"sink_r":1502811,"nmi_on":1818,"nmi_samples":1818,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2438,"samples":112640,"raw_l":112625,"raw_r":112629,"peak_l":23387,"peak_r":23276,"energy_l":2237800972632,"energy_r":2257565063758,"sink_l":112625,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2558,"samples":112640,"raw_l":112629,"raw_r":112633,"peak_l":23525,"peak_r":22437,"energy_l":3307121253810,"energy_r":3360923367742,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":22,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2678,"samples":112640,"raw_l":112631,"raw_r":112629,"peak_l":19569,"peak_r":20633,"energy_l":1990150127692,"energy_r":2083904586734,"sink_l":112631,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":15,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425268,"raw_r":440144,"peak_l":6621,"peak_r":6621,"energy_l":935008394828,"energy_r":970616021297,"sink_l":425268,"sink_r":440144,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2318,"samples":1706496,"raw_l":1502925,"raw_r":1502881,"peak_l":21689,"peak_r":21612,"energy_l":15520158837931,"energy_r":16201753829776,"sink_l":1502925,"sink_r":1502881,"nmi_on":1818,"nmi_samples":1818,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2438,"samples":112640,"raw_l":112631,"raw_r":112621,"peak_l":23061,"peak_r":24013,"energy_l":2276387639345,"energy_r":2289470446706,"sink_l":112631,"sink_r":112621,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2558,"samples":112640,"raw_l":112633,"raw_r":112632,"peak_l":23147,"peak_r":23074,"energy_l":3292162729473,"energy_r":3330677420697,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":22,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2678,"samples":112640,"raw_l":112630,"raw_r":112628,"peak_l":18768,"peak_r":19082,"energy_l":1982819505521,"energy_r":2085343874495,"sink_l":112630,"sink_r":112628,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":15,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "protected-mvs-eu-on-on-normal-normal",
+      "group": "protected",
+      "system": "mvs",
+      "region": "eu",
+      "card": "on",
+      "wp": "on",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "sp-s2.sp1"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2268,
+          "country": 2,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2268,
+          "country": 2,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":195813,"raw_r":195812,"peak_l":6460,"peak_r":6460,"energy_l":571036960911,"energy_r":597177295904,"sink_l":195813,"sink_r":195812,"nmi_on":498,"nmi_samples":500,"replay_mute_nonzero":0,"commands":6,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1575180,"raw_r":1575232,"peak_l":21552,"peak_r":21463,"energy_l":17693593646635,"energy_r":16823304207508,"sink_l":1575180,"sink_r":1575232,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112629,"raw_r":112632,"peak_l":19871,"peak_r":18293,"energy_l":2853283164952,"energy_r":2109909065065,"sink_l":112629,"sink_r":112632,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112635,"raw_r":112629,"peak_l":28313,"peak_r":25503,"energy_l":3197712698365,"energy_r":2377229973451,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112634,"raw_r":112633,"peak_l":31261,"peak_r":29859,"energy_l":4108077030404,"energy_r":3329141931862,"sink_l":112634,"sink_r":112633,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":13,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":237220,"raw_r":237219,"peak_l":6325,"peak_r":6325,"energy_l":639046253344,"energy_r":639913252566,"sink_l":237220,"sink_r":237219,"nmi_on":499,"nmi_samples":500,"replay_mute_nonzero":0,"commands":4,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1574833,"raw_r":1574827,"peak_l":20637,"peak_r":21659,"energy_l":17649932720507,"energy_r":16854294147196,"sink_l":1574833,"sink_r":1574827,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112628,"raw_r":112633,"peak_l":23735,"peak_r":21629,"energy_l":2930927081995,"energy_r":2186510326501,"sink_l":112628,"sink_r":112633,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112632,"raw_r":112629,"peak_l":26273,"peak_r":23799,"energy_l":3290578646028,"energy_r":2466368880912,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112628,"raw_r":112633,"peak_l":29024,"peak_r":25077,"energy_l":3979530463089,"energy_r":3283695061958,"sink_l":112628,"sink_r":112633,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":13,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "protected-mvs-us-on-on-normal-normal",
+      "group": "protected",
+      "system": "mvs",
+      "region": "us",
+      "card": "on",
+      "wp": "on",
+      "speed": "normal",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "sp-u2.sp1"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2268,
+          "country": 1,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        },
+        {
+          "cycle": 1,
+          "frame": 2268,
+          "country": 1,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 0
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":195811,"raw_r":195815,"peak_l":6477,"peak_r":6477,"energy_l":570067540858,"energy_r":596612044492,"sink_l":195811,"sink_r":195815,"nmi_on":498,"nmi_samples":500,"replay_mute_nonzero":0,"commands":6,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1573846,"raw_r":1573809,"peak_l":22643,"peak_r":22312,"energy_l":17570556123617,"energy_r":16658882420011,"sink_l":1573846,"sink_r":1573809,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":44,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112631,"raw_r":112629,"peak_l":19875,"peak_r":18294,"energy_l":2875492482529,"energy_r":2118263688767,"sink_l":112631,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112631,"raw_r":112624,"peak_l":25503,"peak_r":24078,"energy_l":3206392973122,"energy_r":2398749462469,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112633,"raw_r":112627,"peak_l":31008,"peak_r":29705,"energy_l":4107519037804,"energy_r":3357495398847,"sink_l":112633,"sink_r":112627,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":13,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":237229,"raw_r":237226,"peak_l":6219,"peak_r":6219,"energy_l":638338004354,"energy_r":638921005757,"sink_l":237229,"sink_r":237226,"nmi_on":499,"nmi_samples":500,"replay_mute_nonzero":0,"commands":4,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1573911,"raw_r":1573899,"peak_l":22743,"peak_r":20633,"energy_l":17451960419054,"energy_r":16645140224867,"sink_l":1573911,"sink_r":1573899,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":44,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112635,"raw_r":112632,"peak_l":20453,"peak_r":19226,"energy_l":2903805051166,"energy_r":2138042915622,"sink_l":112635,"sink_r":112632,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112633,"raw_r":112626,"peak_l":27898,"peak_r":26070,"energy_l":3214525001443,"energy_r":2392534600619,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112632,"raw_r":112634,"peak_l":29580,"peak_r":29685,"energy_l":4065050663321,"energy_r":3325854927038,"sink_l":112632,"sink_r":112634,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":13,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "turbo-aes-eu-on-off-normal-turbo",
+      "group": "turbo",
+      "system": "aes",
+      "region": "eu",
+      "card": "on",
+      "wp": "off",
+      "speed": "turbo",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "neo-epo.bin"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2318,
+          "country": 2,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 165
+        },
+        {
+          "cycle": 1,
+          "frame": 2318,
+          "country": 2,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 165
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425186,"raw_r":440065,"peak_l":6095,"peak_r":6168,"energy_l":883738997619,"energy_r":892746940667,"sink_l":425186,"sink_r":440065,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2318,"samples":1706496,"raw_l":1502897,"raw_r":1502811,"peak_l":21676,"peak_r":22216,"energy_l":15540335458772,"energy_r":16245807909666,"sink_l":1502897,"sink_r":1502811,"nmi_on":1818,"nmi_samples":1818,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2438,"samples":112640,"raw_l":112625,"raw_r":112629,"peak_l":23387,"peak_r":23276,"energy_l":2237800972632,"energy_r":2257565063758,"sink_l":112625,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2558,"samples":112640,"raw_l":112634,"raw_r":112631,"peak_l":22270,"peak_r":22437,"energy_l":3153213900786,"energy_r":3208032354912,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":25,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2678,"samples":112640,"raw_l":112625,"raw_r":112625,"peak_l":23991,"peak_r":24556,"energy_l":2888437576272,"energy_r":2975309339962,"sink_l":112625,"sink_r":112625,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":24,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425237,"raw_r":440115,"peak_l":6059,"peak_r":6089,"energy_l":883079625832,"energy_r":892122637429,"sink_l":425237,"sink_r":440115,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2318,"samples":1706496,"raw_l":1502940,"raw_r":1502867,"peak_l":21050,"peak_r":21329,"energy_l":15555817111144,"energy_r":16261272950519,"sink_l":1502940,"sink_r":1502867,"nmi_on":1818,"nmi_samples":1818,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2438,"samples":112640,"raw_l":112629,"raw_r":112628,"peak_l":24882,"peak_r":27538,"energy_l":2292895191277,"energy_r":2303656368138,"sink_l":112629,"sink_r":112628,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2558,"samples":112640,"raw_l":112629,"raw_r":112631,"peak_l":23837,"peak_r":23491,"energy_l":3185194874264,"energy_r":3223695153310,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":25,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2678,"samples":112640,"raw_l":112631,"raw_r":112631,"peak_l":26877,"peak_r":26865,"energy_l":2905716492585,"energy_r":2992763177453,"sink_l":112631,"sink_r":112631,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":24,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "turbo-aes-us-on-off-normal-turbo",
+      "group": "turbo",
+      "system": "aes",
+      "region": "us",
+      "card": "on",
+      "wp": "off",
+      "speed": "turbo",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "neo-epo.bin"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2318,
+          "country": 2,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 165
+        },
+        {
+          "cycle": 1,
+          "frame": 2318,
+          "country": 2,
+          "mvs": 0,
+          "mode": 0,
+          "speed": 165
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425186,"raw_r":440065,"peak_l":6095,"peak_r":6168,"energy_l":883738997619,"energy_r":892746940667,"sink_l":425186,"sink_r":440065,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2318,"samples":1706496,"raw_l":1502897,"raw_r":1502811,"peak_l":21676,"peak_r":22216,"energy_l":15540335458772,"energy_r":16245807909666,"sink_l":1502897,"sink_r":1502811,"nmi_on":1818,"nmi_samples":1818,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2438,"samples":112640,"raw_l":112625,"raw_r":112629,"peak_l":23387,"peak_r":23276,"energy_l":2237800972632,"energy_r":2257565063758,"sink_l":112625,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2558,"samples":112640,"raw_l":112634,"raw_r":112631,"peak_l":22270,"peak_r":22437,"energy_l":3153213900786,"energy_r":3208032354912,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":25,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2678,"samples":112640,"raw_l":112625,"raw_r":112625,"peak_l":23991,"peak_r":24556,"energy_l":2888437576272,"energy_r":2975309339962,"sink_l":112625,"sink_r":112625,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":24,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":425237,"raw_r":440115,"peak_l":6059,"peak_r":6089,"energy_l":883079625832,"energy_r":892122637429,"sink_l":425237,"sink_r":440115,"nmi_on":495,"nmi_samples":500,"replay_mute_nonzero":0,"commands":8,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2318,"samples":1706496,"raw_l":1502940,"raw_r":1502867,"peak_l":21050,"peak_r":21329,"energy_l":15555817111144,"energy_r":16261272950519,"sink_l":1502940,"sink_r":1502867,"nmi_on":1818,"nmi_samples":1818,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2438,"samples":112640,"raw_l":112629,"raw_r":112628,"peak_l":24882,"peak_r":27538,"energy_l":2292895191277,"energy_r":2303656368138,"sink_l":112629,"sink_r":112628,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":21,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2558,"samples":112640,"raw_l":112629,"raw_r":112631,"peak_l":23837,"peak_r":23491,"energy_l":3185194874264,"energy_r":3223695153310,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":25,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2678,"samples":112640,"raw_l":112631,"raw_r":112631,"peak_l":26877,"peak_r":26865,"energy_l":2905716492585,"energy_r":2992763177453,"sink_l":112631,"sink_r":112631,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":24,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "turbo-mvs-eu-on-off-normal-turbo",
+      "group": "turbo",
+      "system": "mvs",
+      "region": "eu",
+      "card": "on",
+      "wp": "off",
+      "speed": "turbo",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "sp-s2.sp1"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2268,
+          "country": 2,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 165
+        },
+        {
+          "cycle": 1,
+          "frame": 2268,
+          "country": 2,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 165
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":195813,"raw_r":195812,"peak_l":6460,"peak_r":6460,"energy_l":571036960911,"energy_r":597177295904,"sink_l":195813,"sink_r":195812,"nmi_on":498,"nmi_samples":500,"replay_mute_nonzero":0,"commands":6,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1575180,"raw_r":1575232,"peak_l":21552,"peak_r":21463,"energy_l":17693593646635,"energy_r":16823304207508,"sink_l":1575180,"sink_r":1575232,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112629,"raw_r":112632,"peak_l":19871,"peak_r":18293,"energy_l":2853283164952,"energy_r":2109909065065,"sink_l":112629,"sink_r":112632,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112628,"raw_r":112626,"peak_l":22166,"peak_r":20745,"energy_l":3507622764183,"energy_r":2745780876554,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":22,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112635,"raw_r":112635,"peak_l":27373,"peak_r":26038,"energy_l":3984757257716,"energy_r":3163731513006,"sink_l":112635,"sink_r":112635,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":237219,"raw_r":237217,"peak_l":6293,"peak_r":6293,"energy_l":639170120482,"energy_r":639746057825,"sink_l":237219,"sink_r":237217,"nmi_on":499,"nmi_samples":500,"replay_mute_nonzero":0,"commands":4,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1574853,"raw_r":1574838,"peak_l":20851,"peak_r":21659,"energy_l":17644486229893,"energy_r":16849780570326,"sink_l":1574853,"sink_r":1574838,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":41,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112631,"raw_r":112631,"peak_l":23734,"peak_r":21632,"energy_l":2930460284237,"energy_r":2186590454153,"sink_l":112631,"sink_r":112631,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112633,"raw_r":112630,"peak_l":22597,"peak_r":20135,"energy_l":3596210004509,"energy_r":2809593781602,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":22,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112628,"raw_r":112629,"peak_l":27718,"peak_r":25387,"energy_l":3954741745268,"energy_r":3194862993646,"sink_l":112628,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    },
+    {
+      "id": "turbo-mvs-us-on-off-normal-turbo",
+      "group": "turbo",
+      "system": "mvs",
+      "region": "us",
+      "card": "on",
+      "wp": "off",
+      "speed": "turbo",
+      "mode": "normal",
+      "seed": null,
+      "seed_nv": false,
+      "observer": true,
+      "mute": true,
+      "status": "PASS",
+      "errors": [],
+      "core": {
+        "name": "Geolith",
+        "version": "0.5.1",
+        "observer": 1
+      },
+      "bios_observed": [
+        "sp-u2.sp1"
+      ],
+      "seed_loaded": [],
+      "combat": [
+        {
+          "cycle": 0,
+          "frame": 2268,
+          "country": 1,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 165
+        },
+        {
+          "cycle": 1,
+          "frame": 2268,
+          "country": 1,
+          "mvs": 128,
+          "mode": 0,
+          "speed": 165
+        }
+      ],
+      "cycles": [
+        {
+          "cycle": 0,
+          "status": "PASS",
+          "windows": 3
+        },
+        {
+          "cycle": 1,
+          "status": "PASS",
+          "windows": 3
+        }
+      ],
+      "windows": [
+        {"cycle":0,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":195811,"raw_r":195815,"peak_l":6477,"peak_r":6477,"energy_l":570067540858,"energy_r":596612044492,"sink_l":195811,"sink_r":195815,"nmi_on":498,"nmi_samples":500,"replay_mute_nonzero":0,"commands":6,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1573846,"raw_r":1573809,"peak_l":22643,"peak_r":22312,"energy_l":17570556123617,"energy_r":16658882420011,"sink_l":1573846,"sink_r":1573809,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":44,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":0,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112632,"raw_r":112629,"peak_l":19875,"peak_r":18294,"energy_l":2881620873326,"energy_r":2125343435298,"sink_l":112632,"sink_r":112629,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":0,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112629,"raw_r":112631,"peak_l":22218,"peak_r":20698,"energy_l":3536423116254,"energy_r":2737539115425,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":22,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":0,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112631,"raw_r":112633,"peak_l":27928,"peak_r":24253,"energy_l":3996161045684,"energy_r":3203422038005,"sink_l":112631,"sink_r":112633,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"idle","index":0,"frame":500,"samples":469333,"raw_l":237229,"raw_r":237226,"peak_l":6219,"peak_r":6219,"energy_l":638338004354,"energy_r":638921005757,"sink_l":237229,"sink_r":237226,"nmi_on":499,"nmi_samples":500,"replay_mute_nonzero":0,"commands":4,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"entry","index":0,"frame":2268,"samples":1659563,"raw_l":1573911,"raw_r":1573899,"peak_l":22743,"peak_r":20633,"energy_l":17451960419054,"energy_r":16645140224867,"sink_l":1573911,"sink_r":1573899,"nmi_on":1767,"nmi_samples":1768,"replay_mute_nonzero":0,"commands":44,"simulated_mute":0,"class":"SIGNAL","expect":""},
+        {"cycle":1,"phase":"combat","index":0,"frame":2388,"samples":112640,"raw_l":112635,"raw_r":112632,"peak_l":20453,"peak_r":19226,"energy_l":2903805051166,"energy_r":2138042915622,"sink_l":112635,"sink_r":112632,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"},
+        {"cycle":1,"phase":"combat","index":1,"frame":2508,"samples":112640,"raw_l":112632,"raw_r":112629,"peak_l":23406,"peak_r":21100,"energy_l":3555231884939,"energy_r":2719999835747,"sink_l":0,"sink_r":0,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":22,"simulated_mute":1,"class":"SINK_MUTED","expect":"SINK_MUTED"},
+        {"cycle":1,"phase":"combat","index":2,"frame":2628,"samples":112640,"raw_l":112633,"raw_r":112631,"peak_l":27808,"peak_r":24701,"energy_l":3922829817185,"energy_r":3145925801058,"sink_l":112633,"sink_r":112631,"nmi_on":120,"nmi_samples":120,"replay_mute_nonzero":0,"commands":18,"simulated_mute":0,"class":"SIGNAL","expect":"SIGNAL"}
+      ]
+    }
+  ]
+}

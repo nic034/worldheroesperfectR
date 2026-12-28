@@ -48,3 +48,68 @@ card write on the AES YES run. Inspect the counters; the audio harness
 itself is an observer, not an assertive acceptance gate.
 
 [Release evidence and limitations](../../docs/GEOLITH_NAVIGATION_CARD_RELEASE_2026-12-28.md).
+
+## Cold-start and mute gate
+
+The assertive `cold_audio_bench.c` uses input-only first-fight scenarios.
+The Python matrix checks the selected BIOS, actual country/mode/speed,
+raw stereo signal, simulated downstream mute and subsequent recovery.
+The diagnostic core provides NMI/command observations and Death Match
+mode-screen PC detection. The same C host also supports a pristine
+upstream core for independent Normal-mode checks.
+
+With the instrumented checkout above, compile:
+
+```sh
+cc -O2 -Wall -Wextra -I"$GEOLITH/deps/libretro-common/include" \
+  tools/geolith/cold_audio_bench.c -L"$GEOLITH/libretro" \
+  -Wl,-rpath,"$GEOLITH/libretro" -l:geolith_libretro.so -ldl \
+  -o /tmp/cold_audio_bench
+/tmp/cold_audio_bench --selftest
+```
+
+For a pristine core, use a **separate** clean checkout of the same upstream
+commit, build it with the same make command (do not apply the observer
+patch), and repeat compilation with its directory in place of
+`$GEOLITH` and output `/tmp/cold_audio_pristine`. The two executables
+must link their respective core libraries (the evidence checks observer
+presence).
+
+```sh
+python3 tools/geolith/cold_audio_matrix.py \
+  --bench /tmp/cold_audio_bench --plain-bench /tmp/cold_audio_pristine \
+  --rom /path/OUT/WHPR.neo --bios /path/bios \
+  --out /tmp/whpr-cold-gate-new --deathmatch --jobs 4
+```
+
+Add `--aes-card /path/previous-aes.mcr --mvs-card /path/previous-mvs.mcr
+--mvs-nv /path/previous-mvs.nv` for the four persisted profiles.
+Generate local card files with the earlier `card_audio_bench` (AES YES=1)
+or use copies of existing test saves. The runner validates sizes and
+copies into new isolated directories; it never edits supplied saves.
+Optionally pass `--baseline /path/previous-standard.neo` for two
+independent diagnostic controls. Without optional pristine/seed inputs,
+the matrix is smaller than the published 36-profile run.
+
+Only `evidence.json` contains portable aggregate results; other
+output-directory contents can include local save files and core logs.
+Do not commit ROMs, BIOS archives, saves or raw audio. The gate returns
+nonzero if any release scenario fails. Prior-version controls are logged
+separately. Run the ROM-free tests with:
+
+```sh
+cd tools/geolith
+python3 -m unittest -v test_cold_audio_tools.py
+```
+
+For a RetroArch field report, the following read-only helper inspects
+explicit settings in the order provided by the tester. Supply only the
+actual loaded layers; it warns about unresolved includes and does not
+inspect runtime mute state or OS output.
+
+```sh
+python3 tools/geolith/retroarch_audio_preflight.py \
+  /path/retroarch.cfg /path/Geolith.cfg /path/WHPR.cfg
+```
+
+[Cold-start evidence, limitations and reporter checklist](../../docs/GEOLITH_COLD_AUDIO_GATE_2026-12-28.md).

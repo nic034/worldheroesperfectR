@@ -98,7 +98,7 @@ windows were nonzero. The two western AES region settings map to the same
 European AES BIOS in this tested core, so distinct western AES BIOS binaries
 are not independently qualified. The original C32 failure and stock control
 are detailed in the [fault investigation](GEOLITH_AUDIO_WARM_RESET_2026-12-28.md).
-The reported cold USA/EU silence was not reproduced.
+The reported cold USA/EU silence was not reproduced. A [separate cold-start/mute gate](GEOLITH_COLD_AUDIO_GATE_2026-12-28.md) later passed 36 profiles, including Western Death Match and Turbo first-fight checks, without changing the IPS release.
 
 [Machine-readable aggregate test evidence](evidence/geolith-navigation-card-2026-12-28.json).
 
