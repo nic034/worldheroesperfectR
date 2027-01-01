@@ -6,11 +6,26 @@ Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [install
 
 | File | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `5991bc1702350f4942babdb45d31962e7d6044a2095f6df7fc483cf3e19021f4` |
+| `WHPR_IPS.zip` | `a23a14c2dcfd244888130c17652c40b80ac07c810a79d5df7e234e0267eb46da` |
 | `WHPR.neo` | `8358984488a2a5044a9dc93b3ed2a0b664d561be9f31812392395196cec5a035` |
 | `WHPR_NeoSD_C32.neo` | `62c7d95077034d8dcd32a630d3c97bb1c2d43549f0360e6e5b5760784ce23d0b` |
-| `WHPR_Patcher.py` | `b010744de8a0cae381e806cf6a2bd60d252631e43ab105cff7bd25869f628ac6` |
+| `WHPR_Patcher.py` | `3f62335e6cbb3e93e9d381af45d198a5fe2d3fa1389f1af27dcf05522f42c40c` |
 | `neogeo.xml` | `18ae627eda8fe35fc64eedec2ea69ef2bfc47938b111f96df7d5746146d48b77` |
+
+### R16 tools refresh (1 January 2027)
+
+The outer ZIP and patcher have been refreshed, while the two nested IPS
+stages, release manifest, MAME XML and NeoSD C32 overlay are byte-identical
+to the December 28 release. The new `--check-kit` preflight verifies the
+pinned payload without original ROMs and clearly separates integrity from
+runtime acceptance. The R16 experimental game code is **not included**.
+The two authorized original A/B builds both completed all 48 verified steps
+and produced identical 24-component payloads and standard/C32 hashes; 189
+focused ROM-free tests passed (173 R16 harness, 8 kit, 3 stock, 5 BackBit).
+No new live MAME or physical hardware run was performed for this unchanged
+payload. See [field issue tracking](WHPR_INITIAL_BUGS_2027-01-01.md),
+[R16 measurements](MISTER_FIELD_R16_2027-01-01.md) and
+[numeric evidence](evidence/WHPR_FIELD_R16_2027-01-01.json).
 
 ### Geolith Death Match palette guard (28 December 2026)
 

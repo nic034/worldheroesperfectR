@@ -469,6 +469,21 @@ GEOLITH_FIX_C32_SHA256 = 'c85044f01811bc802bfb4343e487c09496764b226c0090c16a90d9
 DM_PALETTE_P1 = (2097152, 'aaf8adcf', '4b7ef98bc66f1cb06d1e885a437a10591691a628')
 DM_PALETTE_NEO_SHA256 = '8358984488a2a5044a9dc93b3ed2a0b664d561be9f31812392395196cec5a035'
 DM_PALETTE_C32_SHA256 = '62c7d95077034d8dcd32a630d3c97bb1c2d43549f0360e6e5b5760784ce23d0b'
+# January 1 R16 tooling refresh; game payload remains the December 28
+# published palette guard. Do not silently package unqualified experiments.
+CURRENT_KIT_METADATA = {
+    'format': 'whpr-stock-v1',
+    'base_sha256': '073e06cef9055be58427e12468ebf06a8b6e27af064a5235316ada67148d1cf6',
+    'final_sha256': 'aa64be435f8c7afa815bed26edcdd46bbffc263e1c1938eb6749b8dbc0d86172',
+    'neo_sha256': DM_PALETTE_NEO_SHA256,
+    'neosd_c32': {
+        'ips_sha256': 'f599190830c254b501ceb35ec7c8f0b558a500b212edbb803ff69c34a1640e91',
+        'p2_sha256': '5da46d7101ed44fd7c6f6465db20ec20c2079955ce3909f4ce1cba3174235ff8',
+        'neo_sha256': DM_PALETTE_C32_SHA256,
+    },
+}
+CURRENT_KIT_LABEL = 'December 28 palette guard (R16 tools update)'
+
 COMPACT_RELEASES = {
     (COMPACT_P1, (6291456, '48fc34f7', 'ad6fef4f2b883e266844a44573edaaa097049f27')):
         '8709c0d43a9f5df62a9591806870e094355f989fb1b85948da18e0556e0beeb8',
@@ -596,6 +611,52 @@ def standard_mame_xml(xml):
     return MAME_XML_HEADER + ET.tostring(root, encoding='utf-8') + b'\n'
 
 
+def read_kit(bundle):
+    """Read the existing two IPS stages and verify their declared digests."""
+    names = unique(bundle)
+    meta = json.loads(bundle.read('release.json'))
+    require(isinstance(meta, dict) and meta.get('format') == 'whpr-stock-v1',
+            'Wrong IPS pack: use the full WHP.zip release bundle')
+    base_data, final_data = bundle.read('base.zip'), bundle.read('final.zip')
+    require(hashlib.sha256(base_data).hexdigest() == meta.get('base_sha256') and
+            hashlib.sha256(final_data).hexdigest() == meta.get('final_sha256'),
+            'IPS bundle integrity failure')
+    return names, meta, base_data, final_data
+
+
+def verify_current_payload(bundle, names, meta, final_data):
+    """Pin the current stable payload, independently of ZIP wrapper changes."""
+    require(meta == CURRENT_KIT_METADATA,
+            'Not the current published game payload; restore the matching WHPR kit')
+    require(names == {'base.zip', 'final.zip', 'release.json', 'WHPR_Patcher.py',
+                      'neogeo.xml', 'README.txt', NEOSD_PATCH}, 'Unexpected current kit entries')
+    require(hashlib.sha256(bundle.read(NEOSD_PATCH)).hexdigest() ==
+            CURRENT_KIT_METADATA['neosd_c32']['ips_sha256'], 'NeoSD C32 overlay checksum mismatch')
+    with ZipFile(io.BytesIO(final_data)) as final:
+        unique(final)
+        require(bundle.read('neogeo.xml') == final.read('neogeo.xml'), 'IPS bundle XML mismatch')
+        expected, groups = layout(final.read('neogeo.xml'))
+        require(len(expected) == 24 and (expected[groups[0][0]], expected[groups[0][1]]) ==
+                (DM_PALETTE_P1, COMBINED_P2) and expected[groups[2][0]] == GEOLITH_FIX_M1,
+                'Current kit component fingerprints mismatch')
+
+
+def check_kit(pack=PACK, report=print):
+    """ROM-free integrity check of this exact published game payload."""
+    pack = Path(pack)
+    with ZipFile(pack) as bundle:
+        names, meta, _, final_data = read_kit(bundle)
+        verify_current_payload(bundle, names, meta, final_data)
+        require(bundle.read('WHPR_Patcher.py') == Path(__file__).read_bytes(),
+                'Patcher/kit mismatch: extract WHPR_Patcher.py from WHPR_IPS.zip')
+        require(bundle.testzip() is None, 'IPS bundle ZIP CRC failure')
+    report(f'Kit: {CURRENT_KIT_LABEL}.')
+    report(f'Standard NEO expected SHA-256: {DM_PALETTE_NEO_SHA256}')
+    report(f'NeoSD C32 expected SHA-256: {DM_PALETTE_C32_SHA256}')
+    report('PASS: published kit integrity verified; no ROM built, no gameplay or hardware test.')
+    return meta
+
+
 def patch_rom(source, pack=PACK, output=OUT, report=print, *, backbit=False, darksoft=False, neosd=False):
     source,pack,output=map(Path,(source,pack,output))
     exports = [(name, writer) for enabled, name, writer in (
@@ -612,11 +673,10 @@ def patch_rom(source, pack=PACK, output=OUT, report=print, *, backbit=False, dar
         with tempfile.TemporaryDirectory(prefix='.whpr-',dir=output) as tmp:
             temp=Path(tmp)
             with ZipFile(source) as src, ZipFile(pack) as bundle:
-                bundle_names = unique(bundle)
-                meta = json.loads(bundle.read('release.json'))
-                require(meta.get('format')=='whpr-stock-v1','Wrong IPS pack: use the full WHP.zip release bundle')
-                base_data=bundle.read('base.zip');final_data=bundle.read('final.zip')
-                require(hashlib.sha256(base_data).hexdigest()==meta['base_sha256'] and hashlib.sha256(final_data).hexdigest()==meta['final_sha256'],'IPS bundle integrity failure')
+                bundle_names, meta, base_data, final_data = read_kit(bundle)
+                if meta.get('neo_sha256') == DM_PALETTE_NEO_SHA256:
+                    verify_current_payload(bundle, bundle_names, meta, final_data)
+                    report(f'Kit: {CURRENT_KIT_LABEL}.')
                 with ZipFile(io.BytesIO(base_data)) as base, ZipFile(io.BytesIO(final_data)) as final:
                     intermediate=stock_stage(src,base,report)
                     result,xml,ordered=final_stage(intermediate,final,report)
@@ -651,6 +711,7 @@ def patch_rom(source, pack=PACK, output=OUT, report=print, *, backbit=False, dar
     except PermissionError as exc:
         raise PermissionError('Cannot write OUT or read input. Move the script, IPS and WHP.zip to a writable user folder (e.g. Documents). Administrator rights are not normally needed; no automatic UAC elevation is performed.') from exc
     report(f'PASS: 24 final ROM components verified. Output: {", ".join(outputs)}.')
+    report('Data verification only; gameplay and physical hardware qualification are separate.')
     return output
 
 
@@ -665,7 +726,7 @@ def has_neosd_overlay(pack):
 def gui():
     import tkinter as tk
     from tkinter import ttk,filedialog,messagebox
-    root=tk.Tk();root.title('WHPR | ROM Patcher');root.geometry('760x490');root.resizable(False,False)
+    root=tk.Tk();root.title('WHPR | ROM Patcher — R16 tools');root.geometry('760x490');root.resizable(False,False)
     frame=ttk.Frame(root,padding=18);frame.pack(fill='both',expand=True)
     ttk.Label(frame,text='WORLD HEROES PERFECT R',font=('Segoe UI',19,'bold')).pack(anchor='w')
     ttk.Label(frame,text='WHP version A or B → MAME + NeoSD / Geolith / MiSTer').pack(anchor='w',pady=(0,12))
@@ -716,7 +777,7 @@ def gui():
             append(value)
             if kind=='log' and value.startswith('['):progress['value']=int(value[1:3])
             elif kind in ('done','error'):
-                running=False;button.configure(state='normal');status.set('PASS — verified files created in OUT.' if kind=='done' else 'FAILED — see log.')
+                running=False;button.configure(state='normal');status.set('PASS — data verified in OUT; hardware test separate.' if kind=='done' else 'FAILED — see log.')
                 if kind=='error':messagebox.showerror('Patch failed',value)
         root.after(100,poll)
     def close():
@@ -728,12 +789,21 @@ def gui():
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--apply', metavar='WHP_ZIP', help='Original WHP version A or B ZIP.')
+    action=parser.add_mutually_exclusive_group()
+    action.add_argument('--apply', metavar='WHP_ZIP', help='Original WHP version A or B ZIP.')
+    action.add_argument('--check-kit',action='store_true',help='Verify the current published IPS kit without ROM input or output.')
     parser.add_argument('--backbit',action='store_true',help='Also export for BackBit Platinum MVS if the program fits.')
     parser.add_argument('--darksoft',action='store_true',help='Also export for Darksoft Neo Geo Multi from the compact kit.')
     parser.add_argument('--neosd',action='store_true',help='Also export the NeoSD C32 sprite compatibility build.')
     args=parser.parse_args()
-    if args.apply:
+    if args.check_kit:
+        if args.backbit or args.darksoft or args.neosd:
+            parser.error('Export options require --apply WHP_ZIP.')
+        try:
+            check_kit()
+        except (OSError, ValueError, KeyError, BadZipFile) as exc:
+            parser.exit(1,f'{exc}\n')
+    elif args.apply:
         try:
             patch_rom(args.apply,backbit=args.backbit,darksoft=args.darksoft,neosd=args.neosd)
         except (OSError, ValueError) as exc:

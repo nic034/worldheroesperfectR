@@ -230,6 +230,7 @@ def main():
         report["static"] = "PASS"
         run([sys.executable, ROOT / "tools/build/test_backbit.py"])
         run([sys.executable, ROOT / "tools/build/test_stock_versions.py"])
+        run([sys.executable, ROOT / "tools/build/test_kit_preflight.py"])
         run([sys.executable, ROOT / "tools/build/test_jump_direction_fix.py"])
         run([sys.executable, ROOT / "tools/build/test_jungle_hud_raster.py"])
         run([sys.executable, ROOT / "tools/build/test_jungle_be1_raster.py"])

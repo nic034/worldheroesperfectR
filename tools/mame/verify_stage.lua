@@ -105,6 +105,16 @@ return function(h)
     end)
   end
 
+  -- Optional read-only raster diagnostics during the exact same trap replay.
+  -- No extra controller input, forced positions, or altered game timings.
+  local raster_script = os.getenv("WHPR_STAGE_RASTER")
+  if raster_script and raster_script ~= "" then
+    dofile(raster_script)(h, {
+      stage = stage,
+      active = function() return running and fight and fight.id == stage and fight.mode == 1 end,
+    })
+  end
+
   local exit = h.exit
   h.exit = function(frame)
     h.at(frame, function()

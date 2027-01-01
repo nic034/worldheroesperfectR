@@ -1,0 +1,496 @@
+{
+  "source_checkpoint_sha256": "c7fba40fca5ec3c8790932493012ea471e0e6492e1c349bd7b04341d0ed08f34",
+  "mame_version": "0.276",
+  "historical_screen_gate": {
+    "status": "FAIL",
+    "scope": "MVS stage16 only; all rejected before cross-stage matrix; no thresholds relaxed",
+    "control": {
+      "frames": 1198,
+      "zero_update_frames": 25,
+      "double_update_frames": 0,
+      "frames_without_video_irq_ack": 0,
+      "attempt": 0,
+      "timer_reload": "0301",
+      "max_ack_to_write": 762,
+      "bad_resumes": 0,
+      "samples": 50172,
+      "skipped": 294,
+      "max_px": 5,
+      "bad_frames_gt8": 0,
+      "outside_table_writes": 0,
+      "measured_frames": 1199,
+      "unmeasured_samples": 248,
+      "reserved_palette_writes": 0
+    },
+    "strict_cadence_target": {
+      "frames": 1198,
+      "zero_update_frames": 2,
+      "double_update_frames": 0,
+      "frames_without_video_irq_ack": 0,
+      "attempt": 0
+    },
+    "S1": {
+      "frames": 1198,
+      "zero_update_frames": 41,
+      "double_update_frames": 0,
+      "frames_without_video_irq_ack": 0,
+      "attempt": 0,
+      "timer_reload": "0301",
+      "max_ack_to_write": 762,
+      "bad_resumes": 0,
+      "samples": 50268,
+      "skipped": 312,
+      "max_px": 5,
+      "bad_frames_gt8": 0,
+      "outside_table_writes": 0,
+      "measured_frames": 1199,
+      "unmeasured_samples": 249,
+      "reserved_palette_writes": 0
+    },
+    "candidates": [
+      {
+        "variant": "Z1",
+        "measured": {
+          "frames": 1198,
+          "zero_update_frames": 28,
+          "double_update_frames": 0,
+          "frames_without_video_irq_ack": 0,
+          "attempt": 0,
+          "timer_reload": "0301",
+          "max_ack_to_write": 762,
+          "bad_resumes": 0,
+          "samples": 50180,
+          "skipped": 309,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "outside_table_writes": 0,
+          "measured_frames": 1199,
+          "unmeasured_samples": 253,
+          "reserved_palette_writes": 0
+        },
+        "vs_Y1": [
+          "cadence target not met",
+          "more unmeasured raster groups",
+          "more skipped raster samples",
+          "not gameplay equivalent to Y1"
+        ],
+        "strict": [
+          "cadence target not met",
+          "more unmeasured raster groups",
+          "not gameplay equivalent to S1"
+        ],
+        "equivalence_Y1": "NOT_EQUIVALENT",
+        "equivalence_S1": "NOT_EQUIVALENT"
+      },
+      {
+        "variant": "Z2",
+        "measured": {
+          "frames": 1198,
+          "zero_update_frames": 26,
+          "double_update_frames": 0,
+          "frames_without_video_irq_ack": 0,
+          "attempt": 0,
+          "timer_reload": "0301",
+          "max_ack_to_write": 762,
+          "bad_resumes": 0,
+          "samples": 50228,
+          "skipped": 515,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "outside_table_writes": 0,
+          "measured_frames": 1199,
+          "unmeasured_samples": 221,
+          "reserved_palette_writes": 0
+        },
+        "vs_Y1": [
+          "cadence target not met",
+          "more skipped raster samples",
+          "not gameplay equivalent to Y1"
+        ],
+        "strict": [
+          "cadence target not met",
+          "more skipped raster samples",
+          "not gameplay equivalent to S1"
+        ],
+        "equivalence_Y1": "NOT_EQUIVALENT",
+        "equivalence_S1": "NOT_EQUIVALENT"
+      },
+      {
+        "variant": "Z3",
+        "measured": {
+          "frames": 1198,
+          "zero_update_frames": 27,
+          "double_update_frames": 0,
+          "frames_without_video_irq_ack": 0,
+          "attempt": 0,
+          "timer_reload": "0301",
+          "max_ack_to_write": 762,
+          "bad_resumes": 0,
+          "samples": 50238,
+          "skipped": 497,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "outside_table_writes": 0,
+          "measured_frames": 1199,
+          "unmeasured_samples": 225,
+          "reserved_palette_writes": 0
+        },
+        "vs_Y1": [
+          "cadence target not met",
+          "more skipped raster samples"
+        ],
+        "strict": [
+          "cadence target not met",
+          "more skipped raster samples",
+          "not gameplay equivalent to S1"
+        ],
+        "equivalence_Y1": "PASS",
+        "equivalence_S1": "NOT_EQUIVALENT"
+      },
+      {
+        "variant": "Y2",
+        "measured": {
+          "frames": 1198,
+          "zero_update_frames": 25,
+          "double_update_frames": 0,
+          "frames_without_video_irq_ack": 0,
+          "attempt": 0,
+          "timer_reload": "0301",
+          "max_ack_to_write": 762,
+          "bad_resumes": 0,
+          "samples": 50174,
+          "skipped": 305,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "outside_table_writes": 0,
+          "measured_frames": 1199,
+          "unmeasured_samples": 247,
+          "reserved_palette_writes": 0
+        },
+        "vs_Y1": [
+          "cadence target not met",
+          "more skipped raster samples"
+        ],
+        "strict": [
+          "cadence target not met",
+          "not gameplay equivalent to S1"
+        ],
+        "equivalence_Y1": "PASS",
+        "equivalence_S1": "NOT_EQUIVALENT"
+      },
+      {
+        "variant": "Y2-X2",
+        "measured": {
+          "frames": 1198,
+          "zero_update_frames": 45,
+          "double_update_frames": 0,
+          "frames_without_video_irq_ack": 0,
+          "attempt": 0,
+          "timer_reload": "0301",
+          "max_ack_to_write": 762,
+          "bad_resumes": 0,
+          "samples": 50432,
+          "skipped": 669,
+          "max_px": 5,
+          "bad_frames_gt8": 0,
+          "outside_table_writes": 0,
+          "measured_frames": 1199,
+          "unmeasured_samples": 172,
+          "reserved_palette_writes": 0
+        },
+        "vs_Y1": [
+          "cadence target not met",
+          "more skipped raster samples",
+          "not gameplay equivalent to Y1"
+        ],
+        "strict": [
+          "cadence target not met",
+          "more skipped raster samples",
+          "not gameplay equivalent to S1"
+        ],
+        "equivalence_Y1": "NOT_EQUIVALENT",
+        "equivalence_S1": "NOT_EQUIVALENT"
+      }
+    ]
+  },
+  "interval_attribution": {
+    "status": "PASS",
+    "misses": 25,
+    "missed_frames_with_clear_tail_ack": 7,
+    "missed_intervals_with_clear_tail_ack": 9,
+    "all_clear_tail_acks": 610,
+    "measured_clear_tail_groups": 553,
+    "ungrouped_clear_tail_acks": 57,
+    "medians": {
+      "updated": {
+        "frames": 1173,
+        "median": {
+          "scb1": 476,
+          "scb2": 43,
+          "scb3": 101,
+          "scb4": 9,
+          "address": 66,
+          "data": 638
+        }
+      },
+      "missed": {
+        "frames": 25,
+        "median": {
+          "scb1": 670,
+          "scb2": 60,
+          "scb3": 62,
+          "scb4": 22,
+          "address": 120,
+          "data": 816
+        }
+      }
+    },
+    "details": [
+      {
+        "segment": 1,
+        "frame": 2421,
+        "prev": 2420,
+        "next": 2422,
+        "clear_tail_acks_in_frame": 0,
+        "clear_tail_acks_in_interval": 0,
+        "frame_has_native_bus": true
+      },
+      {
+        "segment": 1,
+        "frame": 2446,
+        "prev": 2445,
+        "next": 2447,
+        "clear_tail_acks_in_frame": 1,
+        "clear_tail_acks_in_interval": 1,
+        "frame_has_native_bus": true
+      },
+      {
+        "segment": 1,
+        "frame": 2455,
+        "prev": 2454,
+        "next": 2456,
+        "clear_tail_acks_in_frame": 0,
+        "clear_tail_acks_in_interval": 0,
+        "frame_has_native_bus": true
+      },
+      {
+        "segment": 1,
+        "frame": 2465,
+        "prev": 2464,
+        "next": 2466,
+        "clear_tail_acks_in_frame": 0,
+        "clear_tail_acks_in_interval": 2,
+        "frame_has_native_bus": false
+      },
+      {
+        "segment": 1,
+        "frame": 2916,
+        "prev": 2915,
+        "next": 2917,
+        "clear_tail_acks_in_frame": 0,
+        "clear_tail_acks_in_interval": 0,
+        "frame_has_native_bus": true
+      },
+      {
+        "segment": 1,
+        "frame": 3029,
+        "prev": 3028,
+        "next": 3030,
+        "clear_tail_acks_in_frame": 0,
+        "clear_tail_acks_in_interval": 0,
+        "frame_has_native_bus": true
+      },
+      {
+        "segment": 1,
+        "frame": 3040,
+        "prev": 3039,
+        "next": 3041,
+        "clear_tail_acks_in_frame": 0,
+        "clear_tail_acks_in_interval": 0,
+        "frame_has_native_bus": true
+      },
+      {
+        "segment": 1,
+        "frame": 3152,
+        "prev": 3151,
+        "next": 3153,
+        "clear_tail_acks_in_frame": 2,
+        "clear_tail_acks_in_interval": 2,
+        "frame_has_native_bus": true
+      },
+      {
+        "segment": 1,
+        "frame": 3163,
+        "prev": 3162,
+        "next": 3164,
+        "clear_tail_acks_in_frame": 0,
+        "clear_tail_acks_in_interval": 0,
+        "frame_has_native_bus": true
+      },
+      {
+        "segment": 1,
+        "frame": 3272,
+        "prev": 3271,
+        "next": 3273,
+        "clear_tail_acks_in_frame": 2,
+        "clear_tail_acks_in_interval": 2,
+        "frame_has_native_bus": true
+      },
+      {
+        "segment": 1,
+        "frame": 3274,
+        "prev": 3273,
+        "next": 3275,
+        "clear_tail_acks_in_frame": 0,
+        "clear_tail_acks_in_interval": 0,
+        "frame_has_native_bus": true
+      },
+      {
+        "segment": 1,
+        "frame": 3277,
+        "prev": 3276,
+        "next": 3278,
+        "clear_tail_acks_in_frame": 0,
+        "clear_tail_acks_in_interval": 0,
+        "frame_has_native_bus": true
+      },
+      {
+        "segment": 1,
+        "frame": 3285,
+        "prev": 3284,
+        "next": 3286,
+        "clear_tail_acks_in_frame": 0,
+        "clear_tail_acks_in_interval": 1,
+        "frame_has_native_bus": false
+      },
+      {
+        "segment": 1,
+        "frame": 3289,
+        "prev": 3288,
+        "next": 3290,
+        "clear_tail_acks_in_frame": 0,
+        "clear_tail_acks_in_interval": 0,
+        "frame_has_native_bus": true
+      },
+      {
+        "segment": 1,
+        "frame": 3296,
+        "prev": 3295,
+        "next": 3297,
+        "clear_tail_acks_in_frame": 0,
+        "clear_tail_acks_in_interval": 0,
+        "frame_has_native_bus": true
+      },
+      {
+        "segment": 1,
+        "frame": 3298,
+        "prev": 3297,
+        "next": 3299,
+        "clear_tail_acks_in_frame": 1,
+        "clear_tail_acks_in_interval": 1,
+        "frame_has_native_bus": true
+      },
+      {
+        "segment": 1,
+        "frame": 3301,
+        "prev": 3300,
+        "next": 3302,
+        "clear_tail_acks_in_frame": 0,
+        "clear_tail_acks_in_interval": 0,
+        "frame_has_native_bus": true
+      },
+      {
+        "segment": 1,
+        "frame": 3305,
+        "prev": 3304,
+        "next": 3306,
+        "clear_tail_acks_in_frame": 0,
+        "clear_tail_acks_in_interval": 0,
+        "frame_has_native_bus": true
+      },
+      {
+        "segment": 1,
+        "frame": 3309,
+        "prev": 3308,
+        "next": 3310,
+        "clear_tail_acks_in_frame": 0,
+        "clear_tail_acks_in_interval": 0,
+        "frame_has_native_bus": true
+      },
+      {
+        "segment": 1,
+        "frame": 3313,
+        "prev": 3312,
+        "next": 3314,
+        "clear_tail_acks_in_frame": 0,
+        "clear_tail_acks_in_interval": 0,
+        "frame_has_native_bus": true
+      },
+      {
+        "segment": 1,
+        "frame": 3316,
+        "prev": 3315,
+        "next": 3317,
+        "clear_tail_acks_in_frame": 1,
+        "clear_tail_acks_in_interval": 1,
+        "frame_has_native_bus": true
+      },
+      {
+        "segment": 1,
+        "frame": 3318,
+        "prev": 3317,
+        "next": 3319,
+        "clear_tail_acks_in_frame": 1,
+        "clear_tail_acks_in_interval": 1,
+        "frame_has_native_bus": true
+      },
+      {
+        "segment": 1,
+        "frame": 3321,
+        "prev": 3320,
+        "next": 3322,
+        "clear_tail_acks_in_frame": 0,
+        "clear_tail_acks_in_interval": 0,
+        "frame_has_native_bus": true
+      },
+      {
+        "segment": 1,
+        "frame": 3323,
+        "prev": 3322,
+        "next": 3324,
+        "clear_tail_acks_in_frame": 1,
+        "clear_tail_acks_in_interval": 1,
+        "frame_has_native_bus": true
+      },
+      {
+        "segment": 1,
+        "frame": 3327,
+        "prev": 3326,
+        "next": 3328,
+        "clear_tail_acks_in_frame": 0,
+        "clear_tail_acks_in_interval": 0,
+        "frame_has_native_bus": true
+      }
+    ],
+    "note": "Association only, not causation or exact CPU occupation."
+  },
+  "current_payload_rebuild": {
+    "source_A": "PASS",
+    "source_B": "PASS",
+    "component_steps_each": 48,
+    "components_byte_identical": 24,
+    "standard_neo_sha256": "8358984488a2a5044a9dc93b3ed2a0b664d561be9f31812392395196cec5a035",
+    "neosd_c32_sha256": "62c7d95077034d8dcd32a630d3c97bb1c2d43549f0360e6e5b5760784ce23d0b",
+    "neosd_c32_bytes": 84283392,
+    "mame_today": "NOT_RUN",
+    "hardware": "NOT_RUN"
+  },
+  "unit_tests": {
+    "r16_harness": 173,
+    "kit_preflight": 8,
+    "stock_versions": 3,
+    "backbit": 5,
+    "all_pass": true
+  },
+  "release_status": "GAME_PAYLOAD_UNCHANGED; EXPERIMENTS REJECTED"
+}

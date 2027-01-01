@@ -51,6 +51,14 @@ return function(h)
   local phases = os.getenv('WHPR_PERF_PHASES') == '1'
     and dofile(directory .. 'cadence_phases.lua')(h, output) or nil
 
+  local wait_counter = os.getenv('WHPR_WAIT_COUNTER_TRACE') == '1'
+    and dofile(directory .. 'dm_wait_probe.lua')(h, output) or nil
+
+  local sprite_bus = os.getenv('WHPR_SPRITE_BUS_TRACE') == '1'
+    and dofile(directory .. 'dm_sprite_bus_trace.lua')(h, output) or nil
+  local cpu_cost = os.getenv('WHPR_CPU_COST_TRACE') == '1'
+    and dofile(directory .. 'dm_cpu_cost_trace.lua')(h, output) or nil
+
   csv:write('segment,frame,updates,interrupted_pc,period_cycles,update_offset_cycles,raster_irqs,video_irqs,stage,bank,')
   csv:write('state,opponent_state,hitstop,opponent_hitstop,life,opponent_life,move,opponent_move\n')
   local step = mem:install_write_tap(0x300000, 0x300001, 'whpr-combat-update', function(_, _, mask)
@@ -59,6 +67,7 @@ return function(h)
       ticks = ticks + 1
       last_step = machine.time:as_double()
       if phases then phases.update() end
+      if wait_counter then wait_counter.update() end
     end
   end)
   local video = mem:install_write_tap(0x3c000c, 0x3c000d, 'whpr-video-cadence', function(_, data, mask)
@@ -87,6 +96,9 @@ return function(h)
       if prev then
         local offset = last_step and math.floor((last_step - prev_time) * clock + 0.5) or -1
         if phases then phases.flush(segment, frame, prev_time) end
+        if cpu_cost then cpu_cost.flush(segment, frame, prev_time) end
+        if sprite_bus then sprite_bus.flush(segment, frame, prev_time) end
+        if wait_counter then wait_counter.flush(segment, frame, prev_time) end
         csv:write(string.format('%d,%d,%d,%x,%d,%d,%d,%d,%02x,%d,%x,%x,%d,%d,%d,%d,%x,%x\n',
           segment, frame, ticks, interrupted, math.floor((now - prev_time) * clock + 0.5),
           offset, raster_irqs, video_irqs, mem:read_u8(0x10b005), mem:read_u8(0x105f02), state(first), state(second),
@@ -96,10 +108,16 @@ return function(h)
       else
         if phases then phases.flush() end
         segment = segment + 1
+        if cpu_cost then cpu_cost.flush(segment, frame, nil) end
+        if sprite_bus then sprite_bus.flush(segment, frame, nil) end
+        if wait_counter then wait_counter.flush(segment, frame, nil) end
       end
       prev, prev_time = frame, now
     else
       if phases then phases.flush() end
+      if cpu_cost and prev then cpu_cost.flush(nil, frame, nil) end
+      if sprite_bus and prev then sprite_bus.flush(nil, frame, nil) end
+      if wait_counter and prev then wait_counter.flush(nil, frame, nil) end
       prev, prev_time = nil, nil
     end
     ticks, raster_irqs, video_irqs, last_step, interrupted = 0, 0, 0, nil, 0
@@ -107,7 +125,7 @@ return function(h)
   local stop = emu.add_machine_stop_notifier(function()
     assert(csv:close())
   end)
-  _G.whpr_combat_performance = {step, video, stop, phases}
+  _G.whpr_combat_performance = {step, video, stop, phases, cpu_cost, sprite_bus, wait_counter}
 
   local function input(set, fields, side, facing_right, command)
     local horizontal = (command.direction - 1) % 3

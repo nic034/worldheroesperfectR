@@ -257,7 +257,29 @@ def run_scenario(name, executable, rompath, output, timeout, raster_pc=None, *,
         return f"MAME a quitté avec le code {result.returncode}"
 
     lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
-    return scenario_result(name, lines, background_speed=background_speed, packed_palettes=packed_palettes)
+    mechanical = scenario_result(name, lines, background_speed=background_speed, packed_palettes=packed_palettes)
+    if env.get("WHPR_RASTER_CONTEXT") == "1":
+        audit = raster_context_result(name, log_path, output,
+                                      env.get("OUT"))
+        if audit:
+            return "; ".join(filter(None, (mechanical, audit)))
+    return mechanical
+
+
+def raster_context_result(name, log_path, output, trap_dir=None):
+    """Treat the opt-in independent audit as a qualification gate, not a hint."""
+    from dm_raster_context_gate import analyze
+    if name in BACKGROUND_CASES:
+        trace_path = output / f"{name}-raster" / "raster_context.tsv"
+    elif name in TRAP_CASES and trap_dir:
+        trace_path = Path(trap_dir) / "raster_context.tsv"
+    else:
+        return "audit VRAM non pris en charge pour ce scénario"
+    result = analyze(log_path, trace_path)
+    if result["status"] != "PASS":
+        reason = result.get("reason", "reprise VRAM non résolue" if result["status"] == "OPEN" else "incrément VRAM incorrect")
+        return f"audit VRAM {result['status']}: {reason}"
+    return None
 
 
 def main():

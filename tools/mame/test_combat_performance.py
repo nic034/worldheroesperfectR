@@ -59,7 +59,7 @@ CASES = {
     'kidd-hyper': Move(11, 'Hyper Dash Kick', '6:4 3:4 2:4 1:4 4C:5', 0x110),
     'kidd-shark': Move(11, 'Aerial Shark Kick', '9:5 3CD:5', 0x8e, 0x0516),
 }
-PROFILES = ('aes:unibios40', 'neogeo:euro')
+PROFILES = ('aes:unibios40', 'aes:japan', 'neogeo:euro')
 VIDEO_RATE = 6_000_000 / (384 * 264)
 
 
@@ -174,6 +174,21 @@ def packed_palette_count(log):
     return 0
 
 
+def raster_timing(log):
+    """Require the actual observer peak and complete timer reload report."""
+    lines = re.findall(r'^RASTER_TIMING timer_reload=([0-9a-f,]+) max_ack_to_write=(\d+)$', log, re.M)
+    if len(lines) != 1 or int(lines[0][1]) <= 0:
+        raise ValueError('missing or ambiguous measured raster timing')
+    return dict(timer_reload=lines[0][0], max_ack_to_write=int(lines[0][1]))
+
+
+def enforce_raster_limits(raster, max_floor_px=None, max_raster_cycles=None):
+    if max_floor_px is not None and (raster['max_px'] > max_floor_px or raster['bad_frames_gt8']):
+        raise ValueError(f"{raster['max_px']}px floor peak / {raster['bad_frames_gt8']} frames over 8px")
+    if max_raster_cycles is not None and raster['max_ack_to_write'] > max_raster_cycles:
+        raise ValueError(f"{raster['max_ack_to_write']} raster cycles exceed the allowed peak")
+
+
 def replay(args, job):
     case, profile, mode, stage, side = job
     move = CASES[case]
@@ -192,6 +207,21 @@ def replay(args, job):
         WHPR_PERF_MIRROR=int(args.mirror), WHPR_PERF_DEFENSE=args.defense,
         WHPR_SATELLITE_AUDIO=int(args.satellite_audio),
         WHPR_PERF_PHASES=int(args.phase_trace), WHPR_PERF_RASTER=int(args.raster), WHPR_PACKED_PALETTES=int(args.packed_palettes),
+        WHPR_RASTER_CONTEXT=int(args.raster_context),
+        WHPR_SPRITE_TRANSFER_TRACE=int(args.sprite_transfer_trace),
+        WHPR_CPU_COST_TRACE=int(args.cpu_cost_trace),
+        WHPR_SPRITE_BUS_TRACE=int(args.sprite_bus_trace),
+        WHPR_SPRITE_PC_FRAME_TRACE=int(args.sprite_pc_frame_trace),
+        WHPR_WAIT_COUNTER_TRACE=int(args.wait_counter_trace),
+        WHPR_VBLANK_CREDIT_PROBE=int(args.vblank_credit_probe),
+        WHPR_VBLANK_CREDIT_POLICY=args.vblank_credit_policy,
+        WHPR_NATIVE_WAIT_FALLBACK_PC=args.native_wait_fallback_pc or '',
+        WHPR_NATIVE_WAIT_ELIGIBLE_PC=args.native_wait_eligible_pc or '',
+        WHPR_NATIVE_WAIT_BEAM_TRACE=int(args.native_wait_beam_trace),
+        WHPR_FLOOR_LOOP_AUDIT=int(args.floor_producer_audit),
+        WHPR_RASTER_REDUNDANCY=int(args.raster_redundancy),
+        WHPR_RASTER_GAP_TRACE=int(args.raster_gap_trace),
+        WHPR_CLEAR_TAIL_IRQ_TRACE=int(args.clear_tail_irq_trace),
         WHPR_TURBO_MOVEMENT=int(args.turbo_movement),
         WHPR_NATIVE_TURBO=args.native_turbo or '',
         WHPR_FRAMES=args.frames, WHPR_PERF_SEQUENCE=inputs,
@@ -207,6 +237,8 @@ def replay(args, job):
            '-rompath', f'{args.rom};{args.bios_dir}', '-hashpath', str(args.rom), '-noreadconfig', '-noautosave',
            '-skip_gameinfo', '-video', 'none', '-sound', 'none', '-nothrottle', '-autoboot_delay', '0',
            '-autoboot_script', str(SCRIPTS/'drive.lua'), '-seconds_to_run', str(115+args.frames//55)]
+    if args.cpu_cost_trace:
+        cmd += ['-debug', '-debugger', 'none']
     for attempt in (0, 60, 120):
         path = args.output / f'{name}-{attempt}'
         path.mkdir()
@@ -225,6 +257,65 @@ def replay(args, job):
             result.update(read_run(path / 'cadence.csv', move, mode, stage, args.frames))
             if args.phase_trace:
                 result['phases'] = analyze_phases(path / 'cadence.csv', path / 'cadence-phases.csv')
+            if args.cpu_cost_trace:
+                from dm_cpu_cost_gate import analyze as cpu_audit
+                cost = cpu_audit(path / 'cadence.csv', path / 'cpu-cost.csv', path / 'cadence-phases.csv')
+                (path / 'cpu-cost-audit.json').write_text(json.dumps(cost,indent=2)+'\n')
+                if cost['status'] != 'PASS':
+                    raise ValueError(f"CPU-cost audit {cost['status']}: {cost.get('reason','unknown')}")
+                result['cpu_cost'] = {k:v for k,v in cost.items() if k != 'per_frame'}
+            if args.wait_counter_trace:
+                from dm_wait_counter_gate import analyze as wait_audit
+                wait = wait_audit(path / 'cadence.csv', path / 'wait-counter.csv',native_poll=bool(args.native_wait_fallback_pc))
+                (path / 'wait-counter-audit.json').write_text(json.dumps(wait,indent=2)+'\n')
+                if wait['status'] != 'PASS':
+                    raise ValueError(f"wait-counter audit {wait['status']}: {wait.get('reason','unknown')}")
+                result['wait_counter'] = {k:v for k,v in wait.items() if k != 'pairs'}
+                if args.native_wait_fallback_pc or args.vblank_credit_probe:
+                    from dm_vblank_credit_gate import analyze as credit_audit
+                    native = bool(args.native_wait_fallback_pc)
+                    credit = credit_audit(path / 'cadence.csv', path / 'wait-counter.csv',
+                                          path / ('wait-native.csv' if native else 'wait-credit.csv'),
+                                          path / 'run.log', native=native,require_eligible=bool(args.native_wait_eligible_pc))
+                    (path / 'credit-audit.json').write_text(json.dumps(credit,indent=2)+'\n')
+                    if credit['status'] != 'PASS':
+                        raise ValueError(f"VBlank credit audit {credit['status']}: {credit.get('reason','unknown')}")
+                    result['credit_audit'] = {k:v for k,v in credit.items() if k != 'credits'}
+                    if args.native_wait_beam_trace:
+                        from dm_vblank_beam_gate import analyze as beam_audit
+                        beam = beam_audit(path / 'cadence.csv', path / 'wait-counter.csv',
+                                          path / 'wait-native.csv', path / 'wait-beam.csv', require_boundary=True)
+                        (path / 'beam-audit.json').write_text(json.dumps(beam,indent=2)+'\n')
+                        if beam['status'] != 'PASS':
+                            raise ValueError(f"VBlank beam audit {beam['status']}: {beam.get('reason','boundary violation')}")
+                        result['beam_audit'] = {k:v for k,v in beam.items() if k != 'credits'}
+            if args.sprite_bus_trace:
+                from dm_sprite_bus_gate import analyze as bus_audit
+                bus = bus_audit(path / 'cadence.csv', path / 'sprite-bus.csv', path / 'sprite-bus-pcs.csv', path / 'run.log')
+                if bus['status'] != 'PASS':
+                    raise ValueError(f"sprite bus audit {bus['status']}: {bus.get('reason','unknown')}")
+                result['sprite_bus'] = bus
+                if args.sprite_pc_frame_trace:
+                    from dm_sprite_frame_pc_gate import analyze as frame_pc_audit
+                    fp = frame_pc_audit(path / 'cadence.csv',path / 'sprite-bus.csv',
+                                        path / 'sprite-bus-pcs.csv',path / 'sprite-bus-frame-pcs.csv')
+                    (path / 'sprite-frame-pc-audit.json').write_text(json.dumps(fp,indent=2)+'\n')
+                    if fp['status'] != 'PASS':
+                        raise ValueError(f"sprite frame-PC audit {fp['status']}: {fp.get('reason','unknown')}")
+                    result['sprite_frame_pc'] = fp
+                from dm_sprite_setup_gate import analyze as setup_audit
+                setup = setup_audit(path / 'cadence.csv', path / 'sprite-bus.csv',
+                    path / 'sprite-bus-pcs.csv', path / 'sprite-bus-setup.csv', path / 'run.log')
+                (path / 'sprite-setup-audit.json').write_text(json.dumps(setup,indent=2)+'\n')
+                if setup['status'] != 'PASS':
+                    raise ValueError(f"sprite setup audit {setup['status']}: {setup.get('reason','unknown')}")
+                result['sprite_setup'] = setup
+                from dm_deadline_diagnostic import analyze as deadline_audit
+                deadline = deadline_audit(path / 'cadence.csv', path / 'sprite-bus.csv')
+                (path / 'deadline-audit.json').write_text(json.dumps(deadline,indent=2)+'\n')
+                if deadline['status'] != 'PASS':
+                    raise ValueError(f"deadline audit {deadline['status']}: {deadline.get('reason','unknown')}")
+                result['deadline_diagnostic'] = {k:v for k,v in deadline.items() if k not in ('misses','intervals_detail')}
             if args.native_turbo:
                 marker = re.search(
                     r'^TURBO_NATIVE flag=([0-9a-f]{2}) standard=(\d+),(\d+) scaled=(\d+),(\d+) errors=(\d+)$',
@@ -281,10 +372,55 @@ def replay(args, job):
                     raise ValueError('incomplete raster trace or invalid VRAM resume')
                 keys = ('samples', 'skipped', 'max_px', 'bad_frames_gt8', 'outside_table_writes')
                 result['raster'] = dict(zip(keys, map(int, details.groups())), measured_frames=int(coverage[1]))
+                result['raster'].update(raster_timing(log))
                 if args.packed_palettes:
                     result['raster']['reserved_palette_writes'] = packed_palette_count(log)
                 if result['raster']['outside_table_writes']:
                     raise ValueError('floor IRQ wrote a value sourced outside its table')
+                enforce_raster_limits(result['raster'], args.max_floor_px, args.max_raster_cycles)
+                if args.raster_context:
+                    from dm_raster_context_gate import analyze as context_audit
+                    audit = context_audit(path / 'run.log', path / 'raster_context.tsv')
+                    if audit['status'] != 'PASS':
+                        raise ValueError(f"VRAM context audit {audit['status']}: {audit.get('reason','unresolved or incorrect resume')}")
+                    result['raster_context'] = {k:v for k,v in audit.items() if k != 'pcs'}
+
+                if args.sprite_transfer_trace:
+                    from dm_sprite_transfer_gate import analyze as transfer_audit
+                    audit = transfer_audit(path / 'run.log', path / 'sprite_transfer.tsv')
+                    if audit['status'] != 'PASS':
+                        raise ValueError(f"sprite transfer audit {audit['status']}: {audit.get('reason', 'invalid SCB4 address')}")
+                    result['sprite_transfer'] = audit
+
+                if args.floor_producer_audit:
+                    from dm_floor_producer_gate import analyze as producer_audit
+                    audit = producer_audit(log)
+                    if audit['status'] != 'PASS':
+                        raise ValueError(f"floor producer audit {audit['status']}: {audit.get('reason','unresolved producer')}")
+                    result['floor_producer'] = audit
+                if args.raster_gap_trace:
+                    from dm_raster_gap_gate import analyze as gap_audit
+                    gaps = gap_audit(path / 'run.log', path / 'raster-groups.tsv', path / 'cadence.csv')
+                    (path / 'raster-gap-audit.json').write_text(json.dumps(gaps,indent=2)+'\n')
+                    if gaps['status'] != 'PASS':
+                        raise ValueError(f"raster group audit {gaps['status']}: {gaps.get('reason','unknown')}")
+                    result['raster_gap_audit'] = gaps
+                    if args.clear_tail_irq_trace:
+                        from dm_scb3_clear_irq_gate import analyze as clear_audit
+                        clear = clear_audit(path / 'raster-groups.tsv',path / 'scb3-clear-irq.tsv',path / 'cadence.csv')
+                        (path / 'scb3-clear-irq-audit.json').write_text(json.dumps(clear,indent=2)+'\n')
+                        if clear['status'] != 'PASS':
+                            raise ValueError(f"SCB3 clear-tail audit {clear['status']}: {clear.get('reason','restore mismatch')}")
+                        result['scb3_clear_irq'] = clear
+                if args.raster_redundancy:
+                    matches = re.findall(r'^RASTER_REDUNDANCY comparable=(\d+) unchanged=(\d+) unchanged_written=(\d+)$', log, re.M)
+                    if len(matches) != 1:
+                        raise ValueError('missing or ambiguous raster redundancy observations')
+                    comparable, unchanged, written = map(int, matches[0])
+                    if not 0 <= written <= unchanged <= comparable or comparable == 0:
+                        raise ValueError('invalid redundancy observation counts')
+                    result['raster_redundancy'] = dict(comparable=comparable, unchanged=unchanged, unchanged_written=written)
+
             if args.satellite_audio:
                 result['satellite_audio'] = read_satellite_audio(path / 'satellite-audio.csv')
                 beam = result['satellite_audio']['effects']['a3']
@@ -329,6 +465,8 @@ def main():
     parser.add_argument('--mirror', action='store_true', help='Both fighters execute the move')
     parser.add_argument('--defense', choices=('guard', 'neutral'), default='guard')
     parser.add_argument('--max-missed', type=int, help='Fail a replay above this number of video frames with no update')
+    parser.add_argument('--max-floor-px', type=int, help='Fail if measured floor peak exceeds this bound (or any frame exceeds 8px)')
+    parser.add_argument('--max-raster-cycles', type=int, help='Fail if measured IRQ ACK-to-floor-write peak exceeds this bound')
     parser.add_argument('--satellite-audio', action='store_true',
                         help='Trace the Z80 and YM2610 on the 1200-frame Satellite Beam replay')
     parser.add_argument('--satellite-wav', action='store_true',
@@ -339,6 +477,21 @@ def main():
                         help='Record and reconcile read-only update, IRQ ACK and floor-write phases')
     parser.add_argument('--raster', action='store_true',
                         help='Measure floor offsets and verify VRAM resumes during the combat replay')
+    parser.add_argument('--raster-context', action='store_true', help='Require independent VRAMMOD audit on each raster replay')
+    parser.add_argument('--native-wait-beam-trace', action='store_true', help='Read-only beam position at native wait entry and poll')
+    parser.add_argument('--native-wait-eligible-pc', help='Read-only observer of single eligible counter read, hex PC')
+    parser.add_argument('--native-wait-fallback-pc', help='Read-only first-poll observer for a native candidate, hex fallback read PC')
+    parser.add_argument('--vblank-credit-policy', choices=('all','neutral','stable'), default='all', help='Diagnostic credit eligibility policy')
+    parser.add_argument('--vblank-credit-probe', action='store_true', help='Diagnostic only: intercept one native wait read after an observed VBlank')
+    parser.add_argument('--wait-counter-trace', action='store_true', help='Read-only VBlank counter snapshots at native wait entry')
+    parser.add_argument('--sprite-pc-frame-trace', action='store_true', help='Read-only per-frame PC and VRAM region counts')
+    parser.add_argument('--sprite-bus-trace', action='store_true', help='Read-only VRAM bus activity without debugger')
+    parser.add_argument('--cpu-cost-trace', action='store_true', help='Profile native foreground and IRQ span cycles with MAME debugger')
+    parser.add_argument('--sprite-transfer-trace', action='store_true', help='Record and reconcile read-only sprite-transfer IRQ context')
+    parser.add_argument('--floor-producer-audit', action='store_true', help='Require complete independent floor-table arithmetic observations')
+    parser.add_argument('--clear-tail-irq-trace', action='store_true', help='Read-only SCB3 clear-tail IRQ restore observations')
+    parser.add_argument('--raster-gap-trace', action='store_true', help='Read-only detailed raster gap and skipped-write accounting')
+    parser.add_argument('--raster-redundancy', action='store_true', help='Measure already-equal raster groups without changing IRQ behavior')
     parser.add_argument('--packed-palettes', action='store_true',
                         help='Require zero reserved-palette sprite writes during raster combat')
     parser.add_argument('--turbo-movement', action='store_true',
@@ -348,6 +501,14 @@ def main():
     parser.add_argument('--native-turbo-dashes', action='store_true',
                         help='Require forward or backward dash displacement during the native Turbo replay')
     args = parser.parse_args()
+    if args.native_wait_fallback_pc and (not args.wait_counter_trace or args.vblank_credit_probe or not re.fullmatch(r'[0-9a-fA-F]{4,6}',args.native_wait_fallback_pc)):
+        parser.error('native wait observer needs --wait-counter-trace, hex PC, and no intervention')
+    if args.native_wait_eligible_pc and (not args.native_wait_fallback_pc or not args.native_wait_beam_trace or not re.fullmatch(r'[0-9a-fA-F]{4,6}',args.native_wait_eligible_pc) or int(args.native_wait_eligible_pc,16)==int(args.native_wait_fallback_pc,16)):
+        parser.error('eligible counter observer needs distinct hex PC and native beam audit')
+    if args.native_wait_beam_trace and not args.native_wait_fallback_pc:
+        parser.error('--native-wait-beam-trace requires --native-wait-fallback-pc')
+    if args.vblank_credit_probe and not args.wait_counter_trace:
+        parser.error('--vblank-credit-probe requires --wait-counter-trace')
     if args.satellite_wav or args.satellite_all_beam_starts:
         args.satellite_audio = True
     if args.satellite_audio and args.turbo_movement:
@@ -379,6 +540,24 @@ def main():
                 args.mode or ['dm']) != ['dm'] or (args.side or [1]) != [1] or args.mirror or args.defense != 'guard':
             parser.error('--satellite-audio requires Kidd Shark Upper against a guarding P2 on Death Match stage 1a')
         args.case, args.mode, args.stage, args.frames = ['kidd-upper'], ['dm'], ['1a'], max(args.frames, 1200)
+    if args.max_floor_px is not None and not 0 <= args.max_floor_px <= 8:
+        parser.error('--max-floor-px must be between 0 and 8')
+    if args.max_raster_cycles is not None and args.max_raster_cycles <= 0:
+        parser.error('--max-raster-cycles must be positive')
+    if (args.max_floor_px is not None or args.max_raster_cycles is not None) and not args.raster:
+        parser.error('raster limits require --raster')
+    if args.cpu_cost_trace and not args.phase_trace:
+        parser.error('--cpu-cost-trace requires --phase-trace')
+    if args.sprite_transfer_trace and not args.raster_context:
+        parser.error('--sprite-transfer-trace requires --raster-context')
+    if args.sprite_pc_frame_trace and not args.sprite_bus_trace:
+        parser.error('--sprite-pc-frame-trace requires --sprite-bus-trace')
+    if args.clear_tail_irq_trace and not (args.raster_gap_trace and args.raster_context):
+        parser.error('--clear-tail-irq-trace requires raster gap and context traces')
+    if args.raster_context and not args.raster:
+        parser.error('--raster-context requires --raster')
+    if (args.floor_producer_audit or args.raster_redundancy or args.raster_gap_trace) and not args.raster:
+        parser.error('floor producer audit and redundancy observations require --raster')
     if args.packed_palettes and not args.raster:
         parser.error('--packed-palettes requires --raster')
     if args.raster and (args.mode or ['normal', 'dm']) != ['dm']:
@@ -393,7 +572,7 @@ def main():
             for stage in (['00'] if mode == 'normal' else args.stage or ['17'])]
     report = dict(mame_version=mame_version, rom_sha256=hashlib.sha256((args.rom / 'whpdm.zip').read_bytes()).hexdigest(),
                   target_video_hz=round(VIDEO_RATE, 6), mirror=args.mirror, defense=args.defense,
-                  turbo_movement=args.turbo_movement, native_turbo=args.native_turbo, packed_palettes=args.packed_palettes, phase_trace=args.phase_trace, results=[])
+                  turbo_movement=args.turbo_movement, native_turbo=args.native_turbo, packed_palettes=args.packed_palettes, phase_trace=args.phase_trace, cpu_cost_trace=args.cpu_cost_trace, sprite_bus_trace=args.sprite_bus_trace, sprite_pc_frame_trace=args.sprite_pc_frame_trace, wait_counter_trace=args.wait_counter_trace, vblank_credit_probe=args.vblank_credit_probe, vblank_credit_policy=args.vblank_credit_policy, native_wait_fallback_pc=args.native_wait_fallback_pc, native_wait_eligible_pc=args.native_wait_eligible_pc, raster_gap_trace=args.raster_gap_trace, clear_tail_irq_trace=args.clear_tail_irq_trace, native_wait_beam_trace=args.native_wait_beam_trace, results=[])
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         for result in pool.map(lambda job: replay(args, job), jobs):
             report['results'].append(result)

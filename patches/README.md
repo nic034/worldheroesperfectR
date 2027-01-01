@@ -5,6 +5,16 @@ Use [WHPR_IPS.zip](WHPR_IPS.zip) with your original WHP ZIP. The kit contains bo
 The [revision log](../CHANGELOG.md) distinguishes ROM and IPS releases from
 later MAME validation updates and records the current kit fingerprints.
 
+## January 1, 2027 — R16 patcher refresh
+
+Run `python WHPR_Patcher.py --check-kit` to validate the pinned published
+IPS stages, manifest, C32 overlay, XML and matching embedded patcher before
+using an original ROM. It creates no output. The game payload is unchanged
+from the December 28 palette guard; experimental R16 timing changes failed
+the strict release gate and are not included. PASS verifies data integrity,
+not hardware or full gameplay qualification.
+[Field issue tracking](../docs/WHPR_INITIAL_BUGS_2027-01-01.md).
+
 ## Install
 
 1. Install Python 3.9 or later with Tkinter for the graphical patcher.

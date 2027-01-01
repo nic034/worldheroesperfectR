@@ -11,7 +11,10 @@ return function(h)
   local speed=assert(os.getenv('WHPR_DECOR_SPEED'))
   assert(speed=='standard' or speed=='turbo')
   local speedflag=speed=='turbo' and 0xa5 or 0
-  local target=5 -- Janne, through native roster navigation
+  local target=tonumber(os.getenv('WHPR_TRANSITION_FIGHTER') or '5')
+  assert(target and target>=1 and target<=19) -- native roster navigation
+  local capture_dir=os.getenv('WHPR_TRANSITION_CAPTURE_DIR')
+  local capture_state,capture_at,capture_count=nil,0,0
   local live=180
   local cur,confirmed,mode,move=0,false,0,0
   local fights,wins,active,prevlock,pending=0,0,0,0xff,nil
@@ -146,6 +149,17 @@ return function(h)
       mem:write_u8(0x105f7e,0xa5);mem:write_u8(0x105f7f,route[wins+1])
     end
     if f<1900 then return end
+    -- Optional visual evidence. Sample native result/announcement state changes
+    -- plus 60-frame intervals, without writing graphics RAM or input state.
+    if capture_dir and forced and capture_count<160 then
+      local key=('%02x_%02x_%02x_%02x_%02x'):format(stage,bank,state,lock,result)
+      if key~=capture_state or f-capture_at>=60 then
+        capture_state=key;capture_at=f;capture_count=capture_count+1
+        local name=('%05d_%s.png'):format(f,key)
+        h.m.screens[':screen']:snapshot(capture_dir..'/'..name)
+        event('visual',('file=%s fighter=%d opponent=%d'):format(name,mem:read_u8(0x106004),mem:read_u8(0x106104)))
+      end
+    end
     local combat=state==2 and bank>=2 and bank<=6 and mem:read_u8(0x105f00)==1
     if combat and lock==0 and prevlock~=0 and wins==fights then pending=f end
     prevlock=lock
@@ -166,6 +180,8 @@ return function(h)
       joy['P1 A']:set_value(f%11<4 and 1 or 0);joy['P1 B']:set_value(f%17<4 and 1 or 0);joy['P1 C']:set_value(f%19<5 and 1 or 0);joy['P1 D']:set_value(f%37<4 and 1 or 0)
       if active>=live and not forced then
         report();if fights==#route then finish(nil);return end
+        -- For repeatable quote captures only. Keep the default CPU recovery path intact.
+        if os.getenv('WHPR_TRANSITION_LAST_FALL')=='1' then mem:write_u8(0x106126,2) end
         mem:write_u8(0x10610c,0xff);forced=true
       end
     else release() end

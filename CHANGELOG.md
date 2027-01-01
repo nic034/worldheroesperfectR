@@ -1,8 +1,19 @@
 # Revision history
 
-This log follows the `main` branch, newest first. **The latest ROM and IPS kit modification is the December 28 Death Match palette guard.** Historical test-only commits are identified separately. For
+This log follows the `main` branch, newest first. **The latest game payload modification is the December 28 Death Match palette guard; the January 1 R16 update refreshes only the IPS container, patcher and test bench.** Historical test-only commits are identified separately. For
 revisions preceding the available Git history, see
 [release restoration](docs/RELEASE_RESTORATION.md).
+
+## January 1, 2027
+
+- **R16 diagnostics and patcher refresh (no game payload change):** merge the
+  strict raster/cadence, sprite PC/VRAM, SCB3 restoration and VBlank
+  accounting tests, plus the original field issue tracking. Add a pinned
+  ROM-free `--check-kit` command, keep both A/B stock paths, preserve the
+  two nested IPS stages, XML, release manifest and C32 overlay byte-for-byte.
+  R16 candidates failed strict cadence qualification, so no experimental
+  program code is promoted. [R16 report](docs/MISTER_FIELD_R16_2027-01-01.md)
+  · [Original bug list](docs/WHPR_INITIAL_BUGS_2027-01-01.md).
 
 ## December 28, 2026
 
@@ -101,7 +112,7 @@ previous optimized versions fail; no additional ROM delta.
 
 | File | SHA-256 |
 | --- | --- |
-| [`patches/WHPR_IPS.zip`](patches/WHPR_IPS.zip) | `5991bc1702350f4942babdb45d31962e7d6044a2095f6df7fc483cf3e19021f4` |
+| [`patches/WHPR_IPS.zip`](patches/WHPR_IPS.zip) | `a23a14c2dcfd244888130c17652c40b80ac07c810a79d5df7e234e0267eb46da` |
 | Generated standard `WHPR.neo` | `8358984488a2a5044a9dc93b3ed2a0b664d561be9f31812392395196cec5a035` |
 | Generated `WHPR_NeoSD_C32.neo` | `62c7d95077034d8dcd32a630d3c97bb1c2d43549f0360e6e5b5760784ce23d0b` |
 
