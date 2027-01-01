@@ -93,6 +93,9 @@ assemble stub --defsym "MS_RUN=$ms_run" "${symbols[@]}"
 section stub .c4 c4.bin
 assemble stg --defsym FIGHTRET=0x10028 "${symbols[@]}"
 section stg .c7 c7.bin
+# Check the independently reviewed fixed helper encoding at image generation.
+m68k-linux-gnu-as -m68000 -o dm_cpu_recovery.o "$asm/dm_cpu_recovery.s"
+m68k-linux-gnu-objcopy -O binary -j .text dm_cpu_recovery.o dm_cpu_recovery.bin
 python3 "$build/mkp.py"
 python3 "$build/check_build.py" archive "$root/hash/neogeo.xml" whpdm.zip
 # Le banc graphique doit reconnaître l'écriture du sol déplacée en ROM.

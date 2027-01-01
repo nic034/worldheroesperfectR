@@ -546,6 +546,8 @@ for b in range(len(GROUPS)):
     subprocess.run(['m68k-linux-gnu-objcopy', '-O', 'binary', '-j', '.b2', 'b2code.elf', 'b2code.bin'], cwd='dm', check=True)
     code=open('dm/b2code.bin','rb').read(); assert len(code)<=REFA-CODE; put(CODE,code)
     nm={l.split()[2]:int(l.split()[0],16) for l in subprocess.check_output(['m68k-linux-gnu-nm','dm/b2code.elf'],text=True).splitlines() if len(l.split())==3}
+    # Fixed P1 helper tail-jumps into these bank-local continuations.
+    assert (nm['cpu_getup_skip'], nm['cpu_getup_human'], nm['cpu_getup_up']) == (0x2f98dc, 0x2f9bc4, 0x2f9bf4)
     stage_selector = code[nm['B2_STAGE']-CODE:nm['stage_selector_end']-CODE]
     assert stage_selector
     if stage_selector_reference is None:

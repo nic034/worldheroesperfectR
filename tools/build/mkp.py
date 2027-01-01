@@ -188,6 +188,8 @@ patch(0xa93be,H('0004'),H('0000'))
 # Do not alter the BIOS backup RAM, the card device or AES card support.
 patch(0x15196,H('024000f0'),H('02400070'))
 hi=apply_roster(lo,hi)
+from cpu_recovery import install_cpu_recovery_fixed
+lo=bytearray(install_cpu_recovery_fixed(lo, Path('dm_cpu_recovery.bin').read_bytes()))
 zeus_c9,zeus_c10=portrait_bytes(work / "whp.zip", os.getenv("WHPR_ZEUS_PORTRAIT_PNG"))
 p1=word_swap(balance_combat_bank(hi)+bytes(lo))
 bank1=open('bank1.bin','rb').read()

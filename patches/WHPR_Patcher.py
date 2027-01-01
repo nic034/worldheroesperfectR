@@ -291,6 +291,8 @@ def make_neosd_c32(path, result, ordered, bundle, metadata):
         require(expected == DM_PALETTE_C32_SHA256, 'Incorrect NeoSD C32 hash for the Death Match palette guard.')
     elif metadata.get('neo_sha256') == QUOTE_MARGIN_NEO_SHA256:
         require(expected == QUOTE_MARGIN_C32_SHA256, 'Incorrect NeoSD C32 hash for the victory dialogue margin.')
+    elif metadata.get('neo_sha256') == CPU_RECOVERY_NEO_SHA256:
+        require(expected == CPU_RECOVERY_C32_SHA256, 'Incorrect NeoSD C32 hash for the bounded CPU recovery.')
     return make_neo(path, patched, ordered, expected)
 
 
@@ -475,20 +477,23 @@ QUOTE_MARGIN_P1 = (2097152, 'f0403fe9', '4917cfc9880dabc81c72e8aa3fc606c4c75397a
 QUOTE_MARGIN_P2 = (6291456, '44796b15', '03419cd4d43477cd29410c7c775d2bccc9d01999')
 QUOTE_MARGIN_NEO_SHA256 = '9d8481cb67549ca3c69f1538cee7ac951946b871cd06374be0c957b4c3edb246'
 QUOTE_MARGIN_C32_SHA256 = '19548b9bc07b9da67bca11ecd3754cefdcdb517c72610e7943c938a8e06fa93f'
-# R17 promotes only the visual quote-margin data delta. All timing
-# experiments remain quarantined.
+CPU_RECOVERY_P1 = (2097152, '97b460ba', '253e13821457b35aa369d0a729721b690f746f00')
+CPU_RECOVERY_P2 = (6291456, 'e823f7a9', 'f3a6c4ea8743c1ce97fbd4d5e712e1350f539141')
+CPU_RECOVERY_NEO_SHA256 = 'f00f9c1cf973ffdb5304abac2b4908763909a0b97201b15aa772c07dcf1a8490'
+CPU_RECOVERY_C32_SHA256 = 'd9b06588724d0aed6d3e413506c8f61c11972648f4f6cf311eab4d42df6c317b'
+# R18 promotes only the isolated bounded CPU recovery correction.
 CURRENT_KIT_METADATA = {
     'format': 'whpr-stock-v1',
     'base_sha256': '073e06cef9055be58427e12468ebf06a8b6e27af064a5235316ada67148d1cf6',
-    'final_sha256': 'c3c0e7a4463435441e6f27fe1993707c41f0bd4c9d74561aa4eea4f5acbb930c',
-    'neo_sha256': QUOTE_MARGIN_NEO_SHA256,
+    'final_sha256': 'c2e6a9dcb091042e5b21a9dc93fbbc467bb9fb8244e943c2e52ebcf5bcf02f39',
+    'neo_sha256': CPU_RECOVERY_NEO_SHA256,
     'neosd_c32': {
         'ips_sha256': 'f599190830c254b501ceb35ec7c8f0b558a500b212edbb803ff69c34a1640e91',
-        'p2_sha256': '3384a7cce42fb73b91638c1d4a75d6617e41ddc3f8764205e6e31c360c97c518',
-        'neo_sha256': QUOTE_MARGIN_C32_SHA256,
+        'p2_sha256': '9d7229f54a971b6b86ff739cf8d79f85898d64591e12ffe8ca08a4a8e6b9a88d',
+        'neo_sha256': CPU_RECOVERY_C32_SHA256,
     },
 }
-CURRENT_KIT_LABEL = 'R17 isolated victory dialogue margin'
+CURRENT_KIT_LABEL = 'R18 isolated bounded CPU recovery'
 
 COMPACT_RELEASES = {
     (COMPACT_P1, (6291456, '48fc34f7', 'ad6fef4f2b883e266844a44573edaaa097049f27')):
@@ -520,6 +525,7 @@ COMPACT_RELEASES = {
     (GEOLITH_FIX_P1, COMBINED_P2): GEOLITH_FIX_NEO_SHA256,
     (DM_PALETTE_P1, COMBINED_P2): DM_PALETTE_NEO_SHA256,
     (QUOTE_MARGIN_P1, QUOTE_MARGIN_P2): QUOTE_MARGIN_NEO_SHA256,
+    (CPU_RECOVERY_P1, CPU_RECOVERY_P2): CPU_RECOVERY_NEO_SHA256,
 }
 RELEASE_P1_IPS = bytes.fromhex('5041544348010c000001b9010c0100014e010c02000104010c040001de010c050001d704d7de00013904d7df00011004d7e000011004d7e100010004d7e200018804d7e30001fd04d7e500010c04d7e600016304d7e700010004d7e800010404d7e900016304d7ea00013c04d7eb00011004d7ec00016304d7ed00010004d7ee00017504d7ef00014e07945200010c07948200010c0794b200010c0794e400010c0829160001090a93be0001040af8e100010c0c4d0e0001050d5e5c00011a454f46')
 
@@ -563,12 +569,13 @@ def enforce_release(pack, result, xml, metadata, report):
         GEOLITH_FIX_P1: 'Geolith audio reset, MVS card saves and Zeus navigation',
         DM_PALETTE_P1: 'Death Match native palette animation guard',
         QUOTE_MARGIN_P1: 'Victory dialogue margin and palette guard',
+        CPU_RECOVERY_P1: 'Bounded Death Match CPU recovery',
     }
     if final_p1 in compact_revisions:
         p2 = identity(result['whpr-p2.p2'])
         neo_hash = COMPACT_RELEASES.get((final_p1, p2))
         require(neo_hash is not None, 'Compact P2 verification failed')
-        if neo_hash in (GEOLITH_FIX_NEO_SHA256, DM_PALETTE_NEO_SHA256, QUOTE_MARGIN_NEO_SHA256):
+        if neo_hash in (GEOLITH_FIX_NEO_SHA256, DM_PALETTE_NEO_SHA256, QUOTE_MARGIN_NEO_SHA256, CPU_RECOVERY_NEO_SHA256):
             require(identity(result['whpr-m1.m1']) == GEOLITH_FIX_M1, 'Geolith warm-reset M1 verification failed')
         elif neo_hash in (DEATH_MATCH_HUD_NEO_SHA256, JUNGLE_RASTER_NEO_SHA256,
                         TURBO_NEO_SHA256, JUNGLE_IRQ_NEO_SHA256, SAW_RASTER_NEO_SHA256, WATER_RASTER_NEO_SHA256, LATE_ARENA_RASTER_NEO_SHA256, JUMP_DIRECTION_NEO_SHA256, JUNGLE_FLOOR_NEO_SHA256, JUNGLE_FLOOR_V2_NEO_SHA256, RESIDUAL_ARENA_NEO_SHA256, OIL_GUARD_NEO_SHA256, COMBINED_NEO_SHA256):
@@ -645,7 +652,7 @@ def verify_current_payload(bundle, names, meta, final_data):
         require(bundle.read('neogeo.xml') == final.read('neogeo.xml'), 'IPS bundle XML mismatch')
         expected, groups = layout(final.read('neogeo.xml'))
         require(len(expected) == 24 and (expected[groups[0][0]], expected[groups[0][1]]) ==
-                (QUOTE_MARGIN_P1, QUOTE_MARGIN_P2) and expected[groups[2][0]] == GEOLITH_FIX_M1,
+                (CPU_RECOVERY_P1, CPU_RECOVERY_P2) and expected[groups[2][0]] == GEOLITH_FIX_M1,
                 'Current kit component fingerprints mismatch')
 
 
@@ -659,8 +666,8 @@ def check_kit(pack=PACK, report=print):
                 'Patcher/kit mismatch: extract WHPR_Patcher.py from WHPR_IPS.zip')
         require(bundle.testzip() is None, 'IPS bundle ZIP CRC failure')
     report(f'Kit: {CURRENT_KIT_LABEL}.')
-    report(f'Standard NEO expected SHA-256: {QUOTE_MARGIN_NEO_SHA256}')
-    report(f'NeoSD C32 expected SHA-256: {QUOTE_MARGIN_C32_SHA256}')
+    report(f'Standard NEO expected SHA-256: {CPU_RECOVERY_NEO_SHA256}')
+    report(f'NeoSD C32 expected SHA-256: {CPU_RECOVERY_C32_SHA256}')
     report('PASS: published kit integrity verified; no ROM built, no gameplay or hardware test.')
     return meta
 
@@ -682,7 +689,7 @@ def patch_rom(source, pack=PACK, output=OUT, report=print, *, backbit=False, dar
             temp=Path(tmp)
             with ZipFile(source) as src, ZipFile(pack) as bundle:
                 bundle_names, meta, base_data, final_data = read_kit(bundle)
-                if meta.get('neo_sha256') == QUOTE_MARGIN_NEO_SHA256:
+                if meta.get('neo_sha256') == CPU_RECOVERY_NEO_SHA256:
                     verify_current_payload(bundle, bundle_names, meta, final_data)
                     report(f'Kit: {CURRENT_KIT_LABEL}.')
                 with ZipFile(io.BytesIO(base_data)) as base, ZipFile(io.BytesIO(final_data)) as final:

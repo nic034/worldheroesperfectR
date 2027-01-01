@@ -5,13 +5,11 @@ Use [WHPR_IPS.zip](WHPR_IPS.zip) with your original WHP ZIP. The kit contains bo
 The [revision log](../CHANGELOG.md) distinguishes ROM and IPS releases from
 later MAME validation updates and records the current kit fingerprints.
 
-## January 1, 2027 — R17 patcher refresh
+## January 1, 2027 — R18 patcher refresh
 
 Run `python WHPR_Patcher.py --check-kit` to validate the pinned published
 IPS stages, manifest, C32 overlay, XML and matching embedded patcher before
-using an original ROM. It creates no output. The game payload includes only the R17 victory dialogue margin data fix on
-top of the December 28 palette guard. Experimental R16 timing changes and
-the R1 saw-HUD candidate are excluded. [R17 evidence](../docs/MISTER_FIELD_R17_2027-01-01.md). PASS verifies data integrity,
+using an original ROM. It creates no output. The game payload includes the R18 isolated bounded CPU recovery correction on top of R17 and the December 28 fixes. Other field, HUD, sprite and VBlank timing experiments are excluded. [R18 evidence](../docs/MISTER_FIELD_R18_2027-01-01.md). PASS verifies data integrity,
 not hardware or full gameplay qualification.
 [Field issue tracking](../docs/WHPR_INITIAL_BUGS_2027-01-01.md).
 

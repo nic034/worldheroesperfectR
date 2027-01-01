@@ -1,11 +1,12 @@
 # Revision history
 
-This log follows the `main` branch, newest first. **The latest game payload modification is the January 1 R17 isolated victory dialogue margin correction.** Historical test-only commits are identified separately. For
+This log follows the `main` branch, newest first. **The latest game payload modification is the January 1 R18 isolated bounded CPU recovery correction.** Historical test-only commits are identified separately. For
 revisions preceding the available Git history, see
 [release restoration](docs/RELEASE_RESTORATION.md).
 
 ## January 1, 2027
 
+- **R18 bounded CPU recovery:** 118 program bytes only, restored two CPU recoveries with third-fall termination in directed AES/MVS tests; both human controls untouched. No timing experiment promoted. [R18 evidence](docs/MISTER_FIELD_R18_2027-01-01.md).
 - **R17 victory dialogue margin:** 96 data bytes only; 1,100 paired Normal/DM captures, four exact combat traces, both stock A/B builds. Saw HUD candidate rejected for increased raster skips and missed update. [R17 evidence](docs/MISTER_FIELD_R17_2027-01-01.md).
 
 - **R16 diagnostics and patcher refresh (no game payload change):** merge the

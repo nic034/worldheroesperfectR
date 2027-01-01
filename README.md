@@ -39,6 +39,8 @@ The `0x19`, `0x1A` (Satellite Beam) and `0x1B` (Skinhead) arenas also use the pa
 
 ### Current release and hardware verification
 
+- **January 1, 2027 — R18:** isolated bounded CPU Death Match recovery. Directed AES/MVS falls and human recovery controls; no new sprite, VBlank, HUD, raster or audio experiment is included. [R18 evidence](docs/MISTER_FIELD_R18_2027-01-01.md).
+
 - **January 1, 2027 — R17:** isolated victory dialogue margin correction. 1,100 paired visual captures and four byte-identical combat replays; both A/B stock exports verified. Other experimental timing and HUD changes are excluded. [R17 evidence](docs/MISTER_FIELD_R17_2027-01-01.md).
 
 - **January 1, 2027 — R16 tools refresh (historical):** updated the ROM-free test bench and
@@ -48,9 +50,9 @@ The `0x19`, `0x1A` (Satellite Beam) and `0x1B` (Skinhead) arenas also use the pa
   included. [Original field issue status](docs/WHPR_INITIAL_BUGS_2027-01-01.md)
   · [R16 results](docs/MISTER_FIELD_R16_2027-01-01.md).
 
-- ROM/IPS release: **January 1, 2027 — R17 victory dialogue margin plus the December 28 palette, sound, card and navigation fixes**. [Current fingerprints](docs/PATCHER_VALIDATION.md#current-compact-kit).
+- ROM/IPS release: **January 1, 2027 — R18 bounded CPU recovery plus the R17 and December 28 fixes**. [Current fingerprints](docs/PATCHER_VALIDATION.md#current-compact-kit).
 - Latest transition qualification: [`b0f6018`](https://github.com/nic034/worldheroesperfectR/commit/b0f6018).
-- Current NeoSD C32 export: SHA-256 `19548b9bc07b9da67bca11ecd3754cefdcdb517c72610e7943c938a8e06fa93f`. The December 20 image is the historical hardware test reference; rebuild with the new kit for these fixes.
+- Current NeoSD C32 export: SHA-256 `d9b06588724d0aed6d3e413506c8f61c11972648f4f6cf311eab4d42df6c317b`. The December 20 image is the historical hardware test reference; rebuild with the new kit for these fixes.
 - **Physical NeoSD standard / AES:** a tester is expected to replay the reported Death Match reboot and complete natural-play campaigns. Results are pending; the R17 payload has not passed physical NeoSD qualification.
 
 [Hardware acceptance checklist and version tracking](docs/NEOSD_HARDWARE_FOLLOWUP_2026-12-20.md) · [Revision log](CHANGELOG.md)

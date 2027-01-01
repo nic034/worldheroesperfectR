@@ -6,13 +6,17 @@ Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [install
 
 | File | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `afac4ad772dcd0c843c3c229276f9915afa35807cdd5ee0cf2f5323f65caafbf` |
-| `WHPR.neo` | `9d8481cb67549ca3c69f1538cee7ac951946b871cd06374be0c957b4c3edb246` |
-| `WHPR_NeoSD_C32.neo` | `19548b9bc07b9da67bca11ecd3754cefdcdb517c72610e7943c938a8e06fa93f` |
-| `WHPR_Patcher.py` | `27b3a47210440eb931f6aeb95398a91dc0350f862087408e842f9ba0557d1525` |
-| `neogeo.xml` | `8ee4459e5b9f358ae6ef2bc58e741d650e807c5f5b9b8664de492c2e47cce9cb` |
+| `WHPR_IPS.zip` | `b780f71a8419a084bbd6d7870e7082cbc853a115174c6a66f26c8d440fa5e7a8` |
+| `WHPR.neo` | `f00f9c1cf973ffdb5304abac2b4908763909a0b97201b15aa772c07dcf1a8490` |
+| `WHPR_NeoSD_C32.neo` | `d9b06588724d0aed6d3e413506c8f61c11972648f4f6cf311eab4d42df6c317b` |
+| `WHPR_Patcher.py` | `8b5845e2f6777c14423e4a19a5c573fd0b1fc90a3756f4ac66885cc5bfda62e4` |
+| `neogeo.xml` | `21343b5dfcd0c38962cad9dbad487f3736683fd96122e0381469bf13c32c3422` |
 
-### R17 isolated victory dialogue margin (1 January 2027)
+### R18 isolated bounded CPU recovery (1 January 2027)
+
+Both stock A/B inputs complete 48/48 patcher checks; all 24 output chips match and both standard and C32 NEO match independently prepared images. The base IPS and C32 relocation overlay are unchanged. Only the bounded CPU recovery delta is included. [R18 qualification](MISTER_FIELD_R18_2027-01-01.md).
+
+### R17 isolated victory dialogue margin (1 January 2027; historical)
 
 The kit now includes only the 96-byte data correction; the C32 overlay and base IPS stage are unchanged. Both stock variants independently generate the exact MAME-tested standard/C32 hashes and pass export verification. [R17 qualification](MISTER_FIELD_R17_2027-01-01.md).
 

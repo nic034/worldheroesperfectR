@@ -884,6 +884,8 @@ B2_RE:  tst.b   (0x105f0f-0x108000)(%a6)                | (essai) coup de piège
         movem.l %d0-%d7/%a0-%a5,-(%sp)
         jsr     0x45fd4                 | WH2 0x2D02C
         movem.l (%sp)+,%d0-%d7/%a0-%a5
+        .global cpu_getup_skip
+cpu_getup_skip:
 skip:   addq.l  #4,%sp                  | machine de fin de round WHP sautée (pas de K.-O. WHP)
 9:      rts
 | Projection au sol après un coup de mur 0x990. WHP 0xA8 oriente sa
@@ -1123,10 +1125,11 @@ getup:  lea     -0x8000(%a6),%a0
         moveq   #0,%d1
         move.b  0x6005(%a0),%d1
         andi.w  #1,%d1
-        btst    %d1,0x3408(%a6)
-        bne.s   4f
+        | Fixed P1 bounded CPU dispatcher; same human path.
+        jmp     0x2f390
 .Lcpu_getup_slot:
-        bra.w   skip
+        nop
+        nop
 
 | Les décors DM restent visibles pendant CONTINUE ($3004 = 9).
 | Les écrans de fin utilisent les ressources de la banque WHP 0 (dont $2F7A40).
@@ -1149,6 +1152,8 @@ dm_no_fast_forward:
         rts
         | Conserver les adresses de banque du correctif SCB1 v2 déjà publié.
         .org    .Lcpu_getup_slot+0x40
+        .global cpu_getup_human
+cpu_getup_human:
 4:      move.b  0x3401(%a6),%d0         | joueur humain (WH2 0x25608) : chaque nouvelle action compte
         tst.b   %d1
         beq.s   5f
@@ -1164,6 +1169,8 @@ dm_no_fast_forward:
         andi.w  #3,%d1
         cmp.b   gutab(%pc,%d1.w),%d0
         bcs.w   skip
+        .global cpu_getup_up
+cpu_getup_up:
 up:     moveq   #0,%d0                  | WH2 0x2564E
         move.b  0x6026(%a0),%d0
         andi.w  #3,%d0

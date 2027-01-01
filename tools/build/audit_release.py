@@ -135,9 +135,10 @@ def audit():
             API["GEOLITH_FIX_NEO_SHA256"]: API["GEOLITH_FIX_C32_SHA256"],
             API["DM_PALETTE_NEO_SHA256"]: API["DM_PALETTE_C32_SHA256"],
             API["QUOTE_MARGIN_NEO_SHA256"]: API["QUOTE_MARGIN_C32_SHA256"],
+            API["CPU_RECOVERY_NEO_SHA256"]: API["CPU_RECOVERY_C32_SHA256"],
         }.get(meta["neo_sha256"])
         if expected_c32 is not None:
-            m1 = API["GEOLITH_FIX_M1"] if meta["neo_sha256"] in (API["GEOLITH_FIX_NEO_SHA256"], API["DM_PALETTE_NEO_SHA256"], API["QUOTE_MARGIN_NEO_SHA256"]) else API["DEATH_MATCH_HUD_M1"]
+            m1 = API["GEOLITH_FIX_M1"] if meta["neo_sha256"] in (API["GEOLITH_FIX_NEO_SHA256"], API["DM_PALETTE_NEO_SHA256"], API["QUOTE_MARGIN_NEO_SHA256"], API["CPU_RECOVERY_NEO_SHA256"]) else API["DEATH_MATCH_HUD_M1"]
             check(expected[groups[2][0]] == m1, "Unexpected Death Match M1")
             check(c32["neo_sha256"] == expected_c32, "Unexpected Death Match C32 hash")
     for doc in (ROOT / "README.md", PATCHES / "README.md", ROOT / "docs/PATCHER_VALIDATION.md"):
@@ -179,7 +180,7 @@ def rebuild(stock, work, expected):
     pack = PATCHES / "WHPR_IPS.zip"
     output = work / "OUT"
     source_hash = sha(stock.read_bytes())
-    jump_fix = expected["neo_sha256"] in (API["JUMP_DIRECTION_NEO_SHA256"], API["JUNGLE_FLOOR_NEO_SHA256"], API["JUNGLE_FLOOR_V2_NEO_SHA256"], API["RESIDUAL_ARENA_NEO_SHA256"], API["OIL_GUARD_NEO_SHA256"], API["COMBINED_NEO_SHA256"], API["GEOLITH_FIX_NEO_SHA256"], API["DM_PALETTE_NEO_SHA256"], API["QUOTE_MARGIN_NEO_SHA256"])
+    jump_fix = expected["neo_sha256"] in (API["JUMP_DIRECTION_NEO_SHA256"], API["JUNGLE_FLOOR_NEO_SHA256"], API["JUNGLE_FLOOR_V2_NEO_SHA256"], API["RESIDUAL_ARENA_NEO_SHA256"], API["OIL_GUARD_NEO_SHA256"], API["COMBINED_NEO_SHA256"], API["GEOLITH_FIX_NEO_SHA256"], API["DM_PALETTE_NEO_SHA256"], API["QUOTE_MARGIN_NEO_SHA256"], API["CPU_RECOVERY_NEO_SHA256"])
     if jump_fix:
         verify_jump_stock(stock)
     API["patch_rom"](stock, pack, output, backbit=True, darksoft=True, neosd=True)
