@@ -289,6 +289,8 @@ def make_neosd_c32(path, result, ordered, bundle, metadata):
         require(expected == GEOLITH_FIX_C32_SHA256, 'Incorrect NeoSD C32 hash for the Geolith audio and navigation fix.')
     elif metadata.get('neo_sha256') == DM_PALETTE_NEO_SHA256:
         require(expected == DM_PALETTE_C32_SHA256, 'Incorrect NeoSD C32 hash for the Death Match palette guard.')
+    elif metadata.get('neo_sha256') == QUOTE_MARGIN_NEO_SHA256:
+        require(expected == QUOTE_MARGIN_C32_SHA256, 'Incorrect NeoSD C32 hash for the victory dialogue margin.')
     return make_neo(path, patched, ordered, expected)
 
 
@@ -469,20 +471,24 @@ GEOLITH_FIX_C32_SHA256 = 'c85044f01811bc802bfb4343e487c09496764b226c0090c16a90d9
 DM_PALETTE_P1 = (2097152, 'aaf8adcf', '4b7ef98bc66f1cb06d1e885a437a10591691a628')
 DM_PALETTE_NEO_SHA256 = '8358984488a2a5044a9dc93b3ed2a0b664d561be9f31812392395196cec5a035'
 DM_PALETTE_C32_SHA256 = '62c7d95077034d8dcd32a630d3c97bb1c2d43549f0360e6e5b5760784ce23d0b'
-# January 1 R16 tooling refresh; game payload remains the December 28
-# published palette guard. Do not silently package unqualified experiments.
+QUOTE_MARGIN_P1 = (2097152, 'f0403fe9', '4917cfc9880dabc81c72e8aa3fc606c4c75397a8')
+QUOTE_MARGIN_P2 = (6291456, '44796b15', '03419cd4d43477cd29410c7c775d2bccc9d01999')
+QUOTE_MARGIN_NEO_SHA256 = '9d8481cb67549ca3c69f1538cee7ac951946b871cd06374be0c957b4c3edb246'
+QUOTE_MARGIN_C32_SHA256 = '19548b9bc07b9da67bca11ecd3754cefdcdb517c72610e7943c938a8e06fa93f'
+# R17 promotes only the visual quote-margin data delta. All timing
+# experiments remain quarantined.
 CURRENT_KIT_METADATA = {
     'format': 'whpr-stock-v1',
     'base_sha256': '073e06cef9055be58427e12468ebf06a8b6e27af064a5235316ada67148d1cf6',
-    'final_sha256': 'aa64be435f8c7afa815bed26edcdd46bbffc263e1c1938eb6749b8dbc0d86172',
-    'neo_sha256': DM_PALETTE_NEO_SHA256,
+    'final_sha256': 'c3c0e7a4463435441e6f27fe1993707c41f0bd4c9d74561aa4eea4f5acbb930c',
+    'neo_sha256': QUOTE_MARGIN_NEO_SHA256,
     'neosd_c32': {
         'ips_sha256': 'f599190830c254b501ceb35ec7c8f0b558a500b212edbb803ff69c34a1640e91',
-        'p2_sha256': '5da46d7101ed44fd7c6f6465db20ec20c2079955ce3909f4ce1cba3174235ff8',
-        'neo_sha256': DM_PALETTE_C32_SHA256,
+        'p2_sha256': '3384a7cce42fb73b91638c1d4a75d6617e41ddc3f8764205e6e31c360c97c518',
+        'neo_sha256': QUOTE_MARGIN_C32_SHA256,
     },
 }
-CURRENT_KIT_LABEL = 'December 28 palette guard (R16 tools update)'
+CURRENT_KIT_LABEL = 'R17 isolated victory dialogue margin'
 
 COMPACT_RELEASES = {
     (COMPACT_P1, (6291456, '48fc34f7', 'ad6fef4f2b883e266844a44573edaaa097049f27')):
@@ -513,6 +519,7 @@ COMPACT_RELEASES = {
     (COMBINED_P1, COMBINED_P2): COMBINED_NEO_SHA256,
     (GEOLITH_FIX_P1, COMBINED_P2): GEOLITH_FIX_NEO_SHA256,
     (DM_PALETTE_P1, COMBINED_P2): DM_PALETTE_NEO_SHA256,
+    (QUOTE_MARGIN_P1, QUOTE_MARGIN_P2): QUOTE_MARGIN_NEO_SHA256,
 }
 RELEASE_P1_IPS = bytes.fromhex('5041544348010c000001b9010c0100014e010c02000104010c040001de010c050001d704d7de00013904d7df00011004d7e000011004d7e100010004d7e200018804d7e30001fd04d7e500010c04d7e600016304d7e700010004d7e800010404d7e900016304d7ea00013c04d7eb00011004d7ec00016304d7ed00010004d7ee00017504d7ef00014e07945200010c07948200010c0794b200010c0794e400010c0829160001090a93be0001040af8e100010c0c4d0e0001050d5e5c00011a454f46')
 
@@ -555,12 +562,13 @@ def enforce_release(pack, result, xml, metadata, report):
         COMBINED_P1: 'Synchronous ending bank handoff and Death Match camera reset',
         GEOLITH_FIX_P1: 'Geolith audio reset, MVS card saves and Zeus navigation',
         DM_PALETTE_P1: 'Death Match native palette animation guard',
+        QUOTE_MARGIN_P1: 'Victory dialogue margin and palette guard',
     }
     if final_p1 in compact_revisions:
         p2 = identity(result['whpr-p2.p2'])
         neo_hash = COMPACT_RELEASES.get((final_p1, p2))
         require(neo_hash is not None, 'Compact P2 verification failed')
-        if neo_hash in (GEOLITH_FIX_NEO_SHA256, DM_PALETTE_NEO_SHA256):
+        if neo_hash in (GEOLITH_FIX_NEO_SHA256, DM_PALETTE_NEO_SHA256, QUOTE_MARGIN_NEO_SHA256):
             require(identity(result['whpr-m1.m1']) == GEOLITH_FIX_M1, 'Geolith warm-reset M1 verification failed')
         elif neo_hash in (DEATH_MATCH_HUD_NEO_SHA256, JUNGLE_RASTER_NEO_SHA256,
                         TURBO_NEO_SHA256, JUNGLE_IRQ_NEO_SHA256, SAW_RASTER_NEO_SHA256, WATER_RASTER_NEO_SHA256, LATE_ARENA_RASTER_NEO_SHA256, JUMP_DIRECTION_NEO_SHA256, JUNGLE_FLOOR_NEO_SHA256, JUNGLE_FLOOR_V2_NEO_SHA256, RESIDUAL_ARENA_NEO_SHA256, OIL_GUARD_NEO_SHA256, COMBINED_NEO_SHA256):
@@ -637,7 +645,7 @@ def verify_current_payload(bundle, names, meta, final_data):
         require(bundle.read('neogeo.xml') == final.read('neogeo.xml'), 'IPS bundle XML mismatch')
         expected, groups = layout(final.read('neogeo.xml'))
         require(len(expected) == 24 and (expected[groups[0][0]], expected[groups[0][1]]) ==
-                (DM_PALETTE_P1, COMBINED_P2) and expected[groups[2][0]] == GEOLITH_FIX_M1,
+                (QUOTE_MARGIN_P1, QUOTE_MARGIN_P2) and expected[groups[2][0]] == GEOLITH_FIX_M1,
                 'Current kit component fingerprints mismatch')
 
 
@@ -651,8 +659,8 @@ def check_kit(pack=PACK, report=print):
                 'Patcher/kit mismatch: extract WHPR_Patcher.py from WHPR_IPS.zip')
         require(bundle.testzip() is None, 'IPS bundle ZIP CRC failure')
     report(f'Kit: {CURRENT_KIT_LABEL}.')
-    report(f'Standard NEO expected SHA-256: {DM_PALETTE_NEO_SHA256}')
-    report(f'NeoSD C32 expected SHA-256: {DM_PALETTE_C32_SHA256}')
+    report(f'Standard NEO expected SHA-256: {QUOTE_MARGIN_NEO_SHA256}')
+    report(f'NeoSD C32 expected SHA-256: {QUOTE_MARGIN_C32_SHA256}')
     report('PASS: published kit integrity verified; no ROM built, no gameplay or hardware test.')
     return meta
 
@@ -674,7 +682,7 @@ def patch_rom(source, pack=PACK, output=OUT, report=print, *, backbit=False, dar
             temp=Path(tmp)
             with ZipFile(source) as src, ZipFile(pack) as bundle:
                 bundle_names, meta, base_data, final_data = read_kit(bundle)
-                if meta.get('neo_sha256') == DM_PALETTE_NEO_SHA256:
+                if meta.get('neo_sha256') == QUOTE_MARGIN_NEO_SHA256:
                     verify_current_payload(bundle, bundle_names, meta, final_data)
                     report(f'Kit: {CURRENT_KIT_LABEL}.')
                 with ZipFile(io.BytesIO(base_data)) as base, ZipFile(io.BytesIO(final_data)) as final:

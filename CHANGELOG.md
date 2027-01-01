@@ -1,10 +1,12 @@
 # Revision history
 
-This log follows the `main` branch, newest first. **The latest game payload modification is the December 28 Death Match palette guard; the January 1 R16 update refreshes only the IPS container, patcher and test bench.** Historical test-only commits are identified separately. For
+This log follows the `main` branch, newest first. **The latest game payload modification is the January 1 R17 isolated victory dialogue margin correction.** Historical test-only commits are identified separately. For
 revisions preceding the available Git history, see
 [release restoration](docs/RELEASE_RESTORATION.md).
 
 ## January 1, 2027
+
+- **R17 victory dialogue margin:** 96 data bytes only; 1,100 paired Normal/DM captures, four exact combat traces, both stock A/B builds. Saw HUD candidate rejected for increased raster skips and missed update. [R17 evidence](docs/MISTER_FIELD_R17_2027-01-01.md).
 
 - **R16 diagnostics and patcher refresh (no game payload change):** merge the
   strict raster/cadence, sprite PC/VRAM, SCB3 restoration and VBlank
@@ -112,9 +114,9 @@ previous optimized versions fail; no additional ROM delta.
 
 | File | SHA-256 |
 | --- | --- |
-| [`patches/WHPR_IPS.zip`](patches/WHPR_IPS.zip) | `a23a14c2dcfd244888130c17652c40b80ac07c810a79d5df7e234e0267eb46da` |
-| Generated standard `WHPR.neo` | `8358984488a2a5044a9dc93b3ed2a0b664d561be9f31812392395196cec5a035` |
-| Generated `WHPR_NeoSD_C32.neo` | `62c7d95077034d8dcd32a630d3c97bb1c2d43549f0360e6e5b5760784ce23d0b` |
+| [`patches/WHPR_IPS.zip`](patches/WHPR_IPS.zip) | `afac4ad772dcd0c843c3c229276f9915afa35807cdd5ee0cf2f5323f65caafbf` |
+| Generated standard `WHPR.neo` | `9d8481cb67549ca3c69f1538cee7ac951946b871cd06374be0c957b4c3edb246` |
+| Generated `WHPR_NeoSD_C32.neo` | `19548b9bc07b9da67bca11ecd3754cefdcdb517c72610e7943c938a8e06fa93f` |
 
 These fingerprints identify the [current compact kit](docs/PATCHER_VALIDATION.md#current-compact-kit).
 The [checksum file](patches/SHA256SUMS) covers the IPS ZIP, standalone patcher

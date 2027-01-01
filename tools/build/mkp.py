@@ -21,7 +21,8 @@ def patch(a,new,old=None):
 
 
 def balance_combat_bank(bank):
-    bank = bytearray(bank)
+    from quote_margin import quote_bank
+    bank = bytearray(quote_bank(bank))
     assert len(bank) == 0x100000
     assert struct.unpack_from('>I', bank, 0xBC)[0] == 0x23645C
     assert struct.unpack_from('>II', bank, 0x3645C + 16 * 4) == (0x23F7DC, 0x24009C)

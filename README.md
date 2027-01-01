@@ -39,17 +39,19 @@ The `0x19`, `0x1A` (Satellite Beam) and `0x1B` (Skinhead) arenas also use the pa
 
 ### Current release and hardware verification
 
-- **January 1, 2027 — R16 tools refresh:** updated the ROM-free test bench and
+- **January 1, 2027 — R17:** isolated victory dialogue margin correction. 1,100 paired visual captures and four byte-identical combat replays; both A/B stock exports verified. Other experimental timing and HUD changes are excluded. [R17 evidence](docs/MISTER_FIELD_R17_2027-01-01.md).
+
+- **January 1, 2027 — R16 tools refresh (historical):** updated the ROM-free test bench and
   patcher integrity check (`python WHPR_Patcher.py --check-kit`). Both original
   A/B input paths use the unchanged December 28 game payload. The strict raster
   and cadence gate remains open; rejected R16 game-code experiments are not
   included. [Original field issue status](docs/WHPR_INITIAL_BUGS_2027-01-01.md)
   · [R16 results](docs/MISTER_FIELD_R16_2027-01-01.md).
 
-- ROM/IPS release: **December 28, 2026 — Death Match palette guard, Geolith sound reset, MVS card saves and Zeus navigation**. [Current fingerprints](docs/PATCHER_VALIDATION.md#current-compact-kit).
+- ROM/IPS release: **January 1, 2027 — R17 victory dialogue margin plus the December 28 palette, sound, card and navigation fixes**. [Current fingerprints](docs/PATCHER_VALIDATION.md#current-compact-kit).
 - Latest transition qualification: [`b0f6018`](https://github.com/nic034/worldheroesperfectR/commit/b0f6018).
-- Current NeoSD C32 export: SHA-256 `62c7d95077034d8dcd32a630d3c97bb1c2d43549f0360e6e5b5760784ce23d0b`. The December 20 image is the historical hardware test reference; rebuild with the new kit for these fixes.
-- **Physical NeoSD standard / AES:** a tester is expected to replay the reported Death Match reboot and complete natural-play campaigns. Results are pending; the December 28 payload has not passed physical NeoSD qualification.
+- Current NeoSD C32 export: SHA-256 `19548b9bc07b9da67bca11ecd3754cefdcdb517c72610e7943c938a8e06fa93f`. The December 20 image is the historical hardware test reference; rebuild with the new kit for these fixes.
+- **Physical NeoSD standard / AES:** a tester is expected to replay the reported Death Match reboot and complete natural-play campaigns. Results are pending; the R17 payload has not passed physical NeoSD qualification.
 
 [Hardware acceptance checklist and version tracking](docs/NEOSD_HARDWARE_FOLLOWUP_2026-12-20.md) · [Revision log](CHANGELOG.md)
 

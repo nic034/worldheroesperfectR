@@ -6,13 +6,17 @@ Download the [complete IPS kit](../patches/WHPR_IPS.zip) and follow the [install
 
 | File | SHA-256 |
 |---|---|
-| `WHPR_IPS.zip` | `a23a14c2dcfd244888130c17652c40b80ac07c810a79d5df7e234e0267eb46da` |
-| `WHPR.neo` | `8358984488a2a5044a9dc93b3ed2a0b664d561be9f31812392395196cec5a035` |
-| `WHPR_NeoSD_C32.neo` | `62c7d95077034d8dcd32a630d3c97bb1c2d43549f0360e6e5b5760784ce23d0b` |
-| `WHPR_Patcher.py` | `3f62335e6cbb3e93e9d381af45d198a5fe2d3fa1389f1af27dcf05522f42c40c` |
-| `neogeo.xml` | `18ae627eda8fe35fc64eedec2ea69ef2bfc47938b111f96df7d5746146d48b77` |
+| `WHPR_IPS.zip` | `afac4ad772dcd0c843c3c229276f9915afa35807cdd5ee0cf2f5323f65caafbf` |
+| `WHPR.neo` | `9d8481cb67549ca3c69f1538cee7ac951946b871cd06374be0c957b4c3edb246` |
+| `WHPR_NeoSD_C32.neo` | `19548b9bc07b9da67bca11ecd3754cefdcdb517c72610e7943c938a8e06fa93f` |
+| `WHPR_Patcher.py` | `27b3a47210440eb931f6aeb95398a91dc0350f862087408e842f9ba0557d1525` |
+| `neogeo.xml` | `8ee4459e5b9f358ae6ef2bc58e741d650e807c5f5b9b8664de492c2e47cce9cb` |
 
-### R16 tools refresh (1 January 2027)
+### R17 isolated victory dialogue margin (1 January 2027)
+
+The kit now includes only the 96-byte data correction; the C32 overlay and base IPS stage are unchanged. Both stock variants independently generate the exact MAME-tested standard/C32 hashes and pass export verification. [R17 qualification](MISTER_FIELD_R17_2027-01-01.md).
+
+### R16 tools refresh (1 January 2027; historical)
 
 The outer ZIP and patcher have been refreshed, while the two nested IPS
 stages, release manifest, MAME XML and NeoSD C32 overlay are byte-identical
@@ -29,7 +33,7 @@ payload. See [field issue tracking](WHPR_INITIAL_BUGS_2027-01-01.md),
 
 ### Geolith Death Match palette guard (28 December 2026)
 
-The current P1 is CRC-32 `aaf8adcf`, SHA-1 `4b7ef98bc66f1cb06d1e885a437a10591691a628`. Only 27 bytes of the earlier December 28 P1 changed; C-ROMs, P2, M1, V-ROMs, S-ROM, the base IPS stage and C32 overlay are unchanged. The native palette animation no longer overwrites active DM colours. 46/46 Geolith palette cases and 8/8 targeted MAME raster cases passed; the exact blue border and non-palette flicker remain open. See [field evidence](GEOLITH_DM_PALETTE_2026-12-28.md).
+The December 28 P1 was CRC-32 `aaf8adcf`, SHA-1 `4b7ef98bc66f1cb06d1e885a437a10591691a628`. Only 27 bytes of the earlier December 28 P1 changed; C-ROMs, P2, M1, V-ROMs, S-ROM, the base IPS stage and C32 overlay are unchanged. The native palette animation no longer overwrites active DM colours. 46/46 Geolith palette cases and 8/8 targeted MAME raster cases passed; the exact blue border and non-palette flicker remain open. See [field evidence](GEOLITH_DM_PALETTE_2026-12-28.md).
 
 ### Geolith sound, card save and navigation update (28 December 2026)
 
